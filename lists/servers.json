@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T12:22:04Z",
+  "generatedAt": "2026-12-14T18:11:27Z",
   "servers": [
     {
       "id": "adguard-doh",
@@ -8,10 +8,10 @@
       "protocol": "doh",
       "address": "https://dns.adguard-dns.com/dns-query",
       "ips": [
-        "94.140.14.14",
         "94.140.15.15",
-        "2a10:50c0::ad2:ff",
-        "2a10:50c0::ad1:ff"
+        "94.140.14.14",
+        "2a10:50c0::ad1:ff",
+        "2a10:50c0::ad2:ff"
       ],
       "tags": [
         "adblock"
@@ -25,10 +25,10 @@
       "protocol": "doh",
       "address": "https://family.adguard-dns.com/dns-query",
       "ips": [
-        "94.140.15.16",
         "94.140.14.15",
-        "2a10:50c0::bad2:ff",
-        "2a10:50c0::bad1:ff"
+        "94.140.15.16",
+        "2a10:50c0::bad1:ff",
+        "2a10:50c0::bad2:ff"
       ],
       "tags": [
         "family"
@@ -42,10 +42,10 @@
       "protocol": "doh",
       "address": "https://unfiltered.adguard-dns.com/dns-query",
       "ips": [
-        "94.140.14.141",
         "94.140.14.140",
-        "2a10:50c0::2:ff",
-        "2a10:50c0::1:ff"
+        "94.140.14.141",
+        "2a10:50c0::1:ff",
+        "2a10:50c0::2:ff"
       ],
       "tags": [
         "no-filter"
@@ -76,8 +76,8 @@
       "protocol": "dot",
       "address": "tls://unfiltered.adguard-dns.com",
       "ips": [
-        "94.140.14.141",
         "94.140.14.140",
+        "94.140.14.141",
         "2a10:50c0::1:ff",
         "2a10:50c0::2:ff"
       ],
@@ -95,8 +95,8 @@
       "ips": [
         "104.16.249.249",
         "104.16.248.249",
-        "2606:4700::6810:f9f9",
-        "2606:4700::6810:f8f9"
+        "2606:4700::6810:f8f9",
+        "2606:4700::6810:f9f9"
       ],
       "tags": [
         "no-filter"
@@ -189,8 +189,8 @@
       "protocol": "dot",
       "address": "tls://dns.google",
       "ips": [
-        "8.8.4.4",
         "8.8.8.8",
+        "8.8.4.4",
         "2001:4860:4860::8844",
         "2001:4860:4860::8888"
       ],
@@ -236,10 +236,10 @@
       "protocol": "doh",
       "address": "https://dns10.quad9.net/dns-query",
       "ips": [
-        "149.112.112.10",
         "9.9.9.10",
-        "2620:fe::fe:10",
-        "2620:fe::10"
+        "149.112.112.10",
+        "2620:fe::10",
+        "2620:fe::fe:10"
       ],
       "tags": [
         "no-filter"
@@ -255,8 +255,8 @@
       "ips": [
         "9.9.9.10",
         "149.112.112.10",
-        "2620:fe::10",
-        "2620:fe::fe:10"
+        "2620:fe::fe:10",
+        "2620:fe::10"
       ],
       "tags": [
         "no-filter"
