@@ -890,6 +890,7 @@
       "phishing-army": "domain lừa đảo tổng hợp từ nhiều nguồn",
       "hagezi-nsfw": "nội dung người lớn",
       "stevenblack-porn": "nội dung người lớn (định dạng hosts)",
+      "netapi-adult": "trang người lớn do trình thu thập của NetAPI phát hiện, cập nhật hằng ngày",
       "hagezi-gambling-mini": "trang cờ bạc (bản gọn)",
       "stevenblack-gambling": "trang cờ bạc (định dạng hosts)",
       "stevenblack-social": "mạng xã hội (Facebook, Instagram, TikTok, X…), ví dụ để phụ huynh kiểm soát",
