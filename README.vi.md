@@ -93,6 +93,20 @@ Video hơn 3 phút có lồng tiếng: kết nối bằng một nút bấm, mứ
 
 ## Cài đặt
 
+Dán một dòng là xong. Trên Windows 10 hoặc 11, dán vào PowerShell:
+
+```powershell
+irm https://hashcott.github.io/ghostline/install.ps1 | iex
+```
+
+Windows hỏi quyền quản trị một lần, rồi Ghostline tự mở. Trên Linux, dán vào terminal:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+Lệnh tự chọn `.deb`, `.rpm` hoặc `tar.gz` cho máy của bạn và hỏi mật khẩu; chạy lại để cập nhật. Cả hai đều kiểm tra mã SHA-256 của file tải về. Muốn đọc trước: [install.ps1](site/install.ps1), [install.sh](site/install.sh).
+
 **[⬇ Trang tải về](https://hashcott.github.io/ghostline/)** tự chọn đúng file cho máy của bạn. Hoặc chọn một file bên dưới; các phiên bản cũ và bản beta nằm ở trang [Releases](https://github.com/hashcott/ghostline/releases). Khi tải về, bạn đồng ý với [Tuyên bố miễn trừ trách nhiệm](#tuyên-bố-miễn-trừ-trách-nhiệm) và [giấy phép GPL-3.0](LICENSE).
 
 | File | Là gì | Tải về |
@@ -134,9 +148,9 @@ Trên Linux, Ghostline gồm hai phần: dịch vụ nền (`ghostline.service`,
 
 **Yêu cầu:** systemd, GTK 4 và WebKitGTK 6.0 (gói cài tự kéo về; AppImage và tar.gz dùng thư viện có sẵn của máy).
 
-**Cập nhật:** cài gói `.deb` hoặc `.rpm` mới, hoặc build lại `ghostline-bin` từ `PKGBUILD` mới. Nếu dịch vụ được cài từ AppImage, mở AppImage mới: app thấy dịch vụ cũ hơn và cập nhật nó sau khi bạn nhập mật khẩu (nếu huỷ, thanh thông báo ở trên vẫn có nút **cập nhật dịch vụ**). Với tar.gz, giải nén bản mới rồi chạy `sudo ./install.sh` một lần (lệnh này thay dịch vụ và khởi động lại nó).
+**Cập nhật:** chạy lại lệnh cài ở trên, hoặc tự cài gói `.deb` hay `.rpm` mới. Nếu bạn đã build `ghostline-bin`, hãy build lại từ `PKGBUILD` mới. Nếu dịch vụ được cài từ AppImage, mở AppImage mới: app thấy dịch vụ cũ hơn và cập nhật nó sau khi bạn nhập mật khẩu (nếu huỷ, thanh thông báo ở trên vẫn có nút **cập nhật dịch vụ**). Với tar.gz, giải nén bản mới rồi chạy `sudo ./install.sh` một lần (lệnh này thay dịch vụ và khởi động lại nó).
 
-**Gỡ cài đặt:** `sudo apt remove ghostline` (`apt purge` xoá luôn cài đặt), `sudo dnf remove ghostline`, `sudo pacman -R ghostline-bin`; tar.gz: `sudo ./uninstall.sh [--purge]` trong thư mục đã giải nén; AppImage: `sudo /var/lib/ghostline/bin/ghostlined --uninstall-system [--purge]`, rồi xoá file AppImage. DNS, proxy hệ thống, chứng chỉ, luật firewall và bảng nftables được trả lại trước. rpm và Arch giữ lại cài đặt: `sudo rm -rf /var/lib/ghostline /var/log/ghostline` để xoá hẳn.
+**Gỡ cài đặt:** `sudo apt remove ghostline` (`apt purge` xoá luôn cài đặt), `sudo dnf remove ghostline`, `sudo pacman -R ghostline-bin`; tar.gz, hoặc cài bằng lệnh trên Arch: `sudo /usr/local/lib/ghostline/uninstall.sh [--purge]` (bản 0.8.1 trở về trước: `sudo ./uninstall.sh [--purge]` trong thư mục `tar.gz` đã giải nén); AppImage: `sudo /var/lib/ghostline/bin/ghostlined --uninstall-system [--purge]`, rồi xoá file AppImage. DNS, proxy hệ thống, chứng chỉ, luật firewall và bảng nftables được trả lại trước. rpm và Arch giữ lại cài đặt: `sudo rm -rf /var/lib/ghostline /var/log/ghostline` để xoá hẳn.
 
 ## Sử dụng
 

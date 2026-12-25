@@ -94,6 +94,20 @@ A narrated walkthrough of a little over 3 minutes: one-click connect, protection
 
 ## Install
 
+Paste one line. On Windows 10 or 11, in PowerShell:
+
+```powershell
+irm https://hashcott.github.io/ghostline/install.ps1 | iex
+```
+
+Windows asks for administrator rights once, then Ghostline opens. On Linux, in a terminal:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+It picks the `.deb`, `.rpm` or `tar.gz` for your distribution and asks for your password; run it again to update. Both check the download against its SHA-256. To read them first: [install.ps1](site/install.ps1), [install.sh](site/install.sh).
+
 **[⬇ Download page](https://hashcott.github.io/ghostline/)** picks the right file for your computer. Or pick a file below; older versions and betas are on the [Releases](https://github.com/hashcott/ghostline/releases) page. By downloading, you agree to the [Disclaimer](#disclaimer) and the [GPL-3.0 license](LICENSE).
 
 | File | What it is | Download |
@@ -133,9 +147,9 @@ Ghostline on Linux is two parts: a background service (`ghostline.service`, root
 
 **Requirements:** systemd, GTK 4 and WebKitGTK 6.0 (the packages pull them in; the AppImage and the tar.gz use the system's).
 
-**Update:** install the new `.deb` or `.rpm`, or rebuild `ghostline-bin` from the new `PKGBUILD`. If the service came from the AppImage, open the new AppImage: it finds the older service and updates it once you enter your password (cancelled, the banner at the top keeps an **update the service** button). From the tar.gz, unpack the new one and run `sudo ./install.sh` once (it replaces the service and restarts it).
+**Update:** run the install line again, or install the new `.deb` or `.rpm` yourself. If you built `ghostline-bin`, rebuild it from the new `PKGBUILD`. If the service came from the AppImage, open the new AppImage: it finds the older service and updates it once you enter your password (cancelled, the banner at the top keeps an **update the service** button). From the tar.gz, unpack the new one and run `sudo ./install.sh` once (it replaces the service and restarts it).
 
-**Uninstall:** `sudo apt remove ghostline` (`apt purge` also deletes the settings), `sudo dnf remove ghostline`, `sudo pacman -R ghostline-bin`; tar.gz: `sudo ./uninstall.sh [--purge]` in the unpacked folder; AppImage: `sudo /var/lib/ghostline/bin/ghostlined --uninstall-system [--purge]`, then delete the AppImage file. DNS, the system proxy, certificates, firewall rules and the nftables table are restored first. rpm and Arch keep the settings: `sudo rm -rf /var/lib/ghostline /var/log/ghostline` removes them.
+**Uninstall:** `sudo apt remove ghostline` (`apt purge` also deletes the settings), `sudo dnf remove ghostline`, `sudo pacman -R ghostline-bin`; tar.gz, or the install line on Arch: `sudo /usr/local/lib/ghostline/uninstall.sh [--purge]` (0.8.1 and older: `sudo ./uninstall.sh [--purge]` in the unpacked `tar.gz`); AppImage: `sudo /var/lib/ghostline/bin/ghostlined --uninstall-system [--purge]`, then delete the AppImage file. DNS, the system proxy, certificates, firewall rules and the nftables table are restored first. rpm and Arch keep the settings: `sudo rm -rf /var/lib/ghostline /var/log/ghostline` removes them.
 
 ## Usage
 
