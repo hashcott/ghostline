@@ -12,6 +12,9 @@ func NewSystem() System { return execSystem{} }
 
 type execSystem struct{}
 
+// New installs on this machine, from self.
+func New(self string) Service { return Installer{Root: "/", Self: self, Sys: NewSystem()} }
+
 func run(name string, args ...string) error {
 	if out, err := exec.Command(name, args...).CombinedOutput(); err != nil {
 		return fmt.Errorf("%s %s: %v: %s", name, strings.Join(args, " "), err, strings.TrimSpace(string(out)))
