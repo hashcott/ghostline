@@ -44,7 +44,13 @@ func lines(out string) []string {
 var serviceEntry = regexp.MustCompile(`(?m)^\((\*|\d+)\) (.+)\n\(.*Device: (.*)\)$`)
 
 // scService is what scutil knows about a service.
-type scService struct{ id, name, typ, device string }
+type scService struct{ id, name, typ, subtype, device string }
+
+// isVPN reports a VPN, the built-in IPSec and L2TP ones included; PPP is
+// also how a DSL line (PPPoE) connects.
+func (s scService) isVPN() bool {
+	return s.typ == "VPN" || s.typ == "IPSec" || s.typ == "PPP" && (s.subtype == "L2TP" || s.subtype == "PPTP")
+}
 
 // show is the values of a dictionary of the system configuration; none if
 // scutil printed no dictionary.
@@ -85,7 +91,7 @@ func (n *networkSetup) scServices() ([]scService, error) {
 		if err != nil {
 			return nil, err
 		}
-		svcs = append(svcs, scService{id: m[1], name: dict["UserDefinedName"], typ: iface["Type"], device: iface["DeviceName"]})
+		svcs = append(svcs, scService{id: m[1], name: dict["UserDefinedName"], typ: iface["Type"], subtype: iface["SubType"], device: iface["DeviceName"]})
 	}
 	if len(svcs) == 0 {
 		return nil, errors.New("scutil lists no network services")
@@ -152,7 +158,7 @@ func (n *networkSetup) Services() ([]service, error) {
 
 	svcs := make([]service, len(entries))
 	for i, e := range entries {
-		svcs[i] = service{ID: found[i].id, Name: e[2], Enabled: e[1] != "*", VPN: found[i].typ == "VPN"}
+		svcs[i] = service{ID: found[i].id, Name: e[2], Enabled: e[1] != "*", VPN: found[i].isVPN()}
 	}
 	return svcs, nil
 }

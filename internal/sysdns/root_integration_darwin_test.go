@@ -9,11 +9,9 @@ import (
 	"net"
 	"net/netip"
 	"os"
-	"os/signal"
+	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
-	"syscall"
 	"testing"
 	"time"
 
@@ -25,7 +23,8 @@ import (
 //
 //	sudo -E "$(which go)" test -count=1 -v -tags integration_root ./internal/sysdns/
 //
-// -v shows, as it happens, how to put each service back by hand.
+// -v shows, as it happens, how to put each service back by hand, and the
+// file that says so too.
 
 type macOSRoot struct {
 	Backend
@@ -34,17 +33,20 @@ type macOSRoot struct {
 }
 
 // newMacOSRoot skips, changing nothing, unless the Mac is safe to test on.
-// Its DNS is restored when the test ends, also on Ctrl-C.
+// Its DNS is restored when the test ends, also when it is interrupted.
 func newMacOSRoot(t *testing.T) macOSRoot {
 	t.Helper()
 	if os.Geteuid() != 0 {
 		t.Skip("needs root")
 	}
 	b := NewMacOS()
-	if b.(interface{ VPNOwnsDNS() bool }).VPNOwnsDNS() {
+	n := &networkSetup{run: runCommand}
+	// Not VPNOwnsDNS: it says no when scutil fails.
+	resolvers, err := n.scutilDNS()
+	require.NoError(t, err)
+	if vpnOwnsDNS(resolvers) {
 		t.Skip("a VPN owns DNS: turn it off")
 	}
-	n := &networkSetup{run: runCommand}
 	svcs, err := n.Services()
 	require.NoError(t, err)
 	for _, s := range svcs {
@@ -72,35 +74,19 @@ func newMacOSRoot(t *testing.T) macOSRoot {
 		t.Logf("original DNS of %q: %v; to put it back: %s", s.Name, s.Servers, cmd)
 	}
 
-	var mu sync.Mutex // no restore in the middle of an apply
-	restore := func() {
-		if errs := b.Restore(before); len(errs) > 0 {
-			t.Errorf("RESTORE FAILED: %v\nput DNS back by hand:\n%s", errs, strings.Join(recovery, "\n"))
-		}
-	}
-	signals := make(chan os.Signal, 1)
-	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
-	done := make(chan struct{})
-	go func() {
-		select {
-		case <-signals:
-			mu.Lock() // kept: nothing may be applied after this
-			errs := b.Restore(before)
-			fmt.Fprintf(os.Stderr, "interrupted; restore errors: %v\nto put DNS back by hand:\n%s\n", errs, strings.Join(recovery, "\n"))
-			os.Exit(1)
-		case <-done:
-		}
-	}()
+	byHand := strings.Join(recovery, "\n")
+	file := filepath.Join(os.TempDir(), "ghostline-dns-recovery.txt")
+	guard, err := newRestoreGuard(file, byHand, func() []RestoreError { return b.Restore(before) })
+	require.NoError(t, err)
+	t.Logf("the commands are also in %s until DNS is restored", file)
 	t.Cleanup(func() {
-		mu.Lock()
-		defer mu.Unlock()
-		restore()
-		signal.Stop(signals)
-		close(done)
+		if errs := guard.close(); len(errs) > 0 {
+			t.Errorf("RESTORE FAILED: %v\nput DNS back by hand (%s):\n%s", errs, file, byHand)
+		}
 	})
 	return macOSRoot{Backend: b, before: before, apply: func() {
-		mu.Lock()
-		defer mu.Unlock()
+		guard.mu.Lock()
+		defer guard.mu.Unlock()
 		require.NoError(t, b.Apply(before, false))
 	}}
 }

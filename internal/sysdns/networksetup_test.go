@@ -279,3 +279,27 @@ func TestDNSFingerprint_IgnoresReachability(t *testing.T) {
 		require.NotEqual(t, dnsFingerprint(a), dnsFingerprint(strings.Replace(a, change[0], change[1], 1)), change[0])
 	}
 }
+
+func TestNetworkSetup_ServicesVPNTypes(t *testing.T) {
+	for _, c := range []struct {
+		typ, subtype string
+		vpn          bool
+	}{
+		{"VPN", "com.example.vpn", true},
+		{"IPSec", "", true},
+		{"PPP", "L2TP", true},
+		{"PPP", "PPTP", true},
+		{"PPP", "PPPoE", false},
+		{"Ethernet", "", false},
+	} {
+		out := map[string]string{serviceOrder: "header\n(1) Link\n(Hardware Port: Link, Device: )\n"}
+		addSCService(out, "ID", "Link", c.typ, "")
+		if c.subtype != "" {
+			out["scutil < show Setup:/Network/Service/ID/Interface"] = "<dictionary> {\n  SubType : " + c.subtype + "\n  Type : " + c.typ + "\n}\n"
+		}
+		n, _ := fakeSystem(out)
+		got, err := n.Services()
+		require.NoError(t, err)
+		require.Equal(t, c.vpn, got[0].VPN, "%s %s", c.typ, c.subtype)
+	}
+}
