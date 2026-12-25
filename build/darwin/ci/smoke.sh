@@ -113,7 +113,7 @@ done <<<"$list"
 # with an ID, not a VPN. The ID is the only one with the service's name, else
 # the only one on its device. The backend also leaves out, on a device, IDs
 # that another service has by name, and services that share a name or a device;
-# this does not. Only step 3 depends on it: every service is compared with before.
+# this does not. Only connect's check depends on it: every service is compared with before.
 show() { scutil <<<"show Setup:/Network/Service/$1"; }
 field() { sed -n "s/^  $1 : //p" <<<"$2"; } # field <key> <dictionary>
 sc_names=() sc_devices=() sc_types=()
@@ -172,18 +172,23 @@ installed=0 verdict=
 finish() { # finish <exit code>: Ghostline removed, DNS as before; on every way out
 	# Ignored here and, by inheritance, in what this runs: a second Ctrl-C must
 	# not cut off the uninstall, nor a closed pipe this function.
-	trap '' INT TERM HUP PIPE
+	trap '' INT TERM HUP PIPE QUIT TTOU
 	trap - EXIT
 	set +e
 	exec >&2
-	local rc=$1 i out
+	local rc=$1 i out stuck=0 tty=
+	# A Go program dies of SIGQUIT even if it inherits it ignored, so Ctrl-\ is
+	# taken off the keyboard until the end.
+	{ tty=$(stty -g </dev/tty) && stty quit undef </dev/tty; } 2>/dev/null
 	tell "cleaning up"
 	if [ "$installed" = 1 ]; then
 		# Captured, so that it never writes to a closed pipe itself.
 		if ! out=$(sudo "$bin" --uninstall-system --purge 2>&1); then
 			tell "FAIL: could not remove Ghostline: $out"
-			tell "remove it with: sudo $(quote "$bin") --uninstall-system --purge"
+			stuck=1
 			[ "$rc" -ne 0 ] || rc=1
+			# A Connect outlives its client; this stops it, and needs no sudo.
+			out=$("$bin" disconnect 2>&1) || tell "disconnect: $out"
 		fi
 	fi
 	out=$(changed)
@@ -202,18 +207,27 @@ finish() { # finish <exit code>: Ghostline removed, DNS as before; on every way 
 	fi
 	if [ -n "$out" ]; then
 		tell "FAIL: DNS IS STILL NOT AS BEFORE: $out"
+	else
+		tell "DNS is as before"
+	fi
+	if [ "$stuck" = 1 ]; then
+		tell "GHOSTLINE IS STILL INSTALLED and can still change DNS. Run these, in this order:"
+		tell "  sudo $(quote "$bin") --uninstall-system --purge"
+		tell "  bash $(quote "$recovery")"
+	elif [ -n "$out" ]; then
 		tell "put it back with: bash $(quote "$recovery")"
 	else
 		rm -f "$recovery"
-		tell "DNS is as before"
 	fi
 	[ "$rc" -eq 0 ] || verdict="NOT PASSED (exit $rc): see above"
 	tell "$verdict"
+	[ -z "$tty" ] || { stty "$tty" </dev/tty; } 2>/dev/null
 	exit "$rc"
 }
 trap 'finish $?' EXIT
 trap 'finish 129' HUP
 trap 'finish 130' INT
+trap 'finish 131' QUIT
 trap 'finish 141' PIPE
 trap 'finish 143' TERM
 
@@ -225,12 +239,16 @@ echo "If DNS is broken afterwards: bash $(quote "$recovery")"
 sudo -v || die "sudo is needed"
 
 online=1
-connect() { # best effort: the network, or a VPN that holds DNS, decides
+connect() { # best effort: the network, or a VPN that holds DNS, decides; then every managed service is on 127.0.0.1
 	[ "$online" = 1 ] || return 1
-	local out
+	local out i now
 	if out=$("$bin" connect 2>&1); then
 		echo "connected"
 		"$bin" status || die "no status after connect"
+		for i in "${ours[@]}"; do
+			now=$(dns_of "${services[i]}") || die "cannot read the DNS of ${services[i]}"
+			case $now in 127.0.0.1 | "127.0.0.1 ::1") ;; *) die "connected, but ${services[i]} has ${now:-no DNS}, not 127.0.0.1" ;; esac
+		done
 		return 0
 	fi
 	online=0
@@ -262,11 +280,8 @@ step "2. connect"
 if connect; then
 	end
 	step "3. DNS goes through Ghostline"
-	for i in "${ours[@]}"; do
-		now=$(dns_of "${services[i]}") || die "cannot read the DNS of ${services[i]}"
-		case $now in 127.0.0.1 | "127.0.0.1 ::1") ;; *) die "${services[i]} has ${now:-no DNS}, not 127.0.0.1" ;; esac
-	done
-	# Not from the cache: connect has just flushed it.
+	# connect has checked that every managed service has 127.0.0.1, and has just
+	# flushed the cache, so this answer is not from it.
 	dscacheutil -q host -a name example.com | grep 'address: ' || die "example.com has no address through Ghostline"
 	end
 	step "4. kill -9"

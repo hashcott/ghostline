@@ -4,17 +4,18 @@ package sysdns
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"net"
 	"net/netip"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/hashcott/ghostline/internal/testutil"
 	"github.com/miekg/dns"
 	"github.com/stretchr/testify/require"
 )
@@ -50,7 +51,6 @@ func newMacOSRoot(t *testing.T) macOSRoot {
 	if vpnOwnsDNS(resolvers) {
 		t.Skip("a VPN owns DNS: turn it off")
 	}
-	file := filepath.Join(os.TempDir(), "ghostline-dns-recovery.txt")
 	svcs, err := n.Services()
 	require.NoError(t, err)
 	for _, s := range svcs {
@@ -61,8 +61,8 @@ func newMacOSRoot(t *testing.T) macOSRoot {
 			return err == nil && addr.IsLoopback()
 		}) {
 			var hint string
-			if _, err := os.Stat(file); err == nil {
-				hint = "; an earlier run left how to restore it in " + file
+			if _, err := os.Stat(testutil.RecoveryFile); err == nil {
+				hint = "; an earlier run left how to restore it in " + testutil.RecoveryFile
 			}
 			t.Skipf("%s already points at loopback%s", s.Name, hint)
 		}
@@ -72,27 +72,17 @@ func newMacOSRoot(t *testing.T) macOSRoot {
 
 	var recovery []string
 	for _, s := range before.Services {
-		servers := strings.Join(s.Servers, " ")
-		if servers == "" {
-			servers = "Empty"
-		}
-		cmd := fmt.Sprintf("sudo /usr/sbin/networksetup -setdnsservers '%s' %s",
-			strings.ReplaceAll(s.Name, "'", `'\''`), servers)
-		recovery = append(recovery, cmd)
-		t.Logf("original DNS of %q: %v; to put it back: %s", s.Name, s.Servers, cmd)
+		recovery = append(recovery, testutil.SetDNSCommand(s.Name, s.Servers))
 	}
-
-	byHand := strings.Join(recovery, "\n")
-	guard, err := newRestoreGuard(file, byHand, func() []RestoreError { return b.Restore(before) })
-	require.NoError(t, err)
-	t.Logf("the commands are also in %s until DNS is restored", file)
-	t.Cleanup(func() {
-		if errs := guard.close(); len(errs) > 0 {
-			t.Errorf("RESTORE FAILED: %v\nput DNS back by hand (%s):\n%s", errs, file, byHand)
+	guard := testutil.GuardDNS(t, strings.Join(recovery, "\n"), func() error {
+		var errs []error
+		for _, e := range b.Restore(before) {
+			errs = append(errs, e)
 		}
+		return errors.Join(errs...)
 	})
 	return macOSRoot{Backend: b, before: before, apply: func() {
-		guard.apply(func() { require.NoError(t, b.Apply(before, false)) })
+		guard.Apply(func() { require.NoError(t, b.Apply(before, false)) })
 	}}
 }
 
