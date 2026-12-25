@@ -172,6 +172,8 @@ jobs:
         run: go vet $(go list ./internal/... ./cmd/... ./tools/... | grep -v /internal/shell)
       - name: Go tests
         run: go test $(go list ./internal/... ./cmd/... ./tools/... | grep -v /internal/shell)
+      - name: Root integration (system DNS)
+        run: sudo -E "$(which go)" test -count=1 -tags integration_root ./internal/sysdns/
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:

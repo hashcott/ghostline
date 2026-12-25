@@ -2,8 +2,6 @@ package netwatch
 
 import (
 	"errors"
-	"sync"
-	"sync/atomic"
 
 	"golang.org/x/sys/unix"
 )
@@ -20,35 +18,10 @@ func Watch(onChange func()) (func(), error) {
 		unix.Close(fd)
 		return nil, err
 	}
-	// A receive timeout lets the reader notice stop without closing the fd
-	// under it.
-	tv := unix.Timeval{Usec: 250_000}
-	if err := unix.SetsockoptTimeval(fd, unix.SOL_SOCKET, unix.SO_RCVTIMEO, &tv); err != nil {
-		unix.Close(fd)
-		return nil, err
-	}
-	trigger, stopDebounce := Debounce(Delay, onChange)
-	var done atomic.Bool
-	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		buf := make([]byte, 64<<10)
-		for !done.Load() {
-			if n, _, err := unix.Recvfrom(fd, buf, 0); recvTriggers(n, err) {
-				trigger()
-			}
-		}
-	}()
-	var once sync.Once
-	return func() {
-		once.Do(func() {
-			done.Store(true)
-			wg.Wait()
-			stopDebounce()
-			unix.Close(fd)
-		})
-	}, nil
+	return watchFD(fd, onChange, func(fd int, buf []byte) bool {
+		n, _, err := unix.Recvfrom(fd, buf, 0)
+		return recvTriggers(n, err)
+	})
 }
 
 // recvTriggers reports whether a receive means the network changed: a

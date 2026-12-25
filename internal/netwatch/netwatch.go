@@ -62,3 +62,43 @@ func Combine(watches ...WatchFunc) WatchFunc {
 		return stopAll, nil
 	}
 }
+
+// Poll watches what read returns, for changes the system does not announce:
+// onChange runs when it differs from the last successful read. Failed reads
+// are ignored.
+func Poll(every time.Duration, read func() (string, error)) WatchFunc {
+	return func(onChange func()) (func(), error) {
+		last, err := read()
+		have := err == nil
+		done := make(chan struct{})
+		var wg sync.WaitGroup
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			tick := time.NewTicker(every)
+			defer tick.Stop()
+			for {
+				select {
+				case <-done:
+					return
+				case <-tick.C:
+				}
+				cur, err := read()
+				if err != nil {
+					continue
+				}
+				if have && cur != last {
+					onChange()
+				}
+				last, have = cur, true
+			}
+		}()
+		var once sync.Once
+		return func() {
+			once.Do(func() {
+				close(done)
+				wg.Wait()
+			})
+		}, nil
+	}
+}
