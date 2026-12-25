@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <style>
-  /* The page's one idea: Earth at night. Questions leave Hanoi as light and
+  /* The page's one idea: Earth at night. Questions leave home as light and
      nobody on the way can read them. The app's green stays in its pictures. */
   body[data-page="index"] { --side: clamp(20px, 4.6vw, 76px); --gap-y: clamp(80px, 10vw, 156px); }
   .wrap { max-width: none; padding-inline: var(--side); }
@@ -206,8 +206,8 @@
       </div>
       <p class="terms" data-t="agree">Tải về là bạn đồng ý với <a href="disclaimer.html">miễn trừ trách nhiệm</a> và <a href="https://github.com/hashcott/ghostline/blob/main/LICENSE">giấy phép GPL-3.0</a>.</p>
     </div>
-    <div id="pin" aria-hidden="true"><span data-t="hanoi">Hà Nội</span></div>
-    <p class="cap" id="cap" hidden><span data-t="cap">Ví dụ từ Hà Nội: câu hỏi đã mã hoá bay tới thành phố có máy chủ dnscry.pt, câu trả lời bay về. Chuyển động là minh hoạ.</span> <button type="button" id="stop"></button></p>
+    <div id="pin" aria-hidden="true"><span></span></div>
+    <p class="cap" id="cap" hidden><span id="story"></span> <button type="button" id="stop"></button></p>
   </div>
 
   <section class="try" aria-labelledby="h-try">
@@ -400,8 +400,6 @@
       title: "Encrypt all your computer’s DNS",
       lede: "Ghostline tries servers around the world, then picks the fastest one for you.",
       agree: "By downloading you agree to the <a href=\"disclaimer.html\">disclaimer</a> and the <a href=\"https://github.com/hashcott/ghostline/blob/main/LICENSE\">GPL-3.0 license</a>.",
-      hanoi: "Hanoi",
-      cap: "An example from Hanoi: encrypted questions fly to cities with a dnscry.pt server, and the answers fly back. The motion is an illustration.",
       btnTitle: "Press the power button and wait for the green circle",
       btnSay: "The first time on a network, Ghostline measures about 900 servers to pick the fastest, which takes 30–60 seconds. After that it takes a few seconds.",
       btnOff: "Before you press it",
