@@ -335,7 +335,8 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - `healthLoop` calls it on every tick. `OnNetworkChange` starts it in the background (through `o.background`), and after a failure checks again 3 s later.
   - A failed check while `Online` is false is ignored: without a network macOS has no resolver, and that is not a leak. A cancelled check, or one from an earlier session, is ignored too.
   - `Engine.SawVerify` forgets the nonce it is asked about, or a check every 30 s would grow the maps for ever.
-  - `core.go` passes `LeakWatch: p.LeakWatch`, and `Online` as "some interface has a global unicast address" (`netid.LocalUnicastAddrs`, `netip.Addr.IsGlobalUnicast`; private addresses count).
+  - `core.go` passes `LeakWatch: p.LeakWatch`, and `Online` as "the kernel has a default route": connecting a UDP socket to a public IPv4 or IPv6 address works and picks a global unicast source. No packet is sent. Interface addresses would not do: a VPN's tunnel stays up without a network.
+  - A failure whose check started before the previous failure was recorded does not count: it is the same outage.
 - [ ] **Step 4: Add the texts** and list the code in `parity.test.ts`:
   - vi: message `DNS đang do VPN quản lý`, action `Tắt VPN, hoặc tắt DNS của VPN, để dùng Ghostline`
   - en: message `A VPN is managing DNS`, action `Turn off the VPN, or the VPN's DNS, to use Ghostline`
