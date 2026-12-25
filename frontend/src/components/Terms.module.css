@@ -4,27 +4,29 @@
   min-height: 0;
   display: flex;
   justify-content: center;
+  align-items: center;
   overflow: auto;
-  padding: 16px;
+  padding: 20px;
 }
 
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   max-width: 560px;
   min-height: 0;
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
   background: var(--panel);
-  padding: 14px 16px;
+  padding: 20px 22px;
   line-height: 1.6;
 }
 
 .title {
   color: var(--text-strong);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 16px;
+  font-weight: 630;
 }
 
 .intro {
@@ -39,7 +41,7 @@
   overflow-y: auto;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  padding: 4px 4px 4px 0;
+  padding: 8px 6px 8px 0;
 }
 
 .text p {
@@ -53,17 +55,19 @@
 .link {
   color: var(--cyan);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .tick {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-start;
   color: var(--text-strong);
 }
 
 .tick input {
-  margin-top: 4px;
+  margin-top: 3px;
+  accent-color: var(--cyan);
 }
 
 .hint {

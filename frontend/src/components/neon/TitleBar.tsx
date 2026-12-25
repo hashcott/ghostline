@@ -20,7 +20,13 @@ export function TitleBar({ mode, onMode, lang, onLang }: Props) {
   return (
     <header className={css.bar}>
       <div className={css.top} data-drag style={{ "--wails-draggable": "drag" } as React.CSSProperties}>
-        <span className={css.label}>{APP_LABEL}</span>
+        <span className={css.brand}>
+          <svg className={css.emblem} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="15" height="15" rx="4" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="10" cy="10" r="2.75" fill="currentColor" />
+          </svg>
+          <span className={css.label}>{APP_LABEL}</span>
+        </span>
         <div className={css.controls}>
           <button style={noDrag} className={css.lang} aria-label={`${t("title.language")}: ${other.toUpperCase()}`} onClick={() => onLang(other)}>
             {lang.toUpperCase()}/{other.toUpperCase()}

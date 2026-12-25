@@ -3,8 +3,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  min-width: 0; /* a long line inside must wrap, not widen the window */
-  padding-top: 4px;
+  min-width: 0;
 }
 
 .hero {
@@ -14,56 +13,48 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
+  padding: 16px 16px 8px;
 }
 
 .status {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--green);
-  text-shadow: var(--glow-green);
 }
+
 .status[data-status="disconnected"] {
-  color: var(--dim);
-  text-shadow: none;
+  color: var(--text-strong);
 }
+
 .status[data-status="connecting"],
 .status[data-status="disconnecting"] {
   color: var(--cyan);
-  text-shadow: var(--glow-cyan);
-}
-.status[data-status="degraded"] {
-  color: var(--amber);
-  text-shadow: none;
-}
-.status[data-status="error"] {
-  color: var(--red);
-  text-shadow: var(--glow-red);
 }
 
-.cursor {
-  animation: blink 1s steps(1) infinite;
+.status[data-status="degraded"] {
+  color: var(--amber);
 }
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
+
+.status[data-status="error"] {
+  color: var(--red);
 }
 
 .sub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--dim);
-  margin-top: -8px;
+  margin-top: -10px;
   text-align: center;
   padding: 0 16px;
-  min-height: 1em;
+  min-height: 1.4em;
 }
 
 .bottomWrap {
   flex: none;
   overflow: hidden;
-  transition: height 0.3s ease;
+  transition: height 0.22s ease;
 }
+
 @media (prefers-reduced-motion: reduce) {
   .bottomWrap {
     transition: none;
@@ -72,111 +63,124 @@
 
 .bottom {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   padding: 0 14px 14px;
-  /* Never wider than the window, whatever a line inside wants. */
   grid-template-columns: minmax(0, 1fr);
 }
 
 .steps {
-  line-height: 1.55;
+  line-height: 1.65;
 }
+
 .stepHint {
   display: block;
-  padding-left: 2ch;
-  font-size: 11px;
+  padding-left: 18px;
+  font-size: 11.5px;
   color: var(--dim);
-  line-height: 1.4;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .done {
   color: var(--text-strong);
 }
+
 .done .mark {
   color: var(--green);
 }
+
 .mark {
   white-space: pre;
+  font-family: var(--font-mono);
 }
+
 .current {
   color: var(--cyan);
+  font-weight: 500;
 }
+
 .todo {
   color: var(--dim);
   white-space: pre;
 }
 
 .link {
-  color: var(--cyan);
+  color: var(--text-strong);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .update {
   justify-self: center;
-  padding: 4px 10px;
-  border: 1px solid var(--green);
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--green) 8%, var(--panel));
   color: var(--green);
   font-size: 12px;
-  letter-spacing: 0.04em;
+  font-weight: 500;
 }
 
 .update:hover {
-  background: color-mix(in srgb, var(--green) 12%, transparent);
+  background: color-mix(in srgb, var(--green) 14%, var(--panel));
 }
 
-/* Protection level: a segmented choice under the status line. */
+/* Protection level: clean Linear segmented control */
 .levels {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 0 16px;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
 }
 
 .levelRow {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  border: 1px solid var(--line-strong);
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 2px;
 }
 
 .level {
-  padding: 4px 10px;
-  font-size: 11px;
-  color: var(--text);
-  letter-spacing: 0.04em;
-}
-
-.level + .level {
-  border-left: 1px solid var(--line);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dim);
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .level:hover:not(:disabled) {
-  color: var(--green);
+  color: var(--text-strong);
 }
 
 .level[aria-checked="true"] {
-  background: rgba(0, 255, 163, 0.16);
-  color: var(--green);
-  font-weight: 700;
+  background: var(--surface-raised);
+  color: var(--text-strong);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), var(--rim-top);
 }
 
 .level:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .levelNote {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--dim);
   text-align: center;
-  max-width: 380px;
-  min-height: 2.8em; /* room for two lines, so the layout does not jump */
+  max-width: 332px;
+  min-height: 2.8em;
 }
 
 .levelError {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--red);
   text-align: center;
 }
-
