@@ -28,15 +28,11 @@ func TestRetryRestore(t *testing.T) {
 		}
 		return nil
 	}
-	retry := retryRestore(true, restore)
-	for range 4 {
-		retry()
+	retry := retryRestore(errors.New("not yet"), quietLog(), restore)
+	for _, pending := range []bool{true, true, false, false} {
+		require.Equal(t, pending, retry())
 	}
 	require.Equal(t, 3, runs)
-
-	runs = 0
-	retryRestore(false, restore)()
-	require.Zero(t, runs)
 }
 
 func TestRestoredDNS(t *testing.T) {

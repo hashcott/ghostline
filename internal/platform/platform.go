@@ -69,8 +69,8 @@ type Deps struct {
 	// LeakWatch repeats Connect's leak check while connected (macOS, where a
 	// VPN can take DNS over without changing the services' settings).
 	LeakWatch bool
-	// RetryRestore repeats a startup restore that failed on every network
-	// change (macOS, where another location's DNS can only be restored once
-	// the user switches back to it).
+	// RetryRestore repeats a startup restore that failed, every 15 s and on
+	// every network change (macOS, where another location's DNS can only be
+	// restored once the user switches back to it).
 	RetryRestore bool
 }

@@ -537,12 +537,56 @@ func TestServices_LocationSwitchIsNotRecordedOrTrusted(t *testing.T) {
 	require.Empty(t, f.writes)
 }
 
-func TestServices_RestoreDefaultSkipsVPNAndWarnsOfOtherLocations(t *testing.T) {
+func captureLog(t *testing.T) *bytes.Buffer {
+	t.Helper()
 	var log bytes.Buffer
 	old := slog.Default()
 	slog.SetDefault(slog.New(slog.NewTextHandler(&log, nil)))
 	t.Cleanup(func() { slog.SetDefault(old) })
+	return &log
+}
 
+// A failed startup restore is repeated every 15 s: what fails is in the error
+// for the caller to log once, and the DNS cache is flushed only after a write.
+func TestServices_FailedRestoreIsQuiet(t *testing.T) {
+	log := captureLog(t)
+	f, b, s := bothLocations(t)
+	b.Restore(s) // Office's; Home's are left
+	f.flushes = 0
+	require.Len(t, b.Restore(b.StillOurs(s)), 2)
+	require.Zero(t, f.flushes, "nothing was written")
+
+	f.savedErr = errors.New("no preferences")
+	errs := b.Restore(b.StillOurs(s))
+	require.ErrorContains(t, errs[0], "no preferences")
+
+	f.current, f.savedErr, f.failSet = "Home", nil, []string{"Wi-Fi"}
+	errs = b.Restore(b.StillOurs(s))
+	require.Len(t, errs, 1)
+	require.ErrorContains(t, errs[0], "set failed")
+	require.Equal(t, 1, f.flushes)
+
+	f.listErr = errors.New("no list")
+	require.ErrorContains(t, b.Restore(b.StillOurs(s))[0], "no list")
+	require.ErrorContains(t, b.RestoreDefault(), "no list")
+	f.listErr, f.dns["Home"]["Wi-Fi"] = nil, []string{"127.0.0.1"}
+	require.ErrorContains(t, b.RestoreDefault(), "set failed")
+	require.Empty(t, log.String())
+}
+
+// An attempt that failed before one that did not is worth a line.
+func TestServices_RestoreLogsRecoveredAttempt(t *testing.T) {
+	log := captureLog(t)
+	f := newFakeServices()
+	b, s := connect(t, f)
+	f.failSet = []string{"Wi-Fi"}
+	f.onSet = func() { f.onSet = func() { f.failSet = nil } } // the second attempt works
+	require.Empty(t, b.Restore(s))
+	require.Equal(t, 1, strings.Count(log.String(), "set failed"))
+}
+
+func TestServices_RestoreDefaultSkipsVPNAndWarnsOfOtherLocations(t *testing.T) {
+	log := captureLog(t)
 	f := newFakeServices()
 	f.failRead = []string{"Corp VPN"}
 	require.NoError(t, newTestServices(f).RestoreDefault())

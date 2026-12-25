@@ -76,8 +76,10 @@ type Core struct {
 	cat     *catalog
 	strats  *strategyBox
 	checker *updateChecker
-	// retryRestore repeats a failed startup restore (see Deps.RetryRestore).
-	retryRestore func()
+	// retryRestore repeats a failed startup restore (see Deps.RetryRestore)
+	// and reports whether it is still to be done; nil if there is none.
+	retryRestore func() bool
+	retryEvery   time.Duration
 }
 
 // New builds everything in the order the GUI always has: settings, state,
@@ -148,7 +150,19 @@ func New(o Options) (*Core, error) {
 	dw := &dnsWiring{eng: eng, certs: cw}
 	dnsServer, certDep := certDeps(p, dw, cw)
 	var svc *app.Service // assigned below; ConfirmOverride runs only after startup
-	orch := app.New(app.Deps{
+	var orch *app.Orchestrator
+	// restore is the startup restore, repeated. Safe beside a Connect: it runs
+	// under the state lock, as Connect's own does, and leaves a state that
+	// this process has written alone.
+	restore := func(d watchdog.Deps) (watchdog.Outcome, error) {
+		out, err := watchdog.RestoreIfOrphaned(d)
+		if p.RetryRestore && err == nil && restoredDNS(out) {
+			orch.ClearWarning(app.CodeRestoreFailed)
+			log.Info("startup restore: warning cleared")
+		}
+		return out, err
+	}
+	orch = app.New(app.Deps{
 		Platform: p.Name,
 		Engine:   eng, DNS: p.DNS, DPI: dpiMgr, Safety: safety{startup: p.Startup, startWatchdog: p.StartWatchdog}, System: system{procs: p.Procs},
 		Picker: picker, Scans: picker, Builder: build, Resolver: net.DefaultResolver,
@@ -158,7 +172,7 @@ func New(o Options) (*Core, error) {
 			},
 			Dial: (&net.Dialer{}).DialContext, Timeout: 5 * time.Second,
 		},
-		Recover:      func() (watchdog.Outcome, error) { return watchdog.RestoreIfOrphaned(recoverDeps) },
+		Recover:      func() (watchdog.Outcome, error) { return restore(recoverDeps) },
 		Sink:         bus,
 		States:       states,
 		Settings:     box.Get,
@@ -319,19 +333,20 @@ func New(o Options) (*Core, error) {
 		log.Warn("rules.json", "err", err, "recovered", recovered)
 		orch.AddWarning(app.AppError{Code: app.CodeRulesParse, Params: map[string]any{"line": 0}})
 	}
-	retry := retryRestore(startErr != nil, func() error {
-		out, err := watchdog.RestoreIfOrphaned(recoverDeps)
-		if err == nil && out != watchdog.NothingToDo {
-			log.Info("startup restore", "outcome", out)
-		}
-		if err == nil && restoredDNS(out) {
-			orch.ClearWarning(app.CodeRestoreFailed)
-			log.Info("startup restore: warning cleared")
-		}
-		return err
-	})
+	var retry func() bool
+	if p.RetryRestore && startErr != nil {
+		quiet := recoverDeps
+		quiet.Log = slog.New(slog.DiscardHandler) // the first attempt has said it all
+		retry = retryRestore(startErr, log, func() error {
+			out, err := restore(quiet)
+			if err == nil && out != watchdog.NothingToDo {
+				log.Info("startup restore", "outcome", out)
+			}
+			return err
+		})
+	}
 	return &Core{Orch: orch, Svc: svc, Bus: bus, Settings: box,
-		p: p, paths: paths, log: log, eng: eng, pw: pw, cat: cat, strats: strats, checker: checker, retryRestore: retry}, nil
+		p: p, paths: paths, log: log, eng: eng, pw: pw, cat: cat, strats: strats, checker: checker, retryRestore: retry, retryEvery: 15 * time.Second}, nil
 }
 
 // Start watches the network and the system proxy (in place when Start
@@ -346,7 +361,7 @@ func (c *Core) Start(ctx context.Context) (wait func()) {
 		stops = append(stops, stop)
 	}
 	if stop, err := c.p.DNS.Watch(func() {
-		if c.p.RetryRestore {
+		if c.retryRestore != nil {
 			c.retryRestore()
 		}
 		c.Orch.OnNetworkChange(context.Background())
@@ -391,6 +406,22 @@ func (c *Core) Start(ctx context.Context) (wait func()) {
 			c.log.Warn("autostart task", "err", err)
 		}
 	})
+	if c.retryRestore != nil {
+		loop(func() {
+			t := time.NewTicker(c.retryEvery)
+			defer t.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-t.C:
+				}
+				if !c.retryRestore() {
+					return
+				}
+			}
+		})
+	}
 	loop(func() { runLists(ctx, c.Svc) })
 	loop(func() { runUpdates(ctx, c.paths, c.Settings, c.cat, c.strats, c.checker, c.log) })
 	return func() {
@@ -412,15 +443,25 @@ func certDeps(p platform.Deps, dw app.DNSServer, cw app.Certs) (app.DNSServer, a
 }
 
 // retryRestore returns a function that runs recover on each call until it
-// succeeds once, never two at a time; with failed false it does nothing.
-func retryRestore(failed bool, recover func() error) func() {
+// succeeds once, never two at a time, and reports whether it still has not.
+// It logs a failure that differs from the one before; first is the startup
+// restore's, logged already.
+func retryRestore(first error, log *slog.Logger, recover func() error) func() bool {
 	var mu sync.Mutex
-	return func() {
+	pending, last := true, first.Error()
+	return func() bool {
 		mu.Lock()
 		defer mu.Unlock()
-		if failed {
-			failed = recover() != nil
+		if !pending {
+			return false
 		}
+		err := recover()
+		pending = err != nil
+		if pending && err.Error() != last {
+			last = err.Error()
+			log.Error("startup restore: still failing", "err", err)
+		}
+		return pending
 	}
 }
 
