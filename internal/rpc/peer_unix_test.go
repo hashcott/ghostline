@@ -1,19 +1,22 @@
+//go:build linux || darwin
+
 package rpc
 
 import (
 	"net"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/hashcott/ghostline/internal/testutil"
 )
 
 // pair returns the server end of a real Unix-socket connection.
 func pair(t *testing.T) net.Conn {
 	t.Helper()
-	sock := filepath.Join(t.TempDir(), "p.sock")
+	sock := testutil.SockPath(t)
 	l, err := net.Listen("unix", sock)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = l.Close() })
@@ -38,4 +41,14 @@ func TestAllowGroups_RejectsWhenNotListed(t *testing.T) {
 	err := AllowGroups([]string{"no-such-group-xyz"})(pair(t))
 	require.Error(t, err)
 	require.True(t, strings.HasPrefix(err.Error(), CodeNotAuthorized), err.Error())
+}
+
+func TestPeerUID_IsTheConnectingUser(t *testing.T) {
+	raw, err := pair(t).(*net.UnixConn).SyscallConn()
+	require.NoError(t, err)
+	var uid uint32
+	var uidErr error
+	require.NoError(t, raw.Control(func(fd uintptr) { uid, uidErr = peerUID(int(fd)) }))
+	require.NoError(t, uidErr)
+	require.EqualValues(t, os.Getuid(), uid)
 }

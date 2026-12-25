@@ -1,4 +1,4 @@
-//go:build !linux
+//go:build !linux && !darwin
 
 package rpc
 
@@ -7,7 +7,10 @@ import (
 	"net"
 )
 
-// AllowGroups rejects every peer: the daemon runs only on Linux for now.
+// DefaultGroups is empty: there is no daemon on this OS.
+var DefaultGroups []string
+
+// AllowGroups rejects every peer: the daemon runs only on Linux and macOS.
 func AllowGroups([]string, ...int) func(net.Conn) error {
 	return func(net.Conn) error { return errors.New(CodeNotAuthorized + ": no daemon on this OS") }
 }

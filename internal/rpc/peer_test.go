@@ -7,6 +7,7 @@ import (
 )
 
 func TestAllowed(t *testing.T) {
+	linux := []string{"wheel", "sudo", "admin", "ghostline"}
 	cases := []struct {
 		name   string
 		uid    uint32
@@ -22,7 +23,7 @@ func TestAllowed(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			require.Equal(t, c.want, allowed(c.uid, c.groups, DefaultGroups, c.extra))
+			require.Equal(t, c.want, allowed(c.uid, c.groups, linux, c.extra))
 		})
 	}
 }
