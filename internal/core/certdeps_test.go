@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hashcott/ghostline/internal/platform"
+	"github.com/hashcott/ghostline/internal/watchdog"
 	"github.com/stretchr/testify/require"
 )
 
@@ -36,4 +37,11 @@ func TestRetryRestore(t *testing.T) {
 	runs = 0
 	retryRestore(false, restore)()
 	require.Zero(t, runs)
+}
+
+func TestRestoredDNS(t *testing.T) {
+	require.True(t, restoredDNS(watchdog.Restored))
+	require.True(t, restoredDNS(watchdog.RestoredFromCorrupt))
+	require.False(t, restoredDNS(watchdog.NothingToDo))
+	require.False(t, restoredDNS(watchdog.OwnerAlive))
 }

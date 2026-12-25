@@ -322,6 +322,10 @@ func New(o Options) (*Core, error) {
 		if err == nil && out != watchdog.NothingToDo {
 			log.Info("startup restore", "outcome", out)
 		}
+		if err == nil && restoredDNS(out) {
+			orch.ClearWarning(app.CodeRestoreFailed)
+			log.Info("startup restore: warning cleared")
+		}
 		return err
 	})
 	return &Core{Orch: orch, Svc: svc, Bus: bus, Settings: box,
@@ -416,6 +420,13 @@ func retryRestore(failed bool, recover func() error) func() {
 			failed = recover() != nil
 		}
 	}
+}
+
+// restoredDNS reports whether recovery really put something back. With
+// OwnerAlive the state is this process's, and a restore warning may come from
+// a Disconnect that failed and is still true.
+func restoredDNS(out watchdog.Outcome) bool {
+	return out == watchdog.Restored || out == watchdog.RestoredFromCorrupt
 }
 
 // Shutdown disconnects cleanly, putting the system back as it was.
