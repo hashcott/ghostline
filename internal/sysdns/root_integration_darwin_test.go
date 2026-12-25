@@ -19,12 +19,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// These change the Mac's real DNS and put it back. VPNs off, then:
+// These change the Mac's real DNS and put it back. VPNs off, then, from the
+// repository root:
 //
-//	sudo -E "$(which go)" test -count=1 -v -tags integration_root ./internal/sysdns/
+//	go test -c -tags integration_root -o /tmp/ghostline-sysdns.test ./internal/sysdns
+//	sudo /tmp/ghostline-sysdns.test -test.v -test.run TestRoot
 //
-// -v shows, as it happens, how to put each service back by hand, and the
-// file that says so too.
+// so that root never writes to the Go cache and no test timeout skips the
+// restore. -test.v shows, as it happens, how to put each service back by
+// hand, and the file that says so too.
 
 type macOSRoot struct {
 	Backend
@@ -47,6 +50,7 @@ func newMacOSRoot(t *testing.T) macOSRoot {
 	if vpnOwnsDNS(resolvers) {
 		t.Skip("a VPN owns DNS: turn it off")
 	}
+	file := filepath.Join(os.TempDir(), "ghostline-dns-recovery.txt")
 	svcs, err := n.Services()
 	require.NoError(t, err)
 	for _, s := range svcs {
@@ -56,7 +60,11 @@ func newMacOSRoot(t *testing.T) macOSRoot {
 			addr, err := netip.ParseAddr(a)
 			return err == nil && addr.IsLoopback()
 		}) {
-			t.Skipf("%s already points at loopback", s.Name)
+			var hint string
+			if _, err := os.Stat(file); err == nil {
+				hint = "; an earlier run left how to restore it in " + file
+			}
+			t.Skipf("%s already points at loopback%s", s.Name, hint)
 		}
 	}
 	before, err := b.Snapshot(Selection{})
@@ -75,7 +83,6 @@ func newMacOSRoot(t *testing.T) macOSRoot {
 	}
 
 	byHand := strings.Join(recovery, "\n")
-	file := filepath.Join(os.TempDir(), "ghostline-dns-recovery.txt")
 	guard, err := newRestoreGuard(file, byHand, func() []RestoreError { return b.Restore(before) })
 	require.NoError(t, err)
 	t.Logf("the commands are also in %s until DNS is restored", file)
@@ -85,9 +92,7 @@ func newMacOSRoot(t *testing.T) macOSRoot {
 		}
 	})
 	return macOSRoot{Backend: b, before: before, apply: func() {
-		guard.mu.Lock()
-		defer guard.mu.Unlock()
-		require.NoError(t, b.Apply(before, false))
+		guard.apply(func() { require.NoError(t, b.Apply(before, false)) })
 	}}
 }
 
