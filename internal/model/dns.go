@@ -7,6 +7,16 @@ type DNSSnapshot struct {
 	Backend string            `json:"backend"`
 	Windows []AdapterSnapshot `json:"windows,omitempty"`
 	Linux   *LinuxDNS         `json:"linux,omitempty"`
+	// Services are macOS network services.
+	Services []ServiceDNS `json:"services,omitempty"`
+}
+
+// ServiceDNS is a macOS network service's DNS list before Ghostline changed it.
+type ServiceDNS struct {
+	ID       string   `json:"id"` // "" when macOS gives none
+	Name     string   `json:"name"`
+	Location string   `json:"location"`          // the network location it belongs to
+	Servers  []string `json:"servers,omitempty"` // empty: not set, DHCP decides
 }
 
 // LinuxDNS is what the Linux backends record (each fills its own part).
@@ -47,19 +57,25 @@ type ResolvConfFile struct {
 }
 
 // Empty reports whether nothing was recorded.
-func (s DNSSnapshot) Empty() bool { return len(s.Windows) == 0 && s.Linux == nil }
+func (s DNSSnapshot) Empty() bool {
+	return len(s.Windows) == 0 && s.Linux == nil && len(s.Services) == 0
+}
 
-// Label names what the snapshot covers, for messages: the first adapter,
-// else the backend.
+// Label names what the snapshot covers, for messages: the first adapter or
+// service, else the backend.
 func (s DNSSnapshot) Label() string {
 	if len(s.Windows) > 0 {
 		return s.Windows[0].Alias
+	}
+	if len(s.Services) > 0 {
+		return s.Services[0].Name
 	}
 	return s.Backend
 }
 
 // Servers lists the DNS servers in use before Ghostline (the ISP lookup
-// source): static adapter servers, or what the Linux backend found.
+// source): static adapter or service servers, or what the Linux backend
+// found.
 func (s DNSSnapshot) Servers() []string {
 	out := []string{}
 	for _, a := range s.Windows {
@@ -68,6 +84,9 @@ func (s DNSSnapshot) Servers() []string {
 	}
 	if s.Linux != nil {
 		out = append(out, s.Linux.Servers...)
+	}
+	for _, v := range s.Services {
+		out = append(out, v.Servers...)
 	}
 	return out
 }

@@ -23,4 +23,12 @@ func TestDNSSnapshot_LabelServersEmpty(t *testing.T) {
 	require.False(t, lin.Empty())
 	require.Equal(t, "networkmanager", lin.Label())
 	require.Equal(t, []string{"192.168.1.1"}, lin.Servers())
+
+	mac := DNSSnapshot{Backend: "macos", Services: []ServiceDNS{
+		{ID: "1", Name: "Wi-Fi", Location: "Home", Servers: []string{"1.1.1.1", "8.8.8.8"}},
+		{Name: "Ethernet", Location: "Home"},
+	}}
+	require.False(t, mac.Empty())
+	require.Equal(t, "Wi-Fi", mac.Label())
+	require.Equal(t, []string{"1.1.1.1", "8.8.8.8"}, mac.Servers())
 }
