@@ -429,6 +429,16 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
 - [ ] **Step 4: Add it to the `macos` job** after the root tests: build with `CGO_ENABLED=0`, then `bash build/darwin/ci/smoke.sh`. The user runs it locally. Expected: it ends without an error, and **no "connect failed" warning**. With the warning, steps 3–5 were not proven; say so.
 - [ ] **Step 5: Commit.** `ci(macos): install, connect, kill and uninstall on a real runner`
 
+### After the final review
+
+The review of the whole branch found three things to fix before merging:
+
+- **A disabled service has no `Setup:` key**, because configd leaves out what is marked `__INACTIVE__`. `Services` then takes its ID from `preferences.plist`: among the services of the current set (`CurrentSet`, `Sets.<id>.Network.Service`), by `UserDefinedName`, then by device, and only when exactly one fits. The marker on a disabled service is inferred: it was seen on `Proxies` and `DNS`, and no service was disabled on the development Mac.
+- **`ghostlined` says what it could not restore.** On macOS, `status` prints warnings and reasons, and `disconnect` prints them and exits 1 when the connection stayed up. Linux keeps its output; one constant per system decides.
+- **A failed startup restore is retried every 15 s**, not only when the network changes, and each new failure is logged.
+
+With them: Connect looks a second time before it reports a leak on macOS, where DNS changes are published asynchronously; a daemon that cannot open its log restores DNS before it gives up; and `smoke.sh` also proves `ghostlined disconnect` and prints how long recovery took.
+
 ## Done when
 
 - The tests pass on this Mac, and Linux and Windows still type-check (`go vet`). Their own tests, and the CI jobs, are proven only once the user pushes; until then say so.
@@ -437,6 +447,8 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - [ ] Connect, hold the power button, start again: DNS is as before, or reconnected when both "start with the system" and "auto-connect" are on.
   - [ ] Sleep for 5 minutes and wake: names resolve within 10 s.
   - [ ] Switch Wi-Fi, and plug in a USB-C network adapter: `ghostlined status` stays `protected`.
+  - [ ] Connect, make a service inactive in System Settings, disconnect: `ghostlined disconnect` exits 0, and the service has its own DNS when it is active again.
+  - [ ] Connect, switch to another network location, disconnect: `ghostlined status` names the location that still needs its DNS; after switching back it is restored within 15 s.
   - [ ] Turn on a VPN that manages DNS while connected: `degraded` within 45 s. Turn it off: `protected` again. Connect with it on: `VPN_OWNS_DNS`.
 
 **Not in M1:** the GUI and its warnings (M3), system proxy, firewall and network identity (M3; until then every network shares one server ranking), DPI (M2; turning it on only logs an error), DMG and `install.sh` (M4).
