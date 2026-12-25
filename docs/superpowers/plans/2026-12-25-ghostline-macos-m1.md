@@ -30,7 +30,7 @@
 
 The spec leaves these open; change them here if you disagree.
 
-- A restore that cannot reach another network location's services fails by name and is retried, rather than being skipped.
+- A restore that cannot reach another network location's services fails by name and is retried, rather than being skipped. Whether such a service still needs it is read from macOS's saved settings (`preferences.plist`), so the retry ends once each location has had its turn.
 - Uninstall stops when DNS cannot be restored. On Linux it carries on.
 - After a network change, a failed leak check is repeated after 3 s instead of waiting for the next 30 s tick.
 - The `GOOS=darwin` build check runs in the `linux` job only; the spec also names the Windows job, which would repeat it.
@@ -51,6 +51,8 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
 |---|---|
 | `networksetup -listallnetworkservices` lists VPN services too | Filter them by `Type : VPN` from `scutil` |
 | Some Ethernet services in `scutil` are missing from `networksetup`, and the reverse | `networksetup` decides what is managed; no `scutil` entry means "ID unknown, not a VPN" |
+| `/Library/Preferences/SystemConfiguration/preferences.plist` is world-readable and keeps every location's services by ID, with `DNS.ServerAddresses` when set | Read (never write) it with `plutil` to learn whether another location's service is still on loopback |
+| `networksetup` can show another name than `UserDefinedName` ("iPhone USB" for "iPhone"), with the same device | Match a service to its ID by name, then by device |
 | "Not set" prints a sentence and exits 0 | Keep only lines that parse as an IP address |
 | `unix.Recvfrom` on an `AF_ROUTE` socket returns `EAFNOSUPPORT` for every message | Use `unix.Read` |
 | The route socket is mostly `RTM_MISS` (28 in 12 s, idle) | React only to `RTM_NEWADDR`, `RTM_DELADDR`, `RTM_IFINFO` |
@@ -182,6 +184,8 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
       Locations() (current string, all []string, err error)
       DNS(name string) ([]string, error)              // empty: not set
       SetDNS(name string, servers []string) error     // empty: back to not set
+      // Saved reads the DNS macOS has saved for a service of any location.
+      Saved(id string) (servers []string, exists bool, err error)
       Flush() error
       VPNOwnsDNS() bool
   }
@@ -207,10 +211,12 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - `TestServices_RestoresDisabledService` (Review Focus 2).
   - `TestServices_RestoreKeepsUserChange`: the current list is `["8.8.8.8"]`; it is not written (Review Focus 4).
   - `TestServices_RestoreNamesAnotherLocation`: snapshot in "Home", current "Office", both exist → one `RestoreError` whose `Target` is `Wi-Fi (Home)`. With "Home" deleted, or the service deleted from the current location → no error (Review Focus 1).
+  - `TestServices_RestoreEndsAfterEachLocation`: both locations were applied. Restore in "Office" restores it and names `Wi-Fi (Home)`; after switching, Restore in "Home" restores it and returns no error, because `Saved` shows Office's service is no longer on loopback.
+  - `TestServices_RenamedLocationIsRestored`: "Home" is renamed; its service is matched by ID and restored.
   - `TestServices_StillOurs`: keeps services on loopback, those whose DNS cannot be read, and those of another location; drops the rest.
   - `TestServices_RestoreDefaultClearsEveryLoopbackService`: disabled ones too.
 - [ ] **Step 2: Run them.** `go test ./internal/sysdns -run TestServices` → FAIL (`undefined: newServices`).
-- [ ] **Step 3: Implement.** Use `loopbackServers(v6)` from `nm.go`. "Ours" means a non-empty list holding only `127.0.0.1` and `::1`. Restore tries three times, 200 ms apart, then calls `Flush`.
+- [ ] **Step 3: Implement.** Use `loopbackServers(v6)` from `nm.go`. "Ours" means a non-empty list holding only `127.0.0.1` and `::1`. Restore tries three times, 200 ms apart, then calls `Flush`. A recorded service is a current one when the IDs match, whatever the location is called now; without an ID on either side, when both the name and the location match. For any other service with an ID, `Saved` decides: gone or not on loopback means nothing to do, on loopback or unreadable means still to restore. Without an ID, it is still to restore while its location exists.
 - [ ] **Step 4: Run them again**, plus `go test ./internal/model ./internal/store ./internal/watchdog` → PASS.
 - [ ] **Step 5: Commit.** `feat(sysdns): DNS backend over macOS network services`
 
@@ -226,7 +232,8 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
 - Internal: `type runFunc func(stdin, name string, args ...string) (string, error)`; `type networkSetup struct{ run runFunc }` implements `servicesAPI`; `vpnOwnsDNS(scutilDNS string) bool`; `dnsFingerprint(scutilDNS string) string` (only the `nameserver`, `domain` and `if_index` lines); `watchFD(fd int, onChange func(), read func(fd int, buf []byte) bool) (func(), error)`, the loop now inside the Linux `Watch`.
 
 - [ ] **Step 1: Write the failing tests** with a fake `runFunc`:
-  - `TestNetworkSetup_Services`: header line, `Wi-Fi`, `*Old LAN`, `Corp VPN`, `USB`; `scutil` knows IDs for all but `USB`, and `Type : VPN` for `Corp VPN`. Expect `Enabled: false` for `Old LAN`, `VPN: true` for `Corp VPN`, `ID: ""` for `USB`.
+  - `TestNetworkSetup_Services`: header line, `Wi-Fi`, `Old LAN` (disabled), `Corp VPN`, `USB`, `iPhone USB`; `scutil` knows IDs for all but `USB`, `Type : VPN` for `Corp VPN`, and `iPhone USB` only as `iPhone` on the same device. Expect `Enabled: false` for `Old LAN`, `VPN: true` for `Corp VPN`, `ID: ""` for `USB`, and the ID of `iPhone` for `iPhone USB`.
+  - `TestNetworkSetup_Saved`: a set list, a service without DNS, a missing service (`exists` false, no error), and an unreadable file (error).
   - `TestNetworkSetup_DNS`: two addresses, one per line, gives both; `There aren't any DNS Servers set on Wi-Fi.` gives none.
   - `TestNetworkSetup_SetDNSReadsBack`: exact arguments `-setdnsservers Wi-Fi 127.0.0.1 ::1`, and `-setdnsservers Wi-Fi Empty` for none. Output holding `** Error` with exit 0 is an error. A read-back that differs from what was set is an error (Review Focus 3).
   - `TestVPNOwnsDNS`:
@@ -252,7 +259,8 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - `netwatch_darwin_test.go`: `TestRouteMessage`: types `0xc`, `0xd`, `0xe` trigger; `0x7` (RTM_MISS), `0x1`, and a 3-byte message do not. `TestWatch_StopsQuickly`: `stop()` returns within 1 s.
 - [ ] **Step 2: Run them** → FAIL (undefined names).
 - [ ] **Step 3: Implement the parsing and commands.**
-  - `Services`: `/usr/sbin/networksetup -listallnetworkservices`, first line dropped. IDs from `/usr/sbin/scutil` with stdin `list Setup:/Network/Service/[^/]+/Interface`; then one `scutil` run per ID with stdin `show Setup:/Network/Service/<ID>` and `show Setup:/Network/Service/<ID>/Interface`. The first dictionary gives `UserDefinedName`, the second `Type`.
+  - `Services`: `/usr/sbin/networksetup -listnetworkserviceorder`: `(1) Name`, or `(*) Name` when disabled, then a line ending in `Device: en0)`. IDs from `/usr/sbin/scutil` with stdin `list Setup:/Network/Service/[^/]+/Interface`; then one `scutil` run per ID with stdin `show Setup:/Network/Service/<ID>` and `show Setup:/Network/Service/<ID>/Interface`. The first dictionary gives `UserDefinedName`, the second `Type` and `DeviceName`. A service gets the ID with its name; failing that, the one unmatched ID with its device; failing that, none.
+  - `Saved`: `/usr/bin/plutil -extract NetworkServices.<ID> raw -o - /Library/Preferences/SystemConfiguration/preferences.plist` lists the service's keys, one per line, and exits 1 both for a missing service and an unreadable file; so first list `NetworkServices` the same way (failure is an error) and look for the ID. Without a `DNS` key, or a `ServerAddresses` key under `NetworkServices.<ID>.DNS`, it is not set; else `-extract NetworkServices.<ID>.DNS.ServerAddresses json` gives the list.
   - `Locations`: `-getcurrentlocation`, `-listlocations`.
   - `Flush`: `/usr/bin/dscacheutil -flushcache`, then `/usr/bin/killall -HUP mDNSResponder`.
   - `vpnOwnsDNS`: some resolver before the scoped section has no `domain`, is not mDNS, has a nameserver that is not loopback, and its `if_index` names `utun`, `ipsec`, `ppp`, `tun` or `tap`.
