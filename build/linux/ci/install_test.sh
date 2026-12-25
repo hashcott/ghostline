@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tests site/install.sh the way people run it (piped into sh), with stub
-# uname, id, sudo, apt-get, dnf and pacman that log their calls, and a
+# uname, id, getconf, sudo, apt-get, dnf and pacman that log their calls, and a
 # release served from a folder. Run: [SH=/bin/dash] bash build/linux/ci/install_test.sh
 set -u
 script=$(cd "$(dirname "$0")/../../.." && pwd)/site/install.sh
@@ -24,7 +24,9 @@ setup() { # setup [package manager…]
 	if command -v sha256sum > /dev/null; then ln -s "$(command -v sha256sum)" "$tmp/bin/sha256sum"; else stub sha256sum 'exec /usr/bin/shasum -a 256 "$@"'; fi
 	stub uname 'case "$1" in -s) echo "${FAKE_OS:-Linux}" ;; -m) echo "${FAKE_ARCH:-x86_64}" ;; esac'
 	stub id 'echo "${FAKE_UID:-1000}"'
-	stub sudo 'exec "$@"'
+	stub getconf 'echo "glibc ${FAKE_GLIBC:-2.39}"'
+	stub sudo '[ -z "${FAKE_NO_SUDO:-}" ] || exit 1; exec "$@"'
+	stub true 'exit 0'
 	for c in "$@"; do
 		# Anything left on stdin is the rest of the piped script.
 		stub "$c" "[ -z \"\$(cat)\" ] || echo 'read the script from stdin' >> '$tmp/log'
@@ -45,7 +47,7 @@ piped() { # piped [NAME=value…]: runs stdin as the script, sees only the stubs
 	(
 		export TMPDIR="$tmp/tmp" GHOSTLINE_TEST_ROOT="$tmp/root" GHOSTLINE_RELEASES_URL="file://$tmp/rel" GHOSTLINE_VERSION=9.9.9
 		for v in "$@"; do export "${v?}"; done
-		PATH="$tmp/bin" "$shell"
+		PATH="${FAKE_PATH:-$tmp/bin}" "$shell"
 	) > "$tmp/out" 2>&1
 }
 
@@ -72,7 +74,7 @@ expect() { # expect <name> <log> <exit code> [text in the output]
 selfinstall() { mkdir -p "$tmp/root/usr/local/lib/ghostline"; : > "$tmp/root/usr/local/lib/ghostline/ghostlined"; }
 packaged() { mkdir -p "$tmp/root/usr/lib/systemd/system"; : > "$tmp/root/usr/lib/systemd/system/ghostline.service"; }
 
-deb='apt-get install -y ghostline_9.9.9_amd64.deb'
+deb='apt-get install -y -o DPkg::Lock::Timeout=300 ghostline_9.9.9_amd64.deb'
 gtk='pacman -S --needed --noconfirm gtk4 webkitgtk-6.0'
 
 setup apt-get; run; expect "ubuntu" "$deb" 0 "Ghostline 9.9.9 is installed"
@@ -95,7 +97,15 @@ setup apt-get; : > "$rel/SHA256SUMS"; run; expect "file not listed" "" 1 "SHA256
 setup apt-get; head -c $(($(wc -c < "$script") / 2)) "$script" | piped; code=any; expect "cut halfway" "" any
 setup apt-get; sed '$d' "$script" | piped; code=any; expect "cut before the last line" "" any
 setup apt-get; rm "$tmp/bin/sudo"; run; expect "no sudo" "" 1 "as root"
-setup apt-get; run FAKE_PM_EXIT=1; expect "apt fails" "$deb"$'\napt-get update\n'"$deb" 1 "Ubuntu 24.04"
+setup apt-get; run FAKE_NO_SUDO=1; expect "sudo refuses" "" 1 "sudo did not work"
+# Ubuntu 22.04 and Debian 12: the package installs, but the window needs GTK 4.14.
+setup apt-get; run FAKE_GLIBC=2.35; expect "ubuntu 22.04" "" 1 "Ubuntu 24.04"
+setup apt-get; run FAKE_GLIBC=2.36; expect "debian 12" "" 1 "Debian 13"
+setup apt-get; run FAKE_GLIBC=2.41; expect "debian 13" "$deb" 0
+# The curl snap cannot write to /tmp.
+setup apt-get; mkdir -p "$tmp/root/snap/bin"; mv "$tmp/bin/curl" "$tmp/root/snap/bin/"
+run FAKE_PATH="$tmp/root/snap/bin:$tmp/bin"; expect "curl snap" "" 1 "sudo apt install curl"
+setup apt-get; run FAKE_PM_EXIT=1; expect "apt fails" "$deb"$'\napt-get update\n'"$deb" 1 "The reason is above"
 setup dnf; run FAKE_PM_EXIT=1; expect "dnf fails" "dnf install -y ghostline-9.9.9-1.x86_64.rpm" 1 "Fedora 41"
 setup pacman; run FAKE_PM_EXIT=1; expect "pacman fails" "$gtk" 1 "pacman -Syu"
 

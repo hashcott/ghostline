@@ -39,10 +39,21 @@ main() {
 	[ ! -e "$root/run/ostree-booted" ] || fail "image-based systems (Silverblue, Bazzite) are not supported by this script. See $site"
 	[ -d "$root/run/systemd/system" ] || fail "Ghostline needs systemd, which is not running here. See $site"
 
+	# Older releases have WebKitGTK 6.0, so the package installs, but not GTK
+	# 4.14, so the window never opens. Their C library is older too.
+	glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null) || glibc=
+	case ${glibc##* } in
+	2.[0-9] | 2.[12][0-9] | 2.3[0-8]) fail "this system is too old: Ghostline needs Ubuntu 24.04, Mint 22, Debian 13, Fedora 41 or newer." ;;
+	esac
+	case $(command -v curl) in
+	"$root"/snap/*) fail "the curl snap cannot save files where this script needs them. Run: sudo snap remove curl; sudo apt install curl. Then run the line again." ;;
+	esac
+
 	sudo=
 	if [ "$(id -u)" -ne 0 ]; then
 		has sudo || fail "there is no sudo here: run the same line as root."
 		sudo=sudo
+		as_root true || fail "sudo did not work for this account. Run the line again, or run it as root."
 	fi
 
 	unit=$root/usr/lib/systemd/system/ghostline.service
@@ -94,12 +105,12 @@ main() {
 
 	case $kind in
 	deb)
-		as_root apt-get install -y "$tmp/$name" || {
+		as_root apt-get install -y -o DPkg::Lock::Timeout=300 "$tmp/$name" || {
 			as_root apt-get update || :
-			as_root apt-get install -y "$tmp/$name" || fail "apt could not install it. Ghostline needs Ubuntu 24.04, Mint 22, Debian 13 or newer."
+			as_root apt-get install -y -o DPkg::Lock::Timeout=300 "$tmp/$name" || fail "apt could not install it. The reason is above; run the line again after fixing it."
 		}
 		;;
-	rpm) as_root dnf install -y "$tmp/$name" || fail "dnf could not install it. Ghostline needs Fedora 41 or newer." ;;
+	rpm) as_root dnf install -y "$tmp/$name" || fail "dnf could not install it. The reason is above. Ghostline needs Fedora 41 or newer." ;;
 	tarball)
 		if has pacman; then
 			as_root pacman -S --needed --noconfirm gtk4 webkitgtk-6.0 || fail "pacman could not install GTK and WebKitGTK. Update the system with: sudo pacman -Syu, then run the line again."

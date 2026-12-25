@@ -51,7 +51,7 @@ Windows asks for administrator rights once, then Ghostline opens. On Linux, in a
 curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 ```
 
-It picks the `.deb`, `.rpm` or `tar.gz` for your distribution and asks for your password; run it again to update. Both check the download against its SHA-256. To read them first: [install.ps1](../site/install.ps1), [install.sh](../site/install.sh).
+It picks the `.deb`, `.rpm` or `tar.gz` for your distribution and asks for your password; run it again to update. If `curl` is missing, as on a new Ubuntu, run `sudo apt install curl` first. Both check the download against its SHA-256. To read them first: [install.ps1](../site/install.ps1), [install.sh](../site/install.sh).
 
 Download from the [download page](https://hashcott.github.io/ghostline/) (it picks the file for your computer) or from [Releases](https://github.com/hashcott/ghostline/releases).
 

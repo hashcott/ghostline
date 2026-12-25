@@ -105,7 +105,7 @@ Windows hỏi quyền quản trị một lần, rồi Ghostline tự mở. Trên
 curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 ```
 
-Lệnh tự chọn `.deb`, `.rpm` hoặc `tar.gz` cho máy của bạn và hỏi mật khẩu; chạy lại để cập nhật. Cả hai đều kiểm tra mã SHA-256 của file tải về. Muốn đọc trước: [install.ps1](site/install.ps1), [install.sh](site/install.sh).
+Lệnh tự chọn `.deb`, `.rpm` hoặc `tar.gz` cho máy của bạn và hỏi mật khẩu; chạy lại để cập nhật. Máy chưa có `curl`, như Ubuntu mới cài, thì chạy `sudo apt install curl` trước. Cả hai đều kiểm tra mã SHA-256 của file tải về. Muốn đọc trước: [install.ps1](site/install.ps1), [install.sh](site/install.sh).
 
 **[⬇ Trang tải về](https://hashcott.github.io/ghostline/)** tự chọn đúng file cho máy của bạn. Hoặc chọn một file bên dưới; các phiên bản cũ và bản beta nằm ở trang [Releases](https://github.com/hashcott/ghostline/releases). Khi tải về, bạn đồng ý với [Tuyên bố miễn trừ trách nhiệm](#tuyên-bố-miễn-trừ-trách-nhiệm) và [giấy phép GPL-3.0](LICENSE).
 
