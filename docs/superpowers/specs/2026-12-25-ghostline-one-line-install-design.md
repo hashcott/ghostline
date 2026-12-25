@@ -1,7 +1,7 @@
 # Cài Ghostline bằng một lệnh — Thiết kế
 
 - **Ngày:** 2026-12-25
-- **Trạng thái:** Chờ duyệt
+- **Trạng thái:** Đã duyệt (2026-12-25)
 - **Cỡ việc:** nhỏ
 
 Ký hiệu **[đã chốt]** là quyết định của chủ dự án. **[đề xuất]** là lựa chọn của người viết, có thể đổi.
