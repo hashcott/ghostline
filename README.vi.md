@@ -71,6 +71,8 @@ Ghostline chạy một DNS server cục bộ trên `127.0.0.1` / `::1`, trỏ DN
 
 Video hơn 3 phút có lồng tiếng: kết nối bằng một nút bấm, mức bảo vệ, máy chủ, vượt DPI, proxy, rules, DNS server kèm cài đặt cho iPhone, Fake SNI, công cụ chẩn đoán và sao lưu. Ảnh động bên dưới được tua nhanh, không có tiếng; bấm vào để xem bản đầy đủ có tiếng. Có cả [bản tiếng Anh](docs/videos/guide-en.mp4).
 
+> Video và ảnh động quay từ bản trước nên chữ và vị trí vài nút khác với app hiện tại. Ảnh chụp theo giao diện mới, với dữ liệu mẫu.
+
 <p align="center">
   <a href="docs/videos/guide-vi.mp4"><img src="docs/videos/guide-vi.webp" width="720" alt="Video hướng dẫn Ghostline (tua nhanh); bấm để xem bản đầy đủ"></a>
 </p>

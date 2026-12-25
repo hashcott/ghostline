@@ -72,6 +72,8 @@ Ghostline runs a local DNS server on `127.0.0.1` / `::1`, points the system's DN
 
 A narrated walkthrough of a little over 3 minutes: one-click connect, protection levels, servers, DPI bypass, the proxy, rules, the DNS server with the iPhone setup, Fake SNI, the diagnostic tools and backup. The preview below plays sped up and silent; click it for the full video with sound. A [Vietnamese version](docs/videos/guide-vi.mp4) is also available.
 
+> The video and previews were recorded on an earlier version, so some labels and button positions differ from the current app. The screenshots show the new interface with sample data.
+
 <p align="center">
   <a href="docs/videos/guide-en.mp4"><img src="docs/videos/guide-en.webp" width="720" alt="Ghostline video guide (sped up); click for the full video"></a>
 </p>

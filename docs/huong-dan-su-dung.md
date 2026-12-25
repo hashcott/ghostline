@@ -78,7 +78,7 @@ So mã hiện ra với dòng tương ứng trong file `SHA256SUMS` trên trang R
 
 **Phần mềm diệt virus.** zapret2 và GoodbyeDPI dùng driver **WinDivert**, hay bị antivirus báo nhầm. Ghostline kiểm tra mã băm của engine trước mỗi lần chạy. Nếu zapret2 bị chặn, Ghostline tạm dùng GoodbyeDPI và trang Vượt DPI hiện đường dẫn thư mục `bin\zapret2` để bạn thêm vào danh sách loại trừ (exclusions) của Windows Defender.
 
-**Cập nhật.** Không bao giờ cần gỡ ra trước. Khi có bản mới, Ghostline hiện nút **cập nhật lên vX** ở màn hình chính, trong Cài đặt và trên khay. Với bản cài đặt, bấm nút rồi xác nhận: Ghostline tải installer, kiểm tra với file `SHA256SUMS` có chữ ký của bản phát hành, tự đóng, cài bản mới rồi mở lại, và kết nối lại nếu trước đó đang kết nối. Nếu tải hoặc kiểm tra không được, nút chuyển thành mở trang phát hành. Bản portable luôn mở trang phát hành: giải nén bản mới đè lên thư mục cũ, thư mục `data\` được giữ. Cài đặt, rules và lựa chọn máy chủ của bạn còn nguyên sau mỗi lần cập nhật.
+**Cập nhật.** Không bao giờ cần gỡ ra trước. Khi có bản mới, Ghostline hiện nút **Cập nhật lên vX** ở màn hình chính, trong Cài đặt và trên khay. Với bản cài đặt, bấm nút rồi xác nhận: Ghostline tải installer, kiểm tra với file `SHA256SUMS` có chữ ký của bản phát hành, tự đóng, cài bản mới rồi mở lại, và kết nối lại nếu trước đó đang kết nối. Nếu tải hoặc kiểm tra không được, nút chuyển thành mở trang phát hành. Bản portable luôn mở trang phát hành: giải nén bản mới đè lên thư mục cũ, thư mục `data\` được giữ. Cài đặt, rules và lựa chọn máy chủ của bạn còn nguyên sau mỗi lần cập nhật.
 
 ### Linux
 
@@ -87,7 +87,7 @@ Chọn file cho bản phân phối của bạn ở trang Releases (xem bảng tr
 - **Hai phần.** Dịch vụ nền `ghostline.service` chạy bằng root: đổi DNS, chạy zapret2 và proxy, vẫn bảo vệ khi đã đóng cửa sổ, sau khi khởi động lại máy và cả khi bạn đã đăng xuất. Cửa sổ app chạy bằng tài khoản của bạn và chỉ nói chuyện với dịch vụ, không bao giờ cần `sudo`.
 - **Ai được điều khiển.** Thành viên các nhóm `wheel`, `sudo`, `admin` hoặc `ghostline`. Cho tài khoản khác: `sudo usermod -aG ghostline <tài khoản>` rồi đăng nhập lại. Tài khoản khác sẽ thấy "Tài khoản của bạn không có quyền điều khiển Ghostline".
 - **Dịch vụ chưa chạy.** Cửa sổ báo điều đó và có nút **khởi động dịch vụ** (deb, rpm, Arch) hoặc **cài dịch vụ** (AppImage, tar.gz); cả hai hỏi mật khẩu qua hộp thoại của hệ thống. Trong terminal: `sudo systemctl enable --now ghostline`.
-- **Khởi động cùng hệ thống.** Trong Cài đặt, *khởi động cùng hệ thống* tự kết nối lúc bật máy (khi bật *tự động kết nối*) và mở Ghostline ở khay khi bạn đăng nhập.
+- **Khởi động cùng hệ thống.** Trong Cài đặt, *Khởi động cùng hệ thống* tự kết nối lúc bật máy (khi bật *Tự kết nối khi mở*) và mở Ghostline ở khay khi bạn đăng nhập.
 - **Cập nhật.** Chạy lại lệnh cài ở đầu mục này, hoặc tự cài gói `.deb` hay `.rpm` mới. Nếu bạn đã build `ghostline-bin`, hãy build lại từ `PKGBUILD` mới. Nếu bạn cài dịch vụ từ AppImage, mở AppImage mới: app thấy dịch vụ cũ hơn và cập nhật nó sau khi bạn nhập mật khẩu, rồi kết nối lại nếu trước đó đang bảo vệ. Nếu bạn huỷ, thanh thông báo ở trên vẫn có nút **cập nhật dịch vụ**. Với tar.gz, giải nén bản mới rồi chạy `sudo ./install.sh` một lần: lệnh này thay dịch vụ và khởi động lại nó.
 
 ### Steam Deck (SteamOS) — chưa kiểm chứng
@@ -103,6 +103,8 @@ Nếu AppImage báo thiếu WebKitGTK 6.0 thì bản SteamOS này chưa chạy �
 
 ## 3. Bắt đầu nhanh: một nút bấm
 
+> Ảnh chụp theo giao diện mới, với dữ liệu mẫu. Video và ảnh động quay từ bản trước nên chữ và vị trí vài nút khác với app hiện tại; hãy theo phần chữ.
+
 <p align="center"><img src="screenshots/simple-vi.png" width="320" alt="Giao diện Đơn giản"></p>
 <a href="videos/clips/connect-vi.mp4"><img src="videos/clips/connect-vi.webp" width="640" alt="Kết nối ở giao diện Đơn giản"></a>
 
@@ -112,7 +114,7 @@ Khi mở lần đầu, Ghostline ở giao diện **Đơn giản**.
 
 1. Bấm **nút nguồn tròn ở giữa**.
 2. Ghostline lần lượt: kiểm tra hệ thống → chọn máy chủ → bật engine → chụp DNS gốc → bật lưới an toàn → đặt DNS → xác minh không rò rỉ. Để chọn máy chủ, Ghostline giữ một bảng xếp hạng toàn bộ máy chủ cho mỗi mạng. Lần đầu trên một mạng, app quét hết danh sách (khoảng 900 máy chủ, 30–60 giây; bước này hiện tiến độ, ví dụ *chọn máy chủ 120/906*) rồi lấy những máy chủ nhanh nhất không lọc nội dung, máy chủ đã ghim được ưu tiên. Những lần sau app kết nối trong vài giây nhờ bảng xếp hạng. Khi bảng xếp hạng cũ hơn một ngày, app kiểm tra nhanh các máy chủ đứng đầu trước khi dùng và quét lại cả bảng ở nền sau khi đã kết nối.
-3. Khi vòng tròn sáng xanh và hiện **[ ĐÃ BẢO VỆ ]** là xong: mọi truy vấn DNS của máy đã được mã hoá.
+3. Khi vòng tròn sáng xanh và hiện **[ Đã bảo vệ ]** là xong: mọi truy vấn DNS của máy đã được mã hoá.
 
 Muốn huỷ khi đang kết nối: bấm nút nguồn lần nữa. Muốn tắt bảo vệ: bấm nút nguồn khi đang ở trạng thái Đã bảo vệ, DNS được trả về như cũ.
 
@@ -143,35 +145,34 @@ Mỗi mức chỉ đổi các công tắc trên; engine, chiến lược, máy c
 
 | Dòng | Ý nghĩa |
 | --- | --- |
-| máy chủ | Máy chủ DNS đang dùng; `+4` nghĩa là còn 4 máy chủ khác chạy song song làm dự phòng |
-| độ trễ | Thời gian trung bình để nhận câu trả lời DNS |
-| vượt dpi | Preset vượt DPI đang chạy, hoặc *tắt* |
-| thời gian | Đã bảo vệ được bao lâu |
+| Máy chủ | Máy chủ DNS đang dùng; `+4` nghĩa là còn 4 máy chủ khác chạy song song làm dự phòng |
+| Độ trễ | Thời gian trung bình để nhận câu trả lời DNS |
+| Vượt DPI | Preset vượt DPI đang chạy, hoặc *Tắt* |
+| Thời gian | Đã bảo vệ được bao lâu |
 
 **Các trạng thái có thể gặp:**
 
 | Trạng thái | Ý nghĩa |
 | --- | --- |
-| CHƯA BẢO VỆ | Đang dùng DNS gốc của máy |
-| ĐANG KẾT NỐI | Đang chạy các bước ở trên |
-| ĐÃ BẢO VỆ | Mọi thứ hoạt động bình thường |
-| SUY GIẢM | Máy chủ phản hồi chậm hoặc không phản hồi; Ghostline đang tự tìm máy chủ khác. Mạng vẫn dùng được |
-| LỖI | Không kết nối được. **DNS của máy không bị thay đổi**. Đọc thông báo bên dưới để biết cách xử lý (xem [phần 7](#7-xử-lý-sự-cố)) |
+| Chưa bảo vệ | Đang dùng DNS gốc của máy |
+| Đang kết nối | Đang chạy các bước ở trên |
+| Đã bảo vệ | Mọi thứ hoạt động bình thường |
+| Suy giảm | Máy chủ phản hồi chậm hoặc không phản hồi; Ghostline đang tự tìm máy chủ khác. Mạng vẫn dùng được |
+| Lỗi | Không kết nối được. **DNS của máy không bị thay đổi**. Đọc thông báo bên dưới để biết cách xử lý (xem [phần 7](#7-xử-lý-sự-cố)) |
 
 ## 4. Giao diện Đầy đủ
 
-Bấm **ĐẦY ĐỦ** ở góc trên bên trái để xem mọi trang và cài đặt. Bấm **ĐƠN GIẢN** để quay lại. Thanh bên trái luôn có trạng thái hiện tại và nút **⏻ KẾT NỐI / NGẮT KẾT NỐI**.
+Bấm **Đầy đủ** ở góc trên bên trái để xem mọi trang và cài đặt. Bấm **Đơn giản** để quay lại. Cùng hàng đó, bên phải, luôn có trạng thái và nút **Kết nối / Ngắt kết nối**, ở mọi trang; khi đang kết nối có thêm độ trễ, số máy chủ và thời gian bảo vệ.
 
-Thanh bên chia trang thành nhóm: **cơ bản** (tổng quan, máy chủ, vượt DPI), **nâng cao** (proxy, rules, DNS server) và **chẩn đoán** (công cụ), cuối cùng là cài đặt. **Fake SNI** là một tab của trang **proxy**, còn **nhật ký** là tab đầu tiên của trang **công cụ**.
+Thanh bên chia trang thành nhóm: **Cơ bản** (Tổng quan, Máy chủ, Vượt DPI), **Nâng cao** (Proxy, Rules, DNS server) và **Chẩn đoán** (Công cụ); **Cài đặt** nằm ở cuối. **Fake SNI** là một tab của trang **Proxy**, còn **Nhật ký** là tab đầu tiên của trang **Công cụ**.
 
 ### 4.1. Tổng quan
 
 ![Tổng quan](screenshots/overview-vi.png)
 
-- **Dòng trên cùng:** trạng thái, thời gian bảo vệ, và đường đi của DNS: `127.0.0.1 → các máy chủ đang dùng`.
 - **Độ trễ · 60 giây:** biểu đồ độ trễ trong một phút gần nhất. Đường càng thấp càng tốt.
-- **Truy vấn:** số câu hỏi DNS đã xử lý từ lúc kết nối.
-- **Máy chủ đang dùng:** các máy chủ Ghostline gửi truy vấn tới song song; câu trả lời nhanh nhất được dùng.
+- **Máy chủ đang dùng:** các máy chủ Ghostline gửi truy vấn tới song song; câu trả lời nhanh nhất được dùng. **Truy vấn** là số câu hỏi DNS đã xử lý từ lúc kết nối.
+- **Dịch vụ:** proxy, DNS server và Fake SNI đang tắt hay chạy ở địa chỉ nào, cùng số thiết bị trong LAN đang dùng.
 
 ### 4.2. Máy chủ
 
@@ -183,26 +184,27 @@ Thanh bên chia trang thành nhóm: **cơ bản** (tổng quan, máy chủ, vư�
 
 **Từng bước: dùng máy chủ bạn thích**
 
-1. Mở **Máy chủ**, bấm **⟳ quét toàn bộ** và chờ quét xong.
+1. Mở **Máy chủ**, bấm **Quét toàn bộ** và chờ quét xong.
 2. Gõ tên, nhà cung cấp hoặc giao thức vào ô tìm kiếm, ví dụ `cloudflare`.
-3. Bấm ngôi sao **☆** ở máy chủ muốn dùng, hoặc **★ ghim N kết quả** để ghim tất cả kết quả.
-4. Nếu đang kết nối, bấm **kết nối lại để áp dụng**.
-5. Muốn chỉ dùng máy chủ đã ghim, bật **chỉ dùng máy chủ đã ghim**.
+3. Bấm ngôi sao **☆** ở máy chủ muốn dùng, hoặc **★ Ghim N kết quả** để ghim tất cả kết quả.
+4. Nếu đang kết nối, bấm **Kết nối lại để áp dụng**.
+5. Muốn chỉ dùng máy chủ đã ghim, bật **Chỉ dùng máy chủ đã ghim**.
 
 Danh sách toàn bộ máy chủ DNS mã hoá mà Ghostline biết (vài trăm máy chủ), được cập nhật mỗi ngày từ danh sách có chữ ký số.
 
-- **⟳ quét toàn bộ:** đo lại độ trễ của mọi máy chủ, loại các máy chủ trả kết quả sai (bị đầu độc) và, khi đang kết nối, chuyển sang những máy chủ nhanh nhất mà không ngắt kết nối. Ghostline cũng tự làm việc này khi bảng xếp hạng cũ hơn một ngày hoặc khi bạn vào mạng khác. Máy chủ có lọc nội dung (`adblock`, `family`) vẫn được đo nhưng ghi *không tự chọn*: app không bao giờ tự chọn chúng; muốn dùng thì ghim.
-- **"Đạt" nghĩa là gì:** máy chủ trả lời đúng tên miền thử 2 lần trong 3 giây, bằng IP công cộng. "Đạt" không phát hiện được máy chủ chặn riêng vài trang, nhà mạng trả IP công cộng giả, hay lỗi DNSSEC; muốn kiểm tra kỹ hơn, dùng **Công cụ › Scanner**. Tên miền thử đổi ở **Cài đặt**.
+- **Quét toàn bộ:** đo lại độ trễ của mọi máy chủ, loại các máy chủ trả kết quả sai (bị đầu độc) và, khi đang kết nối, chuyển sang những máy chủ nhanh nhất mà không ngắt kết nối. Ghostline cũng tự làm việc này khi bảng xếp hạng cũ hơn một ngày hoặc khi bạn vào mạng khác. Máy chủ có lọc nội dung (`adblock`, `family`) vẫn được đo nhưng ghi *Đạt · không tự chọn*: app không bao giờ tự chọn chúng; muốn dùng thì ghim.
+- **"Đạt" nghĩa là gì:** máy chủ trả lời đúng tên miền thử 2 lần trong 3 giây, bằng IP công cộng. "Đạt" không phát hiện được máy chủ chặn riêng vài trang, nhà mạng trả IP công cộng giả, hay lỗi DNSSEC; muốn kiểm tra kỹ hơn, dùng **Công cụ › Scanner**. Bấm **“Đạt” nghĩa là gì?** trên trang để xem tóm tắt và nút **Đổi tên miền thử ›**.
 - **Lọc:** chọn giao thức (`doh`, `dot`, `doq`, `dnscrypt`) hoặc loại máy chủ:
   - `no-filter`: không chặn gì.
   - `adblock`: chặn quảng cáo và theo dõi.
   - `family`: chặn nội dung người lớn, phù hợp cho máy của trẻ em.
-  - **chỉ đạt:** chỉ hiện các máy chủ đang hoạt động tốt.
-- **Bấm tiêu đề cột** (tên, độ trễ…) để sắp xếp.
-- **☆ Ghim:** bấm ngôi sao (hoặc double-click vào dòng) để ghim máy chủ bạn thích. Chuột phải vào dòng để có thêm: chỉ dùng máy chủ này, kiểm tra lại, sao chép địa chỉ/IP, xoá. Máy chủ đã ghim luôn nằm trên cùng bảng và được **ưu tiên khi kết nối**: mọi máy chủ ghim đạt kiểm tra đều được dùng trước, các chỗ còn lại mới lấy máy chủ nhanh nhất. Bật **chỉ dùng máy chủ đã ghim** (cạnh ô tìm kiếm) để không dùng máy chủ nào khác.
-- **Tìm kiếm và ghim hàng loạt:** gõ vào ô tìm kiếm (tên, nhà cung cấp, giao thức, địa chỉ, IP hoặc nhãn; nhiều từ thì phải khớp tất cả), rồi bấm **★ ghim tất cả kết quả**. Chip **★ đã ghim (N)** chỉ hiện máy chủ đã ghim; **bỏ ghim tất cả** để xoá hết. Đổi ghim khi đang kết nối thì bấm **kết nối lại để áp dụng**.
-- **+ thêm:** thêm máy chủ riêng. Dán URL (`https://…`, `tls://…`, `quic://…`) hoặc stamp `sdns://…`, mỗi dòng một máy chủ, hoặc import từ file. Máy chủ tự thêm có nút **✕** để xoá.
-- **Trạng thái:** *đang dùng* (đang nhận truy vấn), *đạt* (hoạt động tốt), *chưa kiểm tra*.
+  - **Chỉ đạt:** chỉ hiện các máy chủ đang hoạt động tốt.
+- **Bấm tiêu đề cột** (Tên, Độ trễ…) để sắp xếp. Tiêu đề cột luôn hiện khi cuộn danh sách.
+- **Không máy chủ nào khớp:** bấm **Bỏ mọi bộ lọc** để hiện lại cả danh sách.
+- **☆ Ghim:** bấm ngôi sao (hoặc double-click vào dòng) để ghim máy chủ bạn thích. Chuột phải vào dòng để có thêm: chỉ dùng máy chủ này, kiểm tra lại, sao chép địa chỉ/IP, xoá (chỉ máy chủ tự thêm). Máy chủ đã ghim luôn nằm trên cùng bảng và được **ưu tiên khi kết nối**: mọi máy chủ ghim đạt kiểm tra đều được dùng trước, các chỗ còn lại mới lấy máy chủ nhanh nhất. Bật **Chỉ dùng máy chủ đã ghim** (dưới hàng bộ lọc) để không dùng máy chủ nào khác.
+- **Tìm kiếm và ghim hàng loạt:** gõ vào ô tìm kiếm (tên, nhà cung cấp, giao thức, địa chỉ, IP hoặc nhãn; nhiều từ thì phải khớp tất cả), rồi bấm **★ Ghim N kết quả** để ghim tất cả. Chip **★ Đã ghim (N)** chỉ hiện máy chủ đã ghim; **Bỏ ghim tất cả** để xoá hết. Đổi ghim khi đang kết nối thì bấm **Kết nối lại để áp dụng**.
+- **+ Thêm:** thêm máy chủ riêng. Dán URL (`https://…`, `tls://…`, `quic://…`) hoặc stamp `sdns://…`, mỗi dòng một máy chủ, hoặc import từ file. Dòng không hợp lệ được giữ lại trong ô để bạn sửa. Máy chủ tự thêm có nút **✕** để xoá; app hỏi lại trước khi xoá.
+- **Trạng thái:** *Đang dùng* (đang nhận truy vấn), *Đạt* (hoạt động tốt), *Chưa kiểm tra*, hoặc **✕** (không đạt).
 
 ### 4.3. Vượt DPI
 
@@ -216,9 +218,9 @@ Danh sách toàn bộ máy chủ DNS mã hoá mà Ghostline biết (vài trăm m
 
 1. Bấm **Kết nối** trước; engine chỉ chạy khi đang kết nối.
 2. Ở **Vượt DPI**, bật công tắc và giữ engine **zapret2**.
-3. Thêm trang đó vào **Trang mẫu** (mỗi dòng một trang) rồi bấm **⟳ thử lại**.
-4. Kết quả **✕ TLS** thường là do DPI: bấm **⚡ tự dò** và chờ. Ghostline giữ chiến lược nhẹ nhất mở được mọi trang mẫu.
-5. Nếu chỉ vài trang bị ảnh hưởng, đặt **phạm vi** là **danh sách đen** và chỉ liệt kê các trang đó.
+3. Trong khung **Trang mẫu**, mở **Sửa danh sách trang**, thêm trang đó (mỗi dòng một trang) rồi bấm **Thử ngay**.
+4. Kết quả **✕ TLS** thường là do DPI: bấm **Tự dò** cạnh ô **Preset** và chờ. Ghostline giữ chiến lược nhẹ nhất mở được mọi trang mẫu.
+5. Nếu chỉ vài trang bị ảnh hưởng, đặt **Phạm vi** là **Danh sách đen** và chỉ liệt kê các trang đó.
 
 Dùng khi DNS đã được mã hoá nhưng kết nối tới một trang **vẫn bị can thiệp**: thiết bị trên đường truyền soi tên trang trong gói tin (SNI) rồi ngắt kết nối.
 
@@ -227,23 +229,23 @@ Dùng khi DNS đã được mã hoá nhưng kết nối tới một trang **vẫ
 **Vượt DPI cho mọi ứng dụng**
 
 - **Công tắc:** bật/tắt. Engine chỉ chạy khi Ghostline **đang kết nối**:
-  - `● zapret2 đã chạy (preset …)`: đang hoạt động.
-  - `○ đang khởi động…`: chờ vài giây để phần bắt gói tin sẵn sàng (driver WinDivert trên Windows, hàng đợi nftables trên Linux).
-  - `○ Đã bật — sẽ chạy khi kết nối`: bạn đã bật nhưng chưa kết nối.
+  - `zapret2 đã chạy (preset …)`: đang hoạt động.
+  - `Đang khởi động…`: chờ vài giây để phần bắt gói tin sẵn sàng (driver WinDivert trên Windows, hàng đợi nftables trên Linux).
+  - `Đã bật — sẽ chạy khi kết nối`: bạn đã bật nhưng chưa kết nối.
 - **Engine:**
   - **zapret2 (khuyên dùng):** mạnh hơn, có gói giả, nhiều kiểu cắt và hỗ trợ QUIC (YouTube, Google). Danh sách chiến lược được Ghostline cập nhật hằng ngày (có chữ ký), không cần cài bản mới.
   - **GoodbyeDPI** (Windows): engine cũ. Bản cài từ trước khi có zapret2 vẫn dùng GoodbyeDPI cho tới khi bạn tự đổi.
-  - Trên Windows, nếu zapret2 bị antivirus chặn, Ghostline tạm chạy GoodbyeDPI, báo *suy giảm* và hiện nút **thử lại zapret2**.
+  - Trên Windows, nếu zapret2 bị antivirus chặn, Ghostline tạm chạy GoodbyeDPI, báo *Suy giảm* và hiện nút **Thử lại zapret2**.
 - **Preset:** mức độ can thiệp vào gói tin.
   - **Nhẹ → Vừa → Mạnh → Cực mạnh:** mức càng cao càng chống can thiệp mạnh nhưng có thể làm vài trang chậm hoặc lỗi. Nên bắt đầu từ **Nhẹ**.
   - **Mode 1–6** (chỉ GoodbyeDPI): các cấu hình có sẵn của GoodbyeDPI, thử khi các mức trên không hiệu quả.
   - **Tự nhập:** nhập tham số của riêng bạn. Với zapret2 chỉ nhận `--lua-desync=…` gọi các hàm có sẵn; Ghostline từ chối các tham số nguy hiểm.
-- **⚡ tự dò:** Ghostline tự thử từng preset từ nhẹ đến mạnh và giữ preset nhẹ nhất mở được tất cả *trang mẫu*. Cần **kết nối trước** khi tự dò. Bấm lần nữa để huỷ.
+- **Tự dò:** Ghostline tự thử từng preset từ nhẹ đến mạnh và giữ preset nhẹ nhất mở được tất cả *Trang mẫu*. Cần **kết nối trước** khi tự dò. Bấm lần nữa để huỷ.
 - **Phạm vi:**
-  - **mọi kết nối:** áp dụng cho mọi trang web.
-  - **danh sách đen:** chỉ áp dụng cho các domain trong danh sách, mỗi dòng một domain, rồi **lưu**. Cách này ít ảnh hưởng tới các trang khác nhất.
+  - **Mọi kết nối:** áp dụng cho mọi trang web.
+  - **Danh sách đen:** chỉ áp dụng cho các domain trong danh sách. Nhập vào ô hiện ra bên dưới, mỗi dòng một domain, rồi bấm **Lưu**. Cách này ít ảnh hưởng tới các trang khác nhất.
 - **Tự phát hiện trang bị can thiệp** (zapret2, phạm vi danh sách đen): zapret2 tự nhận ra trang có kết nối bị can thiệp và thêm vào một danh sách riêng hiện ngay bên dưới; bạn xoá được từng trang.
-- **Dòng lệnh:** cho xem chính xác lệnh engine sẽ chạy.
+- **Dòng lệnh** trong khung **Engine** cho xem chính xác lệnh engine sẽ chạy.
 
 **Fragment DNS**
 
@@ -254,7 +256,7 @@ Chia nhỏ gói tin gửi tới máy chủ DoH để nhà mạng khó nhận ra.
 
 **Trang mẫu**
 
-Danh sách trang dùng để kiểm tra kết nối (mặc định: youtube.com, discord.com, x.com). Bấm **⟳ thử lại** để kiểm tra; mỗi trang hiện:
+Danh sách trang dùng để kiểm tra kết nối (mặc định: youtube.com, discord.com, x.com). Bấm **Thử ngay** để kiểm tra (sau lần đầu, nút đổi thành **Thử lại**); mỗi trang hiện:
 
 | Kết quả | Ý nghĩa |
 | --- | --- |
@@ -264,40 +266,45 @@ Danh sách trang dùng để kiểm tra kết nối (mặc định: youtube.com,
 | ✕ TLS | Bị chặn ở bước bắt tay mã hoá, thường do DPI → bật vượt DPI hoặc tự dò |
 | ✕ HTTP | Kết nối được nhưng trang trả lỗi |
 
-Bạn có thể sửa danh sách trang mẫu trong ô bên dưới, mỗi dòng một trang.
+Mở **Sửa danh sách trang** để đổi danh sách, mỗi dòng một trang.
 
 ### 4.4. Nhật ký
 
-Mở ở **công cụ › nhật ký** (tab đầu tiên).
+Mở ở **Công cụ › Nhật ký** (tab đầu tiên).
 
 ![Nhật ký](screenshots/logs-vi.png)
 
 Ghi lại các sự kiện: kết nối, đổi máy chủ, bật/tắt vượt DPI, lỗi.
 
-- **Lọc:** tất cả, engine, dpi, hệ thống.
-- **tạm dừng / tiếp tục:** dừng cuộn để đọc.
-- **copy / lưu file:** sao chép hoặc lưu thành `ghostline-log.txt` để gửi khi báo lỗi.
-- **copy và báo lỗi:** sao chép nhật ký rồi mở mẫu báo lỗi trên GitHub, đã điền sẵn phiên bản Ghostline, hệ điều hành và gói cài; bạn chỉ cần dán nhật ký vào ô *Nhật ký* và kể chuyện gì đã xảy ra. Nút **báo lỗi** ở cuối trang Cài đặt mở cùng mẫu đó.
-- **hiện truy vấn:** xem từng truy vấn DNS theo thời gian thực. Chỉ giữ trong RAM, tối đa 500 dòng, **không bao giờ ghi xuống đĩa**.
+- **Lọc:** Tất cả, Engine, DPI, Proxy, Rules, Hệ thống.
+- **Tạm dừng / Tiếp tục:** dừng nhận dòng mới, kể cả truy vấn, để đọc. Khi không tạm dừng, danh sách tự cuộn theo dòng mới nhất.
+- **Copy / Lưu file:** sao chép hoặc lưu thành `ghostline-log.txt` để gửi khi báo lỗi.
+- **Copy và báo lỗi:** sao chép nhật ký rồi mở mẫu báo lỗi trên GitHub, đã điền sẵn phiên bản Ghostline, hệ điều hành và gói cài; bạn chỉ cần dán nhật ký vào ô *Nhật ký* và kể chuyện gì đã xảy ra. Nút **Báo lỗi** ở cuối trang Cài đặt mở cùng mẫu đó.
+- **Hiện truy vấn:** xem từng truy vấn DNS theo thời gian thực. Chỉ giữ trong RAM, tối đa 500 dòng, **không bao giờ ghi xuống đĩa**.
 
 ### 4.5. Cài đặt
 
 ![Cài đặt](screenshots/settings-vi.png)
 
+Công tắc và lựa chọn được lưu ngay, ô nhập được lưu khi bạn bấm ra ngoài; góc dưới bên phải hiện **Đã lưu** hoặc lý do lỗi.
+
 | Mục | Ý nghĩa |
 | --- | --- |
-| ngôn ngữ | VI hoặc EN (cũng đổi được bằng nút VI/EN ở góc trên) |
-| khởi động cùng windows / cùng hệ thống | Windows: tự mở Ghostline khi đăng nhập, không hỏi UAC. Linux: tự kết nối lúc bật máy (khi bật *tự động kết nối*) và mở Ghostline ở khay khi đăng nhập |
-| tự kết nối khi mở | Bấm kết nối ngay khi app mở |
-| đóng → thu xuống khay | Bấm ✕ thì ẩn xuống khay thay vì thoát. Ghostline vẫn bảo vệ ở chế độ nền. Trên Linux không có khay (GNOME chưa cài extension), mở lại Ghostline từ menu ứng dụng để hiện cửa sổ |
-| card mạng | Windows: **tự động** bảo vệ mọi card mạng đang dùng (khuyến nghị), **chọn tay** chỉ bảo vệ các card bạn chọn. Linux hiện hệ thống DNS mà Ghostline điều khiển (NetworkManager, systemd-resolved hoặc `/etc/resolv.conf`) |
-| tên miền thử | Các tên miền bộ quét máy chủ hỏi, mỗi dòng một tên (mặc định `www.google.com`); máy chủ phải trả lời đúng tất cả. Nên dùng 1–2 trang luôn mở được: mỗi tên miền thêm làm mọi lượt quét lâu hơn (tối đa 5). Tên miền mới được kiểm tra khi lưu: tên miền không có địa chỉ IPv4 (ví dụ `steam.com`; hãy dùng `store.steampowered.com`) sẽ bị từ chối. Nếu sau này một tên miền trượt ở hầu hết máy chủ, lượt quét bỏ qua nó và hiện cảnh báo nhờ bạn sửa. Áp dụng từ lần quét sau |
-| bootstrap | DNS thường dùng để tìm địa chỉ của các máy chủ DoH lúc khởi động (mặc định `1.1.1.1:53`, `8.8.8.8:53`). Đây là lưu lượng DNS không mã hoá duy nhất, và chỉ dùng để tra tên máy chủ DoH |
-| số máy chủ tối đa | Số máy chủ dùng song song (mặc định 5). Nhiều hơn thì ổn định hơn nhưng tốn băng thông hơn một chút |
-| cập nhật danh sách máy chủ | Tải danh sách máy chủ mới mỗi ngày (có kiểm tra chữ ký) |
-| báo có bản mới | Hiện thông báo khi có phiên bản mới. Ghostline **không bao giờ tự cập nhật khi chưa hỏi**: phải do bạn bấm (xem *Cập nhật* ở mục 2) |
-| nhận bản beta (thử nghiệm) | Báo cả bản thử nghiệm (ví dụ `v0.8.0-beta.1`): có tính năng mới sớm hơn nhưng chưa được thử kỹ. Mặc định tắt, và luôn bật khi đang dùng bản beta để bản beta được báo bản beta tiếp theo. Tắt đi thì thông báo bản beta biến mất |
-| ⚠ KHÔI PHỤC DNS NGAY | Đưa DNS của hệ thống về trạng thái đã lưu. Dùng khi nghi ngờ DNS bị sai |
+| Ngôn ngữ | VI hoặc EN (cũng đổi được bằng nút VI/EN ở góc trên) |
+| Khởi động cùng Windows / cùng hệ thống | Windows: tự mở Ghostline khi đăng nhập, không hỏi UAC. Linux: tự kết nối lúc bật máy (khi bật *Tự kết nối khi mở*) và mở Ghostline ở khay khi đăng nhập |
+| Tự kết nối khi mở | Bấm kết nối ngay khi app mở |
+| Đóng cửa sổ thì thu xuống khay | Bấm ✕ thì ẩn xuống khay thay vì thoát. Ghostline vẫn bảo vệ ở chế độ nền. Trên Linux không có khay (GNOME chưa cài extension), mở lại Ghostline từ menu ứng dụng để hiện cửa sổ |
+| Phiên bản · Kiểm tra cập nhật | Xem phiên bản đang dùng và kiểm tra ngay có bản mới không |
+| Cập nhật danh sách máy chủ | Tải danh sách máy chủ mới mỗi ngày (có kiểm tra chữ ký) |
+| Báo có bản mới | Hiện thông báo khi có phiên bản mới. Ghostline **không bao giờ tự cập nhật khi chưa hỏi**: phải do bạn bấm (xem *Cập nhật* ở mục 2) |
+| Nhận bản beta (thử nghiệm) | Báo cả bản thử nghiệm (ví dụ `v0.8.0-beta.1`): có tính năng mới sớm hơn nhưng chưa được thử kỹ. Mặc định tắt, và luôn bật khi đang dùng bản beta để bản beta được báo bản beta tiếp theo. Tắt đi thì thông báo bản beta biến mất |
+| Card mạng | Windows: **Tự động** bảo vệ mọi card mạng đang dùng (khuyến nghị), **Chọn tay** chỉ bảo vệ các card bạn chọn. Linux hiện hệ thống DNS mà Ghostline điều khiển (NetworkManager, systemd-resolved hoặc `/etc/resolv.conf`) |
+| Số máy chủ tối đa | Số máy chủ dùng song song (mặc định 5). Nhiều hơn thì ổn định hơn nhưng tốn băng thông hơn một chút |
+| Bootstrap | DNS thường dùng để tìm địa chỉ của các máy chủ DoH lúc khởi động (mặc định `1.1.1.1:53`, `8.8.8.8:53`). Đây là lưu lượng DNS không mã hoá duy nhất, và chỉ dùng để tra tên máy chủ DoH |
+| Tên miền thử | Các tên miền bộ quét máy chủ hỏi, mỗi dòng một tên (mặc định `www.google.com`); máy chủ phải trả lời đúng tất cả. Nên dùng 1–2 trang luôn mở được: mỗi tên miền thêm làm mọi lượt quét lâu hơn (tối đa 5). Tên miền mới được kiểm tra khi lưu: tên miền không có địa chỉ IPv4 (ví dụ `steam.com`; hãy dùng `store.steampowered.com`) sẽ bị từ chối. Nếu sau này một tên miền trượt ở hầu hết máy chủ, lượt quét bỏ qua nó và hiện cảnh báo nhờ bạn sửa. Áp dụng từ lần quét sau |
+| Mất mạng? › ⚠ Khôi phục DNS ngay | Đưa DNS của máy về như trước khi kết nối. Dùng khi mất mạng sau khi Ghostline dừng đột ngột, hoặc khi nghi ngờ DNS bị sai |
+| Chứng chỉ | Các chứng chỉ Ghostline đã cài và ngày hết hạn. **Gỡ tất cả chứng chỉ Ghostline** tắt luôn DNS server và Fake SNI |
+| Sao lưu và chuyển máy | Xuất và nhập cài đặt, xem [phần 4.11](#411-sao-lưu-và-chuyển-máy) |
 
 ### 4.6. Proxy
 
@@ -309,9 +316,9 @@ Ghi lại các sự kiện: kết nối, đổi máy chủ, bật/tắt vượt 
 
 **Từng bước: dùng proxy cho máy này và cho điện thoại**
 
-1. Bật **bật proxy**. Proxy chạy khi bạn đang kết nối.
-2. Cho trình duyệt trên máy này: bật **dùng cho máy này**.
-3. Cho điện thoại: bật **chia sẻ LAN**. Trên điện thoại vào *Wi-Fi › mạng này › Proxy › Thủ công* và nhập địa chỉ hiện ra, hoặc quét mã QR.
+1. Bật công tắc **Bật proxy**. Proxy chạy khi bạn đang kết nối.
+2. Cho trình duyệt trên máy này: bật **Dùng cho máy này**.
+3. Cho điện thoại: bật **Chia sẻ LAN**. Trên điện thoại vào *Wi-Fi › mạng này › Proxy › Thủ công* và nhập địa chỉ hiện ra, hoặc quét mã QR.
 4. Trên Windows, nếu Ghostline báo mạng là *Public*, đổi sang *Private* trong Cài đặt Windows › Mạng.
 
 Ghostline có thể chạy một proxy cục bộ trên một cổng (mặc định `8080`), hiểu được **HTTP, HTTPS (CONNECT) và SOCKS4/4a/5**. Proxy bật và tắt cùng nút **Connect**, và luôn phân giải tên miền qua DNS mã hoá của Ghostline nên không bao giờ rò DNS plain.
@@ -323,18 +330,18 @@ Ghostline có thể chạy một proxy cục bộ trên một cổng (mặc đ�
 | chia sẻ LAN | Cho điện thoại và thiết bị khác cùng Wi-Fi dùng proxy. Chỉ nhận địa chỉ mạng riêng. Trên Windows, luật tường lửa `Ghostline Proxy` chỉ áp dụng cho mạng *Private*; trên Linux, Ghostline mở cổng trong firewalld hoặc ufw và đóng lại khi ngắt kết nối |
 | cổng | 1024–65535 |
 
-**Trên điện thoại:** bật *chia sẻ LAN*, rồi trên điện thoại vào Wi-Fi → mạng này → Proxy → Thủ công, nhập địa chỉ hiện trên trang (hoặc quét mã QR). Trên Windows, nếu trang báo mạng đang là *Public*, đổi sang *Private* trong Cài đặt Windows → Mạng.
+**Trên điện thoại:** bật *Chia sẻ LAN*, rồi trên điện thoại vào Wi-Fi → mạng này → Proxy → Thủ công, nhập địa chỉ hiện trên trang (hoặc quét mã QR). Trên Windows, nếu trang báo mạng đang là *Public*, đổi sang *Private* trong Cài đặt Windows → Mạng.
 
 **Fragment web** cắt nhỏ ClientHello của TLS để DPI không đọc được tên trang:
 
-- **tự động khi bị can thiệp** (mặc định): kết nối bình thường; nếu bị reset hoặc treo trước khi server trả lời thì thử lại một lần có fragment và ghi nhớ trang đó cho mạng này (7 ngày). Lần đầu vào một trang bị ảnh hưởng có thể chậm thêm tối đa 3 giây.
-- **luôn bật** / **tắt**.
-- **kiểu cắt:** TCP (cắt quanh SNI), TLS record (cắt thành nhiều bản ghi TLS), hoặc kết hợp (mặc định).
-- Danh sách **domain đã ghi nhớ** cho thấy những gì đã học được ở mạng này; xoá mục nào nếu trang đó đã vào được mà không cần giúp.
+- **Tự động** (mặc định, chỉ cắt gói khi kết nối bị can thiệp): kết nối bình thường; nếu bị reset hoặc treo trước khi server trả lời thì thử lại một lần có fragment và ghi nhớ trang đó cho mạng này (7 ngày). Lần đầu vào một trang bị ảnh hưởng có thể chậm thêm tối đa 3 giây.
+- **Luôn bật** / **Tắt**.
+- **Tinh chỉnh › Kiểu cắt:** TCP (cắt quanh SNI), TLS record (cắt thành nhiều bản ghi TLS), hoặc kết hợp (mặc định).
+- Mở **Domain đã ghi nhớ (mạng này)** để xem những gì đã học được ở mạng này; xoá mục nào nếu trang đó đã vào được mà không cần giúp.
 
 Nếu thống kê có kết nối *bị chặn dù đã fragment*, mạng đó cần bật vượt DPI.
 
-**Upstream proxy** (SOCKS5 hoặc HTTP, có thể kèm user/mật khẩu) cho phép rules đẩy một số trang qua proxy khác, ví dụ Tor. Mật khẩu được mã hoá (DPAPI trên Windows; trên Linux bằng khoá chỉ root đọc được). Bấm **kiểm tra** để thử.
+**Upstream proxy** (SOCKS5 hoặc HTTP, có thể kèm user/mật khẩu) cho phép rules đẩy một số trang qua proxy khác, ví dụ Tor. Mật khẩu được mã hoá (DPAPI trên Windows; trên Linux bằng khoá chỉ root đọc được). Bấm **+ Thêm** để thêm, **Kiểm tra** để thử.
 
 ### 4.7. Rules và danh sách
 
@@ -346,12 +353,12 @@ Nếu thống kê có kết nối *bị chặn dù đã fragment*, mạng đó c
 
 **Từng bước: chặn một tên miền**
 
-1. Ở **Rules**, gõ mẫu như `ads.example.com` vào ô mẫu.
-2. Chọn hành động **chặn**, rồi bấm **+ thêm rule**.
-3. Gõ tên miền vào ô **thử tên miền** và bấm **thử**: Ghostline cho biết rule hay danh sách nào quyết định.
-4. Muốn xoá rule, bấm **✕** của nó.
+1. Ở **Rules**, trong khung **Rule của bạn**, gõ mẫu như `ads.example.com` vào ô mẫu.
+2. Chọn hành động **Chặn**, rồi bấm **+ Thêm rule**.
+3. Gõ tên miền vào ô **Thử tên miền** và bấm **Thử**: Ghostline cho biết rule hay danh sách nào quyết định.
+4. Muốn xoá rule, bấm **✕** của nó rồi xác nhận.
 
-Rules quyết định cách xử lý một tên miền, cho cả DNS lẫn proxy. Rule đầu tiên khớp được dùng; nếu không rule nào khớp thì xét các danh sách theo thứ tự.
+Rules quyết định cách xử lý một tên miền, cho cả DNS lẫn proxy. Rule đầu tiên khớp được dùng, đổi thứ tự bằng **▲ ▼**; nếu không rule nào khớp thì xét các danh sách theo thứ tự.
 
 | Mẫu | Khớp với |
 | --- | --- |
@@ -364,17 +371,19 @@ Rules quyết định cách xử lý một tên miền, cho cả DNS lẫn proxy
 
 | Hành động | Tác dụng |
 | --- | --- |
-| `block` | DNS trả 0.0.0.0 (hoặc NXDOMAIN, xem *chặn ở DNS trả về*); proxy từ chối |
+| `block` | DNS trả 0.0.0.0 (hoặc NXDOMAIN, xem *Chặn ở DNS trả về*); proxy từ chối |
 | `allow` | đi thẳng và bỏ qua các danh sách, dùng để chữa chặn nhầm |
 | `ip=1.2.3.4` | DNS giả (lặp lại cho IPv6) |
 | `fragment=auto\|on\|off` | ghi đè fragment web cho trang này |
 | `upstream=<id>` | đi qua upstream proxy |
 
-Sửa rules ở tab **bảng** hoặc chuyển sang **text** (mỗi dòng một rule, `#` là chú thích, `#!` là rule đang tắt). Không có gì được lưu cho tới khi mọi dòng hợp lệ; dòng sai được đánh dấu kèm số dòng.
+Sửa rules ở tab **Bảng** hoặc chuyển sang **Text** (mỗi dòng một rule, `#` là chú thích, `#!` là rule đang tắt). Không có gì được lưu cho tới khi mọi dòng hợp lệ; dòng sai được đánh dấu kèm số dòng. Rời tab Text khi chưa lưu, app hỏi lại trước khi bỏ thay đổi.
 
-**Danh sách:** dán link GitHub bất kỳ dạng nào (blob, raw, gist, jsDelivr) hoặc đường dẫn file trên máy, chọn hành động, rồi bấm **+ thêm danh sách**. Ghostline tự nhận diện định dạng (hosts, domain, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray domain-list-community, sing-box JSON, CIDR), cho biết đọc được bao nhiêu mục và bỏ qua dòng nào, và tự cập nhật mỗi 24 giờ. **Thêm nhanh** gợi ý các danh sách phổ biến kèm license và repo gốc. Nếu không kết nối được GitHub, Ghostline tự chuyển sang jsDelivr.
+**Chặn ở DNS trả về** ở cuối trang chọn câu trả lời cho tên miền bị chặn: `0.0.0.0` hoặc `NXDOMAIN`, áp dụng từ lần kết nối sau.
 
-**Thử tên miền** cho biết rule hay danh sách nào quyết định một tên, ví dụ *chặn — danh sách HaGeZi Light, dòng 120*.
+**Danh sách:** dán link GitHub bất kỳ dạng nào (blob, raw, gist, jsDelivr) hoặc đường dẫn file trên máy, chọn hành động, rồi bấm **+ Thêm danh sách**. Ghostline tự nhận diện định dạng (hosts, domain, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray domain-list-community, sing-box JSON, CIDR), cho biết đọc được bao nhiêu mục và bỏ qua dòng nào, và tự cập nhật mỗi 24 giờ (hoặc bấm **Cập nhật tất cả**). **Thêm nhanh** gợi ý các danh sách phổ biến kèm license và repo gốc. Nếu không kết nối được GitHub, Ghostline tự chuyển sang jsDelivr.
+
+**Thử tên miền** cho biết rule hay danh sách nào quyết định một tên, ví dụ *Chặn — danh sách HaGeZi Light, dòng 120*.
 
 ### 4.8. DNS server
 
@@ -386,7 +395,7 @@ Sửa rules ở tab **bảng** hoặc chuyển sang **text** (mỗi dòng một 
 
 Chia sẻ DNS mã hoá của Ghostline cho trình duyệt trên máy này và cho thiết bị khác trong mạng nhà. DNS server chạy khi bạn đang kết nối.
 
-- **DoH cục bộ:** trình duyệt trên máy này có thể dùng `https://127.0.0.1/dns-query` làm DNS an toàn tuỳ chỉnh.
+- **Bật DoH cục bộ:** trình duyệt trên máy này có thể dùng `https://127.0.0.1/dns-query` làm DNS an toàn tuỳ chỉnh.
 - **Chia sẻ cho LAN:** trả lời thêm DNS cổng 53 và DoH trên IP LAN của máy. Chỉ thiết bị trong mạng nội bộ dùng được; truy vấn từ nơi khác bị từ chối. Trên Windows, mạng phải là **Private**; trên Linux, Ghostline mở cổng trong firewalld hoặc ufw.
 - **Cổng DoH:** mặc định 443; đổi nếu chương trình khác đang dùng cổng này.
 
@@ -401,20 +410,20 @@ Chia sẻ DNS mã hoá của Ghostline cho trình duyệt trên máy này và ch
 
 **Từng bước: profile DoH cho iPhone**
 
-1. Bấm **Kết nối**, rồi ở **DNS server** bật **bật DoH cục bộ** và **chia sẻ cho LAN** (trên Windows, mạng phải là *Private*).
-2. Chọn hoặc nhập **tên Wi-Fi nhà**, đúng như trên điện thoại. Ghostline liệt kê các Wi-Fi máy biết; máy cắm dây có thể không có, và điện thoại cũng nhập được trên trang.
-3. Bấm **mở trang cài đặt cho điện thoại** và quét mã QR bằng iPhone. Trang mở trong 10 phút.
-4. Trên điện thoại, so vân tay với vân tay trong Ghostline, bấm **Tải profile** rồi cài trong *Cài đặt › Đã tải về hồ sơ*.
+1. Bấm **Kết nối**, rồi ở **DNS server** bật hai công tắc **Bật DoH cục bộ** và **Chia sẻ cho LAN** (trên Windows, mạng phải là *Private*).
+2. Chọn hoặc nhập **Tên Wi-Fi nhà**, đúng như trên điện thoại. Ghostline liệt kê các Wi-Fi máy biết; máy cắm dây có thể không có, và điện thoại cũng nhập được trên trang. Bấm **Lưu**.
+3. Trong khung **Cài cho điện thoại**, bấm **Mở trang cài đặt cho điện thoại** và quét mã QR bằng iPhone. Trang mở trong 10 phút.
+4. Trên điện thoại, so vân tay với vân tay trong Ghostline (mở **Chứng chỉ LAN (CA)** ở cuối trang), bấm **Tải profile** rồi cài trong *Cài đặt › Đã tải về hồ sơ*.
 5. **Bắt buộc:** mở *Cài đặt › Cài đặt chung › Giới thiệu › Cài đặt tin cậy chứng chỉ* và bật **Ghostline LAN CA** (Tin cậy hoàn toàn). Thiếu bước này, iPhone mất mạng ở Wi-Fi nhà.
 6. Kiểm tra *Cài đặt › Cài đặt chung › VPN và quản lý thiết bị › DNS* đang chọn **Ghostline DNS**.
 
-DNS mã hoá chỉ dùng khi ở Wi-Fi nhà; khi dùng 4G/5G hay mạng khác, iPhone dùng DNS như bình thường. **lưu file…** ghi chứng chỉ và profile ra đĩa thay vì mở trang.
+DNS mã hoá chỉ dùng khi ở Wi-Fi nhà; khi dùng 4G/5G hay mạng khác, iPhone dùng DNS như bình thường. **Lưu file cài đặt…** ghi chứng chỉ và profile ra đĩa thay vì mở trang.
 
 <p align="center"><img src="screenshots/setuppage-vi.png" width="300" alt="Trang cài đặt trên điện thoại"></p>
 
 **Khi máy tính tắt hoặc ngắt kết nối,** mọi thiết bị dùng DNS của máy sẽ mất mạng ở mạng nhà. iOS không tự chuyển sang DNS khác. Để iPhone có mạng lại, mở *Cài đặt › Cài đặt chung › VPN và quản lý thiết bị › DNS* và chọn **Tự động** (hoặc xoá profile). Nếu máy tính hay tắt, hãy dùng cách đặt DNS thủ công ở trên thay cho profile: không cần chứng chỉ và đổi lại rất nhanh. Khi có thiết bị trong mạng dùng DNS server trong 10 phút gần nhất, nút **Ngắt kết nối** (trong app và trên khay) sẽ hỏi lại trước; tắt máy và **Thoát** thì không hỏi.
 
-**CA LAN:** chứng chỉ mà thiết bị khác tin. Nó chỉ ký được cho IP nội bộ và `*.ghostline.lan`, nên không thể dùng để giả mạo trang web. **tạo lại** sinh CA mới (thiết bị phải cài lại); **gỡ** xoá CA và tắt DNS server.
+**Chứng chỉ LAN (CA):** chứng chỉ mà thiết bị khác tin. Nó chỉ ký được cho IP nội bộ và `*.ghostline.lan`, nên không thể dùng để giả mạo trang web. **Tạo lại CA LAN** sinh CA mới (thiết bị phải cài lại); **Gỡ CA LAN** xoá CA và tắt DNS server.
 
 ### 4.9. Fake SNI
 
@@ -426,23 +435,23 @@ DNS mã hoá chỉ dùng khi ở Wi-Fi nhà; khi dùng 4G/5G hay mạng khác, i
 
 **Từng bước: bật Fake SNI**
 
-1. Bấm **Kết nối**. Ở **Proxy**, bật **bật proxy** và **dùng cho máy này**.
-2. Mở **proxy › fake sni**, đọc và cuộn cảnh báo tới cuối, tích **tôi đã hiểu**, rồi bấm **tiếp tục**.
-3. Bật **bật Fake SNI**, rồi bật một **nhóm preset** hoặc viết rule `sni=` ở trang **Rules**.
+1. Bấm **Kết nối**. Ở **Proxy**, bật **Bật proxy** và **Dùng cho máy này**.
+2. Mở **Proxy › Fake SNI**, đọc và cuộn cảnh báo tới cuối, tích **Tôi đã hiểu**, rồi bấm **Tiếp tục**.
+3. Bật công tắc **Bật Fake SNI**, rồi bật một **Nhóm preset** hoặc viết rule `sni=` ở trang **Rules**.
 4. Mở trang đó trong trình duyệt. Bộ đếm cho biết số kết nối đã giải mã hoặc phải quay về fragment.
-5. Xong thì bấm **tắt Fake SNI** trên dải tím.
+5. Xong thì bấm **Tắt Fake SNI** trên dải tím.
 
 Tính năng nâng cao cho trang nằm sau CDN cho phép *domain fronting*. Proxy giải mã HTTPS của trình duyệt cho những tên miền bạn chọn và kết nối tới máy chủ bằng một tên khác được phép, nên nhà mạng thấy tên đó thay vì trang thật.
 
 - Lần đầu phải đọc hết cảnh báo và xác nhận.
-- Cần bật **proxy** và **dùng cho máy này** (chỉ áp dụng cho trình duyệt trên máy này).
-- Bật một **nhóm preset** hoặc viết rule như `app.example sni=front.example connect=front.example` (tên miền bình phong phải cùng CDN). `sni=none` không gửi tên nào. `connect=` chọn host để lấy địa chỉ kết nối.
-- Khi đang chạy, mọi trang có banner tím cho biết đang giải mã bao nhiêu tên miền. **tắt Fake SNI** dừng ngay.
+- Cần bật **Proxy** và **Dùng cho máy này** (chỉ áp dụng cho trình duyệt trên máy này).
+- Bật một **Nhóm preset** hoặc viết rule như `app.example sni=front.example connect=front.example` (tên miền bình phong phải cùng CDN). `sni=none` không gửi tên nào. `connect=` chọn host để lấy địa chỉ kết nối.
+- Khi đang chạy, mọi trang có banner tím cho biết đang giải mã bao nhiêu tên miền. **Tắt Fake SNI** dừng ngay.
 - Nếu máy chủ từ chối tên giả, Ghostline tự quay về fragment; bộ đếm trên trang cho thấy điều này.
 - Chứng chỉ được cài (vào kho chứng chỉ của Windows; trên Linux vào kho tin cậy của hệ thống, và cho Firefox, Chrome khi chúng dùng kho riêng) chỉ tồn tại khi đang kết nối, chỉ ký được cho các tên miền trong rule, và bị gỡ khi ngắt kết nối, khi app bị tắt đột ngột (watchdog gỡ) và khi gỡ cài đặt.
 - Không dùng cho ngân hàng hay tài khoản quan trọng; app ghim chứng chỉ sẽ lỗi với các tên miền này. Firefox có thể cần bật `security.enterprise_roots.enabled` trong `about:config`.
 
-Danh sách từ nguồn khác chỉ được dùng rule `sni=` sau khi bạn bật **tin cho Fake SNI**; preset của Ghostline có chữ ký.
+Danh sách từ nguồn khác chỉ được dùng rule `sni=` sau khi bạn bật **Tin cho Fake SNI**; preset của Ghostline có chữ ký.
 
 
 ### 4.10. Công cụ
@@ -463,25 +472,25 @@ Trang công cụ gồm nhật ký (tab đầu tiên, [phần 4.4](#44-nhật-ký
 
 1. Gõ tên miền (dán link từ trình duyệt cũng được) và chọn loại bản ghi. Với **PTR**, gõ một IP.
 2. Tích các nguồn. Mặc định có Ghostline (khi đã kết nối) và các server nhanh nhất từ lần quét gần nhất.
-3. Bấm **tra**. Thẻ ở trên cho biết:
+3. Bấm **Tra**. Thẻ ở trên cho biết:
    - **Bị đầu độc DNS:** một nguồn trả về IP nội bộ, hoặc báo tên miền không tồn tại trong khi nguồn khác tìm thấy. Đó là cách nhà mạng chặn bằng DNS.
    - **Kết quả khác nhau:** địa chỉ khác nhau. CDN trả IP theo vị trí, nên chỉ vậy thì chưa chắc là bị chặn.
    - **Kết quả khớp nhau:** cùng địa chỉ, hoặc cùng một CDN.
-4. **chi tiết** hiện từng câu trả lời như `dig` in ra, có TTL và các cờ.
+4. **Chi tiết** hiện từng câu trả lời như `dig` in ra, có TTL và các cờ.
 
 Nguồn **DNS nhà mạng** là chỗ duy nhất Ghostline gửi truy vấn không mã hoá: nhà mạng thấy tên miền bạn tra. Ghostline không bao giờ tích sẵn nguồn này; chỉ tích khi cần so sánh. Khi máy nhận DNS từ router, Ghostline đưa ra địa chỉ của router.
 
-**Scanner** chấm nhiều server cùng lúc: độ trễ qua nhiều lượt (trung vị, p90, jitter), tỉ lệ mất gói, server có kiểm tra DNSSEC không, có lọc quảng cáo không, và có trả địa chỉ giả cho các trang mẫu ở trang **Vượt DPI** không. Quét danh sách server có lọc, hoặc dán danh sách địa chỉ. Mặc định một lượt quét tối đa 500 server (chỉnh 50–2000 trong **tuỳ chọn**); bộ lọc khớp nhiều hơn thì quét các server hữu ích nhất trước: đã ghim, chạy tốt lần trước, rồi server có sẵn. Quét càng nhiều càng lâu: 2000 server mất khoảng 6–8 phút. Từ kết quả có thể ghim server, chỉ dùng một server, thêm server vừa dán vào danh sách, hoặc xuất CSV mở được bằng Excel.
+**Scanner** chấm nhiều server cùng lúc: độ trễ qua nhiều lượt (trung vị, p90, jitter), tỉ lệ mất gói, server có kiểm tra DNSSEC không, có lọc quảng cáo không, và có trả địa chỉ giả cho các trang mẫu ở trang **Vượt DPI** không. Quét danh sách server có lọc, hoặc dán danh sách địa chỉ. Mặc định một lượt quét tối đa 500 server (chỉnh 50–2000 trong **Tuỳ chọn**); bộ lọc khớp nhiều hơn thì quét các server hữu ích nhất trước: đã ghim, chạy tốt lần trước, rồi server có sẵn. Quét càng nhiều càng lâu: 2000 server mất khoảng 6–8 phút. Từ kết quả có thể ghim server, chỉ dùng một server, thêm server vừa dán vào danh sách, hoặc xuất CSV mở được bằng Excel.
 
 **IP Cloudflare** tìm các địa chỉ Cloudflare còn dùng được và nhanh trên mạng của bạn.
 
-1. Bấm **quét**. Ghostline thử một địa chỉ trong mỗi khối mạng của Cloudflare, chỉ qua cổng 443, tối đa 200 kết nối mới mỗi giây, đi thẳng ra mạng (không qua proxy của Ghostline). Đủ 50 địa chỉ dùng được thì dừng.
+1. Bấm **Quét**. Ghostline thử một địa chỉ trong mỗi khối mạng của Cloudflare, chỉ qua cổng 443, tối đa 200 kết nối mới mỗi giây, đi thẳng ra mạng (không qua proxy của Ghostline). Đủ 50 địa chỉ dùng được thì dừng.
 2. 10 địa chỉ nhanh nhất được đo thêm tốc độ tải.
-3. Chọn vài địa chỉ rồi **sao chép**, hoặc **tạo rule**: gõ các domain (ví dụ `example.com` và `*.example.com`), Ghostline thêm rule `ip=` vào trang **Rules**.
+3. Chọn vài địa chỉ rồi **Sao chép**, hoặc **Tạo rule**: gõ các domain (ví dụ `example.com` và `*.example.com`), Ghostline thêm rule `ip=` vào trang **Rules**.
 
-Rule `ip=` chỉ có tác dụng với ứng dụng dùng DNS hoặc proxy của Ghostline, và chỉ đúng với domain thật sự nằm sau Cloudflare. Kết quả được lưu theo từng mạng; **kiểm tra lại** thử lại các địa chỉ đang chọn. Địa chỉ dùng được hôm nay có thể không dùng được ngày mai: quét lại khi trang không vào được nữa.
+Rule `ip=` chỉ có tác dụng với ứng dụng dùng DNS hoặc proxy của Ghostline, và chỉ đúng với domain thật sự nằm sau Cloudflare. Kết quả được lưu theo từng mạng; **Kiểm tra lại** thử lại các địa chỉ đang chọn. Địa chỉ dùng được hôm nay có thể không dùng được ngày mai: quét lại khi trang không vào được nữa.
 
-**Stamp** đọc và tạo stamp `sdns://`. Dán stamp để xem bên trong có gì, hoặc điền biểu mẫu (hay **điền từ URL**) để tạo stamp, rồi **thêm vào danh sách server**. Stamp relay và ODoH đọc được nhưng Ghostline không dùng.
+**Stamp** đọc và tạo stamp `sdns://`. Dán stamp để xem bên trong có gì, hoặc điền biểu mẫu (hay **Điền từ URL**) để tạo stamp, rồi **Thêm vào danh sách server**. Stamp relay và ODoH đọc được nhưng Ghostline không dùng.
 
 ### 4.11. Sao lưu và chuyển máy
 
@@ -491,8 +500,8 @@ Trong **Cài đặt › Sao lưu và chuyển máy**:
 
 *Ảnh động được tua nhanh, không có tiếng; bấm vào để xem video có lồng tiếng.*
 
-- **xuất cài đặt…** lưu một file `.ghostline.json`. Chọn phần cần xuất: cài đặt, rule và danh sách, server tự thêm, danh sách đen vượt DPI, danh sách tự học của zapret2. File không bao giờ chứa tên Wi-Fi nhà, card mạng, mật khẩu proxy, nhật ký hay chứng chỉ. Danh sách trỏ tới một file trên máy này không được xuất.
-- **nhập cài đặt…** chỉ dùng được khi đã ngắt kết nối. Ghostline cho xem trước những gì sẽ thay đổi, và hỏi riêng trước khi nhập rule chuyển hướng lưu lượng đã giải mã (`sni=`, `connect=`). Khi nhập, Fake SNI, DNS server, chia sẻ trong LAN và khởi động cùng Windows (cùng hệ thống) luôn bị tắt, và danh sách từ nguồn khác không còn được tin cho Fake SNI: bật lại trên máy này nếu cần. Mật khẩu proxy phải nhập lại.
+- **Xuất cài đặt…** lưu một file `.ghostline.json`. Chọn phần cần xuất: cài đặt, rule và danh sách, server tự thêm, danh sách đen vượt DPI, danh sách tự học của zapret2. File không bao giờ chứa tên Wi-Fi nhà, card mạng, mật khẩu proxy, nhật ký hay chứng chỉ. Danh sách trỏ tới một file trên máy này không được xuất.
+- **Nhập cài đặt…** chỉ dùng được khi đã ngắt kết nối. Ghostline cho xem trước những gì sẽ thay đổi, và hỏi riêng trước khi nhập rule chuyển hướng lưu lượng đã giải mã (`sni=`, `connect=`). Khi nhập, Fake SNI, DNS server, chia sẻ trong LAN và khởi động cùng Windows (cùng hệ thống) luôn bị tắt, và danh sách từ nguồn khác không còn được tin cho Fake SNI: bật lại trên máy này nếu cần. Mật khẩu proxy phải nhập lại.
 - Nếu ghi lỗi giữa chừng, mọi file được trả về như cũ. File bị thay khi nhập được giữ lại bên cạnh với tên `*.bak-import`.
 
 `Ghostline.exe --export <file>` ghi cùng bản sao lưu đó từ dòng lệnh, để gửi cho người đang giúp bạn. Chạy trong Command Prompt hoặc PowerShell để thấy kết quả; giống như khi mở Ghostline, Windows sẽ hỏi quyền quản trị. Trên Linux: `sudo /usr/lib/ghostline/ghostlined --export <file>` (dùng `/var/lib/ghostline/bin/ghostlined` nếu dịch vụ được cài từ AppImage hoặc tar.gz).
@@ -516,9 +525,9 @@ Mục này dành cho các trang hợp pháp mà nhà mạng can thiệp làm h�
 1. **Kết nối Ghostline.** Nhiều khi chỉ là kết quả DNS bị giả mạo, nên kết nối là đủ.
 2. **Xoá cache trình duyệt** hoặc mở thử bằng cửa sổ ẩn danh (trình duyệt có thể còn nhớ kết quả DNS cũ).
 3. Vào **Vượt DPI**, bật với engine **zapret2** và preset **Nhẹ**.
-4. Bấm **⚡ tự dò** để Ghostline tự tìm preset phù hợp. Thêm trang bạn cần vào **Trang mẫu** trước để tự dò kiểm tra đúng trang đó.
+4. Bấm **Tự dò** để Ghostline tự tìm preset phù hợp. Thêm trang bạn cần vào **Trang mẫu** trước để tự dò kiểm tra đúng trang đó.
 5. Vẫn lỗi: thử preset mạnh hơn (trên Windows với GoodbyeDPI, thử **Mode 1–6**).
-6. Nếu chỉ vài trang bị ảnh hưởng, chuyển **Phạm vi** sang **danh sách đen** và thêm các trang đó, để vượt DPI không ảnh hưởng tới phần còn lại.
+6. Nếu chỉ vài trang bị ảnh hưởng, chuyển **Phạm vi** sang **Danh sách đen** và thêm các trang đó, để vượt DPI không ảnh hưởng tới phần còn lại.
 
 > **Lưu ý về trình duyệt:** Chrome, Edge và Firefox có tuỳ chọn *Secure DNS / DNS over HTTPS* riêng. Nếu bật, trình duyệt sẽ bỏ qua Ghostline. Hãy tắt tuỳ chọn đó, hoặc để ở chế độ "dùng DNS của hệ thống".
 
@@ -531,15 +540,15 @@ Mục này dành cho các trang hợp pháp mà nhà mạng can thiệp làm h�
 | **Cổng 53 đang bị … chiếm** | Một chương trình khác đang chạy DNS trên 127.0.0.1 (thường là WSL, Hyper-V hoặc một phần mềm DNS khác; Mobile Hotspot không còn gây lỗi này). Tắt chương trình đó, hoặc dùng nút **Tạm dừng dịch vụ …** mà Ghostline đưa ra. Ghostline luôn hỏi trước khi dừng dịch vụ nào |
 | **Không tìm được máy chủ hoạt động** | Mạng đang mất kết nối, hoặc nhà mạng chặn cả DNS mã hoá. Kiểm tra mạng, rồi thử bật **Fragment DNS** |
 | **Truy vấn DNS không đi qua Ghostline** | Có VPN hoặc phần mềm khác đang chiếm DNS. Nếu dưới lỗi có dòng **card mạng có DNS riêng**, đó là card mạng Windows vẫn hỏi DNS qua đường khác (VPN, PPPoE, USB 4G...): tắt nó hoặc chọn nó trong Cài đặt → card mạng, rồi kết nối lại. Dùng Tailscale thì xem *Bật Tailscale thì Ghostline không kết nối được?* ở mục 9 |
-| **Không đặt được DNS cho …** | Card mạng đó không cho đổi DNS (thường là card ảo của VPN/máy ảo). Vào **Cài đặt → card mạng → chọn tay** và bỏ card đó ra |
-| **Không trả được DNS về như cũ cho …** | Bấm **⚠ KHÔI PHỤC DNS NGAY**. Thông báo này sẽ còn hiện cho tới khi khôi phục thành công |
+| **Không đặt được DNS cho …** | Card mạng đó không cho đổi DNS (thường là card ảo của VPN/máy ảo). Vào **Cài đặt → Card mạng → Chọn tay** và bỏ card đó ra |
+| **Không trả được DNS về như cũ cho …** | Bấm **⚠ Khôi phục DNS ngay** trong **Cài đặt**. Thông báo này sẽ còn hiện cho tới khi khôi phục thành công |
 | **GoodbyeDPI không chạy được** | Thử preset khác. Xem thêm chi tiết trong ngoặc của thông báo |
 | **Một chương trình khác đang dùng driver WinDivert** | Windows: GoodbyeDPI hoặc zapret chạy ngoài Ghostline đang giữ driver. Tắt nó (`goodbyedpi.exe`, `winws.exe`, `winws2.exe`) rồi thử lại |
 | **GoodbyeDPI bị phần mềm diệt virus chặn** | Thêm thư mục Ghostline vào danh sách loại trừ của antivirus |
 | **File GoodbyeDPI đã bị thay đổi** | File GoodbyeDPI không còn khớp mã băm gốc (có thể bị antivirus sửa hoặc bị can thiệp). Cài lại Ghostline |
 | **Không tìm được cấu hình vượt DPI phù hợp** | Tự dò không tìm được preset mở được mọi trang mẫu. Thử Mode 1–6 hoặc tham số tự nhập |
 | **Cần kết nối trước khi tự dò vượt DPI** | Bấm Kết nối rồi tự dò lại |
-| **Dịch vụ nền của Ghostline chưa chạy** | Linux: bấm **khởi động dịch vụ** (hoặc **cài dịch vụ**) trong cửa sổ, hoặc chạy `sudo systemctl enable --now ghostline` |
+| **Dịch vụ nền của Ghostline chưa chạy** | Linux: bấm **Khởi động dịch vụ** (hoặc **Cài dịch vụ**) trong cửa sổ, hoặc chạy `sudo systemctl enable --now ghostline` |
 | **Tài khoản của bạn không có quyền điều khiển Ghostline** | Linux: chạy `sudo usermod -aG ghostline $USER`, rồi đăng xuất và đăng nhập lại |
 | **Kernel Linux này không chuyển được gói tin cho engine DPI** | Linux: kernel thiếu `nfnetlink_queue` / `nft_queue`. Từ 0.6.1 dịch vụ tự nạp chúng; với bản cũ hơn, chạy `sudo modprobe -a nfnetlink_queue nft_queue` hoặc cập nhật. Không có chúng thì fragment của proxy vẫn giúp được |
 | **Chrome và Chromium chưa tin chứng chỉ Fake SNI** | Linux (Ubuntu, Debian): cài `libnss3-tools`, rồi tắt và bật lại Fake SNI |
@@ -547,7 +556,7 @@ Mục này dành cho các trang hợp pháp mà nhà mạng can thiệp làm h�
 
 **Mất mạng sau khi dùng Ghostline?** Gần như không thể xảy ra vì có nhiều lớp khôi phục. Trên Windows, kể cả khi antivirus kill Ghostline và xoá `ghostline.exe`, tác vụ `Ghostline Network Guard` vẫn tự trả DNS về như cũ trong khoảng 1 phút, và chạy lại khi khởi động máy. Trên Linux, systemd trả DNS về mỗi khi dịch vụ dừng hoặc bị crash, và dịch vụ khôi phục lúc khởi động máy. Nếu vẫn gặp trên Windows:
 
-1. Mở Ghostline → **Cài đặt → ⚠ KHÔI PHỤC DNS NGAY**.
+1. Mở Ghostline → **Cài đặt → Mất mạng? → ⚠ Khôi phục DNS ngay**.
 2. Hoặc mở PowerShell bằng quyền admin và chạy:
    ```powershell
    & "C:\Program Files\Ghostline\Ghostline\ghostline.exe" --restore
@@ -555,16 +564,16 @@ Mục này dành cho các trang hợp pháp mà nhà mạng can thiệp làm h�
    (với bản portable, thay bằng đường dẫn tới `ghostline.exe` của bạn).
 3. Cách cuối cùng: vào **Settings → Network & internet → card mạng → DNS server assignment → Edit → Automatic (DHCP)**.
 
-Trên Linux: mở Ghostline → **Cài đặt → ⚠ KHÔI PHỤC DNS NGAY**, hoặc chạy `sudo systemctl stop ghostline` (dừng dịch vụ là DNS được trả về), rồi `sudo systemctl start ghostline`.
+Trên Linux: mở Ghostline → **Cài đặt → Mất mạng? → ⚠ Khôi phục DNS ngay**, hoặc chạy `sudo systemctl stop ghostline` (dừng dịch vụ là DNS được trả về), rồi `sudo systemctl start ghostline`.
 
-**Báo lỗi:** vào **Nhật ký → lưu file**, rồi mở issue tại [GitHub](https://github.com/hashcott/ghostline/issues) kèm file đó. Nhật ký không chứa tên các trang bạn đã truy cập.
+**Báo lỗi:** vào **Công cụ → Nhật ký → Lưu file**, rồi mở issue tại [GitHub](https://github.com/hashcott/ghostline/issues) kèm file đó. Nhật ký không chứa tên các trang bạn đã truy cập.
 
-**Gỡ chứng chỉ Ghostline bằng tay:** trong app, vào **Cài đặt → chứng chỉ → gỡ tất cả chứng chỉ Ghostline**. Không có app thì trên Windows chạy `certlm.msc`, mở *Trusted Root Certification Authorities → Certificates* và xoá các mục bắt đầu bằng `Ghostline`. Trên Linux, `sudo /usr/lib/ghostline/ghostlined --remove-certs` gỡ chúng khỏi kho tin cậy của hệ thống và các trình duyệt (gỡ cài đặt cũng làm việc này).
+**Gỡ chứng chỉ Ghostline bằng tay:** trong app, vào **Cài đặt → Chứng chỉ → Gỡ tất cả chứng chỉ Ghostline**. Không có app thì trên Windows chạy `certlm.msc`, mở *Trusted Root Certification Authorities → Certificates* và xoá các mục bắt đầu bằng `Ghostline`. Trên Linux, `sudo /usr/lib/ghostline/ghostlined --remove-certs` gỡ chúng khỏi kho tin cậy của hệ thống và các trình duyệt (gỡ cài đặt cũng làm việc này).
 
 ## 8. Gỡ cài đặt
 
 - **Bản cài đặt:** Settings → Apps → Ghostline → Uninstall. Trình gỡ cài đặt tự trả DNS về như cũ, xoá các tác vụ khởi động, driver WinDivert và mọi chứng chỉ Ghostline.
-- **Bản portable:** trong app bấm **Ngắt kết nối**, tắt **khởi động cùng Windows**, thoát từ khay, rồi xoá thư mục.
+- **Bản portable:** trong app bấm **Ngắt kết nối**, tắt **Khởi động cùng Windows**, thoát từ khay, rồi xoá thư mục.
 - **Linux:** `sudo apt remove ghostline` (`apt purge` xoá luôn cài đặt), `sudo dnf remove ghostline`, `sudo pacman -R ghostline-bin`; tar.gz, hoặc cài bằng lệnh trên Arch: `sudo /usr/local/lib/ghostline/uninstall.sh [--purge]` (bản 0.8.1 trở về trước: `sudo ./uninstall.sh [--purge]` trong thư mục `tar.gz` đã giải nén); AppImage: `sudo /var/lib/ghostline/bin/ghostlined --uninstall-system [--purge]`, rồi xoá file AppImage. DNS, proxy hệ thống, chứng chỉ (cả trong profile Firefox), luật firewall và bảng nftables được trả lại trước. rpm và Arch giữ lại `/var/lib/ghostline` và `/var/log/ghostline`; xoá hai thư mục này để gỡ sạch.
 
 ## 9. Câu hỏi thường gặp
@@ -579,16 +588,16 @@ Thường là không. Ghostline gửi truy vấn tới nhiều máy chủ cùng 
 Không. Không telemetry, không tài khoản, không ghi tên trang bạn truy cập xuống đĩa. Mã nguồn mở, bạn có thể tự kiểm tra.
 
 **Tắt máy khi đang kết nối thì sao?**
-Không sao. Trên Windows, Ghostline trả DNS về trước khi Windows tắt; nếu máy mất điện đột ngột, lần đăng nhập sau tác vụ *Ghostline Recovery* sẽ tự khôi phục DNS, kể cả khi bạn không mở Ghostline. Trên Linux, dịch vụ trả DNS về khi dừng lúc tắt máy, và khôi phục lại lúc khởi động nếu máy mất điện (rồi tự kết nối nếu bật *khởi động cùng hệ thống*).
+Không sao. Trên Windows, Ghostline trả DNS về trước khi Windows tắt; nếu máy mất điện đột ngột, lần đăng nhập sau tác vụ *Ghostline Recovery* sẽ tự khôi phục DNS, kể cả khi bạn không mở Ghostline. Trên Linux, dịch vụ trả DNS về khi dừng lúc tắt máy, và khôi phục lại lúc khởi động nếu máy mất điện (rồi tự kết nối nếu bật *Khởi động cùng hệ thống*).
 
 **Dùng chung với Mobile Hotspot được không?** (Windows)
 Được. Mobile Hotspot nghe cổng 53 trên mọi địa chỉ, nhưng Windows vẫn cho Ghostline dùng 127.0.0.1:53, nên bạn kết nối được ngay cả khi đang bật hotspot.
 
 **Cập nhật lên bản mới có phải gỡ ra cài lại không?**
-Không. Khi có bản mới, Ghostline hiện nút **cập nhật lên vX**. Với bản cài đặt trên Windows, bấm nút là app tự tải, kiểm tra chữ ký, cài và mở lại, cài đặt giữ nguyên. Bản portable và Linux thì cài bản mới đè lên bản cũ (xem *Cập nhật* ở mục 2).
+Không. Khi có bản mới, Ghostline hiện nút **Cập nhật lên vX**. Với bản cài đặt trên Windows, bấm nút là app tự tải, kiểm tra chữ ký, cài và mở lại, cài đặt giữ nguyên. Bản portable và Linux thì cài bản mới đè lên bản cũ (xem *Cập nhật* ở mục 2).
 
 **Bản beta là gì, có nên dùng không?**
-Bản beta có tính năng mới sớm hơn nhưng chưa được thử kỹ bằng bản chính thức. Mặc định Ghostline chỉ báo bản chính thức; muốn dùng thử thì bật **nhận bản beta (thử nghiệm)** trong Cài đặt. Khi có bản chính thức mới hơn, bản beta cũng được báo cập nhật lên đó.
+Bản beta có tính năng mới sớm hơn nhưng chưa được thử kỹ bằng bản chính thức. Mặc định Ghostline chỉ báo bản chính thức; muốn dùng thử thì bật **Nhận bản beta (thử nghiệm)** trong Cài đặt. Khi có bản chính thức mới hơn, bản beta cũng được báo cập nhật lên đó.
 
 **Windows Defender hoặc phần mềm diệt virus báo Ghostline có virus?** (Windows)
 Đây là báo nhầm. Để chống can thiệp DPI, Ghostline đi kèm zapret2 và GoodbyeDPI, hai công cụ dùng driver **WinDivert** để đọc và sửa gói tin mạng. Antivirus hay nghi ngờ loại công cụ này và có thể báo nhầm thành trojan, ví dụ `Trojan:Win32/Bearfoos.A!ml` hoặc `Trojan:Win32/Suschil!rfn`. Bản phát hành cũng chưa được ký số nên SmartScreen hiện cảnh báo. Toàn bộ mã nguồn của Ghostline mở trên GitHub, và mỗi bản phát hành được build tự động bằng GitHub Actions từ mã nguồn đó.
@@ -613,7 +622,7 @@ Cách xử lý:
 2. Nếu là một dịch vụ chạy nền (dịch vụ Windows, hoặc dịch vụ systemd trên Linux), vào **Cài đặt** của Ghostline, bấm **Tạm dừng dịch vụ …**. Ghostline luôn hỏi trước khi dừng. Trên Windows, dừng dịch vụ có thể làm WSL, Hyper-V hay Mobile Hotspot ngừng chạy cho tới khi bạn khởi động lại máy.
 3. Muốn tự xem ai đang giữ cổng: trên Windows mở Command Prompt, chạy `netstat -ano | findstr ":53 "` rồi tìm PID ở cột cuối trong Task Manager (tab *Details*); trên Linux chạy `sudo ss -lunp 'sport = :53'`.
 
-Lỗi tương tự với cổng khác: **cổng proxy** (mặc định 8080) hoặc **cổng DoH** của DNS server (mặc định 443) đang bị chiếm thì đổi sang cổng khác ở trang Proxy hoặc DNS server, hoặc đóng chương trình đang giữ cổng đó.
+Lỗi tương tự với cổng khác: **cổng proxy** (mặc định 8080) hoặc **Cổng DoH** của DNS server (mặc định 443) đang bị chiếm thì đổi sang cổng khác ở trang Proxy hoặc DNS server, hoặc đóng chương trình đang giữ cổng đó.
 
 **Bật Tailscale thì Ghostline không kết nối được?**
 Ghostline chạy cùng Tailscale (và các VPN dạng mesh khác như NetBird) được, miễn là Tailscale không giữ toàn bộ DNS của máy. Tailscale làm vậy khi bật **Override local DNS** trong trang quản trị Tailscale, khi bạn dùng **exit node**, hoặc trên Linux khi Tailscale ghi đè `/etc/resolv.conf`. Lúc đó bước kiểm tra cuối của Ghostline thấy truy vấn DNS đi tới Tailscale (`100.100.100.100`) chứ không qua Ghostline, nên huỷ kết nối và báo *truy vấn DNS không đi qua Ghostline* ([#8](https://github.com/hashcott/ghostline/issues/8)).
