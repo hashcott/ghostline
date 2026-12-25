@@ -120,6 +120,8 @@ jobs:
         run: wails3 task linux:package VERSION=0.0.0-ci
       - name: Package scripts
         run: bash build/linux/nfpm/scripts/scripts_test.sh
+      - name: One-line install script
+        run: bash build/linux/ci/install_test.sh
       - name: Package contents
         run: |
           dpkg-deb -I bin/ghostline_*_amd64.deb
@@ -132,6 +134,8 @@ jobs:
         run: bash build/linux/ci/smoke.sh deb
       - name: Install, connect and uninstall (tar.gz)
         run: bash build/linux/ci/smoke.sh tarball
+      - name: One-line install (curl | sh)
+        run: bash build/linux/ci/smoke.sh script
       - name: Keep the tar.gz for the PKGBUILD check
         uses: actions/upload-artifact@v4
         with:
