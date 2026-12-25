@@ -170,6 +170,7 @@
 }
 
 .setting > span:first-child {
+  min-width: 9ch; /* a short label stays on one line beside wide controls */
   color: var(--text);
 }
 

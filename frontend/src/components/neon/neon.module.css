@@ -239,6 +239,9 @@
   padding: 6px 14px;
   color: var(--text); /* pages read clearly; group labels stay quieter */
 }
+.side .foot button {
+  text-align: center;
+}
 .side button:hover {
   color: var(--text-strong);
 }
