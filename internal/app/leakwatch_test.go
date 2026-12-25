@@ -273,3 +273,21 @@ func TestLeakWatch_OffByDefault(t *testing.T) {
 	require.Never(t, func() bool { return count(h, "resolve") > 1 }, 50*time.Millisecond, 5*time.Millisecond)
 	require.Zero(t, h.dns.vpnAsked)
 }
+
+// Two checks that overlap one outage are one failure, not two.
+func TestLeakWatch_OverlappingFailuresCountOnce(t *testing.T) {
+	h := leakHarness(t)
+	started, release := holdLookup(h, false)
+	first := make(chan bool)
+	go func() { first <- h.o.checkLeak(context.Background()) }()
+	<-started
+	h.res.setErr(errNoLookup)
+	require.True(t, h.o.checkLeak(context.Background()))
+	release()
+	require.True(t, <-first, "still a failure for the 3 s recheck")
+	require.Equal(t, 1, leakFails(h))
+	requireClean(t, h)
+
+	h.o.checkLeak(context.Background()) // started after it: counts
+	require.Equal(t, StatusDegraded, h.o.Snapshot().Status)
+}

@@ -17,8 +17,9 @@ const (
 
 // leakState is guarded by opMu.
 type leakState struct {
-	fails int
-	code  string // the warning shown, "" while there is none
+	fails    int
+	lastFail time.Time // when the last failure was counted
+	code     string    // the warning shown, "" while there is none
 }
 
 // vpnOwnsDNS reports whether the backend says a VPN decides the DNS.
@@ -47,6 +48,7 @@ func (o *Orchestrator) checkLeak(ctx context.Context) bool {
 	if !o.connected() {
 		return false
 	}
+	started := o.d.Now()
 	lctx, lcancel := context.WithTimeout(ctx, leakTimeout)
 	defer lcancel()
 	ips, saw, err := o.verifyLookup(lctx)
@@ -71,6 +73,11 @@ func (o *Orchestrator) checkLeak(ctx context.Context) bool {
 		o.clearLeak()
 		return false
 	}
+	// Overlapping checks see one outage: it counts once.
+	if started.Before(o.leak.lastFail) {
+		return true
+	}
+	o.leak.lastFail = o.d.Now()
 	o.leak.fails++
 	if o.leak.fails >= leakFailures && o.leak.code != code {
 		if o.leak.code != "" {

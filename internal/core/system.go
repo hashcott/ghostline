@@ -87,3 +87,22 @@ func (system) IPv6Available() bool {
 	c.Close()
 	return true
 }
+
+// online reports whether there is a usable default route. Connecting a UDP
+// socket only asks the kernel for the route: nothing is sent. The source
+// address it picks must be a global unicast one (private counts); a tunnel or
+// VM interface that is merely up does not make the machine online.
+func online(dial func(network, address string) (net.Conn, error)) bool {
+	for _, to := range []string{"1.1.1.1:53", "[2606:4700:4700::1111]:53"} {
+		c, err := dial("udp", to)
+		if err != nil {
+			continue
+		}
+		a, ok := c.LocalAddr().(*net.UDPAddr)
+		_ = c.Close()
+		if ok && a.AddrPort().Addr().Unmap().IsGlobalUnicast() {
+			return true
+		}
+	}
+	return false
+}
