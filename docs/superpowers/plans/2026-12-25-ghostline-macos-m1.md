@@ -32,6 +32,7 @@ The spec leaves these open; change them here if you disagree.
 
 - A restore that cannot reach another network location's services fails by name and is retried, rather than being skipped. Whether such a service still needs it is read from macOS's saved settings (`preferences.plist`), so the retry ends once each location has had its turn.
 - Uninstall stops when DNS cannot be restored. On Linux it carries on.
+- A network service without an ID in macOS's saved settings is not managed. If it carries the traffic, Connect's leak check fails and rolls back.
 - After a network change, a failed leak check is repeated after 3 s instead of waiting for the next 30 s tick.
 - The `GOOS=darwin` build check runs in the `linux` job only; the spec also names the Windows job, which would repeat it.
 
@@ -165,7 +166,7 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   ```go
   // ServiceDNS is a macOS network service's DNS list before Ghostline changed it.
   type ServiceDNS struct {
-      ID       string   `json:"id"`                // "" when macOS gives none
+      ID       string   `json:"id"`
       Name     string   `json:"name"`
       Location string   `json:"location"`          // the network location it belongs to
       Servers  []string `json:"servers,omitempty"` // empty: not set, DHCP decides
@@ -216,7 +217,7 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - `TestServices_StillOurs`: keeps services on loopback, those whose DNS cannot be read, and those of another location; drops the rest.
   - `TestServices_RestoreDefaultClearsEveryLoopbackService`: disabled ones too.
 - [ ] **Step 2: Run them.** `go test ./internal/sysdns -run TestServices` → FAIL (`undefined: newServices`).
-- [ ] **Step 3: Implement.** Use `loopbackServers(v6)` from `nm.go`. "Ours" means a non-empty list holding only `127.0.0.1` and `::1`. Restore tries three times, 200 ms apart, then calls `Flush`. A recorded service is a current one when the IDs match, whatever the location is called now; without an ID on either side, when both the name and the location match. For any other service with an ID, `Saved` decides: gone or not on loopback means nothing to do, on loopback or unreadable means still to restore. Without an ID, it is still to restore while its location exists; once that is gone, the name alone matches in the current location. The current location is read again before each write, and `Restore` ends by checking every recorded ID with `Saved`: an empty error list makes its callers delete the only record.
+- [ ] **Step 3: Implement.** Use `loopbackServers(v6)` from `nm.go`. "Ours" means a non-empty list holding only `127.0.0.1` and `::1`. Restore tries three times, 200 ms apart, then calls `Flush`. Only services with an ID are managed; one without is left alone, with a logged warning. A recorded service is a current one when the IDs match, whatever it or its location is called now. For any other, `Saved` decides: gone or not on loopback means nothing to do, on loopback or unreadable means still to restore. The current location is read again before each write, and `Restore` ends by checking every recorded ID with `Saved`: an empty error list makes its callers delete the only record.
 - [ ] **Step 4: Run them again**, plus `go test ./internal/model ./internal/store ./internal/watchdog` → PASS.
 - [ ] **Step 5: Commit.** `feat(sysdns): DNS backend over macOS network services`
 
