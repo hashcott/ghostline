@@ -28,9 +28,10 @@ func (darwinInspector) PortOwners(port uint16) ([]PortOwner, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	p := fmt.Sprint(port)
-	out, err := exec.CommandContext(ctx, "/usr/sbin/lsof", "-nP", "-iTCP:"+p, "-sTCP:LISTEN", "-iUDP:"+p, "-F", "pcPn").Output()
+	out, err := exec.CommandContext(ctx, "/usr/sbin/lsof", "-w", "-nP", "-iTCP:"+p, "-sTCP:LISTEN", "-iUDP:"+p, "-F", "pcPn").Output()
 	// lsof exits 1 when TCP or UDP matched nothing, with what the other
-	// matched on stdout; a failure also says why on stderr.
+	// matched on stdout; a failure also says why on stderr. -w keeps warnings
+	// off it, so they are not taken for one.
 	var exit *exec.ExitError
 	if err != nil && !(errors.As(err, &exit) && exit.ExitCode() == 1 && len(exit.Stderr) == 0) {
 		if exit != nil {
