@@ -15,14 +15,14 @@
   /* A timeline: the version on the left, what changed on the right. */
   .rel { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 32px; padding: 32px 0; border-top: 1px solid var(--line); }
   .rel-side { position: sticky; top: 16px; align-self: start; }
-  .rel-tag { display: block; font: 600 20px var(--mono); color: var(--green); text-decoration: none; }
+  .rel-tag { display: block; font: 600 20px var(--mono); color: var(--text); text-decoration: none; }
   .rel-tag:hover { color: var(--text); }
   .rel-date { display: block; color: var(--dim); font-size: 14px; margin-top: 4px; }
   .rel-badge {
     display: inline-block; margin-top: 8px; padding: 0 6px; border: 1px solid var(--amber); border-radius: 3px;
     font: 400 12px var(--mono); color: var(--amber);
   }
-  .rel-badge.latest { border-color: var(--green); color: var(--green); }
+  .rel-badge.latest { border-color: var(--text); color: var(--text); }
   .rel .prose h3:first-child { margin-top: 0; }
   .rel .prose h3 { font-size: 18px; }
   .rel .prose p:has(> strong:only-child) { margin: 20px 0 6px; }

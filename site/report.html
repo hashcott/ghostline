@@ -18,7 +18,7 @@
   .flow > li::before {
     content: counter(step); position: absolute; left: 0; top: 0;
     width: 32px; height: 32px; display: grid; place-items: center;
-    border: 1px solid var(--green); border-radius: 50%; font: 600 15px/1 var(--mono); color: var(--green);
+    border: 1px solid var(--text); border-radius: 50%; font: 600 15px/1 var(--mono); color: var(--text);
   }
   /* The line joining the steps. */
   .flow > li:not(:last-child)::after {
@@ -26,7 +26,7 @@
   }
   .flow h2 { font-weight: 800; font-size: 22px; line-height: 1.3; margin: 2px 0 10px; }
   .flow p { color: var(--dim); margin: 0 0 12px; }
-  .flow ul { margin: 0; padding-left: 20px; color: #cfeee2; }
+  .flow ul { margin: 0; padding-left: 20px; color: #dcd8d2; }
   .flow li li { margin: 6px 0; }
   .flow strong { color: var(--text); font-weight: 600; }
   .flow code { font-family: var(--mono); font-size: 0.88em; color: var(--text); background: var(--surface); padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
@@ -37,13 +37,13 @@
   .kind {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px;
     padding: 16px 18px; border: 1px solid var(--line); border-radius: 4px;
-    color: var(--text); text-decoration: none; background: rgba(10, 19, 17, 0.6);
+    color: var(--text); text-decoration: none; background: var(--surface);
   }
-  .kind:hover { border-color: var(--green); color: var(--text); }
+  .kind:hover { border-color: var(--text); color: var(--text); }
   .kind strong { font-size: 18px; }
   .kind span { grid-column: 1; color: var(--dim); font-size: 15px; }
-  .kind em { grid-column: 2; grid-row: 1 / span 2; font: 600 13px var(--mono); font-style: normal; color: var(--green); white-space: nowrap; }
-  .kind.main { border-color: var(--green); box-shadow: 0 0 24px rgba(0, 255, 163, 0.12); }
+  .kind em { grid-column: 2; grid-row: 1 / span 2; font: 600 13px var(--mono); font-style: normal; color: var(--text); white-space: nowrap; }
+  .kind.main { border-color: var(--text); }
 
   .aside { max-width: 46em; margin-top: 8px; padding: 18px 20px; border-left: 3px solid var(--amber); background: rgba(255, 200, 87, 0.06); }
   .aside h2 { font-size: 17px; margin: 0 0 6px; color: var(--amber); }

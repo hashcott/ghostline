@@ -13,158 +13,326 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <style>
-  .hero {
-    display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px;
-    align-items: center; padding: 48px 0 72px;
-  }
-  h1 {
-    font-weight: 800; font-size: clamp(34px, 5.4vw, 58px); line-height: 1.08;
-    letter-spacing: -0.02em; margin: 0 0 20px; max-width: 14ch;
-  }
-  .lede { color: var(--dim); max-width: 34em; margin: 0 0 32px; }
+  /* The page's one idea: Earth at night. Questions leave Hanoi as light and
+     nobody on the way can read them. The app's green stays in its pictures. */
+  body[data-page="index"] { --side: clamp(20px, 4.6vw, 76px); --gap-y: clamp(80px, 10vw, 156px); }
+  .wrap { max-width: none; padding-inline: var(--side); }
+  main { overflow-x: clip; }
+  h1, h2 { font-weight: 600; text-wrap: balance; }
+  h2 { font-size: clamp(30px, 4vw, 60px); line-height: 1.12; letter-spacing: -0.02em; margin: 0; max-width: 18ch; }
+  h3 { font-weight: 600; font-size: 20px; line-height: 1.35; margin: 0 0 6px; }
+  .say { color: var(--dim); font-size: 18px; line-height: 1.6; max-width: 38em; margin: 0; text-wrap: pretty; }
+  section { padding: var(--gap-y) var(--side); }
+  /* A faint light that runs on from one section into the next. */
+  .try, .button, .dpi, .back { background: radial-gradient(90vw 40vw at var(--glow) in oklab, #1c1b1a 0%, #111010 34%, #090909 66%, var(--bg) 100%); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Opening: the header lies on the sky. */
+  header.bar { position: relative; z-index: 2; }
+  .hero { position: relative; margin-top: -81px; min-height: max(100svh, 700px); overflow: hidden; }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  .words { position: relative; z-index: 1; padding: clamp(104px, 15vh, 180px) var(--side) 32px; pointer-events: none; }
+  .words a, .words button, .words code { pointer-events: auto; }
+  .hero h1 { margin: 0; font-size: clamp(40px, min(5.6vw, 9.4vh), 90px); line-height: 1.1; letter-spacing: -0.025em; max-width: 13ch; }
+  .lede { font-size: 20px; color: var(--dim); max-width: 29em; margin: clamp(14px, 2.4vh, 24px) 0 clamp(20px, 3vh, 30px); text-wrap: pretty; }
   .get {
-    display: inline-flex; flex-direction: column; gap: 2px;
-    background: var(--green); color: var(--bg); text-decoration: none;
-    padding: 16px 28px; border-radius: 4px;
-    box-shadow: 0 0 28px rgba(0, 255, 163, 0.35);
-    transition: box-shadow 0.2s, transform 0.2s;
+    display: inline-block; background: var(--text); color: var(--bg); text-decoration: none;
+    font-size: 20px; font-weight: 600; line-height: 1.5; padding: 15px 28px; border-radius: 6px; transition: background 0.15s;
   }
-  .get:hover { color: var(--bg); box-shadow: 0 0 44px rgba(0, 255, 163, 0.55); transform: translateY(-1px); }
-  .get strong { font-size: 20px; font-weight: 800; }
-  .get span { font: 400 13px var(--mono); opacity: 0.8; }
-  .meta { margin: 14px 0 0; font-size: 14px; color: var(--dim); }
-  .meta code, td code { font-family: var(--mono); font-size: 0.92em; color: var(--text); }
-  .beta { margin: 6px 0 0; font-size: 14px; color: var(--dim); }
-  .terms { margin: 14px 0 0; max-width: 34em; font-size: 13px; color: var(--dim); }
-  .shot { justify-self: center; width: 100%; max-width: 300px; }
-  .shot img {
-    display: block; width: 100%; height: auto; border: 1px solid var(--line);
-    box-shadow: 0 0 60px rgba(0, 255, 163, 0.12);
-  }
+  .get:hover { background: #fff; }
+  .meta, .beta, .terms { margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: var(--dim); max-width: 34em; text-wrap: balance; }
+  .beta { margin-top: 4px; }
+  .run { margin-top: clamp(16px, 2.8vh, 28px); max-width: 700px; }
+  .run p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 0 0 10px; font-size: 16px; color: var(--dim); }
+  .run p button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 0; font: 600 16px var(--sans); color: var(--dim); cursor: pointer; }
+  .run p button[aria-pressed="true"] { color: var(--text); border-color: var(--text); }
+  .line { display: flex; background: #0d0d0f; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+  .line code { flex: 1; min-width: 0; padding: 14px 16px; font: 400 14.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; }
+  .line button { flex: none; width: 112px; border: 0; border-left: 1px solid var(--edge); background: none; color: var(--text); font: 600 15px var(--sans); cursor: pointer; }
+  .line button:hover { background: var(--text); color: var(--bg); }
+  .line button:focus-visible { outline-offset: -3px; }
+  #pin { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+  #pin span { position: absolute; right: 14px; bottom: 12px; padding: 1px 8px; border-radius: 4px; background: rgba(5, 5, 6, 0.82); font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .cap { position: absolute; z-index: 3; right: var(--side); bottom: 22px; margin: 0; max-width: 25em; font-size: 15px; line-height: 1.5; text-align: right; text-shadow: 0 1px 8px var(--bg); }
+  #stop { background: none; border: 0; padding: 4px 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
-  section { padding: 56px 0; border-top: 1px solid var(--line); }
-  h2 { font-weight: 800; font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 28px; }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; counter-reset: step; }
-  .steps li { counter-increment: step; }
-  .steps li::before {
-    content: counter(step); display: block; font: 600 15px var(--mono); color: var(--green);
-    width: 32px; height: 32px; line-height: 30px; text-align: center;
-    border: 1px solid var(--green); border-radius: 50%; margin-bottom: 14px;
+  /* One button: the app is the only colour here */
+  .button { --glow: 62% 40px; display: grid; grid-template-columns: 5fr 3fr 5fr; column-gap: var(--side); align-items: end; }
+  .button > div { align-self: start; }
+  .button .say { margin-top: 24px; }
+  .button figure { margin: 0; }
+  .button img { display: block; width: 100%; height: auto; }
+  .button figcaption { margin-top: 14px; font-size: 16px; font-weight: 600; }
+  .button .on { max-width: 475px; justify-self: end; width: 100%; }
+
+  /* The same question, open and encrypted; follows what you type */
+  .try { --glow: 62% calc(100% + 40px); }
+  .try-head { display: grid; grid-template-columns: 6fr 5fr; gap: 28px var(--side); align-items: end; }
+  .field label { display: block; font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .field div { display: flex; gap: 10px; flex-wrap: wrap; }
+  .field input {
+    flex: 1 1 220px; min-width: 0; font: 400 20px var(--mono); color: var(--text); background: #0d0d0f;
+    border: 1px solid var(--edge); border-radius: 6px; padding: 12px 14px;
   }
-  .steps h3 { font-size: 18px; margin: 0 0 6px; font-weight: 600; }
-  .steps p { margin: 0; color: var(--dim); font-size: 16px; }
+  .field input[aria-invalid="true"] { border-color: var(--amber); }
+  .field button, .views button {
+    font: 600 16px var(--sans); color: var(--text); background: none; border: 1px solid var(--edge);
+    border-radius: 6px; padding: 12px 18px; cursor: pointer; min-height: 48px;
+  }
+  .field button:hover, .views button:hover { border-color: var(--text); }
+  .field .err { color: var(--amber); font-size: 16px; margin: 8px 0 0; }
+  .field .err:empty { display: none; }
+  .seen { margin: clamp(48px, 6vw, 90px) 0 0; display: grid; gap: 40px; }
+  .seen > div { min-width: 0; }
+  .seen dt { font-size: 18px; color: var(--dim); margin-bottom: 6px; }
+  .seen dd { margin: 0; font: 400 clamp(30px, 5.6vw, 88px)/1.15 var(--mono); overflow-wrap: anywhere; }
+  .seen .safe dd {
+    margin-right: calc(-1 * var(--side)); white-space: nowrap; overflow: hidden; color: transparent;
+    background: linear-gradient(90deg, var(--text), #8f8b86 45%, transparent 96%); background-clip: text; -webkit-background-clip: text;
+  }
+  .note { font-size: 15px; color: var(--dim); max-width: 46em; margin: 32px 0 0; }
+
+  /* DPI: the same name, whole and cut */
+  .dpi { --glow: 20% calc(100% - 40px); }
+  .dpi-top { display: grid; grid-template-columns: 6fr 5fr; gap: 24px var(--side); align-items: end; }
+  .cuts { margin: clamp(36px, 4vw, 60px) 0 0; display: grid; gap: 36px; }
+  .cuts > div { display: grid; grid-template-columns: minmax(0, 1fr) 15em; gap: 12px var(--side); align-items: center; }
+  .cuts dt { grid-column: 1 / -1; font-weight: 600; font-size: 17px; }
+  .cuts dd { margin: 0; }
+  .cut { display: flex; gap: clamp(20px, 5vw, 84px); font: 400 clamp(24px, 4.6vw, 70px)/1 var(--mono); }
+  .cut b { font-weight: 400; background: linear-gradient(#f3f1ee, #c9c5bf); color: var(--bg); padding: 0.34em 0.4em; overflow: hidden; white-space: nowrap; min-width: 0; }
+  .cut b:only-child { flex: 1; }
+  .cut b:first-child:not(:only-child) { flex: 1; text-align: right; }
+  .cut b:last-child:not(:only-child) { flex: 1; }
+  .cuts .end { font-size: 18px; font-weight: 600; line-height: 1.4; }
+  .cuts .bad { color: var(--amber); }
+  .dpi > .say { margin-top: 36px; }
+
+  /* Restore */
+  .back dl { margin: clamp(36px, 4vw, 60px) 0 0; }
+  .back dl > div { display: grid; grid-template-columns: 5fr 6fr; gap: 4px var(--side); padding: 20px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .back dt { font-size: clamp(21px, 2.1vw, 31px); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+  .back dd { margin: 0; font-size: 18px; color: var(--dim); }
+  .back { --glow: 20% -40px; }
+  .back .say { margin-top: 24px; }
+
+  .limits { display: grid; grid-template-columns: 5fr 6fr; gap: 28px var(--side); }
+  .limits .say + .say { margin-top: 18px; }
+
+  /* The full interface */
+  .full-top { display: flex; flex-wrap: wrap; gap: 20px var(--side); align-items: end; justify-content: space-between; }
+  .views { display: flex; flex-wrap: wrap; gap: 8px; }
+  .views button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .full figure { margin: 32px 0 0; }
+  .full .pan { overflow-x: auto; }
+  .full img { display: block; width: 100%; max-width: 1250px; height: auto; margin-inline: auto; }
+  .full figcaption { max-width: 1250px; margin: 16px auto 0; font-size: 18px; color: var(--dim); }
+
+  /* Install */
+  .install { display: grid; grid-template-columns: 5fr 6fr; gap: 40px var(--side); border-top: 1px solid var(--line); }
+  .steps { margin: 0; padding: 0 0 0 1.5em; font-size: 18px; }
+  .steps li { padding-left: 8px; margin-bottom: 28px; }
+  .steps li::marker { font-weight: 600; }
+  .steps p { margin: 0; color: var(--dim); }
   .steps em { font-style: normal; color: var(--text); white-space: nowrap; }
+  .steps code { font-family: var(--mono); font-size: 0.9em; color: var(--text); overflow-wrap: anywhere; }
+  .av { grid-column: 2; }
+  .av h3 { color: var(--amber); }
+  .av p { margin: 0 0 12px; color: var(--dim); max-width: 42em; }
+  .av code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; color: var(--text); }
 
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 16px; }
-  th, td { text-align: left; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 600; color: var(--dim); font-size: 14px; }
+  /* All downloads */
+  .all { border-top: 1px solid var(--line); }
+  .table-wrap { overflow-x: auto; margin-top: 36px; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  th, td { text-align: left; padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--dim); font-size: 15px; }
   td:first-child { font-weight: 600; }
-  td .note { display: block; font-weight: 400; color: var(--dim); font-size: 14px; }
-  td.size { color: var(--dim); white-space: nowrap; font: 400 14px var(--mono); }
-  /* The row picked for the visitor's computer. */
-  tr.rec td:first-child { color: var(--green); }
-  .rec-tag {
-    display: inline-block; margin-left: 8px; padding: 0 6px; vertical-align: 2px;
-    border: 1px solid var(--green); border-radius: 3px; font: 400 12px var(--mono); color: var(--green);
-  }
-  .steps code { font-family: var(--mono); font-size: 0.9em; color: var(--text); word-break: break-all; }
-  .after { margin: 20px 0 0; font-size: 15px; color: var(--dim); }
-
-  /* The antivirus warning: amber, the colour the app uses for warnings. */
-  .av {
-    margin: 0 0 56px; padding: 22px 24px; max-width: 46em;
-    border: 1px solid rgba(255, 200, 87, 0.45); border-left: 4px solid var(--amber);
-    background: rgba(255, 200, 87, 0.06); border-radius: 4px;
-  }
-  .av h2 { font-size: 20px; margin: 0 0 10px; color: var(--amber); }
-  .av h2::before { content: "⚠ "; }
-  .av p { margin: 0 0 10px; color: var(--text); font-size: 16px; }
-  .av p:last-child { margin-bottom: 0; }
-  .av code { font-family: var(--mono); font-size: 0.88em; overflow-wrap: anywhere; }
-  .updates { max-width: 40em; }
-  .updates p { color: var(--dim); margin: 0 0 14px; }
+  td .note { display: block; font-weight: 400; font-size: 15px; margin: 0; }
+  td code { font-family: var(--mono); font-size: 0.9em; color: var(--text); }
+  td.size { color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rec-tag { font-size: 14px; margin-left: 12px; padding: 2px 8px; border-radius: 4px; background: var(--text); color: var(--bg); white-space: nowrap; }
+  .after { margin: 20px 0 0; font-size: 16px; color: var(--dim); max-width: 50em; }
+  .updates { display: grid; grid-template-columns: 5fr 6fr; gap: 20px var(--side); margin-top: var(--gap-y); }
+  .updates p { color: var(--dim); font-size: 18px; margin: 0 0 14px; max-width: 38em; }
   .updates p strong { color: var(--text); font-weight: 600; }
+  footer { margin-top: 0; }
 
-  @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; gap: 40px; padding: 24px 0 56px; }
-    .shot { max-width: 240px; }
-    .steps { grid-template-columns: 1fr; gap: 28px; }
-    .get { width: 100%; }
+  @media (max-width: 860px) {
+    /* The globe rises from the bottom, under the words. */
+    .hero { margin-top: -110px; min-height: 0; padding-bottom: 112vw; }
+    .hero h1 { font-size: clamp(40px, 5.6vw, 90px); }
+    .words { padding-top: 142px; padding-bottom: 0; }
+    .run p span { flex-basis: 100%; }
+    .cap { left: var(--side); text-align: left; }
+    .button { grid-template-columns: 2fr 3fr; gap: 36px 20px; }
+    .button > div { grid-column: 1 / -1; }
+    .try-head, .dpi-top, .limits, .install, .updates { grid-template-columns: minmax(0, 1fr); }
+    .cuts > div { grid-template-columns: minmax(0, 1fr); }
+    .cut { gap: 14px; font-size: clamp(18px, 6vw, 44px); }
+    .back dl > div { grid-template-columns: minmax(0, 1fr); }
+    .av { grid-column: 1; }
+    .full .pan { margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); }
+    .full img { width: 760px; max-width: none; }
     /* One download per block: name and note, then the file. */
     thead { display: none; }
-    tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    tr { display: block; padding: 16px 0; border-bottom: 1px solid var(--line); }
     td { display: block; padding: 0; border: 0; }
     td + td { margin-top: 6px; }
-    td code { word-break: break-all; }
+    td code { overflow-wrap: anywhere; }
     td.size { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .get { transition: none; }
-    .get:hover { transform: none; }
-  }
+  @media (max-width: 760px) { .pages { margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); } }
+  @media (prefers-reduced-motion: reduce) { .get { transition: none; } }
 </style>
 </head>
 <body data-page="index">
-<div class="wrap">
-  <header class="bar" id="bar"></header>
+<div class="wrap"><header class="bar" id="bar"></header></div>
 
-  <main>
-    <div class="hero">
-      <div>
-        <h1 data-t="title">Mã hoá DNS, giữ riêng tư, chỉ với một nút bấm.</h1>
-        <p class="lede" data-t="lede">Ghostline mã hoá DNS để nhà mạng không đọc hay giả mạo được truy vấn của bạn, và chống can thiệp kiểu soi gói tin (DPI) cho cả máy tính. Miễn phí, mã nguồn mở, và luôn trả lại cài đặt mạng gốc khi bạn tắt.</p>
-        <a class="get" id="get" href="https://github.com/hashcott/ghostline/releases/latest/download/ghostline-amd64-installer.exe">
-          <strong id="get-label">Tải cho Windows</strong>
-          <span id="get-file">ghostline-amd64-installer.exe</span>
-        </a>
-        <p class="meta" id="meta" data-t="metaWin">Windows 10 và 11, 64-bit.</p>
-        <p class="beta" id="beta" hidden></p>
-        <p class="terms" data-t="terms">Khi tải và dùng Ghostline, bạn đồng ý với <a href="disclaimer.html">tuyên bố miễn trừ trách nhiệm</a> và <a href="https://github.com/hashcott/ghostline/blob/main/LICENSE">giấy phép GPL-3.0</a>, và tự chịu trách nhiệm dùng Ghostline đúng pháp luật nơi bạn sống.</p>
+<main>
+  <div class="hero">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="words">
+      <h1 data-t="title">Mã hoá DNS cho cả máy tính</h1>
+      <p class="lede" data-t="lede">Ghostline hỏi thử các máy chủ khắp thế giới, rồi chọn máy nhanh nhất với bạn.</p>
+      <a class="get" id="get" href="https://github.com/hashcott/ghostline/releases/latest/download/ghostline-amd64-installer.exe">Tải cho Windows</a>
+      <p class="meta" id="meta">Windows 10 và 11, 64-bit. Miễn phí, mã nguồn mở.</p>
+      <p class="beta" id="beta" hidden></p>
+      <!-- The same install in one line, for the two systems that have it. -->
+      <div class="run" id="run" hidden>
+        <p><span id="how"></span><button type="button" data-os="win">Windows</button><button type="button" data-os="linux">Linux</button></p>
+        <div class="line"><code id="cmd"></code><button type="button" id="copy"></button></div>
+        <span class="sr" id="said" role="status"></span>
       </div>
-      <div class="shot"><img id="shot" src="simple-vi.png" width="475" height="725" alt="Cửa sổ Ghostline: nút nguồn và dòng chữ Đã bảo vệ"></div>
+      <p class="terms" data-t="agree">Tải về là bạn đồng ý với <a href="disclaimer.html">miễn trừ trách nhiệm</a> và <a href="https://github.com/hashcott/ghostline/blob/main/LICENSE">giấy phép GPL-3.0</a>.</p>
     </div>
+    <div id="pin" aria-hidden="true"><span data-t="hanoi">Hà Nội</span></div>
+    <p class="cap" id="cap" hidden><span data-t="cap">Ví dụ từ Hà Nội: câu hỏi đã mã hoá bay tới thành phố có máy chủ dnscry.pt, câu trả lời bay về. Chuyển động là minh hoạ.</span> <button type="button" id="stop"></button></p>
+  </div>
 
-    <section aria-labelledby="h-steps">
-      <h2 id="h-steps" data-t="stepsTitle">Cài trong ba bước</h2>
-      <ol class="steps">
-        <li><h3 data-t="s1h">Mở file vừa tải</h3><p data-t="s1p">Windows hỏi quyền quản trị: chọn <em>Yes</em>. Ghostline cần quyền này để đổi DNS của máy.</p></li>
-        <li><h3 data-t="s2h">Nếu Windows chặn</h3><p data-t="s2p">Bản phát hành chưa được ký số nên có thể hiện <em>Windows protected your PC</em>. Chọn <em>More info</em> rồi <em>Run anyway</em>.</p></li>
-        <li><h3 data-t="s3h">Bấm nút nguồn</h3><p data-t="s3p">Ghostline tự tìm máy chủ nhanh nhất. Thấy <em>[ ĐÃ BẢO VỆ ]</em> là xong.</p></li>
-      </ol>
-    </section>
+  <section class="try" aria-labelledby="h-try">
+    <div class="try-head">
+      <h2 id="h-try" data-t="tryTitle">Cùng một câu hỏi, nhà mạng không còn đọc được</h2>
+      <form class="field" id="try" novalidate>
+        <label for="site" data-t="tryLabel">Thử với một trang bạn hay vào</label>
+        <div>
+          <input id="site" value="youtube.com" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" maxlength="253" aria-describedby="site-err">
+          <button type="submit" data-t="tryAgain">Mã hoá lần nữa</button>
+        </div>
+        <p class="err" id="site-err" role="status"></p>
+      </form>
+    </div>
+    <dl class="seen">
+      <div><dt data-t="tryPlain">Không có Ghostline, nhà mạng đọc được</dt><dd id="o-plain">youtube.com</dd></div>
+      <div class="safe"><dt data-t="trySafe">Có Ghostline, nhà mạng chỉ thấy</dt><dd id="o-safe" aria-hidden="true">72939a3f6085fe49849f891f1a4a84cf104a198b0545cb7bb15ff6f9bcffe946671fccdd9d</dd></div>
+    </dl>
+    <p class="note" data-t="tryNote">DNS là câu máy bạn hỏi trước khi mở một trang web: “trang này ở đâu?”. Phần thử này chạy ngay trong trình duyệt, không gửi tên trang đi đâu, và mã hoá thật bằng AES-128-GCM, một kiểu mã hoá mà TLS 1.3 dùng. Nhà mạng vẫn biết bạn đang nối tới một máy chủ DNS.</p>
+  </section>
 
+  <section class="button" aria-labelledby="h-btn">
+    <div>
+      <h2 id="h-btn" data-t="btnTitle">Bấm nút nguồn, thấy vòng tròn xanh là xong</h2>
+      <p class="say" data-t="btnSay">Lần đầu trên một mạng, Ghostline đo khoảng 900 máy chủ để chọn máy nhanh nhất, mất 30–60 giây. Những lần sau chỉ vài giây.</p>
+    </div>
+    <figure><img id="shot-off" src="state-off-vi.webp" width="475" height="725" loading="lazy" alt=""><figcaption data-t="btnOff">Trước khi bấm</figcaption></figure>
+    <figure class="on"><img id="shot" src="simple-vi.png" width="475" height="725" loading="lazy" alt="Cửa sổ Ghostline: nút nguồn và dòng chữ Đã bảo vệ"><figcaption data-t="btnOn">Mọi câu hỏi DNS của máy đã được mã hoá</figcaption></figure>
+  </section>
+
+  <section class="dpi" aria-labelledby="h-dpi">
+    <div class="dpi-top">
+      <h2 id="h-dpi" data-t="dpiTitle">Khi mã hoá DNS rồi mà trang vẫn không mở</h2>
+      <p class="say" data-t="dpiSay">Lúc nối tới trang, trình duyệt thường gửi tên trang thêm một lần, không mã hoá. Có mạng đọc tên đó rồi ngắt kết nối. Cách soi gói tin này gọi là DPI.</p>
+    </div>
+    <dl class="cuts">
+      <div>
+        <dt data-t="dpiWhole">Gửi như bình thường</dt>
+        <dd class="cut"><b id="cut-0">youtube.com</b></dd>
+        <dd class="end bad" data-t="dpiBad">Mạng đọc được tên, ngắt kết nối</dd>
+      </div>
+      <div>
+        <dt data-t="dpiCut">Ghostline cắt tên làm hai gói</dt>
+        <dd class="cut"><b id="cut-1">yout</b><b id="cut-2">ube.com</b></dd>
+        <dd class="end good" data-t="dpiGood">Không gói nào có đủ tên</dd>
+      </div>
+    </dl>
+    <p class="say" data-t="dpiTune">Đây là một trong nhiều cách. Mỗi mạng một khác, nên Ghostline tự dò cách hợp với mạng của bạn.</p>
+  </section>
+
+  <section class="back" aria-labelledby="h-back">
+    <h2 id="h-back" data-t="backTitle">Tắt kiểu gì, DNS cũ cũng được trả lại</h2>
+    <dl>
+      <div><dt data-t="back1">Bạn bấm Ngắt kết nối</dt><dd data-t="back1d">Ghostline trả DNS cũ rồi mới tắt.</dd></div>
+      <div><dt data-t="back2">App bị tắt đột ngột</dt><dd data-t="back2d">Một tiến trình canh chừng trả DNS sau vài giây.</dd></div>
+      <div><dt data-t="back3">Antivirus xoá mất Ghostline</dt><dd data-t="back3d">Một tác vụ của Windows trả DNS trong khoảng một phút, không cần tới app.</dd></div>
+      <div><dt data-t="back4">Máy mất điện</dt><dd data-t="back4d">DNS được trả ở lần đăng nhập sau, kể cả khi bạn không mở Ghostline.</dd></div>
+    </dl>
+    <p class="say" data-t="backLinux">Trên Linux, systemd trả DNS mỗi khi dịch vụ dừng hoặc bị crash, và một lần nữa lúc khởi động máy.</p>
+  </section>
+
+  <section class="limits" aria-labelledby="h-vpn">
+    <h2 id="h-vpn" data-t="vpnTitle">Ghostline không phải VPN</h2>
+    <div>
+      <p class="say" data-t="vpnSay">Ghostline không đổi địa chỉ IP và không mã hoá nội dung bạn truy cập. Muốn ẩn IP thì bạn cần VPN; hai thứ thường không chạy cùng lúc được.</p>
+      <p class="say" data-t="privSay">Ghostline không có tài khoản, không gửi thống kê và không ghi tên trang bạn mở xuống đĩa. Bạn có thể tự kiểm tra trong <a href="https://github.com/hashcott/ghostline">mã nguồn</a>.</p>
+    </div>
+  </section>
+
+  <section class="full" aria-labelledby="h-full">
+    <div class="full-top">
+      <h2 id="h-full" data-t="fullTitle">Muốn tự chỉnh, mở giao diện Đầy đủ</h2>
+      <div class="views" id="views" role="group" aria-labelledby="h-full">
+        <button type="button" data-view="servers" aria-pressed="true" data-t="vServers">Máy chủ</button>
+        <button type="button" data-view="dpi" aria-pressed="false" data-t="vDpi">Vượt DPI</button>
+        <button type="button" data-view="rules" aria-pressed="false" data-t="vRules">Quy tắc</button>
+        <button type="button" data-view="dnsserver" aria-pressed="false" data-t="vLan">Thiết bị khác</button>
+        <button type="button" data-view="lookup" aria-pressed="false" data-t="vLookup">Tra DNS</button>
+      </div>
+    </div>
+    <figure>
+      <div class="pan" tabindex="0" role="group" aria-labelledby="view-cap"><img id="view-img" src="docs/screenshots/servers-vi.png" width="1250" height="825" loading="lazy" alt=""></div>
+      <figcaption id="view-cap" aria-live="polite">Xem độ trễ và giao thức của từng máy chủ, rồi ghim những máy bạn tin.</figcaption>
+    </figure>
+  </section>
+
+  <section class="install" aria-labelledby="h-steps">
+    <h2 id="h-steps" data-t="stepsTitle">Cài trong ba bước</h2>
+    <ol class="steps">
+      <li><h3 data-t="s1h">Mở file vừa tải</h3><p data-t="s1p">Windows hỏi quyền quản trị: chọn <em>Yes</em>. Ghostline cần quyền này để đổi DNS của máy.</p></li>
+      <li><h3 data-t="s2h">Nếu Windows chặn</h3><p data-t="s2p">Bản phát hành chưa được ký số nên có thể hiện <em>Windows protected your PC</em>. Chọn <em>More info</em> rồi <em>Run anyway</em>.</p></li>
+      <li><h3 data-t="s3h">Bấm nút nguồn</h3><p data-t="s3p">Ghostline tự tìm máy chủ nhanh nhất. Thấy <em>[ ĐÃ BẢO VỆ ]</em> là xong.</p></li>
+    </ol>
     <aside class="av" id="av" aria-labelledby="h-av">
-      <h2 id="h-av" data-t="avTitle">Phần mềm diệt virus có thể báo nhầm</h2>
+      <h3 id="h-av" data-t="avTitle">Phần mềm diệt virus có thể báo nhầm</h3>
       <p data-t="av1"></p>
       <p data-t="av2"></p>
     </aside>
+  </section>
 
-    <section id="all" aria-labelledby="h-all">
-      <h2 id="h-all" data-t="allTitle">Mọi bản tải</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th data-t="colFor">Dành cho</th><th data-t="colFile">File</th><th class="size" data-t="colSize">Dung lượng</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
-      <p class="after"><span data-t="sums">Muốn chắc file không bị sửa? So mã SHA-256 với</span> <a id="sums" href="https://github.com/hashcott/ghostline/releases/latest/download/SHA256SUMS">SHA256SUMS</a>. <span data-t="older">Các phiên bản cũ ở</span> <a href="https://github.com/hashcott/ghostline/releases" data-t="releases">trang phát hành</a>.</p>
-      <p class="after" data-t="terms">Khi tải và dùng Ghostline, bạn đồng ý với <a href="disclaimer.html">tuyên bố miễn trừ trách nhiệm</a> và <a href="https://github.com/hashcott/ghostline/blob/main/LICENSE">giấy phép GPL-3.0</a>, và tự chịu trách nhiệm dùng Ghostline đúng pháp luật nơi bạn sống.</p>
-    </section>
-
-    <section aria-labelledby="h-upd">
+  <section class="all" id="all" aria-labelledby="h-all">
+    <h2 id="h-all" data-t="allTitle">Mọi bản tải</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th data-t="colFor">Dành cho</th><th data-t="colFile">File</th><th class="size" data-t="colSize">Dung lượng</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="after"><span data-t="sums">Muốn chắc file không bị sửa? So mã SHA-256 với</span> <a id="sums" href="https://github.com/hashcott/ghostline/releases/latest/download/SHA256SUMS">SHA256SUMS</a>. <span data-t="older">Các phiên bản cũ ở</span> <a href="https://github.com/hashcott/ghostline/releases" data-t="releases">trang phát hành</a>.</p>
+    <p class="after" data-t="terms">Khi tải và dùng Ghostline, bạn đồng ý với <a href="disclaimer.html">tuyên bố miễn trừ trách nhiệm</a> và <a href="https://github.com/hashcott/ghostline/blob/main/LICENSE">giấy phép GPL-3.0</a>, và tự chịu trách nhiệm dùng Ghostline đúng pháp luật nơi bạn sống.</p>
+    <div class="updates">
       <h2 id="h-upd" data-t="updTitle">Cập nhật không cần cài lại</h2>
-      <div class="updates">
-        <p data-t="upd1">Khi có bản mới, Ghostline báo ngay trong app. Bấm <strong>cập nhật</strong>: app tự tải, kiểm tra chữ ký, cài rồi mở lại. Cài đặt của bạn giữ nguyên, đang kết nối thì tự kết nối lại.</p>
-        <p data-t="upd2">Muốn dùng thử tính năng mới sớm hơn? Bật <strong>nhận bản beta</strong> trong Cài đặt. Bản beta ra thường xuyên hơn và chưa được thử kỹ bằng bản chính thức.</p>
+      <div>
+        <p data-t="upd1"></p>
+        <p data-t="upd2"></p>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
+</main>
 
-  <footer id="foot"></footer>
-</div>
+<div class="wrap"><footer id="foot"></footer></div>
 
 <script src="site.js"></script>
+<script src="lights.js" defer></script>
+<script src="globe.js" defer></script>
 <script>
 (() => {
   const REPO = "hashcott/ghostline";
@@ -172,11 +340,9 @@
 
   const T = {
     vi: {
-      title: "Mã hoá DNS, giữ riêng tư, chỉ với một nút bấm.",
-      lede: "Ghostline mã hoá DNS để nhà mạng không đọc hay giả mạo được truy vấn của bạn, và chống can thiệp kiểu soi gói tin (DPI) cho cả máy tính. Miễn phí, mã nguồn mở, và luôn trả lại cài đặt mạng gốc khi bạn tắt.",
       getWin: "Tải cho Windows", getLinux: "Xem các bản cho Linux", getOther: "Xem mọi bản tải",
       getPkg: { deb: "Tải cho Ubuntu, Mint, Debian", rpm: "Tải cho Fedora", tar: "Tải cho Arch Linux", appimage: "Tải cho Linux" },
-      metaWin: "Windows 10 và 11, 64-bit.",
+      metaWin: "Windows 10 và 11, 64-bit. Miễn phí, mã nguồn mở.",
       metaLinux: "Chọn gói hợp với bản Linux của bạn ở bảng bên dưới.",
       metaPkg: "Dùng bản Linux khác? Xem <a href=\"#all\">mọi bản tải</a>.",
       metaMac: "Chưa có bản cho macOS: Ghostline hiện chạy trên Windows và Linux.",
@@ -195,6 +361,17 @@
       version: (v, s) => `Phiên bản ${v}${s ? `, ${s}` : ""}.`,
       beta: (v) => `Có bản beta ${v} để dùng thử.`,
       shotAlt: "Cửa sổ Ghostline: nút nguồn và dòng chữ Đã bảo vệ",
+      tryErr: "Nhập tên một trang, ví dụ vnexpress.net.",
+      how: { win: "Hoặc dán vào PowerShell:", linux: "Hoặc dán vào Terminal:" },
+      copy: "Sao chép", copied: "Đã chép", copiedSay: "Đã chép lệnh.",
+      press: "Nhấn Ctrl+C", pressSay: "Đã bôi đen lệnh, nhấn Ctrl+C để chép.",
+      views: {
+        servers: "Xem độ trễ và giao thức của từng máy chủ, rồi ghim những máy bạn tin.",
+        dpi: "Chọn engine và phạm vi, rồi thử lại trên các trang mẫu.",
+        rules: "Chặn, cho phép hoặc đổi đường đi theo tên miền. Nhập được danh sách AdBlock, hosts và nhiều kiểu khác.",
+        dnsserver: "Điện thoại, TV và router trong nhà dùng chung DNS mã hoá của máy này, khi máy đang bật.",
+        lookup: "So câu trả lời từ nhiều nguồn để phát hiện DNS giả.",
+      },
       stepsTitle: "Cài trong ba bước",
       s1h: "Mở file vừa tải", s1p: "Windows hỏi quyền quản trị: chọn <em>Yes</em>. Ghostline cần quyền này để đổi DNS của máy.",
       s2h: "Nếu Windows chặn", s2p: "Bản phát hành chưa được ký số nên có thể hiện <em>Windows protected your PC</em>. Chọn <em>More info</em> rồi <em>Run anyway</em>.",
@@ -220,11 +397,42 @@
       readme: "xem hướng dẫn",
     },
     en: {
-      title: "Encrypted DNS and privacy, with one button.",
-      lede: "Ghostline encrypts DNS so your network cannot read or spoof your queries, and gets past deep packet inspection (DPI) interference for the whole computer. Free, open source, and it always puts your original network settings back when you turn it off.",
+      title: "Encrypt all your computer’s DNS",
+      lede: "Ghostline tries servers around the world, then picks the fastest one for you.",
+      agree: "By downloading you agree to the <a href=\"disclaimer.html\">disclaimer</a> and the <a href=\"https://github.com/hashcott/ghostline/blob/main/LICENSE\">GPL-3.0 license</a>.",
+      hanoi: "Hanoi",
+      cap: "An example from Hanoi: encrypted questions fly to cities with a dnscry.pt server, and the answers fly back. The motion is an illustration.",
+      btnTitle: "Press the power button and wait for the green circle",
+      btnSay: "The first time on a network, Ghostline measures about 900 servers to pick the fastest, which takes 30–60 seconds. After that it takes a few seconds.",
+      btnOff: "Before you press it",
+      btnOn: "Every DNS question from this computer is encrypted",
+      tryTitle: "The same question, and your provider can no longer read it",
+      tryLabel: "Try it with a site you visit",
+      tryAgain: "Encrypt again",
+      tryPlain: "Without Ghostline, your provider reads",
+      trySafe: "With Ghostline, your provider only sees",
+      tryNote: "DNS is the question your computer asks before it opens a website: “where is it?” This demo runs in your browser, sends the name nowhere, and really encrypts it, with AES-128-GCM, one of the ciphers TLS 1.3 uses. Your provider still knows that you are talking to a DNS server.",
+      dpiTitle: "When DNS is encrypted and a site still won’t open",
+      dpiSay: "When it connects to a site, the browser usually sends the site’s name once more, unencrypted. Some networks read that name and cut the connection. This is deep packet inspection, or DPI.",
+      dpiWhole: "Sent the usual way",
+      dpiBad: "The network reads the name and cuts the connection",
+      dpiCut: "Ghostline splits the name across two packets",
+      dpiGood: "Neither packet holds the whole name",
+      dpiTune: "This is one of several methods. Networks differ, so Ghostline tries them and keeps the one that suits yours.",
+      backTitle: "However it stops, your old DNS comes back",
+      back1: "You press Disconnect", back1d: "Ghostline puts the old DNS back before it stops.",
+      back2: "The app is killed", back2d: "A watchdog process puts the DNS back within seconds.",
+      back3: "Antivirus deletes Ghostline", back3d: "A Windows task puts the DNS back in about a minute, without the app.",
+      back4: "The power goes out", back4d: "The DNS comes back at the next sign-in, even if you don’t open Ghostline.",
+      backLinux: "On Linux, systemd puts the DNS back whenever the service stops or crashes, and again at boot.",
+      vpnTitle: "Ghostline is not a VPN",
+      vpnSay: "Ghostline does not change your IP address or encrypt the content you visit. To hide your IP you need a VPN, and the two usually cannot run at the same time.",
+      privSay: "Ghostline has no accounts, sends no statistics and never writes the sites you open to disk. You can check this in the <a href=\"https://github.com/hashcott/ghostline\">source code</a>.",
+      fullTitle: "To adjust things yourself, open the Full view",
+      vServers: "Servers", vDpi: "DPI bypass", vRules: "Rules", vLan: "Other devices", vLookup: "DNS lookup",
       getWin: "Download for Windows", getLinux: "See the Linux downloads", getOther: "See all downloads",
       getPkg: { deb: "Download for Ubuntu, Mint, Debian", rpm: "Download for Fedora", tar: "Download for Arch Linux", appimage: "Download for Linux" },
-      metaWin: "Windows 10 and 11, 64-bit.",
+      metaWin: "Windows 10 and 11, 64-bit. Free and open source.",
       metaLinux: "Pick the package for your Linux in the table below.",
       metaPkg: "Another Linux? See <a href=\"#all\">all downloads</a>.",
       metaMac: "There is no macOS version yet: Ghostline runs on Windows and Linux.",
@@ -243,6 +451,17 @@
       version: (v, s) => `Version ${v}${s ? `, ${s}` : ""}.`,
       beta: (v) => `Beta ${v} is available to try.`,
       shotAlt: "The Ghostline window: the power button and the word Protected",
+      tryErr: "Type a site name, for example wikipedia.org.",
+      how: { win: "Or paste this into PowerShell:", linux: "Or paste this into a terminal:" },
+      copy: "Copy", copied: "Copied", copiedSay: "Command copied.",
+      press: "Press Ctrl+C", pressSay: "The command is selected. Press Ctrl+C to copy it.",
+      views: {
+        servers: "See each server’s latency and protocol, and pin the ones you trust.",
+        dpi: "Pick an engine and what it covers, then test it on the sample sites.",
+        rules: "Block, allow or reroute by domain. Imports AdBlock, hosts and other list formats.",
+        dnsserver: "Phones, TVs and routers at home can use this computer’s encrypted DNS while it is on.",
+        lookup: "Compare the answers from several sources to spot fake DNS.",
+      },
       stepsTitle: "Install in three steps",
       s1h: "Open the downloaded file", s1p: "Windows asks for administrator rights: choose <em>Yes</em>. Ghostline needs them to change the computer's DNS.",
       s2h: "If Windows blocks it", s2p: "Releases are not code-signed yet, so <em>Windows protected your PC</em> may appear. Choose <em>More info</em>, then <em>Run anyway</em>.",
@@ -307,7 +526,88 @@
 
   const $ = (id) => document.getElementById(id);
   // Sizes worth showing: a PKGBUILD's few kilobytes are not.
-  const mb = (bytes) => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0)} MB` : "";
+  const mb = (bytes) => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0)}\u00a0MB` : "";
+
+  // Text that never changes is written once in Vietnamese, in the markup.
+  document.querySelectorAll("[data-t]").forEach((el) => { T.vi[el.dataset.t] ??= el.innerHTML; });
+
+  // The packet demo: a real DNS question for the name, and the same bytes
+  // under AES-128-GCM with a throwaway key. Nothing leaves the page.
+  let site = "youtube.com";
+  const hostOf = (v) => {
+    try {
+      const h = new URL(/^[a-z]+:\/\//i.test(v) ? v : "http://" + v).hostname.replace(/\.$/, "");
+      return /^(?=.{4,253}$)([a-z0-9_-]{1,63}\.)+[a-z][a-z0-9-]{1,62}$/.test(h) ? h : null;
+    } catch { return null; }
+  };
+  function question(name) {
+    const id = crypto.getRandomValues(new Uint8Array(2));
+    const labels = name.split(".").flatMap((l) => [l.length, ...new TextEncoder().encode(l)]);
+    return new Uint8Array([...id, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, ...labels, 0, 0, 1, 0, 1]);
+  }
+  let turn = 0;
+  async function packets() {
+    const mine = ++turn, q = question(site);
+    $("o-plain").textContent = site;
+    // The name travels on: whole, then cut in the middle of its longest part.
+    const parts = site.split("."), longest = parts.slice(0, -1).reduce((a, b) => (b.length > a.length ? b : a));
+    const at = site.indexOf(longest) + Math.max(1, Math.ceil(longest.length / 2));
+    $("cut-0").textContent = site;
+    $("cut-1").textContent = site.slice(0, at);
+    $("cut-2").textContent = site.slice(at);
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 128 }, false, ["encrypt"]);
+    const out = await crypto.subtle.encrypt({ name: "AES-GCM", iv: crypto.getRandomValues(new Uint8Array(12)) }, key, q);
+    if (mine === turn) $("o-safe").textContent = Array.from(new Uint8Array(out), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  function take() {
+    const h = hostOf($("site").value.trim());
+    $("site").setAttribute("aria-invalid", String(!h));
+    $("site-err").textContent = h ? "" : T[lang].tryErr;
+    if (h) { site = h; packets(); }
+  }
+  $("try").addEventListener("submit", (e) => { e.preventDefault(); take(); });
+  // While typing, follow along; complain only on submit.
+  $("site").addEventListener("input", () => { if (hostOf($("site").value.trim())) take(); });
+
+  // Install in one line. Offered where the scripts work: Windows and Linux.
+  const RUN = {
+    win: "irm https://hashcott.github.io/ghostline/install.ps1 | iex",
+    linux: "curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh",
+  };
+  let runOs = os === "linux" ? "linux" : "win", copyTimer;
+  $("run").hidden = !(os in RUN);
+  function run() {
+    clearTimeout(copyTimer);
+    $("how").textContent = T[lang].how[runOs];
+    $("cmd").textContent = RUN[runOs];
+    $("copy").textContent = T[lang].copy;
+    $("said").textContent = "";
+    document.querySelectorAll("#run [data-os]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.os === runOs)));
+  }
+  document.querySelectorAll("#run [data-os]").forEach((b) => b.addEventListener("click", () => { runOs = b.dataset.os; run(); }));
+  $("copy").addEventListener("click", async () => {
+    let done = true;
+    try { await navigator.clipboard.writeText(RUN[runOs]); } catch {
+      done = false; // not allowed: select it, one key press is left
+      getSelection().selectAllChildren($("cmd"));
+    }
+    $("copy").textContent = done ? T[lang].copied : T[lang].press;
+    $("said").textContent = done ? T[lang].copiedSay : T[lang].pressSay;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(run, 2500);
+  });
+
+  let view = "servers";
+  $("views").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) { view = b.dataset.view; views(); }
+  });
+  function views() {
+    document.querySelectorAll("#views button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+    const src = `docs/screenshots/${view}-${lang}.png`;
+    if ($("view-img").getAttribute("src") !== src) $("view-img").src = src;
+    $("view-cap").textContent = T[lang].views[view];
+  }
 
   function render() {
     const t = T[lang];
@@ -318,6 +618,10 @@
     });
     $("shot").src = `simple-${lang}.png`;
     $("shot").alt = t.shotAlt;
+    $("shot-off").src = `state-off-${lang}.webp`;
+    views();
+    run();
+    if ($("site-err").textContent) $("site-err").textContent = t.tryErr;
 
     // The main button: the installer on Windows, the table elsewhere.
     const get = $("get");
@@ -326,21 +630,16 @@
     const pkgFile = pkgMatch && release ? Object.keys(release.assets).find(pkgMatch) : null;
     if (os === "win") {
       get.href = inst?.url || `${LATEST}/download/ghostline-amd64-installer.exe`;
-      $("get-label").textContent = t.getWin;
-      $("get-file").textContent = "ghostline-amd64-installer.exe";
+      get.textContent = t.getWin;
       $("meta").textContent = t.metaWin + (release ? " " + t.version(release.tag.replace(/^v/, ""), mb(inst?.size)) : "");
     } else if (pkgFile) {
       // The package for this Linux, straight from the release.
       get.href = release.assets[pkgFile].url;
-      $("get-label").textContent = t.getPkg[pkg];
-      $("get-file").textContent = pkgFile;
-      $("get-file").hidden = false;
+      get.textContent = t.getPkg[pkg];
       $("meta").innerHTML = esc(t.version(release.tag.replace(/^v/, ""), mb(release.assets[pkgFile].size))) + " " + t.metaPkg;
     } else {
       get.href = "#all";
-      $("get-label").textContent = os === "linux" ? t.getLinux : t.getOther;
-      $("get-file").textContent = release ? release.tag : "";
-      $("get-file").hidden = !release;
+      get.textContent = os === "linux" ? t.getLinux : t.getOther;
       $("meta").textContent = os === "linux" ? t.metaLinux : os === "mac" ? t.metaMac : t.metaOther;
     }
 
@@ -405,6 +704,7 @@
   };
 
   Site.onLang((l) => { lang = l; render(); });
+  packets();
   // One call: the newest stable release for the buttons, and a newer
   // pre-release, if any, for the beta line.
   fetch(`https://api.github.com/repos/${REPO}/releases?per_page=20`)
