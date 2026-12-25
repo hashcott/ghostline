@@ -31,7 +31,9 @@ type servicesAPI interface {
 }
 
 // servicesBackend points every macOS network service at Ghostline. Only the
-// current network location's services can be read by name and written.
+// current network location's services can be read by name and written. It
+// manages those with an ID, which macOS gives every service it has saved:
+// names repeat across locations and can be taken over.
 type servicesBackend struct {
 	api   servicesAPI
 	sleep func(time.Duration)
@@ -65,34 +67,22 @@ func (b *servicesBackend) stillIn(location string) error {
 	return err
 }
 
-// find is the current service r records: by ID when both have one (it
-// survives renaming the service or its location). Without an ID on either
-// side, by name, within the same location, as two locations can each have a
-// "Wi-Fi", or in any once r's location is gone (it may have been renamed).
-func find(svcs []service, location string, all []string, r model.ServiceDNS) (service, bool) {
+// find is the current service r records, by ID: it survives renaming the
+// service or its location.
+func find(svcs []service, r model.ServiceDNS) (service, bool) {
 	i := slices.IndexFunc(svcs, func(s service) bool { return r.ID != "" && s.ID == r.ID })
-	if i < 0 && (r.Location == location || !slices.Contains(all, r.Location)) {
-		i = slices.IndexFunc(svcs, func(s service) bool {
-			return (r.ID == "" || s.ID == "") && s.Name == r.Name
-		})
-	}
 	if i < 0 {
 		return service{}, false
 	}
 	return svcs[i], true
 }
 
-// pending reports whether r is still to be restored as far as can be told
-// without reading it by name. With an ID, what macOS has saved for it
-// decides; if that cannot be read, it is. Without one, it is while its
-// location exists and is not the current one.
-func (b *servicesBackend) pending(r model.ServiceDNS, location string, all []string) bool {
+// pending reports whether r, by what macOS has saved for it, is still to be
+// restored. It is if that cannot be told: unreadable, or r has no ID (only
+// an edited state.json).
+func (b *servicesBackend) pending(r model.ServiceDNS) bool {
 	if r.ID == "" {
-		if !slices.Contains(all, r.Location) {
-			slog.Warn("sysdns: network service not found; its DNS is left as it is", "service", r.Name, "location", r.Location)
-			return false
-		}
-		return r.Location != location
+		return true
 	}
 	servers, exists, err := b.api.Saved(r.ID)
 	if err != nil {
@@ -107,6 +97,18 @@ func (b *servicesBackend) pending(r model.ServiceDNS, location string, all []str
 func loopbackOnly(servers []string) bool {
 	ours := loopbackServers(true)
 	return len(servers) > 0 && !slices.ContainsFunc(servers, func(s string) bool { return !slices.Contains(ours, s) })
+}
+
+// managed reports whether Snapshot and Reconcile take s on.
+func managed(s service) bool {
+	if !s.Enabled || s.VPN {
+		return false
+	}
+	if s.ID == "" {
+		slog.Warn("sysdns: network service without an ID left alone", "service", s.Name)
+		return false
+	}
+	return true
 }
 
 // record is s as it is now. Ghostline's own list is never an original
@@ -125,8 +127,8 @@ func (b *servicesBackend) record(s service, location string) (model.ServiceDNS, 
 	return model.ServiceDNS{ID: s.ID, Name: s.Name, Location: location, Servers: servers}, nil
 }
 
-// Snapshot records the enabled services of the current location, VPNs
-// excepted; there is no adapter choice on macOS.
+// Snapshot records the enabled services of the current location that have an
+// ID, VPNs excepted; there is no adapter choice on macOS.
 func (b *servicesBackend) Snapshot(Selection) (Snapshot, error) {
 	location, _, svcs, err := b.current()
 	if err != nil {
@@ -134,7 +136,7 @@ func (b *servicesBackend) Snapshot(Selection) (Snapshot, error) {
 	}
 	out := Snapshot{Backend: b.Name()}
 	for _, s := range svcs {
-		if !s.Enabled || s.VPN {
+		if !managed(s) {
 			continue
 		}
 		r, err := b.record(s, location)
@@ -150,14 +152,14 @@ func (b *servicesBackend) Snapshot(Selection) (Snapshot, error) {
 }
 
 func (b *servicesBackend) Apply(s Snapshot, v6 bool) error {
-	location, all, svcs, err := b.current()
+	location, _, svcs, err := b.current()
 	if err != nil {
 		return err
 	}
 	var failed []string
 	var errs []error
 	for _, r := range s.Services {
-		cur, ok := find(svcs, location, all, r)
+		cur, ok := find(svcs, r)
 		if !ok {
 			continue
 		}
@@ -174,7 +176,7 @@ func (b *servicesBackend) Apply(s Snapshot, v6 bool) error {
 // Reconcile records services that appeared since s was taken, including
 // those of a location switched to; toApply holds only them.
 func (b *servicesBackend) Reconcile(s Snapshot, _ Selection) (Snapshot, Snapshot, []Change, error) {
-	location, all, svcs, err := b.current()
+	location, _, svcs, err := b.current()
 	if err != nil {
 		return s, Snapshot{}, nil, err
 	}
@@ -183,11 +185,8 @@ func (b *servicesBackend) Reconcile(s Snapshot, _ Selection) (Snapshot, Snapshot
 	toApply := Snapshot{Backend: s.Backend}
 	var changes []Change
 	for _, v := range svcs {
-		known := slices.ContainsFunc(s.Services, func(r model.ServiceDNS) bool {
-			m, ok := find(svcs, location, all, r)
-			return ok && m == v
-		})
-		if known || !v.Enabled || v.VPN {
+		known := slices.ContainsFunc(s.Services, func(r model.ServiceDNS) bool { return r.ID == v.ID && v.ID != "" })
+		if known || !managed(v) {
 			continue
 		}
 		r, err := b.record(v, location)
@@ -206,19 +205,19 @@ func (b *servicesBackend) Reconcile(s Snapshot, _ Selection) (Snapshot, Snapshot
 // read, in any location. If the services cannot be listed, everything is
 // kept.
 func (b *servicesBackend) StillOurs(s Snapshot) Snapshot {
-	location, all, svcs, err := b.current()
+	location, _, svcs, err := b.current()
 	if err != nil {
 		slog.Warn("sysdns: list network services failed; restoring every snapshot", "err", err)
 		return s
 	}
 	out := Snapshot{Backend: s.Backend}
 	for _, r := range s.Services {
-		if cur, ok := find(svcs, location, all, r); ok {
+		if cur, ok := find(svcs, r); ok {
 			servers, err := b.api.DNS(cur.Name)
 			if err == nil && !loopbackOnly(servers) && b.stillIn(location) == nil {
 				continue
 			}
-		} else if !b.pending(r, location, all) {
+		} else if !b.pending(r) {
 			continue
 		}
 		out.Services = append(out.Services, r)
@@ -234,7 +233,7 @@ func (b *servicesBackend) Restore(s Snapshot) []RestoreError {
 		return nil
 	}
 	var out []RestoreError
-	location, all, svcs, err := b.current()
+	location, _, svcs, err := b.current()
 	if err != nil {
 		for _, r := range s.Services {
 			out = append(out, RestoreError{Target: r.Name, Err: err})
@@ -242,9 +241,9 @@ func (b *servicesBackend) Restore(s Snapshot) []RestoreError {
 		return out
 	}
 	for _, r := range s.Services {
-		cur, ok := find(svcs, location, all, r)
+		cur, ok := find(svcs, r)
 		if !ok {
-			if b.pending(r, location, all) {
+			if b.pending(r) {
 				out = append(out, RestoreError{Target: r.Name + " (" + r.Location + ")",
 					Err: errors.New("it may still be on Ghostline's DNS and is not among the current network location's services")})
 			}
@@ -252,7 +251,7 @@ func (b *servicesBackend) Restore(s Snapshot) []RestoreError {
 		}
 		if err := b.restore(cur.Name, location, r.Servers); err != nil {
 			out = append(out, RestoreError{Target: r.Name, Err: err})
-		} else if r.ID != "" && b.pending(r, location, all) {
+		} else if b.pending(r) {
 			// The location can change and change back around the write.
 			out = append(out, RestoreError{Target: r.Name, Err: errors.New("it may still be on Ghostline's DNS")})
 		}
