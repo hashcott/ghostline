@@ -97,8 +97,8 @@ func TestDarwinInstaller_AdminCancelReturnsCommand(t *testing.T) {
 	require.True(t, strings.HasPrefix(err.Error(), want), err.Error())
 
 	err = in.start()
-	wantStart := app.CodePkexecFailed + ": sudo /bin/launchctl enable system/io.github.hashcott.ghostline && /bin/launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
-	require.True(t, strings.HasPrefix(err.Error(), wantStart), err.Error())
+	wantStart := app.CodePkexecFailed + ": sudo /bin/launchctl enable system/io.github.hashcott.ghostline && sudo /bin/launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+	require.EqualError(t, err, wantStart)
 
 	err = in.uninstall()
 	wantUninstall := app.CodePkexecFailed + ": sudo '/Library/Application Support/Ghostline/bin/ghostlined' --uninstall-system"

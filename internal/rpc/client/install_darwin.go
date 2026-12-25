@@ -75,29 +75,34 @@ func (in *installer) install() error {
 	if !in.exists(daemon) {
 		return &app.AppError{Code: app.CodeServiceActionUnsupported}
 	}
-	return in.admin(shellQuote(daemon) + " --install-system")
+	cmd := shellQuote(daemon) + " --install-system"
+	return in.admin(cmd, "sudo "+cmd)
 }
 
 // start enables and bootstraps the installed launchd service.
 func (in *installer) start() error {
-	return in.admin(darwinLaunchctlPath + " enable system/" + darwinLaunchdLabel + " && " + darwinLaunchctlPath + " bootstrap system " + darwinLaunchdPlist)
+	enable := darwinLaunchctlPath + " enable system/" + darwinLaunchdLabel
+	bootstrap := darwinLaunchctlPath + " bootstrap system " + darwinLaunchdPlist
+	return in.admin(enable+" && "+bootstrap, "sudo "+enable+" && sudo "+bootstrap)
 }
 
 // uninstall runs the installed daemon's --uninstall-system as root.
 func (in *installer) uninstall() error {
-	return in.admin(shellQuote(darwinLaunchdDaemon) + " --uninstall-system")
+	cmd := shellQuote(darwinLaunchdDaemon) + " --uninstall-system"
+	return in.admin(cmd, "sudo "+cmd)
 }
 
 // admin runs cmd through osascript's administrator prompt. The shell command
 // is passed via argv so AppleScript never parses paths or quotes.
-func (in *installer) admin(cmd string) error {
+// On failure, the error carries sudoCmd for the user to run in a terminal.
+func (in *installer) admin(cmd, sudoCmd string) error {
 	err := in.run(darwinOsascriptPath,
 		"-e", "on run argv",
 		"-e", "do shell script (item 1 of argv) with administrator privileges",
 		"-e", "end run",
 		"--", cmd)
 	if err != nil {
-		return fmt.Errorf("%s: sudo %s", app.CodePkexecFailed, cmd)
+		return fmt.Errorf("%s: %s", app.CodePkexecFailed, sudoCmd)
 	}
 	return nil
 }
