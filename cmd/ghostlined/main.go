@@ -12,11 +12,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/signal"
+	"slices"
+	"strings"
 	"syscall"
 	"time"
 
+	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/brand"
 	"github.com/hashcott/ghostline/internal/cli"
 	"github.com/hashcott/ghostline/internal/headless"
@@ -72,35 +76,79 @@ func runCLI(a Args) int {
 		return 1
 	}
 	defer c.Close()
-	switch a.Command {
+	return command(ctx, c, a.Command, details, os.Stdout, os.Stderr)
+}
+
+// caller is an rpc.Client.
+type caller interface {
+	Call(ctx context.Context, method string, result any, args ...any) error
+}
+
+// command runs status, connect or disconnect on the daemon and returns the
+// exit code. With details, status also prints warnings and reasons, and a
+// disconnect that left Ghostline connected, because some DNS could not be put
+// back, says so and fails.
+func command(ctx context.Context, c caller, name string, details bool, out, errOut io.Writer) int {
+	var err error
+	switch name {
 	case "status":
-		var sn struct {
-			Status string `json:"status"`
-			Error  *struct {
-				Code string `json:"code"`
-			} `json:"error"`
+		var sn app.Snapshot
+		if sn, err = snapshot(ctx, c); err == nil {
+			printStatus(out, sn, details)
 		}
-		var raw json.RawMessage
-		if err := c.Call(ctx, "GetSnapshot", &raw); err != nil {
-			fmt.Fprintln(os.Stderr, "ghostlined:", err)
-			return 1
-		}
-		_ = json.Unmarshal(raw, &sn)
-		fmt.Println("status:", sn.Status)
-		if sn.Error != nil {
-			fmt.Println("error:", sn.Error.Code)
-		}
-		return 0
 	case "connect":
 		err = c.Call(ctx, "Connect", nil)
 	case "disconnect":
-		err = c.Call(ctx, "Disconnect", nil)
+		if err = c.Call(ctx, "Disconnect", nil); err != nil || !details {
+			break
+		}
+		var sn app.Snapshot
+		if sn, err = snapshot(ctx, c); err == nil && sn.Status != app.StatusDisconnected {
+			printStatus(errOut, sn, details)
+			return 1
+		}
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "ghostlined:", err)
+		_, _ = fmt.Fprintln(errOut, "ghostlined:", err)
 		return 1
 	}
 	return 0
+}
+
+func snapshot(ctx context.Context, c caller) (app.Snapshot, error) {
+	var raw json.RawMessage
+	var sn app.Snapshot
+	err := c.Call(ctx, "GetSnapshot", &raw)
+	if err == nil {
+		_ = json.Unmarshal(raw, &sn) // what can be read is printed
+	}
+	return sn, err
+}
+
+func printStatus(w io.Writer, sn app.Snapshot, details bool) {
+	_, _ = fmt.Fprintln(w, "status:", sn.Status)
+	if sn.Error != nil {
+		_, _ = fmt.Fprintln(w, "error:", sn.Error.Code)
+	}
+	if !details {
+		return
+	}
+	for _, warning := range sn.Warnings {
+		var params []string
+		for _, k := range slices.Sorted(maps.Keys(warning.Params)) {
+			if v := fmt.Sprint(warning.Params[k]); v != "" {
+				params = append(params, k+": "+v)
+			}
+		}
+		line := "warning: " + warning.Code
+		if params != nil {
+			line += " (" + strings.Join(params, ", ") + ")"
+		}
+		_, _ = fmt.Fprintln(w, line)
+	}
+	for _, reason := range sn.Reasons {
+		_, _ = fmt.Fprintln(w, "reason:", reason)
+	}
 }
 
 // runSystemInstall installs or removes the background service without a

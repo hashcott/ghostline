@@ -24,6 +24,9 @@ func agentStreams() map[string]session.StreamTask {
 	return s
 }
 
+// details: the GUI shows warnings and reasons; the commands do not.
+const details = false
+
 // restoreHint is what a failed install or uninstall adds; Linux says nothing
 // more (systemd's ExecStopPost restores).
 func restoreHint(string) string { return "" }

@@ -7,6 +7,9 @@ import (
 	"strings"
 )
 
+// details: M1 has no GUI, so the commands say what is wrong.
+const details = true
+
 // restoreHint is the way back after a failed install or uninstall. self is
 // named in full (ghostlined may not be in PATH) and single-quoted, so the
 // shell it is pasted into expands nothing.
