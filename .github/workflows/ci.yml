@@ -60,6 +60,17 @@ jobs:
       - name: Build
         run: wails3 build
 
+  # site/install.ps1 on Windows PowerShell 5.1, with the latest release. The
+  # time limit catches a script that waits for Ghostline to be closed.
+  install-ps1:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: One-line install (irm | iex)
+        shell: powershell
+        run: ./build/windows/ci/install_test.ps1
+
   # Linux (spec Linux §17): the GTK4 build, every test, a Windows type-check
   # so Linux-side work cannot break the Windows build unnoticed, and the
   # dependency guard that keeps each OS's code out of the other's binary.
@@ -126,6 +137,8 @@ jobs:
         run: wails3 task linux:package VERSION=0.0.0-ci
       - name: Package scripts
         run: bash build/linux/nfpm/scripts/scripts_test.sh
+      - name: One-line install script
+        run: bash build/linux/ci/install_test.sh
       - name: Package contents
         run: |
           dpkg-deb -I bin/ghostline_*_amd64.deb
@@ -138,6 +151,8 @@ jobs:
         run: bash build/linux/ci/smoke.sh deb
       - name: Install, connect and uninstall (tar.gz)
         run: bash build/linux/ci/smoke.sh tarball
+      - name: One-line install (curl | sh)
+        run: bash build/linux/ci/smoke.sh script
       - name: Keep the tar.gz for the PKGBUILD check
         uses: actions/upload-artifact@v4
         with:

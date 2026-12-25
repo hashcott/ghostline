@@ -14,7 +14,7 @@ Phần Windows chạy trên Windows 11 x64, terminal **admin**; phần Linux ở
 
 - [ ] `go test ./...` và `cd frontend && npm test` xanh
 - [ ] `go test -tags integration ./internal/sysdns/... ./internal/startup/... ./internal/sysproxy/...` xanh (admin)
-- [ ] CI trên `main` xanh cả ba job: `test` (Windows), `linux` (gồm test root, đóng gói, cài/gỡ deb và tar.gz trên runner), `pkgbuild`
+- [ ] CI trên `main` xanh cả bốn job: `test` (Windows), `install-ps1` (cài bằng một lệnh trên Windows), `linux` (gồm test root, đóng gói, cài/gỡ deb, tar.gz và cài bằng một lệnh trên runner), `pkgbuild`
 - [ ] Linux, bằng root: `sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/` xanh
 
 ## Kiểm tra thủ công (spec §11)
@@ -40,6 +40,17 @@ Phần Windows chạy trên Windows 11 x64, terminal **admin**; phần Linux ở
 - [ ] **Bản portable:** chỉ có nút mở trang phát hành.
 - [ ] **Kênh beta:** bật *nhận bản beta* khi có pre-release mới hơn → được báo ngay; tắt → thông báo biến mất (cả trên khay).
 - [ ] **Trang tải** (https://hashcott.github.io/ghostline/): trên Windows nút tải đúng installer của bản chính thức mới nhất; trên Linux và điện thoại nút dẫn tới bảng; dòng beta hiện khi có pre-release mới hơn.
+
+## Cài bằng một lệnh
+
+Làm trước khi đưa trang lên, mỗi khi `site/install.sh` hoặc `site/install.ps1` thay đổi. Để thử khi chưa đưa lên, lấy file từ nhánh, ví dụ `irm https://raw.githubusercontent.com/hashcott/ghostline/feat/one-line-install/site/install.ps1 | iex` và `curl -fsSL https://raw.githubusercontent.com/hashcott/ghostline/feat/one-line-install/site/install.sh | sh`.
+
+- [ ] **Windows 11 thật, chọn Yes ở UAC:** cài xong, Ghostline tự mở, PowerShell trở lại dấu nhắc ngay khi app vẫn đang mở. Ghi lại nếu SmartScreen hoặc antivirus chặn.
+- [ ] **Chọn No ở UAC:** báo chưa cài gì, cửa sổ PowerShell không bị đóng.
+- [ ] **Chạy lại khi Ghostline đang mở:** báo app đang chạy; app và kết nối không bị ảnh hưởng.
+- [ ] **Ubuntu 24.04:** cài, mở app, Connect; chạy lại lệnh để cập nhật → dịch vụ vẫn chạy.
+- [ ] **Fedora 41+:** cài, mở app, Connect.
+- [ ] **Arch:** cài trên máy mới; chạy lại để cập nhật; gỡ bằng `sudo /usr/local/lib/ghostline/uninstall.sh` (từ bản sau 0.8.1).
 
 ## Kiểm tra thủ công giai đoạn 2A (spec 2A §11)
 

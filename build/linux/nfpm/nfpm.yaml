@@ -60,8 +60,10 @@ rpm:
 
 overrides:
   deb:
-    depends: [libgtk-4-1, libwebkitgtk-6.0-4]
+    # The window uses GTK 4.14; without the version, Ubuntu 22.04 and
+    # Debian 12 install a package whose window never opens.
+    depends: ["libgtk-4-1 (>= 4.14)", libwebkitgtk-6.0-4]
     recommends: [libnss3-tools]
   rpm:
-    depends: [gtk4, webkitgtk6.0]
+    depends: ["gtk4 >= 4.14", webkitgtk6.0]
     recommends: [nss-tools]

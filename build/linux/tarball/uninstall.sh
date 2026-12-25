@@ -18,6 +18,7 @@ for d in /var/lib/ghostline/bin/ghostlined "$PREFIX/lib/ghostline/ghostlined"; d
 	fi
 done
 rm -f "$PREFIX/bin/ghostline" "$PREFIX/lib/ghostline/ghostlined" \
+	"$PREFIX/lib/ghostline/uninstall.sh" \
 	"$PREFIX/share/applications/ghostline.desktop" \
 	"$PREFIX/share/icons/hicolor/512x512/apps/ghostline.png" \
 	"$PREFIX/share/metainfo/io.github.hashcott.ghostline.metainfo.xml"

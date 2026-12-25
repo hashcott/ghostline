@@ -9,6 +9,8 @@ window.Site = (() => {
     vi: {
       pages: { index: "Tải về", guide: "Hướng dẫn", faq: "Hỏi đáp", changelog: "Thay đổi", report: "Báo lỗi", disclaimer: "Miễn trừ trách nhiệm" },
       source: "Mã nguồn", issues: "Báo lỗi",
+      gh: "Mã nguồn Ghostline trên GitHub",
+      star: (n) => `Tặng sao cho Ghostline trên GitHub${n ? `, hiện có ${n} sao` : ""}`,
       license: "Ghostline là phần mềm mã nguồn mở theo giấy phép GPL-3.0.",
       lawful: 'Hãy dùng Ghostline đúng pháp luật nơi bạn sống. Xem <a href="disclaimer.html">miễn trừ trách nhiệm</a>.',
       loading: "Đang tải…",
@@ -18,6 +20,8 @@ window.Site = (() => {
     en: {
       pages: { index: "Download", guide: "Guide", faq: "FAQ", changelog: "Changelog", report: "Report", disclaimer: "Disclaimer" },
       source: "Source code", issues: "Report a problem",
+      gh: "Ghostline's source code on GitHub",
+      star: (n) => `Star Ghostline on GitHub${n ? `, ${n} stars so far` : ""}`,
       license: "Ghostline is open-source software under the GPL-3.0 license.",
       lawful: 'Use Ghostline within the law where you live. See the <a href="disclaimer.html">disclaimer</a>.',
       loading: "Loading…",
@@ -33,6 +37,10 @@ window.Site = (() => {
     if (saved === "vi" || saved === "en") lang = saved;
   } catch {}
   const subs = [];
+  const ICON = {
+    gh: '<svg viewBox="0 0 16 16" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
+    star: '<svg viewBox="0 0 16 16" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>',
+  };
   const page = document.body.dataset.page;
 
   function chrome() {
@@ -40,11 +48,15 @@ window.Site = (() => {
     document.documentElement.lang = lang;
     const bar = document.getElementById("bar");
     bar.innerHTML = `
-      <a class="brand" href="./"><img src="appicon.png" alt="">Ghostline</a>
+      <a class="brand" href="./">Ghostline</a>
       <nav class="pages" aria-label="Ghostline">
-        ${Object.entries(s.pages).map(([k, v]) =>
+        ${Object.entries(s.pages).filter(([k]) => k !== "disclaimer").map(([k, v]) =>
           `<a href="${k === "index" ? "./" : k + ".html"}"${k === page ? ' aria-current="page"' : ""}>${v}</a>`).join("")}
       </nav>
+      <span class="gh">
+        <a href="${GH}" aria-label="${s.gh}">${ICON.gh}<span>GitHub</span></a>
+        <a href="${GH}" id="star">${ICON.star}Star<b id="stars" hidden></b></a>
+      </span>
       <span class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="vi" aria-pressed="${lang === "vi"}">VI</button>
         <button type="button" data-lang="en" aria-pressed="${lang === "en"}">EN</button>
@@ -56,7 +68,30 @@ window.Site = (() => {
         <a href="${GH}">${s.source}</a>
         <a href="${GH}/releases">Releases</a>
         <a href="report.html">${s.issues}</a>
+        <a href="disclaimer.html">${s.pages.disclaimer}</a>
       </nav>`;
+    showStars();
+  }
+
+  // The star count, asked once per visit: GitHub allows few calls an hour,
+  // and the homepage needs one for the downloads. Without it, just "Star".
+  let stars = 0;
+  function showStars() {
+    const n = stars ? stars.toLocaleString(lang) : "";
+    document.getElementById("stars").textContent = n;
+    document.getElementById("stars").hidden = !n;
+    document.getElementById("star").setAttribute("aria-label", STR[lang].star(n));
+  }
+  async function countStars() {
+    try { stars = Number(sessionStorage.getItem("stars")) || 0; } catch {}
+    if (!stars) {
+      try {
+        const r = await fetch(`https://api.github.com/repos/${REPO}`);
+        if (r.ok) stars = (await r.json()).stargazers_count || 0;
+        if (stars) sessionStorage.setItem("stars", stars);
+      } catch {}
+    }
+    showStars();
   }
 
   function setLang(l) {
@@ -155,6 +190,7 @@ window.Site = (() => {
   }
 
   chrome();
+  countStars();
   return {
     REPO, GH,
     get lang() { return lang; },
