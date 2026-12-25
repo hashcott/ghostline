@@ -313,11 +313,11 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
 
 **Files:**
 - Create: `internal/app/leakwatch.go`, `internal/app/leakwatch_test.go`
-- Modify: `internal/app/errors.go`, `internal/app/deps.go`, `internal/app/orchestrator.go:473-495` and `disconnectLocked`, `internal/app/health.go` (`healthLoop`, `OnNetworkChange`), `internal/app/fakes_test.go`, `internal/core/core.go`, `frontend/src/i18n/en.json`, `frontend/src/i18n/vi.json`, `frontend/src/i18n/parity.test.ts`
+- Modify: `internal/engine/engine.go` (`SawVerify`), `internal/app/errors.go`, `internal/app/deps.go`, `internal/app/orchestrator.go:473-495` and `disconnectLocked`, `internal/app/health.go` (`healthLoop`, `OnNetworkChange`), `internal/app/fakes_test.go`, `internal/core/core.go`, `frontend/src/i18n/en.json`, `frontend/src/i18n/vi.json`, `frontend/src/i18n/parity.test.ts`
 
 **Interfaces:**
 - Consumes: `platform.Deps.LeakWatch`; the backend's `VPNOwnsDNS() bool`.
-- Produces: `CodeVPNOwnsDNS = "VPN_OWNS_DNS"`; `app.Deps.LeakWatch bool`; `type DNSOwner interface{ VPNOwnsDNS() bool }`, an optional backend interface like `DNSReporter`; degraded reason `"dnsleak"`; `(o *Orchestrator) checkLeak(ctx context.Context)`.
+- Produces: `CodeVPNOwnsDNS = "VPN_OWNS_DNS"`; `app.Deps.LeakWatch bool`; `app.Deps.Online func() bool` (nil: always online); `type DNSOwner interface{ VPNOwnsDNS() bool }`, an optional backend interface like `DNSReporter`; degraded reason `"dnsleak"`; `(o *Orchestrator) checkLeak(ctx context.Context)`.
 
 - [ ] **Step 1: Write the failing tests** (`fDNS` gains a `vpn bool` field and `VPNOwnsDNS`):
   - `TestConnect_VPNOwnsDNS`: the lookup fails and `vpn` is true → the error code is `VPN_OWNS_DNS`, DNS is restored, status is not connected. With `vpn` false the code stays `VERIFY_LEAK`.
@@ -325,13 +325,17 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - `TestLeakWatch_WithoutVPNSaysLeak`: the same with `vpn` false → warning `VERIFY_LEAK`.
   - `TestLeakWatch_NetworkChangeChecksTwice`: one `OnNetworkChange` with a failing lookup is enough to degrade (`require.Eventually`).
   - `TestLeakWatch_DisconnectClears`: after degrading, Disconnect leaves no warning, and the next Connect starts from zero failures.
+  - `TestLeakWatch_OfflineIsNotALeak`: with `Online` false, failing checks change nothing: no reason, no warning, and the count of failures stays as it was.
+  - `TestLeakWatch_CancelledCheckDoesNotCount`: a check that Disconnect interrupts, or that ends in a later session, records nothing.
   - `TestLeakWatch_OffByDefault`: without the flag, a health tick and a network change run no `resolve` after Connect's own (count them in `rec`). This proves Windows and Linux are unchanged.
 - [ ] **Step 2: Run them.** `go test ./internal/app -run 'LeakWatch|VPNOwns'` → FAIL.
 - [ ] **Step 3: Implement.**
   - `checkLeak` does nothing unless `LeakWatch` is set and the connection is up. It calls `verifyLookup` with a 5 s timeout **without** `opMu`, then takes `opMu`, checks that it is still connected, and records the result.
   - Two failures in a row add the reason and one warning. If the cause changes, the new warning replaces the old one. Log the code once per episode.
   - `healthLoop` calls it on every tick. `OnNetworkChange` starts it in the background (through `o.background`), and after a failure checks again 3 s later.
-  - `core.go` passes `LeakWatch: p.LeakWatch`.
+  - A failed check while `Online` is false is ignored: without a network macOS has no resolver, and that is not a leak. A cancelled check, or one from an earlier session, is ignored too.
+  - `Engine.SawVerify` forgets the nonce it is asked about, or a check every 30 s would grow the maps for ever.
+  - `core.go` passes `LeakWatch: p.LeakWatch`, and `Online` as "some interface has a global unicast address" (`netid.LocalUnicastAddrs`, `netip.Addr.IsGlobalUnicast`; private addresses count).
 - [ ] **Step 4: Add the texts** and list the code in `parity.test.ts`:
   - vi: message `DNS đang do VPN quản lý`, action `Tắt VPN, hoặc tắt DNS của VPN, để dùng Ghostline`
   - en: message `A VPN is managing DNS`, action `Turn off the VPN, or the VPN's DNS, to use Ghostline`
