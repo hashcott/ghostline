@@ -4,6 +4,8 @@ import vi from "./vi.json";
 import en from "./en.json";
 import viLinux from "./vi.linux.json";
 import enLinux from "./en.linux.json";
+import viDarwin from "./vi.darwin.json";
+import enDarwin from "./en.darwin.json";
 
 export type Lang = "vi" | "en";
 
@@ -22,6 +24,7 @@ export function initI18n(lang: Lang) {
 // overrides the base strings; components never branch on the OS.
 const platformBundles: Record<string, Record<Lang, object>> = {
   linux: { vi: viLinux, en: enLinux },
+  darwin: { vi: viDarwin, en: enDarwin },
 };
 let platformApplied = "";
 

@@ -97,7 +97,7 @@ function DaemonError({ code }: { code: string }) {
       setBusy(false);
     }
   };
-  const selfInstalled = info?.kind === "appimage" || info?.kind === "tarball";
+  const selfInstalled = info?.kind === "appimage" || info?.kind === "tarball" || info?.kind === "app";
   const actions: BannerAction[] = [{ label: t("common.retry"), onClick: () => window.location.reload() }];
   let note = "";
   if (info?.kind && code === "DAEMON_UNREACHABLE") {

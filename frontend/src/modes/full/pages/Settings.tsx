@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Browser } from "@wailsio/runtime";
-import { Service, type Adapter, type Cert } from "../../../app/api";
+import { Service, type Adapter, type Cert, type InstallInfo } from "../../../app/api";
 import { useGhost } from "../../../app/store";
 import { useUpdate } from "../../../app/format";
 import { saveSettings } from "../../../app/settings";
@@ -20,6 +20,7 @@ export function Settings() {
   const settings = useGhost((s) => s.settings);
   const snap = useGhost((s) => s.snapshot);
   const info = useGhost((s) => s.info);
+  const certsEnabled = info?.certs !== false;
   const runningBeta = (info?.version ?? "").includes("-");
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string } | null>(null); // a new object each time restarts the timer
@@ -35,12 +36,17 @@ export function Settings() {
   const [testDomain, setTestDomain] = useState(settings?.testDomain ?? "");
   const domainCount = new Set(testDomain.toLowerCase().split(/[\s,]+/).filter(Boolean)).size;
   const [confirmService, setConfirmService] = useState<string | null>(null);
+  const [confirmUninstall, setConfirmUninstall] = useState(false);
+  const [installInfo, setInstallInfo] = useState<InstallInfo | null>(null);
   const [check, setCheck] = useState<{ busy?: boolean; text?: string; error?: boolean } | null>(null);
   const [certs, setCerts] = useState<Cert[]>([]);
   const certsVersion = useGhost((s) => s.certsVersion);
   const removeFailed = useGhost((s) => (s.snapshot.warnings ?? []).some((w) => w.code === "CERT_REMOVE_FAILED"));
   const loadCerts = () => void Service.ListCerts().then((c) => setCerts(c ?? [])).catch(() => setCerts([]));
-  useEffect(loadCerts, [certsVersion]);
+  useEffect(() => {
+    if (!certsEnabled) return;
+    loadCerts();
+  }, [certsVersion, certsEnabled]);
   const removeAllCerts = () => {
     if (!window.confirm(t("settings.certs.confirmRemoveAll"))) return;
     Service.RemoveAllCerts()
@@ -65,8 +71,16 @@ export function Settings() {
   };
 
   useEffect(() => {
-    void Service.ListAdapters().then((a) => setAdapters(a ?? []));
-    void Service.DNSInfo().then((i) => setDnsInfo(i ?? null));
+    let live = true;
+    void Service.ListAdapters().then((a) => live && setAdapters(a ?? []));
+    void Service.DNSInfo().then((i) => live && setDnsInfo(i ?? null));
+    void Promise.resolve()
+      .then(() => Service.ServiceInstall())
+      .then((i) => live && setInstallInfo(i ?? null))
+      .catch(() => live && setInstallInfo(null));
+    return () => {
+      live = false;
+    };
   }, []);
 
   if (!settings) return null;
@@ -204,7 +218,7 @@ export function Settings() {
         </div>
       </div>
 
-      <div className={css.grid2}>
+      <div className={certsEnabled ? css.grid2 : undefined}>
         <div className={css.panel}>
           <div className={css.panelTitle}>{t("settings.group.rescue")}</div>
           <div className={css.dim}>{t("settings.restoreNote")}</div>
@@ -224,23 +238,30 @@ export function Settings() {
                 {t("settings.stopService", { name: busyService })}
               </button>
             )}
+            {installInfo?.canUninstall && (
+              <button className={css.danger} onClick={() => setConfirmUninstall(true)}>
+                {t("settings.uninstallService")}
+              </button>
+            )}
           </div>
         </div>
 
-        <div className={css.panel}>
-          <div className={css.panelTitle}>{t("settings.certs.title")}</div>
-          {certs.length === 0 && <div className={css.dim}>{t("settings.certs.none")}</div>}
-          {certs.map((c) => (
-            <div key={c.thumbprint} className={css.setting}>
-              <span>{c.subject}</span>
-              <span className={css.dim} style={{ whiteSpace: "nowrap" }} title={c.thumbprint}>{t("settings.certs.expires", { date: String(c.notAfter).slice(0, 10) })}</span>
+        {certsEnabled && (
+          <div className={css.panel}>
+            <div className={css.panelTitle}>{t("settings.certs.title")}</div>
+            {certs.length === 0 && <div className={css.dim}>{t("settings.certs.none")}</div>}
+            {certs.map((c) => (
+              <div key={c.thumbprint} className={css.setting}>
+                <span>{c.subject}</span>
+                <span className={css.dim} style={{ whiteSpace: "nowrap" }} title={c.thumbprint}>{t("settings.certs.expires", { date: String(c.notAfter).slice(0, 10) })}</span>
+              </div>
+            ))}
+            <div className={css.row}>
+              {certs.length > 0 && <button className={css.danger} onClick={removeAllCerts}>{t("settings.certs.removeAll")}</button>}
+              {removeFailed && <Chip onClick={() => void Service.RetryCertRemoval().then(loadCerts).catch((e) => setError(describeError(e)))}>{t("settings.certs.retry")}</Chip>}
             </div>
-          ))}
-          <div className={css.row}>
-            {certs.length > 0 && <button className={css.danger} onClick={removeAllCerts}>{t("settings.certs.removeAll")}</button>}
-            {removeFailed && <Chip onClick={() => void Service.RetryCertRemoval().then(loadCerts).catch((e) => setError(describeError(e)))}>{t("settings.certs.retry")}</Chip>}
           </div>
-        </div>
+        )}
       </div>
 
       <Backup />
@@ -277,6 +298,30 @@ export function Settings() {
               </button>
               <Chip onClick={() => setConfirmService(null)}>{t("common.cancel")}</Chip>
             </div>
+        </Dialog>
+      )}
+
+      {confirmUninstall && (
+        <Dialog label={t("settings.uninstallService")} onClose={() => setConfirmUninstall(false)}>
+          <div>{t("settings.uninstallServiceConfirm")}</div>
+          <div className={css.row}>
+            <button
+              className={css.danger}
+              onClick={() => {
+                setConfirmUninstall(false);
+                void Service.UninstallService()
+                  .then(() => {
+                    setError(null);
+                    setNote({ text: t("settings.uninstalled") });
+                    setInstallInfo((cur) => (cur ? { ...cur, unit: false, canUninstall: false } : cur));
+                  })
+                  .catch((e) => setError(describeError(e)));
+              }}
+            >
+              {t("common.confirm")}
+            </button>
+            <Chip onClick={() => setConfirmUninstall(false)}>{t("common.cancel")}</Chip>
+          </div>
         </Dialog>
       )}
     </div>

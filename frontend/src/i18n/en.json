@@ -329,6 +329,9 @@
     "betaRunning": "Always on while running a beta",
     "restoreNow": "⚠ Restore DNS now",
     "restored": "DNS restored",
+    "uninstallService": "Uninstall service",
+    "uninstallServiceConfirm": "Remove Ghostline's background service from this system? Your settings are kept, and you can install it again later.",
+    "uninstalled": "Service uninstalled",
     "stopService": "Stop service {{name}}",
     "stopServiceConfirm": "The Windows service {{name}} holds port 53. Stopping it can break Mobile Hotspot, WSL or Hyper-V until you restart. Continue?",
     "saved": "Saved",
@@ -725,6 +728,18 @@
     "SERVICE_ACTION_UNSUPPORTED": {
       "message": "This build cannot install the service itself",
       "action": "Reinstall Ghostline from your system's package"
+    },
+    "DPI_VPN_ACTIVE": {
+      "message": "A VPN is holding the default route, so DPI bypass is paused",
+      "action": "Turn off the VPN to resume DPI bypass"
+    },
+    "DPI_ROUTE_FAILED": {
+      "message": "Could not configure routes for DPI bypass; encrypted DNS is still running",
+      "action": "Retry or check the logs"
+    },
+    "DPI_ENGINE_CRASHED": {
+      "message": "DPI bypass stopped after repeated crashes and is disabled for this session",
+      "action": "Retry or check the logs"
     }
   },
   "tray": {

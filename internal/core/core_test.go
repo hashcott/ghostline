@@ -13,6 +13,7 @@ import (
 	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/certstore"
 	"github.com/hashcott/ghostline/internal/dpi"
+	"github.com/hashcott/ghostline/internal/dpi/zapret2"
 	"github.com/hashcott/ghostline/internal/dpi/zapret2/strategies"
 	"github.com/hashcott/ghostline/internal/firewall"
 	"github.com/hashcott/ghostline/internal/netid"
@@ -217,4 +218,27 @@ func TestStart_RegistersSessionWatch(t *testing.T) {
 	cancel()
 	wait()
 	require.Equal(t, 1, stopped)
+}
+
+func TestNew_AppInfoCapabilities(t *testing.T) {
+	p := testDeps(t)
+	p.Name = "darwin"
+	p.NoCerts = true
+	c := newCore(t, p, Options{})
+	info := c.Svc.AppInfo()
+	require.False(t, info.Certs)
+	require.False(t, info.DPI)
+	require.True(t, info.NativeWindowControls)
+
+	p2 := testDeps(t)
+	p2.Name = "linux"
+	p2.NoCerts = false
+	p2.DPIEngines = func(func() strategies.List) []dpi.Installed {
+		return []dpi.Installed{{Engine: zapret2.New(func() strategies.List { return strategies.List{} })}}
+	}
+	c2 := newCore(t, p2, Options{})
+	info2 := c2.Svc.AppInfo()
+	require.True(t, info2.Certs)
+	require.True(t, info2.DPI)
+	require.False(t, info2.NativeWindowControls)
 }

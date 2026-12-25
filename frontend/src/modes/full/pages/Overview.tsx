@@ -12,6 +12,7 @@ export function Overview() {
   const queries = useGhost((s) => s.queries);
   const proxyStats = useGhost((s) => s.proxyStats);
   const dnsStats = useGhost((s) => s.dnsStats);
+  const certs = useGhost((s) => s.info?.certs !== false);
   const connected = isConnected(String(snap.status));
   const servers = snap.servers ?? [];
 
@@ -48,19 +49,23 @@ export function Overview() {
               </>
             )}
           </Service>
-          <Service label={t("overview.dnsserver")}>
-            {snap.dnsServer?.running && (
-              <>
-                {(snap.dnsServer.addrs ?? []).map((a) => (
-                  <div key={a} className={css.ok}>{a}</div>
-                ))}
-                <div className={css.dim}>{t("overview.dnsDevices", { count: dnsStats?.clients10m ?? 0 })}</div>
-              </>
-            )}
-          </Service>
-          <Service label={t("overview.fakesni")}>
-            {snap.fakeSni?.active && <div className={css.ok}>{t("overview.fakesniDomains", { count: snap.fakeSni.domains })}</div>}
-          </Service>
+          {certs && (
+            <>
+              <Service label={t("overview.dnsserver")}>
+                {snap.dnsServer?.running && (
+                  <>
+                    {(snap.dnsServer.addrs ?? []).map((a) => (
+                      <div key={a} className={css.ok}>{a}</div>
+                    ))}
+                    <div className={css.dim}>{t("overview.dnsDevices", { count: dnsStats?.clients10m ?? 0 })}</div>
+                  </>
+                )}
+              </Service>
+              <Service label={t("overview.fakesni")}>
+                {snap.fakeSni?.active && <div className={css.ok}>{t("overview.fakesniDomains", { count: snap.fakeSni.domains })}</div>}
+              </Service>
+            </>
+          )}
         </div>
       </div>
     </div>

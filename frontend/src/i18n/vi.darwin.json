@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "startWithWindows": "Khởi động khi đăng nhập",
+    "closeToTray": "Đóng cửa sổ thì ở lại thanh menu",
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "Khởi động khi đăng nhập sẽ bị tắt."
+        }
+      }
+    }
+  },
+  "errors": {
+    "PKEXEC_FAILED": {
+      "message": "Không chạy được với quyền quản trị; chạy lệnh này trong Terminal"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "Không đặt được proxy hệ thống của macOS"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "Không khôi phục được proxy hệ thống của macOS",
+      "action": "Mở Cài đặt hệ thống → Mạng → Proxy và tắt proxy thủ công"
+    },
+    "DAEMON_UNREACHABLE": {
+      "action": "Bấm Khởi động dịch vụ ở trên, hoặc chạy: sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "Tường lửa hoặc cài đặt mạng trên macOS có thể chặn thiết bị khác. Cho phép Ghostline trong Cài đặt hệ thống → Mạng → Tường lửa để chia sẻ."
+    }
+  }
+}

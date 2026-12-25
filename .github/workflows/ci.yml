@@ -180,9 +180,7 @@ jobs:
           su builder -c 'cd /tmp/aur && makepkg --nodeps --noconfirm'
           bsdtar -tf /tmp/aur/ghostline-bin-*.pkg.tar.zst
 
-  # macOS: the shared packages and the daemon, until the GUI (M3).
-  # internal/shell does not build there yet, so it is left out, and there is no
-  # frontend build.
+  # macOS: full GUI app, frontend, daemon, root integration tests, and depcheck.
   macos:
     runs-on: macos-26
     steps:
@@ -190,10 +188,27 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Install wails3
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.27
+      - name: Frontend deps
+        working-directory: frontend
+        run: npm ci
+      - name: Generate bindings
+        run: wails3 generate bindings -clean=true -ts -i
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
       - name: Go vet
-        run: go vet $(go list ./internal/... ./cmd/... ./tools/... | grep -v /internal/shell)
+        run: go vet ./...
       - name: Go tests
-        run: go test $(go list ./internal/... ./cmd/... ./tools/... | grep -v /internal/shell)
+        run: go test ./...
+      - name: Dependency guard
+        run: go run ./tools/depcheck
+      - name: Build
+        run: go build -o /dev/null .
       - name: Daemon builds without cgo
         env:
           CGO_ENABLED: "0"
@@ -208,7 +223,8 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
+          # Pinned: a new release adds checks and must not fail a tag build.
           version: v2.15.0
-          args: ./internal/netwatch ./internal/platform ./internal/procs ./internal/rpc ./internal/sysdns ./internal/sysinstall ./cmd/ghostlined
+          args: ./...
       - name: Install, connect, kill, stop, update and uninstall
         run: bash build/darwin/ci/smoke.sh

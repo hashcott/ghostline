@@ -13,6 +13,10 @@
   letter-spacing: 0.08em;
 }
 
+.nativeControls {
+  padding-left: 76px;
+}
+
 .label {
   font-weight: 700;
 }

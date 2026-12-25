@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "startWithWindows": "Start at login",
+    "closeToTray": "Close → keep in menu bar",
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "Start at login will be turned off."
+        }
+      }
+    }
+  },
+  "errors": {
+    "PKEXEC_FAILED": {
+      "message": "Could not run with administrator privileges; run this command in Terminal"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "Could not set the macOS system proxy"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "Could not restore the macOS system proxy",
+      "action": "Open System Settings → Network → Proxies and turn the manual proxy off"
+    },
+    "DAEMON_UNREACHABLE": {
+      "action": "Click Start the service above, or run: sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "The macOS firewall or network policy may block other devices. Allow Ghostline in System Settings → Network → Firewall to share."
+    }
+  }
+}

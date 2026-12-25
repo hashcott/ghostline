@@ -24,10 +24,11 @@ const groups: { header: string; pages: Page[] }[] = [
   { header: "", pages: ["settings"] },
 ];
 
-function ProxyPage() {
+function ProxyPage({ certs }: { certs: boolean }) {
   const { t } = useTranslation();
   const tab = useGhost((s) => s.proxyTab);
   const setTab = useGhost((s) => s.setProxyTab);
+  if (!certs) return <Proxy />;
   return (
     <div className={css.tabbed}>
       <TabStrip tabs={[{ id: "proxy" as const, label: t("nav.proxy") }, { id: "fakesni" as const, label: t("nav.fakesni") }]} active={tab} onSelect={setTab} />
@@ -40,27 +41,35 @@ export function FullView() {
   const { t } = useTranslation();
   const page = useGhost((s) => s.page);
   const setPage = useGhost((s) => s.setPage);
+  const info = useGhost((s) => s.info);
+  const certs = info?.certs !== false;
+  const dpi = info?.dpi !== false;
+  const visibleGroups = groups.map((g) => ({
+    ...g,
+    pages: g.pages.filter((p) => (p !== "dpi" || dpi) && (p !== "dnsserver" || certs)),
+  }));
+  const activePage: Page = (!dpi && page === "dpi") || (!certs && page === "dnsserver") ? "overview" : page;
 
   return (
     <section className={css.view}>
       <Sidebar
-        items={groups.flatMap((g) => [
+        items={visibleGroups.flatMap((g) => [
           { id: `h-${g.header || "end"}`, label: g.header ? t(`nav.group.${g.header}`) : "", header: true },
           ...g.pages.map((p) => ({ id: p, label: t(`nav.${p}`) })),
-        ])} active={page} onSelect={(id) => setPage(id as Page)} />
+        ])} active={activePage} onSelect={(id) => setPage(id as Page)} />
       <div className={css.content}>
         <div style={{ padding: "0 14px" }}>
           <ConnectError onOpenServers={() => setPage("servers")} onOpenLogs={() => setPage("logs")} />
         </div>
         <Warnings />
-        {page === "overview" && <Overview />}
-        {page === "servers" && <Servers />}
-        {page === "dpi" && <Dpi />}
-        {page === "proxy" && <ProxyPage />}
-        {page === "rules" && <Rules />}
-        {page === "dnsserver" && <DnsServer />}
-        {page === "tools" && <Tools />}
-        {page === "settings" && <Settings />}
+        {activePage === "overview" && <Overview />}
+        {activePage === "servers" && <Servers />}
+        {activePage === "dpi" && <Dpi />}
+        {activePage === "proxy" && <ProxyPage certs={certs} />}
+        {activePage === "rules" && <Rules />}
+        {activePage === "dnsserver" && <DnsServer />}
+        {activePage === "tools" && <Tools />}
+        {activePage === "settings" && <Settings />}
       </div>
     </section>
   );

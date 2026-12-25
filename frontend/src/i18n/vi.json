@@ -329,6 +329,9 @@
     "betaRunning": "Luôn bật khi đang dùng bản beta",
     "restoreNow": "⚠ Khôi phục DNS ngay",
     "restored": "Đã khôi phục DNS",
+    "uninstallService": "Gỡ dịch vụ",
+    "uninstallServiceConfirm": "Gỡ dịch vụ nền của Ghostline khỏi hệ thống? Cài đặt được giữ nguyên và bạn có thể cài lại sau.",
+    "uninstalled": "Đã gỡ dịch vụ",
     "stopService": "Tạm dừng dịch vụ {{name}}",
     "stopServiceConfirm": "Dịch vụ {{name}} của Windows đang giữ cổng 53. Tạm dừng nó có thể làm Mobile Hotspot, WSL hoặc Hyper-V ngừng hoạt động cho tới khi khởi động lại máy. Tiếp tục?",
     "saved": "Đã lưu",
@@ -725,6 +728,18 @@
     "SERVICE_ACTION_UNSUPPORTED": {
       "message": "Bản này không tự cài được dịch vụ",
       "action": "Cài lại Ghostline từ gói của hệ điều hành"
+    },
+    "DPI_VPN_ACTIVE": {
+      "message": "VPN đang giữ đường mặc định nên vượt DPI tạm nghỉ",
+      "action": "Tắt VPN để tiếp tục vượt DPI"
+    },
+    "DPI_ROUTE_FAILED": {
+      "message": "Không đặt được route cho vượt DPI; DNS mã hoá vẫn đang chạy",
+      "action": "Thử lại hoặc xem nhật ký"
+    },
+    "DPI_ENGINE_CRASHED": {
+      "message": "Vượt DPI đã dừng sau nhiều lần lỗi và bị tắt cho phiên này",
+      "action": "Thử lại hoặc xem nhật ký"
     }
   },
   "tray": {

@@ -24,7 +24,7 @@ function decline(version: string) {
   }
 }
 
-const selfInstalled = (i: InstallInfo) => (i.kind === "appimage" || i.kind === "tarball") && !i.packaged;
+const selfInstalled = (i: InstallInfo) => (i.kind === "appimage" || i.kind === "tarball" || i.kind === "app") && !i.packaged;
 
 /**
  * ServiceOutdated: the Linux background service is an older release than

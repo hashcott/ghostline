@@ -77,9 +77,12 @@ type AppInfo struct {
 	UpdateURL string `json:"updateUrl"`
 	// SelfUpdate: the app can download and install UpdateTag itself
 	// (Windows installer builds); otherwise UpdateURL is the way.
-	SelfUpdate bool   `json:"selfUpdate"`
-	Author     string `json:"author"`
-	RepoURL    string `json:"repoUrl"`
+	SelfUpdate           bool   `json:"selfUpdate"`
+	Author               string `json:"author"`
+	RepoURL              string `json:"repoUrl"`
+	Certs                bool   `json:"certs"`
+	DPI                  bool   `json:"dpi"`
+	NativeWindowControls bool   `json:"nativeWindowControls"`
 }
 
 // ServerRow is one line of the Servers page.

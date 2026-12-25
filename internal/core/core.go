@@ -248,7 +248,18 @@ func New(o Options) (*Core, error) {
 		RestoreNow:   func() error { return restoreNow(states, p.DNS) },
 		Info: func() app.AppInfo {
 			tag, url := update.get()
-			return app.AppInfo{Version: brand.Version, Portable: paths.Portable, UpdateTag: tag, UpdateURL: url, SelfUpdate: installUpdate != nil, Author: brand.Author, RepoURL: brand.RepoURL}
+			return app.AppInfo{
+				Version:              brand.Version,
+				Portable:             paths.Portable,
+				UpdateTag:            tag,
+				UpdateURL:            url,
+				SelfUpdate:           installUpdate != nil,
+				Author:               brand.Author,
+				RepoURL:              brand.RepoURL,
+				Certs:                !p.NoCerts,
+				DPI:                  len(dpiMgr.Engines()) > 0,
+				NativeWindowControls: p.Name == "darwin",
+			}
 		},
 		OnSettingsChanged: func(old, n store.Settings) {
 			if old.StartWithWindows != n.StartWithWindows {

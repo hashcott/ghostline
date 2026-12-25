@@ -15,6 +15,7 @@ import css from "./SimpleView.module.css";
 export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => void; disabled?: boolean }) {
   const { t } = useTranslation();
   const settings = useGhost((s) => s.settings);
+  const dpiEnabled = useGhost((s) => s.info?.dpi !== false);
   const scan = useGhost((s) => s.scan);
   const tuning = useGhost((s) => !!s.autotune?.running);
   const [busy, setBusy] = useState(false);
@@ -23,8 +24,10 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
   const [pending, setPending] = useState<Level | null>(null);
   const descId = useId();
   if (!settings) return null;
-  const current = pending ?? levelOf(settings);
+  const visibleLevels = dpiEnabled ? LEVELS : LEVELS.filter((l) => l !== "dpi" && l !== "max");
   const now = comboOf(settings);
+  const rawLevel = pending ?? levelOf(settings);
+  const current = !dpiEnabled && (rawLevel === "dpi" || rawLevel === "max") ? (now.proxy ? "custom" : "dns") : rawLevel;
 
   // A scan already running finds and applies the best servers too.
   const rescan = () => void Service.ScanAll().catch(() => {});
@@ -48,7 +51,7 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
         onOpenFull(); // nothing to bring back: let them set it up
         return;
       }
-      next = withCombo(base, c);
+      next = withCombo(base, dpiEnabled ? c : { ...c, dpi: false });
       if (c.fakeSni && c.proxy && !had.fakeSni) fakeSniAfter = true;
     } else {
       next = withCombo(base, presetCombo(level));
@@ -66,7 +69,7 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
       // DPI goes through SetDPIEnabled: it starts or stops the engine and
       // marks the snapshot at once (a plain settings save only restarts a
       // running engine, and stale snapshots would flip the level back).
-      if (!!next.dpi?.enabled !== had.dpi) await Service.SetDPIEnabled(!!next.dpi?.enabled);
+      if (dpiEnabled && !!next.dpi?.enabled !== had.dpi) await Service.SetDPIEnabled(!!next.dpi?.enabled);
       await Service.SaveSettings(next);
       if (fakeSniAfter) await Service.SetFakeSNI(true); // after the proxy is back
       const fakeSni = { ...base.fakeSni, enabled: fakeSniAfter ?? (fakeSniOff ? false : had.fakeSni) };
@@ -84,7 +87,7 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
   };
 
   const summary = [
-    now.dpi && t("simple.level.part.dpi"),
+    dpiEnabled && now.dpi && t("simple.level.part.dpi"),
     now.proxy && (now.systemProxy ? t("simple.level.part.proxy") : t("simple.level.part.proxyNoSystem")),
     now.fakeSni && "Fake SNI",
   ].filter(Boolean).join(" + ") || t("simple.level.part.none");
@@ -92,7 +95,7 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
   return (
     <div className={css.levels}>
       <div className={css.levelRow} role="radiogroup" aria-label={t("simple.level.label")} aria-describedby={descId}>
-        {LEVELS.map((l) => (
+        {visibleLevels.map((l) => (
           <button
             key={l}
             role="radio"
