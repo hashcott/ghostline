@@ -376,9 +376,9 @@ Xoá mục này khi thiết kế được duyệt.
 
 **Chủ dự án đã chốt:** đối tượng là người chơi game; engine SpoofDPI; TUN chọn lọc; cài bằng một dòng lệnh; ẩn DNS server cho LAN ở bản đầu; cách xử lý khi VPN giữ DNS; không vượt được DPI thì phát hành bản DNS mã hoá trước.
 
-**Chưa duyệt:** toàn văn tài liệu, gồm các mục **[đề xuất]**.
+**Duyệt:** chủ dự án trả lời "ok" ngày 2026-12-25.
 
-**Bước tiếp theo:** chủ dự án duyệt tài liệu, rồi viết plan cho M1 và M0. Không viết code sản phẩm trước khi duyệt.
+**Bước tiếp theo:** chủ dự án xem plan M1 (`docs/superpowers/plans/2026-12-25-ghostline-macos-m1.md`) và chọn cách thực hiện. M0 chưa có plan. Không viết code sản phẩm trước khi plan được duyệt.
 
 **Số liệu để khỏi tra lại (SpoofDPI v1.8.2, commit `67caeaa`)**
 
