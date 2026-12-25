@@ -2,6 +2,7 @@ package sysinstall
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os/exec"
 	"strings"
@@ -24,7 +25,15 @@ func launchctl(args ...string) error {
 	return nil
 }
 
-func (execLaunchctl) Loaded() bool { return launchctl("print", "system/"+launchdLabel) == nil }
+// Loaded reads print's exit status: 113 is "could not find service".
+func (execLaunchctl) Loaded() (bool, error) {
+	err := launchctl("print", "system/"+launchdLabel)
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && exit.ExitCode() == 113 {
+		return false, nil
+	}
+	return err == nil, err
+}
 
 // Bootstrap enables first: launchd refuses a service disabled earlier.
 func (execLaunchctl) Bootstrap(plist string) error {

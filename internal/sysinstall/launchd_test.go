@@ -1,3 +1,5 @@
+//go:build !windows
+
 package sysinstall
 
 import (
@@ -12,15 +14,21 @@ import (
 
 // fakeCtl records the launchctl calls that change something. After Bootout
 // the service stays loaded for linger more polls (forever when negative).
+// Each Loaded takes the next of loadedErrs (nil: answer normally); unknown
+// fails every one after them.
 type fakeCtl struct {
 	calls         []string
 	loaded        bool
 	linger        int
 	stopping      bool
 	bootstrapErrs []error
+	loadsAnyway   bool // a failed Bootstrap still loads the service
+	bootoutErr    error
+	loadedErrs    []error
+	unknown       error
 }
 
-func (f *fakeCtl) Loaded() bool {
+func (f *fakeCtl) Loaded() (bool, error) {
 	if f.stopping {
 		if f.linger == 0 {
 			f.loaded, f.stopping = false, false
@@ -28,7 +36,14 @@ func (f *fakeCtl) Loaded() bool {
 			f.linger--
 		}
 	}
-	return f.loaded
+	err := f.unknown
+	if len(f.loadedErrs) > 0 {
+		err, f.loadedErrs = f.loadedErrs[0], f.loadedErrs[1:]
+	}
+	if err != nil {
+		return false, err
+	}
+	return f.loaded, nil
 }
 
 func (f *fakeCtl) Bootstrap(plist string) error {
@@ -40,6 +55,7 @@ func (f *fakeCtl) Bootstrap(plist string) error {
 	if len(f.bootstrapErrs) > 0 {
 		err := f.bootstrapErrs[0]
 		f.bootstrapErrs = f.bootstrapErrs[1:]
+		f.loaded = f.loaded || (err != nil && f.loadsAnyway)
 		return err
 	}
 	f.loaded = true
@@ -48,8 +64,8 @@ func (f *fakeCtl) Bootstrap(plist string) error {
 
 func (f *fakeCtl) Bootout() error {
 	f.calls = append(f.calls, "bootout")
-	f.stopping = true
-	return nil
+	f.stopping = f.bootoutErr == nil
+	return f.bootoutErr
 }
 
 const bootstrapCall = "bootstrap io.github.hashcott.ghostline.plist"
@@ -71,9 +87,7 @@ func requireMode(t *testing.T, l LaunchdInstaller, p string, mode os.FileMode) {
 	t.Helper()
 	fi, err := os.Stat(filepath.Join(l.Root, p))
 	require.NoError(t, err)
-	if os.Geteuid() >= 0 { // Windows has no Unix modes
-		require.Equal(t, mode, fi.Mode().Perm(), p)
-	}
+	require.Equal(t, mode, fi.Mode().Perm(), p)
 }
 
 func TestLaunchd_Install(t *testing.T) {
@@ -107,6 +121,8 @@ func TestLaunchd_Install(t *testing.T) {
 		"<key>ProgramArguments</key>\n\t<array>\n\t\t<string>/Library/Application Support/Ghostline/bin/ghostlined</string>\n\t\t<string>--daemon</string>\n\t</array>",
 		"<key>RunAtLoad</key>\n\t<true/>",
 		"<key>KeepAlive</key>\n\t<true/>",
+		"<key>ExitTimeOut</key>\n\t<integer>20</integer>",
+		"<key>ProcessType</key>\n\t<string>Interactive</string>",
 		"<key>StandardErrorPath</key>\n\t<string>/Library/Logs/Ghostline/ghostlined.stderr.log</string>",
 	} {
 		require.Contains(t, string(plist), s)
@@ -133,8 +149,10 @@ func TestLaunchd_UpdateWaitsForTheOldDaemon(t *testing.T) {
 func TestLaunchd_UpdateGivesUp(t *testing.T) {
 	l, ctl, slept := newLaunchd(t)
 	ctl.loaded, ctl.linger = true, -1
-	require.Error(t, l.Install())
-	require.Equal(t, []string{"bootout"}, ctl.calls)
+	err := l.Install()
+	require.Error(t, err)
+	require.NotErrorIs(t, err, ErrNotRunning)
+	require.Equal(t, []string{"bootout", bootstrapCall + " while loaded"}, ctl.calls)
 	require.Equal(t, 30*time.Second, *slept)
 }
 
@@ -201,9 +219,14 @@ func TestLaunchd_UninstallWaitsForTheDaemon(t *testing.T) {
 	}))
 
 	require.NoError(t, l.Install())
-	ctl.linger, *slept = -1, 0
+	ctl.linger, *slept, ctl.calls = -1, 0, nil
+	busy := errors.New("busy")
+	ctl.bootstrapErrs = []error{busy}
 	called := false
-	require.Error(t, l.Uninstall(true, func() error { called = true; return nil }))
+	err := l.Uninstall(true, func() error { called = true; return nil })
+	require.ErrorIs(t, err, busy)
+	require.NotErrorIs(t, err, ErrNotRunning)
+	require.Equal(t, []string{"bootout", bootstrapCall + " while loaded"}, ctl.calls)
 	require.False(t, called)
 	require.Equal(t, 30*time.Second, *slept)
 	require.True(t, l.has(launchdPlist))
@@ -211,7 +234,7 @@ func TestLaunchd_UninstallWaitsForTheDaemon(t *testing.T) {
 }
 
 func TestLaunchd_RefusesSymlinks(t *testing.T) {
-	for _, dir := range []string{"/Library/Application Support/Ghostline", "/Library/Logs/Ghostline", "/var/run/ghostline"} {
+	for _, dir := range launchdDirs {
 		l, ctl, _ := newLaunchd(t)
 		link, target := filepath.Join(l.Root, dir), t.TempDir()
 		require.NoError(t, os.MkdirAll(filepath.Dir(link), 0o755))
@@ -221,7 +244,7 @@ func TestLaunchd_RefusesSymlinks(t *testing.T) {
 		written, err := os.ReadDir(target)
 		require.NoError(t, err)
 		require.Empty(t, written, dir)
-		for _, p := range []string{launchdPlist, launchdDaemon, "/Library/Application Support/Ghostline/data"} {
+		for _, p := range []string{launchdPlist, launchdDaemon} {
 			require.False(t, l.has(p), "%s: %s", dir, p)
 		}
 	}
@@ -240,4 +263,111 @@ func TestLaunchd_UninstallTwice(t *testing.T) {
 	boom := errors.New("restore failed")
 	require.ErrorIs(t, l.Uninstall(false, func() error { return boom }), boom)
 	require.Empty(t, ctl.calls)
+}
+
+var launchdDirs = []string{
+	"/Library/Application Support/Ghostline",
+	"/Library/Application Support/Ghostline/bin",
+	"/Library/Application Support/Ghostline/data",
+	"/Library/Logs/Ghostline",
+	"/var/run/ghostline",
+}
+
+// Its owner can change what root runs from it. bin and data are left out:
+// their parent would be refused first.
+func TestLaunchd_RefusesForeignDirectories(t *testing.T) {
+	for _, dir := range []string{"/Library/Application Support/Ghostline", "/Library/Logs/Ghostline", "/var/run/ghostline"} {
+		l, ctl, _ := newLaunchd(t)
+		p := filepath.Join(l.Root, dir)
+		require.NoError(t, os.MkdirAll(p, 0o700))
+		// No second user in a test: expect another owner instead.
+		require.ErrorContains(t, l.install(os.Geteuid()+1), p+" is owned by", dir)
+		require.Empty(t, ctl.calls)
+		requireMode(t, l, dir, 0o700)
+		require.False(t, l.has(launchdDaemon), dir)
+		require.False(t, l.has(launchdPlist), dir)
+	}
+}
+
+func TestLaunchd_StaleNewFile(t *testing.T) {
+	for name, plant := range map[string]func(string, string) error{"symlink": os.Symlink, "hard link": os.Link} {
+		l, _, _ := newLaunchd(t)
+		planted := filepath.Join(l.Root, "planted")
+		require.NoError(t, os.WriteFile(planted, []byte("planted"), 0o600))
+		require.NoError(t, os.MkdirAll(filepath.Join(l.Root, launchdBin), 0o755))
+		require.NoError(t, plant(planted, filepath.Join(l.Root, launchdDaemon)+".new"))
+		require.NoError(t, l.Install(), name)
+
+		got, err := os.ReadFile(planted)
+		require.NoError(t, err)
+		require.Equal(t, "planted", string(got), name)
+		requireMode(t, l, "planted", 0o600)
+		fi, err := os.Lstat(filepath.Join(l.Root, launchdDaemon))
+		require.NoError(t, err)
+		require.True(t, fi.Mode().IsRegular(), name)
+		pi, err := os.Stat(planted)
+		require.NoError(t, err)
+		require.False(t, os.SameFile(fi, pi), name)
+	}
+}
+
+func TestLaunchd_UnknownIsNotGone(t *testing.T) {
+	unknown := errors.New("launchctl timed out")
+
+	// Before Bootout: it may be loaded.
+	l, ctl, _ := newLaunchd(t)
+	ctl.loaded, ctl.loadedErrs = true, []error{unknown}
+	require.NoError(t, l.Install())
+	require.Equal(t, []string{"bootout", bootstrapCall}, ctl.calls)
+
+	// While waiting: keep polling.
+	ctl.calls, ctl.loadedErrs = nil, []error{nil, unknown, unknown}
+	require.NoError(t, l.Install())
+	require.Equal(t, []string{"bootout", bootstrapCall}, ctl.calls)
+
+	// Never known: nothing is deleted.
+	ctl.unknown = unknown
+	err := l.Install()
+	require.ErrorIs(t, err, unknown)
+	require.NotErrorIs(t, err, ErrNotRunning)
+	called := false
+	require.ErrorIs(t, l.Uninstall(true, func() error { called = true; return nil }), unknown)
+	require.False(t, called)
+	require.True(t, l.has(launchdDaemon))
+	require.True(t, l.has(launchdPlist))
+}
+
+func TestLaunchd_BootoutFails(t *testing.T) {
+	l, ctl, slept := newLaunchd(t)
+	require.NoError(t, l.Install())
+	boom := errors.New("bootout failed")
+	ctl.bootoutErr = boom
+	require.ErrorIs(t, l.Uninstall(true, func() error { return nil }), boom)
+	require.Equal(t, 30*time.Second, *slept)
+	require.True(t, l.has(launchdDaemon))
+}
+
+func TestLaunchd_StartFails(t *testing.T) {
+	busy, unknown := errors.New("busy"), errors.New("launchctl timed out")
+	five := []error{busy, busy, busy, busy, busy}
+
+	l, ctl, _ := newLaunchd(t)
+	ctl.bootstrapErrs = five
+	err := l.Install()
+	require.ErrorIs(t, err, ErrNotRunning)
+	require.ErrorIs(t, err, busy)
+
+	// Bootstrap failed, yet the service is there.
+	l, ctl, _ = newLaunchd(t)
+	ctl.bootstrapErrs, ctl.loadsAnyway = []error{busy}, true
+	require.NoError(t, l.Install())
+	require.Equal(t, []string{bootstrapCall}, ctl.calls)
+
+	// It may be running: not ErrNotRunning.
+	l, ctl, _ = newLaunchd(t)
+	ctl.bootstrapErrs = five
+	ctl.loadedErrs = []error{nil, unknown, unknown, unknown, unknown, unknown}
+	err = l.Install()
+	require.ErrorIs(t, err, busy)
+	require.NotErrorIs(t, err, ErrNotRunning)
 }

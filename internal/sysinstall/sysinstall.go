@@ -140,10 +140,20 @@ func (i Installer) Uninstall(purge bool, removeAll func() error) error {
 }
 
 // writeVerified writes data through a temporary file, checks what landed
-// on disk, then renames it into place.
+// on disk, then renames it into place. The temporary file is always a new
+// one: a stale one, or whatever was left in its place, is never written to.
 func writeVerified(path string, data []byte, mode os.FileMode) error {
 	tmp := path + ".new"
-	if err := os.WriteFile(tmp, data, mode); err != nil {
+	if err := os.Remove(tmp); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(data)
+	if err := errors.Join(err, f.Close()); err != nil {
+		os.Remove(tmp)
 		return err
 	}
 	if err := os.Chmod(tmp, mode); err != nil {

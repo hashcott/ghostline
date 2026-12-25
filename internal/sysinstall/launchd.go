@@ -1,3 +1,5 @@
+//go:build !windows
+
 package sysinstall
 
 import (
@@ -6,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"syscall"
 	"time"
 )
 
@@ -28,7 +31,8 @@ const (
 	launchdLogs    = "/Library/Logs/Ghostline"
 	launchdRun     = "/var/run/ghostline"
 
-	// launchd gives a stopping daemon 20 s (ExitTimeOut) before killing it.
+	// The plist's ExitTimeOut gives a stopping daemon 20 s before launchd
+	// kills it; launchd's own default is too short to restore DNS.
 	stopTimeout = 30 * time.Second
 	stopPoll    = 500 * time.Millisecond
 )
@@ -39,9 +43,13 @@ type Service interface {
 	Uninstall(purge bool, removeAll func() error) error
 }
 
+// ErrNotRunning: Install stopped the old service, or had none, and could not
+// start the new one, so nobody is there to restore DNS.
+var ErrNotRunning = errors.New("sysinstall: the service is not running")
+
 // Launchctl is what an install asks of launchd about the service.
 type Launchctl interface {
-	Loaded() bool
+	Loaded() (bool, error) // an error: unknown
 	Bootstrap(plist string) error
 	Bootout() error
 }
@@ -58,7 +66,10 @@ func (l LaunchdInstaller) path(p string) string { return filepath.Join(l.Root, p
 
 // Install copies the daemon, writes the plist and starts the service; a
 // loaded service is stopped first, so running it again is the update.
-func (l LaunchdInstaller) Install() error {
+func (l LaunchdInstaller) Install() error { return l.install(os.Geteuid()) }
+
+// install is Install for the user who must own the directories: root.
+func (l LaunchdInstaller) install(uid int) error {
 	dirs := []struct {
 		path string
 		mode os.FileMode
@@ -71,8 +82,8 @@ func (l LaunchdInstaller) Install() error {
 	}
 	// All checked before anything is written.
 	for _, d := range dirs {
-		if fi, err := os.Lstat(l.path(d.path)); err == nil && fi.Mode()&os.ModeSymlink != 0 {
-			return fmt.Errorf("sysinstall: %s is a symlink", l.path(d.path))
+		if err := checkDir(l.path(d.path), uid); err != nil {
+			return err
 		}
 	}
 	// Read whole first: Self may be the installed copy itself.
@@ -88,13 +99,6 @@ func (l LaunchdInstaller) Install() error {
 		if err := os.Chmod(p, d.mode); err != nil {
 			return err
 		}
-		// Owned by whoever installs, which is root. Windows (tests only)
-		// has no user IDs.
-		if uid := os.Geteuid(); uid >= 0 {
-			if err := os.Chown(p, uid, -1); err != nil {
-				return err
-			}
-		}
 	}
 	if err := writeVerified(l.path(launchdDaemon), bin, 0o755); err != nil {
 		return err
@@ -108,7 +112,30 @@ func (l LaunchdInstaller) Install() error {
 	if err := l.stop(); err != nil {
 		return err
 	}
-	return l.start()
+	notRunning, err := l.start()
+	if notRunning {
+		return fmt.Errorf("%w: %w", ErrNotRunning, err)
+	}
+	return err
+}
+
+// checkDir refuses a directory that is a symlink or that uid does not own:
+// taking it over would keep whatever its owner put there. A missing one is
+// fine.
+func checkDir(path string, uid int) error {
+	fi, err := os.Lstat(path)
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		return nil
+	case err != nil:
+		return err
+	case fi.Mode()&os.ModeSymlink != 0:
+		return fmt.Errorf("sysinstall: %s is a symlink", path)
+	}
+	if owner := int(fi.Sys().(*syscall.Stat_t).Uid); owner != uid {
+		return fmt.Errorf("sysinstall: %s is owned by user %d, not %d", path, owner, uid)
+	}
+	return nil
 }
 
 // Uninstall stops the service (it disconnects and restores), restores
@@ -121,7 +148,8 @@ func (l LaunchdInstaller) Uninstall(purge bool, removeAll func() error) error {
 	}
 	if err := removeAll(); err != nil {
 		if _, statErr := os.Stat(l.path(launchdPlist)); statErr == nil {
-			return errors.Join(err, l.start())
+			_, startErr := l.start()
+			return errors.Join(err, startErr)
 		}
 		return err
 	}
@@ -141,33 +169,44 @@ func (l LaunchdInstaller) Uninstall(purge bool, removeAll func() error) error {
 }
 
 // stop unloads the service and waits for the daemon to be gone: bootout
-// returns while it is still restoring DNS.
+// returns while it is still restoring DNS. Only a clear "not loaded" counts
+// as gone. On a timeout it bootstraps once, in case the daemon went away at
+// the last moment, and still fails.
 func (l LaunchdInstaller) stop() error {
-	if !l.Ctl.Loaded() {
+	if loaded, err := l.Ctl.Loaded(); err == nil && !loaded {
 		return nil
 	}
 	// A failed bootout matters only if the service stays loaded.
-	err := l.Ctl.Bootout()
-	for waited := time.Duration(0); l.Ctl.Loaded(); waited += stopPoll {
+	bootoutErr := l.Ctl.Bootout()
+	for waited := time.Duration(0); ; waited += stopPoll {
+		loaded, err := l.Ctl.Loaded()
+		if err == nil && !loaded {
+			return nil
+		}
 		if waited >= stopTimeout {
-			return errors.Join(fmt.Errorf("sysinstall: %s is still loaded after %s", launchdLabel, stopTimeout), err)
+			return errors.Join(fmt.Errorf("sysinstall: %s did not stop within %s", launchdLabel, stopTimeout),
+				err, bootoutErr, l.Ctl.Bootstrap(l.path(launchdPlist)))
 		}
 		l.Sleep(stopPoll)
 	}
-	return nil
 }
 
 // start bootstraps the service, retrying because launchd can still be
-// releasing the label.
-func (l LaunchdInstaller) start() error {
-	var err error
+// releasing the label. A failed bootstrap that leaves it loaded is success;
+// notRunning says it is surely not loaded.
+func (l LaunchdInstaller) start() (notRunning bool, err error) {
 	for attempt := 0; attempt < 5; attempt++ {
 		if attempt > 0 {
 			l.Sleep(time.Second)
 		}
 		if err = l.Ctl.Bootstrap(l.path(launchdPlist)); err == nil {
-			return nil
+			return false, nil
 		}
+		loaded, loadedErr := l.Ctl.Loaded()
+		if loadedErr == nil && loaded {
+			return false, nil
+		}
+		notRunning = loadedErr == nil
 	}
-	return err
+	return notRunning, err
 }
