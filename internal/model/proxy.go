@@ -5,11 +5,40 @@ import "encoding/json"
 // ProxySnapshot is the system proxy configuration Ghostline replaced, so it
 // can be put back. Exactly one branch is set, named by Backend.
 type ProxySnapshot struct {
-	Backend string        `json:"backend"` // "windows" | "gnome" | "kde"
+	Backend string        `json:"backend"` // "windows" | "gnome" | "kde" | "macos"
 	UID     int           `json:"uid,omitempty"`
 	Windows *WinINETProxy `json:"windows,omitempty"`
 	GNOME   *GNOMEProxy   `json:"gnome,omitempty"`
 	KDE     *KDEProxy     `json:"kde,omitempty"`
+	MacOS   *MacOSProxy   `json:"macos,omitempty"`
+}
+
+// MacOSProxy holds the proxy state of each active non-VPN macOS network
+// service keyed by service name.
+type MacOSProxy struct {
+	Services map[string]MacOSServiceProxy `json:"services"`
+}
+
+// MacOSServiceProxy is one macOS network service's proxy settings.
+type MacOSServiceProxy struct {
+	Web       MacOSProxyEntry `json:"web"`
+	SecureWeb MacOSProxyEntry `json:"secureWeb"`
+	SOCKS     MacOSProxyEntry `json:"socks"`
+	AutoProxy MacOSAutoProxy  `json:"autoProxy"`
+	Bypass    []string        `json:"bypass,omitempty"`
+}
+
+// MacOSProxyEntry is one manual proxy toggle (Web, SecureWeb, or SOCKS).
+type MacOSProxyEntry struct {
+	Enabled bool   `json:"enabled"`
+	Server  string `json:"server,omitempty"`
+	Port    int    `json:"port,omitempty"`
+}
+
+// MacOSAutoProxy is a macOS network service's PAC URL configuration.
+type MacOSAutoProxy struct {
+	Enabled bool   `json:"enabled"`
+	URL     string `json:"url,omitempty"`
 }
 
 // WinINETProxy is the WinINET per-connection proxy configuration.

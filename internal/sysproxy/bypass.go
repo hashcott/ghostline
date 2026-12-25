@@ -16,3 +16,8 @@ func BypassGNOME() string { return "['" + strings.Join(localNets, "', '") + "']"
 
 // BypassKDE is kioslaverc NoProxyFor.
 func BypassKDE() string { return strings.Join(localNets, ",") }
+
+// BypassMacOS is the bypass domain list passed to networksetup -setproxybypassdomains.
+func BypassMacOS() []string {
+	return []string{"localhost", "127.0.0.0/8", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "*.local", "169.254/16"}
+}
