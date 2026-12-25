@@ -376,7 +376,9 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - `TestLaunchd_UpdateWaitsForTheOldDaemon`: loaded; after `Bootout`, `Loaded` stays true for three polls. `Bootstrap` comes only after it is false.
   - `TestLaunchd_UpdateGivesUp`: `Loaded` never turns false → an error after 30 s of fake sleep, without `Bootstrap`.
   - `TestLaunchd_Uninstall`: order is bootout, `removeAll`, then the plist and `bin` are gone; `data` stays. With purge, the support, log and run directories are gone too.
-  - `TestLaunchd_UninstallKeepsEverythingWhenRestoreFails`: `removeAll` fails → that error, and the plist and daemon are still there (Review Focus 5).
+  - `TestLaunchd_UninstallKeepsEverythingWhenRestoreFails`: `removeAll` fails → that error, the plist and daemon are still there, and the service is bootstrapped again so that it goes on restoring (Review Focus 5).
+  - `TestLaunchd_UninstallWaitsForTheDaemon`: `removeAll` runs only once `Loaded` is false; if it never is, an error after 30 s, and nothing is removed.
+  - `TestLaunchd_RefusesSymlinks`: a support, log or run directory that is a symlink makes Install fail before anything is written.
   - `TestLaunchd_UninstallTwice`: nothing installed → no error.
 - [ ] **Step 2: Run them.** `go test ./internal/sysinstall` → FAIL.
 - [ ] **Step 3: Implement.** Reuse `writeVerified`. Poll every 500 ms: launchd allows a stopping daemon 20 s before killing it. `Bootstrap` is retried up to 5 times, 1 s apart, because launchd can still be releasing the label.
