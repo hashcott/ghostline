@@ -38,18 +38,18 @@ beforeEach(() => {
 test("the cached scan is shown with its time", async () => {
   render(<CfScan />);
   expect(await screen.findByText("104.16.0.1")).toBeInTheDocument();
-  expect(screen.getByText(/đã quét lúc/)).toBeInTheDocument();
+  expect(screen.getByText(/Đã quét lúc/)).toBeInTheDocument();
   expect(screen.getByText("55.5")).toBeInTheDocument();
 });
 
 test("progress from events, probe then speed, and the no-speed note", async () => {
   render(<CfScan />);
-  fireEvent.click(screen.getByRole("button", { name: "quét" }));
+  fireEvent.click(screen.getByRole("button", { name: "Quét" }));
   await waitFor(() => expect(svc.StartCFScan).toHaveBeenCalled());
   act(() => useGhost.getState().setCfScan({ phase: "probe", tried: 40, ok: 7, total: 2000, running: true }));
   expect(await screen.findByText(/40\/2000/)).toBeInTheDocument();
   act(() => useGhost.getState().setCfScan({ phase: "speed", tried: 60, ok: 50, total: 2000, running: true }));
-  expect(await screen.findByText(/đang đo tốc độ/)).toBeInTheDocument();
+  expect(await screen.findByText(/Đang đo tốc độ/)).toBeInTheDocument();
   act(() => useGhost.getState().setCfScan({ phase: "speed", tried: 60, ok: 50, total: 2000, running: false, note: "no_speed_endpoint" }));
   expect(await screen.findByText(/không có \/__down/)).toBeInTheDocument();
   await waitFor(() => expect(svc.GetCFView).toHaveBeenCalledTimes(2));
@@ -63,47 +63,47 @@ test("a failed scan shows its error", async () => {
 
 test("copy writes the selected IPs one per line", async () => {
   render(<CfScan />);
-  fireEvent.click(await screen.findByRole("checkbox", { name: "chọn 104.16.0.1" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: "chọn 104.16.0.2" }));
-  fireEvent.click(screen.getByRole("button", { name: "sao chép" }));
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Chọn 104.16.0.1" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Chọn 104.16.0.2" }));
+  fireEvent.click(screen.getByRole("button", { name: "Sao chép" }));
   expect(writeText).toHaveBeenCalledWith("104.16.0.1\n104.16.0.2");
 });
 
 test("create rule dialog: suggestions, IP cap, line errors, success", async () => {
   svc.CreateCFRules.mockResolvedValueOnce([{ line: 1, msg: "\"~x\" is not a domain pattern" }]);
   render(<CfScan />);
-  for (const n of [1, 2, 3, 4, 5]) fireEvent.click(await screen.findByRole("checkbox", { name: `chọn 104.16.0.${n}` }));
-  fireEvent.click(screen.getByRole("button", { name: "tạo rule" }));
+  for (const n of [1, 2, 3, 4, 5]) fireEvent.click(await screen.findByRole("checkbox", { name: `Chọn 104.16.0.${n}` }));
+  fireEvent.click(screen.getByRole("button", { name: "Tạo rule" }));
   const dialog = await screen.findByRole("dialog");
   expect(dialog).toHaveTextContent(/chỉ có tác dụng với domain thật sự nằm sau Cloudflare/);
-  const submit = screen.getByRole("button", { name: "tạo" });
+  const submit = screen.getByRole("button", { name: "Tạo" });
   expect(submit).toBeDisabled(); // 5 IPs > 4
-  fireEvent.click(within(dialog).getByRole("checkbox", { name: "chọn 104.16.0.5" }));
+  fireEvent.click(within(dialog).getByRole("checkbox", { name: "Chọn 104.16.0.5" }));
   fireEvent.click(await within(dialog).findByRole("button", { name: "youtube.com" }));
-  const box = screen.getByRole("textbox", { name: "domain" }) as HTMLTextAreaElement;
+  const box = screen.getByRole("textbox", { name: "Domain" }) as HTMLTextAreaElement;
   expect(box.value).toBe("youtube.com");
   fireEvent.change(box, { target: { value: "~x" } });
-  fireEvent.click(screen.getByRole("button", { name: "tạo" }));
+  fireEvent.click(screen.getByRole("button", { name: "Tạo" }));
   expect(await screen.findByText(/is not a domain pattern/)).toBeInTheDocument();
   expect(svc.CreateCFRules).toHaveBeenCalledWith(["~x"], ["104.16.0.1", "104.16.0.2", "104.16.0.3", "104.16.0.4"]);
   fireEvent.change(box, { target: { value: "youtube.com\n*.example.com" } });
-  fireEvent.click(screen.getByRole("button", { name: "tạo" }));
+  fireEvent.click(screen.getByRole("button", { name: "Tạo" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(screen.getByText(/Đã tạo rule/)).toBeInTheDocument();
 });
 
 test("options save tools.cfscan; restore default host", async () => {
   render(<CfScan />);
-  fireEvent.click(screen.getByText("tuỳ chọn"));
-  const host = screen.getByRole("textbox", { name: "host kiểm tra" });
+  fireEvent.click(screen.getByText("Tuỳ chọn"));
+  const host = screen.getByRole("textbox", { name: "Host kiểm tra" });
   fireEvent.change(host, { target: { value: "1.1.1.1" } });
   fireEvent.blur(host);
   await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalled());
   expect((svc.SaveSettings.mock.calls[0] as any[])[0].tools.cfscan.host).toBe("1.1.1.1");
-  fireEvent.click(screen.getByRole("button", { name: "khôi phục mặc định" }));
+  fireEvent.click(screen.getByRole("button", { name: "Khôi phục mặc định" }));
   await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalledTimes(2));
   expect((svc.SaveSettings.mock.calls[1] as any[])[0].tools.cfscan.host).toBe("speed.cloudflare.com");
-  fireEvent.click(screen.getByRole("checkbox", { name: "đo tốc độ tải" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Đo tốc độ tải" }));
   await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalledTimes(3));
   expect((svc.SaveSettings.mock.calls[2] as any[])[0].tools.cfscan.speedTest).toBe(false);
 });
@@ -112,9 +112,9 @@ test("check again shows that it is running", async () => {
   let finish: (v: any) => void = () => {};
   svc.RecheckCF.mockImplementationOnce(() => new Promise((r) => (finish = r)));
   render(<CfScan />);
-  fireEvent.click(await screen.findByRole("checkbox", { name: "chọn 104.16.0.1" }));
-  fireEvent.click(screen.getByRole("button", { name: "kiểm tra lại" }));
-  expect(await screen.findByRole("button", { name: "đang kiểm tra…" })).toBeDisabled();
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Chọn 104.16.0.1" }));
+  fireEvent.click(screen.getByRole("button", { name: "Kiểm tra lại" }));
+  expect(await screen.findByRole("button", { name: "Đang kiểm tra…" })).toBeDisabled();
   finish([]);
-  expect(await screen.findByRole("button", { name: "kiểm tra lại" })).toBeEnabled();
+  expect(await screen.findByRole("button", { name: "Kiểm tra lại" })).toBeEnabled();
 });

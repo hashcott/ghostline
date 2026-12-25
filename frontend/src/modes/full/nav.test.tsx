@@ -32,36 +32,36 @@ test("the sidebar has 8 pages in three groups; fake sni and logs are tabs", () =
   render(<FullView />);
   const nav = screen.getByRole("navigation");
   const pages = within(nav).getAllByRole("button").map((b) => b.textContent).filter((t) => t && !/kết nối/i.test(t));
-  expect(pages).toEqual(["tổng quan", "máy chủ", "vượt dpi", "proxy", "rules", "dns server", "công cụ", "cài đặt"]);
-  for (const h of ["cơ bản", "nâng cao", "chẩn đoán"]) expect(within(nav).getByText(h)).toBeInTheDocument();
+  expect(pages).toEqual(["Tổng quan", "Máy chủ", "Vượt DPI", "Proxy", "Rules", "DNS server", "Công cụ", "Cài đặt"]);
+  for (const h of ["Cơ bản", "Nâng cao", "Chẩn đoán"]) expect(within(nav).getByText(h)).toBeInTheDocument();
   expect(within(nav).getByRole("separator"), "settings is set apart").toBeInTheDocument();
 });
 
 test("proxy has a fake sni tab", () => {
   render(<FullView />);
-  fireEvent.click(screen.getByRole("button", { name: "proxy" }));
+  fireEvent.click(screen.getByRole("button", { name: "Proxy" }));
   expect(screen.getByText("PROXY PAGE")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("tab", { name: "fake sni" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Fake SNI" }));
   expect(screen.getByText("FAKESNI PAGE")).toBeInTheDocument();
 });
 
 test("tools opens on the logs tab, which comes first", () => {
   render(<FullView />);
-  fireEvent.click(screen.getByRole("button", { name: "công cụ" }));
+  fireEvent.click(screen.getByRole("button", { name: "Công cụ" }));
   const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-  expect(tabs).toEqual(["nhật ký", "lookup", "scanner", "ip cloudflare", "stamp"]);
+  expect(tabs).toEqual(["Nhật ký", "Lookup", "Scanner", "IP Cloudflare", "Stamp"]);
   expect(screen.getByText("LOGS PAGE")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("tab", { name: "lookup" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Lookup" }));
   expect(screen.getByText("LOOKUP PAGE")).toBeInTheDocument();
 });
 
 test("links to logs and fake sni land on the right tab", () => {
   render(<FullView />);
-  fireEvent.click(screen.getByRole("button", { name: "dns server" }));
+  fireEvent.click(screen.getByRole("button", { name: "DNS server" }));
   act(() => useGhost.getState().setPage("fakesni"));
   expect(screen.getByText("FAKESNI PAGE")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "proxy" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("button", { name: "Proxy" })).toHaveAttribute("aria-current", "page");
   act(() => useGhost.getState().setPage("logs"));
   expect(screen.getByText("LOGS PAGE")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "công cụ" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("button", { name: "Công cụ" })).toHaveAttribute("aria-current", "page");
 });

@@ -45,5 +45,5 @@ test("terms not yet accepted and no service: the install button is there", async
   const { default: App } = await import("./App");
   render(<App />);
   expect(await screen.findByTestId("terms-text")).toBeTruthy();
-  expect(await screen.findByRole("button", { name: "cài dịch vụ" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Cài dịch vụ" })).toBeTruthy();
 });

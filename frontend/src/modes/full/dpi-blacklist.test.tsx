@@ -40,10 +40,10 @@ beforeEach(() => {
 test("no separate edit button; the list shows only under blacklist scope", async () => {
   svc.GetDPIBlacklist.mockResolvedValue("youtube.com\n# note\ndiscord.com\n");
   render(<Dpi />);
-  expect(screen.queryByRole("button", { name: "sửa ›" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Sửa ›" })).not.toBeInTheDocument();
   expect(editor()).toBeNull();
   // the saved list's entries are counted on the chip (comments skipped)
-  const chip = await screen.findByRole("button", { name: "danh sách đen (2)" });
+  const chip = await screen.findByRole("button", { name: "Danh sách đen (2)" });
   fireEvent.click(chip);
   await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalled());
   expect((svc.SaveSettings.mock.calls[0] as any[])[0].dpi.scope).toBe("blacklist");
@@ -54,7 +54,7 @@ test("blacklist scope keeps the editor open inline; switching to all hides it", 
   withScope("blacklist");
   const { rerender } = render(<Dpi />);
   await waitFor(() => expect(editor()?.value).toBe("youtube.com\n"));
-  fireEvent.click(screen.getByRole("button", { name: "mọi kết nối" }));
+  fireEvent.click(screen.getByRole("button", { name: "Mọi kết nối" }));
   withScope("all");
   rerender(<Dpi />);
   expect(editor()).toBeNull();
@@ -62,10 +62,10 @@ test("blacklist scope keeps the editor open inline; switching to all hides it", 
 
 test("an empty list is pre-filled with the sample sites and scope waits for save", async () => {
   render(<Dpi />);
-  fireEvent.click(await screen.findByRole("button", { name: "danh sách đen" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Danh sách đen" }));
   await waitFor(() => expect(editor()?.value).toBe("youtube.com\ndiscord.com\n"));
   expect(svc.SaveSettings).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "lưu" }));
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
   await waitFor(() => expect(svc.SaveDPIBlacklist).toHaveBeenCalledWith("youtube.com\ndiscord.com\n"));
   await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalled());
   expect((svc.SaveSettings.mock.calls[0] as any[])[0].dpi.scope).toBe("blacklist");
@@ -73,9 +73,9 @@ test("an empty list is pre-filled with the sample sites and scope waits for save
 
 test("cancel on a new list leaves scope at all", async () => {
   render(<Dpi />);
-  fireEvent.click(await screen.findByRole("button", { name: "danh sách đen" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Danh sách đen" }));
   await waitFor(() => expect(editor()).not.toBeNull());
-  fireEvent.click(screen.getByRole("button", { name: "huỷ" }));
+  fireEvent.click(screen.getByRole("button", { name: "Huỷ" }));
   expect(editor()).toBeNull();
   expect(svc.SaveSettings).not.toHaveBeenCalled();
   expect(svc.SaveDPIBlacklist).not.toHaveBeenCalled();
@@ -87,8 +87,8 @@ test("an empty list cannot be saved", async () => {
   render(<Dpi />);
   await waitFor(() => expect(editor()).not.toBeNull());
   fireEvent.change(editor()!, { target: { value: "  \n# nothing\n" } });
-  fireEvent.click(screen.getByRole("button", { name: "lưu" }));
-  expect(await screen.findByText(/danh sách đen đang trống/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+  expect(await screen.findByText(/Danh sách đen đang trống/)).toBeInTheDocument();
   expect(svc.SaveDPIBlacklist).not.toHaveBeenCalled();
 });
 
@@ -99,10 +99,10 @@ test("saving while GoodbyeDPI runs says it restarted", async () => {
   render(<Dpi />);
   await waitFor(() => expect(editor()).not.toBeNull());
   fireEvent.change(editor()!, { target: { value: "youtube.com\nx.com\n" } });
-  fireEvent.click(screen.getByRole("button", { name: "lưu" }));
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
   await waitFor(() => expect(svc.SaveDPIBlacklist).toHaveBeenCalledWith("youtube.com\nx.com\n"));
   expect(await screen.findByText(/GoodbyeDPI đã khởi động lại/)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "danh sách đen (2)" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Danh sách đen (2)" })).toBeInTheDocument();
 });
 
 test("the page reminds the user they are responsible for lawful use", async () => {

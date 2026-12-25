@@ -51,32 +51,32 @@ test("custom args validation error from SaveSettings is shown inline", async () 
   svc.SaveSettings.mockRejectedValueOnce(new Error('dpi: flag not allowed: "--dns-addr"'));
   render(<Dpi />);
   fireEvent.change(screen.getByRole("combobox", { name: "preset" }), { target: { value: "custom" } });
-  fireEvent.change(screen.getByRole("textbox", { name: "tham số tự nhập" }), { target: { value: "--dns-addr 1.1.1.1" } });
-  fireEvent.blur(screen.getByRole("textbox", { name: "tham số tự nhập" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Tham số tự nhập" }), { target: { value: "--dns-addr 1.1.1.1" } });
+  fireEvent.blur(screen.getByRole("textbox", { name: "Tham số tự nhập" }));
   expect(await screen.findByText(/flag not allowed/)).toBeInTheDocument();
 });
 
 test("autotune progress renders preset steps", async () => {
   render(<Dpi />);
-  fireEvent.click(screen.getByRole("button", { name: "⚡ tự dò" }));
+  fireEvent.click(screen.getByRole("button", { name: "Tự dò" }));
   expect(svc.StartAutotune).toHaveBeenCalled();
   act(() => useGhost.getState().setAutotune({ preset: "medium", index: 2, total: 4, running: true } as any));
-  expect(await screen.findByText(/đang dò: Vừa \(2\/4\)/)).toBeInTheDocument();
+  expect(await screen.findByText(/Đang dò: Vừa \(2\/4\)/)).toBeInTheDocument();
 });
 
 test("dpi toggle and probe", async () => {
   render(<Dpi />);
-  fireEvent.click(screen.getByRole("switch", { name: "VƯỢT DPI CHO MỌI ỨNG DỤNG" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Vượt DPI cho mọi ứng dụng" }));
   expect(svc.SetDPIEnabled).toHaveBeenCalledWith(true);
-  fireEvent.click(screen.getByRole("button", { name: "⟳ thử lại" }));
+  fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
   expect(await screen.findByText("✓")).toBeInTheDocument();
   expect(await screen.findByText(/goodbyedpi\.exe -p -r/)).toBeInTheDocument();
 });
 
 test("query log toggle calls SetQueryLog and shows RAM-only note", () => {
   render(<Logs />);
-  expect(screen.getByText(/chỉ giữ trong RAM/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("switch", { name: "hiện truy vấn" }));
+  expect(screen.getByText(/Chỉ giữ trong RAM/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("switch", { name: "Hiện truy vấn" }));
   expect(svc.SetQueryLog).toHaveBeenCalledWith(true);
 });
 
@@ -87,20 +87,20 @@ test("logs translate codes and filter by source", () => {
   ] as any);
   render(<Logs />);
   expect(screen.getByText("đã kết nối với 5 máy chủ")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "dpi" }));
+  fireEvent.click(screen.getByRole("button", { name: "Dpi" }));
   expect(screen.queryByText("đã kết nối với 5 máy chủ")).toBeNull();
   expect(screen.getByText("goodbyedpi đã chạy (preset medium)")).toBeInTheDocument();
 });
 
 test("settings: restore DNS now calls RestoreDNSNow", () => {
   render(<Settings />);
-  fireEvent.click(screen.getByRole("button", { name: /KHÔI PHỤC DNS NGAY/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Khôi phục DNS ngay/ }));
   expect(svc.RestoreDNSNow).toHaveBeenCalled();
 });
 
 test("settings: toggling start with windows saves", () => {
   render(<Settings />);
-  fireEvent.click(screen.getByRole("switch", { name: "khởi động cùng windows" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Khởi động cùng Windows" }));
   expect(svc.SaveSettings).toHaveBeenCalledWith(expect.objectContaining({ startWithWindows: true }));
 });
 
@@ -110,14 +110,14 @@ test("stopping a conflicting service requires in-page confirmation", () => {
   fireEvent.click(screen.getByRole("button", { name: "Tạm dừng dịch vụ SharedAccess" }));
   expect(svc.StopConflictingService).not.toHaveBeenCalled();
   expect(screen.getByText(/Mobile Hotspot/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "xác nhận" }));
+  fireEvent.click(screen.getByRole("button", { name: "Xác nhận" }));
   expect(svc.StopConflictingService).toHaveBeenCalledWith("SharedAccess");
 });
 
 test("settings: a failed restore is shown, not swallowed", async () => { // review minor
   svc.RestoreDNSNow.mockRejectedValueOnce(new Error("netsh failed"));
   render(<Settings />);
-  fireEvent.click(screen.getByRole("button", { name: /KHÔI PHỤC DNS NGAY/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Khôi phục DNS ngay/ }));
   expect(await screen.findByText(/netsh failed/)).toBeInTheDocument();
 });
 
@@ -126,29 +126,29 @@ test("settings: a failed service stop is shown", async () => {
   useGhost.getState().setSnapshot({ status: "error", error: { code: "PORT53_BUSY", params: { pid: 4, name: "svchost.exe", service: "SharedAccess" } }, warnings: [], dpi: {} } as any);
   render(<Settings />);
   fireEvent.click(screen.getByRole("button", { name: "Tạm dừng dịch vụ SharedAccess" }));
-  fireEvent.click(screen.getByRole("button", { name: "xác nhận" }));
+  fireEvent.click(screen.getByRole("button", { name: "Xác nhận" }));
   expect(await screen.findByText(/access denied/)).toBeInTheDocument();
 });
 
 test("query view toggle survives leaving the logs page", () => { // review minor
   const first = render(<Logs />);
-  fireEvent.click(screen.getByRole("switch", { name: "hiện truy vấn" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Hiện truy vấn" }));
   first.unmount();
   render(<Logs />);
-  expect(screen.getByRole("switch", { name: "hiện truy vấn" })).toHaveAttribute("aria-checked", "true");
+  expect(screen.getByRole("switch", { name: "Hiện truy vấn" })).toHaveAttribute("aria-checked", "true");
 });
 
 test("errors from Go are translated, not shown raw", async () => {
   svc.SetDPIEnabled.mockRejectedValueOnce(new Error("DPI_START_FAILED: dpi: GoodbyeDPI failed to start"));
   render(<Dpi />);
-  fireEvent.click(screen.getByRole("switch", { name: "VƯỢT DPI CHO MỌI ỨNG DỤNG" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Vượt DPI cho mọi ứng dụng" }));
   expect(await screen.findByText(/Engine vượt DPI không chạy được/)).toBeInTheDocument();
   expect(screen.queryByText(/map\[/)).toBeNull();
 });
 
 test("dpi toggle reflects the new state and the snapshot from Go", async () => {
   render(<Dpi />);
-  const sw = screen.getByRole("switch", { name: "VƯỢT DPI CHO MỌI ỨNG DỤNG" });
+  const sw = screen.getByRole("switch", { name: "Vượt DPI cho mọi ứng dụng" });
   fireEvent.click(sw);
   await waitFor(() => expect(sw).toHaveAttribute("aria-checked", "true"));
   // Turned off from the tray: the snapshot is the source of truth.
@@ -166,12 +166,12 @@ test("dpi shows that it waits for a connection", () => {
 test("dpi shows it is starting while connected", () => {
   useGhost.getState().setSnapshot({ status: "protected", warnings: [], servers: [], blockedSites: [], dpi: { enabled: true, running: false, preset: "light" } } as any);
   render(<Dpi />);
-  expect(screen.getByText(/đang khởi động/)).toBeInTheDocument();
+  expect(screen.getByText(/Đang khởi động/)).toBeInTheDocument();
 });
 
 test("settings: several test domains are allowed, with a warning past two", () => {
   render(<Settings />);
-  const box = screen.getByRole("textbox", { name: "tên miền thử" });
+  const box = screen.getByRole("textbox", { name: "Tên miền thử" });
   fireEvent.change(box, { target: { value: "www.google.com\nyoutube.com" } });
   expect(screen.queryByRole("status")).toBeNull();
   fireEvent.change(box, { target: { value: "www.google.com\nyoutube.com\ndiscord.com" } });

@@ -15,9 +15,9 @@ test("language toggle calls onLang with the other language", () => {
 test("mode tabs sit on their own row and call onMode", () => {
   const onMode = vi.fn();
   const { container } = render(<TitleBar mode="simple" onMode={onMode} lang="vi" onLang={() => {}} />);
-  const simple = screen.getByRole("tab", { name: "[ĐƠN GIẢN]" });
+  const simple = screen.getByRole("tab", { name: "[Đơn giản]" });
   expect(simple).toHaveAttribute("aria-selected", "true");
-  fireEvent.click(screen.getByRole("tab", { name: "ĐẦY ĐỦ" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Đầy đủ" }));
   expect(onMode).toHaveBeenCalledWith("full");
   expect(container.querySelector("[data-drag]")!.contains(simple), "below the title bar, not in it").toBe(false);
 });

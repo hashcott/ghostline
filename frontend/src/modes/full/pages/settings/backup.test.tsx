@@ -38,32 +38,32 @@ beforeEach(() => {
 
 test("export offers every section, all checked", async () => {
   render(<Backup />);
-  fireEvent.click(screen.getByRole("button", { name: "xuất cài đặt…" }));
+  fireEvent.click(screen.getByRole("button", { name: "Xuất cài đặt…" }));
   const boxes = await screen.findAllByRole("checkbox");
   expect(boxes).toHaveLength(5);
   boxes.forEach((b) => expect(b).toBeChecked());
-  fireEvent.click(screen.getByRole("checkbox", { name: "server tự thêm" }));
-  fireEvent.click(screen.getByRole("button", { name: "xuất" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Server tự thêm" }));
+  fireEvent.click(screen.getByRole("button", { name: "Xuất" }));
   await waitFor(() => expect(svc.ExportSettings).toHaveBeenCalledWith(["settings", "rules", "dpiBlacklist", "dpiAutoHostlist"]));
 });
 
 test("import is disabled while connected, with the reason", () => {
   status("protected");
   render(<Backup />);
-  expect(screen.getByRole("button", { name: "nhập cài đặt…" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Nhập cài đặt…" })).toBeDisabled();
   expect(screen.getByText(/Chỉ nhập được khi đã ngắt kết nối/)).toBeInTheDocument();
 });
 
 test("preview lists sections, errors and warnings; import applies the choice", async () => {
   svc.PreviewImport.mockResolvedValueOnce(preview());
   render(<Backup />);
-  fireEvent.click(screen.getByRole("button", { name: "nhập cài đặt…" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nhập cài đặt…" }));
   expect(await screen.findByText(/Fake SNI sẽ bị tắt/)).toBeInTheDocument();
   expect(screen.getByText(/My list/)).toBeInTheDocument();
   expect(screen.getByText(/udp:\/\/1\.1\.1\.1/)).toBeInTheDocument();
-  expect(screen.getByRole("checkbox", { name: /server tự thêm/ })).toBeDisabled();
-  fireEvent.click(screen.getByRole("checkbox", { name: "gộp với dữ liệu hiện có" }));
-  fireEvent.click(screen.getByRole("button", { name: "nhập" }));
+  expect(screen.getByRole("checkbox", { name: /Server tự thêm/ })).toBeDisabled();
+  fireEvent.click(screen.getByRole("checkbox", { name: "Gộp với dữ liệu hiện có" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nhập" }));
   await waitFor(() => expect(svc.ApplyImport).toHaveBeenCalledWith("tok", { sections: ["settings", "rules"], merge: true, sniRules: "" }));
   expect(await screen.findByText(/Bấm Kết nối để dùng cấu hình mới/)).toBeInTheDocument();
 });
@@ -71,9 +71,9 @@ test("preview lists sections, errors and warnings; import applies the choice", a
 test("rules with sni= need a decision before import", async () => {
   svc.PreviewImport.mockResolvedValueOnce(preview({ sniRules: [{ pattern: "f.com", sni: "cdn.example", enabled: true }] }));
   render(<Backup />);
-  fireEvent.click(screen.getByRole("button", { name: "nhập cài đặt…" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nhập cài đặt…" }));
   expect(await screen.findByText("f.com")).toBeInTheDocument();
-  const go = screen.getByRole("button", { name: "nhập" });
+  const go = screen.getByRole("button", { name: "Nhập" });
   expect(go).toBeDisabled();
   fireEvent.click(screen.getByRole("checkbox", { name: /Tôi hiểu các rule này/ }));
   expect(go).toBeEnabled();
@@ -84,8 +84,8 @@ test("rules with sni= need a decision before import", async () => {
 test("drop the sni rules instead", async () => {
   svc.PreviewImport.mockResolvedValueOnce(preview({ sniRules: [{ pattern: "f.com", sni: "cdn.example", enabled: true }] }));
   render(<Backup />);
-  fireEvent.click(screen.getByRole("button", { name: "nhập cài đặt…" }));
-  fireEvent.click(await screen.findByRole("button", { name: "nhập nhưng bỏ các rule này" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nhập cài đặt…" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Nhập nhưng bỏ các rule này" }));
   await waitFor(() => expect(svc.ApplyImport).toHaveBeenCalledWith("tok", { sections: ["settings", "rules"], merge: false, sniRules: "drop" }));
 });
 
@@ -93,15 +93,15 @@ test("IMPORT_EXPIRED asks to choose the file again", async () => {
   svc.PreviewImport.mockResolvedValueOnce(preview());
   svc.ApplyImport.mockRejectedValueOnce(new Error("IMPORT_EXPIRED"));
   render(<Backup />);
-  fireEvent.click(screen.getByRole("button", { name: "nhập cài đặt…" }));
-  fireEvent.click(await screen.findByRole("button", { name: "nhập" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nhập cài đặt…" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Nhập" }));
   expect(await screen.findByText(/Chọn lại file/)).toBeInTheDocument();
 });
 
 test("a cancelled file dialog does nothing", async () => {
   svc.PreviewImport.mockResolvedValueOnce({ token: "", path: "", preview: null });
   render(<Backup />);
-  fireEvent.click(screen.getByRole("button", { name: "nhập cài đặt…" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nhập cài đặt…" }));
   await waitFor(() => expect(svc.PreviewImport).toHaveBeenCalled());
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
@@ -111,8 +111,8 @@ test("after an import the UI reloads settings, so a later save cannot undo it", 
   const rulesBefore = useGhost.getState().rulesVersion;
   svc.PreviewImport.mockResolvedValueOnce(preview());
   render(<Backup />);
-  fireEvent.click(screen.getByRole("button", { name: "nhập cài đặt…" }));
-  fireEvent.click(await screen.findByRole("button", { name: "nhập" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nhập cài đặt…" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Nhập" }));
   await waitFor(() => expect(useGhost.getState().settings?.proxy?.port).toBe(8181));
   expect(useGhost.getState().rulesVersion).toBeGreaterThan(rulesBefore);
 

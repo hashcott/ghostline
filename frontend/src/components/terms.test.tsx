@@ -40,7 +40,7 @@ async function mountApp() {
 
 test("the terms stand in for the app until they are read, ticked and accepted", async () => {
   await mountApp();
-  const accept = await screen.findByRole("button", { name: "đồng ý và tiếp tục" });
+  const accept = await screen.findByRole("button", { name: "Đồng ý và tiếp tục" });
   expect(screen.getByText(/hướng dẫn hay chia sẻ cho người khác/)).toBeInTheDocument();
   expect(accept).toBeDisabled();
   fireEvent.click(screen.getByRole("checkbox", { name: /tôi đã đọc, hiểu và đồng ý/i }));
@@ -54,7 +54,7 @@ test("the terms stand in for the app until they are read, ticked and accepted", 
 
 test("declining quits Ghostline", async () => {
   await mountApp();
-  fireEvent.click(await screen.findByRole("button", { name: "không đồng ý, thoát" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Không đồng ý, thoát" }));
   expect(runtime.Application.Quit).toHaveBeenCalled();
   expect(svc.AcceptTerms).not.toHaveBeenCalled();
 });
@@ -72,7 +72,7 @@ test("a failed accept stays on the terms and says why", async () => {
   await mountApp();
   fireEvent.click(await screen.findByRole("checkbox", { name: /tôi đã đọc/i }));
   fireEvent.scroll(screen.getByTestId("terms-text"));
-  fireEvent.click(screen.getByRole("button", { name: "đồng ý và tiếp tục" }));
+  fireEvent.click(screen.getByRole("button", { name: "Đồng ý và tiếp tục" }));
   expect(await screen.findByText("disk full")).toBeInTheDocument();
   expect(screen.getByTestId("terms-text")).toBeInTheDocument();
 });

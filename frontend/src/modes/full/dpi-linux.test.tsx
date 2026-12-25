@@ -61,7 +61,7 @@ test("linux: only zapret2, nfqws2 in the preview, capture shown", async () => {
   expect(await screen.findByText("nftables inet ghostline, queue 200", { exact: false })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /zapret2/ })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "GoodbyeDPI" })).toBeNull();
-  await waitFor(() => expect(screen.getByLabelText("dòng lệnh").textContent).toContain("nfqws2 --qnum=200"));
+  await waitFor(() => expect(screen.getByLabelText("Dòng lệnh").textContent).toContain("nfqws2 --qnum=200"));
 });
 
 test("linux: settings naming GoodbyeDPI (a Windows backup) show zapret2", async () => {

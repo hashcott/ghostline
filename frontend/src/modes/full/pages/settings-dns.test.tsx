@@ -30,12 +30,12 @@ test("linux shows the DNS chain instead of the adapter picker", async () => {
   render(<Settings />);
   expect(await screen.findByText("NetworkManager → systemd-resolved")).toBeInTheDocument();
   expect(screen.getByText("DNS hệ thống")).toBeInTheDocument();
-  expect(screen.queryByText("chọn tay")).not.toBeInTheDocument();
+  expect(screen.queryByText("Chọn tay")).not.toBeInTheDocument();
 });
 
 test("windows keeps the adapter picker", async () => {
   svc.DNSInfo.mockResolvedValue({ backend: "windows", chain: "Windows", interfaces: ["Wi-Fi"], adapterPick: true, adapters: [] });
   render(<Settings />);
-  expect(await screen.findByText("chọn tay")).toBeInTheDocument();
+  expect(await screen.findByText("Chọn tay")).toBeInTheDocument();
   expect(screen.queryByText("DNS hệ thống")).not.toBeInTheDocument();
 });

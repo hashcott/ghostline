@@ -74,13 +74,13 @@ beforeEach(() => {
 
 test("the warning must be scrolled to the end and ticked before continuing", async () => {
   render(<FakeSni />);
-  const cont = await screen.findByRole("button", { name: "tiếp tục" });
+  const cont = await screen.findByRole("button", { name: "Tiếp tục" });
   expect(cont).toBeDisabled();
-  fireEvent.click(screen.getByRole("checkbox", { name: "tôi đã hiểu" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Tôi đã hiểu" }));
   expect(cont).toBeDisabled();
   fireEvent.scroll(screen.getByTestId("fakesni-warning"));
   expect(cont).toBeEnabled();
-  expect(screen.getByText(/không dùng cho ngân hàng/i)).toBeInTheDocument();
+  expect(screen.getByText(/Không dùng cho ngân hàng/i)).toBeInTheDocument();
   fireEvent.click(cont);
   await waitFor(() => expect(svc.AckFakeSNIWarning).toHaveBeenCalled());
 });
@@ -88,12 +88,12 @@ test("the warning must be scrolled to the end and ticked before continuing", asy
 test("after the warning: switch, presets and counters", async () => {
   svc.GetFakeSNIView.mockResolvedValue({ ...structuredClone(view), ack: true });
   render(<FakeSni />);
-  fireEvent.click(await screen.findByRole("switch", { name: "bật Fake SNI" }));
+  fireEvent.click(await screen.findByRole("switch", { name: "Bật Fake SNI" }));
   await waitFor(() => expect(svc.SetFakeSNI).toHaveBeenCalledWith(true));
   fireEvent.click(await screen.findByRole("switch", { name: "Fake SNI: Google & YouTube" }));
   await waitFor(() => expect(svc.AddList).toHaveBeenCalledWith(expect.objectContaining({ url: preset.url, signed: true, trustedForSNI: true, action: "perLine", format: "ghostline" })));
   expect(screen.getByText("youtube.com")).toBeInTheDocument();
-  expect(screen.getByText(/đã giải mã: 3/)).toBeInTheDocument();
+  expect(screen.getByText(/Đã giải mã: 3/)).toBeInTheDocument();
   expect(screen.getByText(/Firefox/)).toBeInTheDocument();
 });
 
@@ -101,7 +101,7 @@ test("Fake SNI needs the proxy", async () => {
   svc.GetFakeSNIView.mockResolvedValue({ ...structuredClone(view), ack: true, enabled: true });
   useGhost.getState().setSettings({ ...structuredClone(settings), proxy: { ...settings.proxy, enabled: false } } as any);
   render(<FakeSni />);
-  fireEvent.click(await screen.findByRole("button", { name: "bật proxy" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Bật proxy" }));
   await waitFor(() => expect(svc.SetProxyEnabled).toHaveBeenCalledWith(true));
 });
 
@@ -110,8 +110,8 @@ test("the banner shows while active, cannot be closed and turns Fake SNI off", (
   expect(container).toBeEmptyDOMElement();
   act(() => useGhost.getState().setSnapshot({ ...structuredClone(snap), fakeSni: { active: true, domains: 4, needsProxy: false, notAfter: "" } } as any));
   expect(screen.getByText(/đang giải mã HTTPS của 4 tên miền/)).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /đóng/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "tắt Fake SNI" }));
+  expect(screen.queryByRole("button", { name: /Đóng/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Tắt Fake SNI" }));
   expect(svc.SetFakeSNI).toHaveBeenCalledWith(false);
 });
 
@@ -129,7 +129,7 @@ test("trusting a list for Fake SNI asks first", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
   const list = { id: "p", name: "P", source: "url", url: "https://x/p.txt", format: "auto", action: "perLine", enabled: true, updateHours: 24, lastUpdated: "", skipped: 0, counts: { domain: 12 }, trustedForSNI: false };
   render(<Lists lists={[list as any]} upstreams={[]} onChanged={() => {}} />);
-  const sw = screen.getByRole("switch", { name: "tin cho Fake SNI: P" });
+  const sw = screen.getByRole("switch", { name: "Tin cho Fake SNI: P" });
   fireEvent.click(sw);
   expect(confirm.mock.calls[0][0]).toMatch(/12/);
   expect(svc.SetListTrustedForSNI).not.toHaveBeenCalled();
@@ -142,7 +142,7 @@ test("settings list the certificates and remove them after confirming", async ()
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
   render(<Settings />);
   expect(await screen.findByText(/Ghostline Fake SNI — phiên/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "gỡ tất cả chứng chỉ Ghostline" }));
+  fireEvent.click(screen.getByRole("button", { name: "Gỡ tất cả chứng chỉ Ghostline" }));
   await waitFor(() => expect(svc.RemoveAllCerts).toHaveBeenCalled());
   confirm.mockRestore();
 });
@@ -158,7 +158,7 @@ test("turning Fake SNI off from the banner refreshes the settings copy", async (
   useGhost.getState().setSettings({ ...structuredClone(settings), fakeSni: { enabled: true, ackVersion: 1 } } as any);
   useGhost.getState().setSnapshot({ ...structuredClone(snap), fakeSni: { active: true, domains: 2, needsProxy: false, notAfter: "" } } as any);
   render(<FakeSniBanner />);
-  fireEvent.click(screen.getByRole("button", { name: "tắt Fake SNI" }));
+  fireEvent.click(screen.getByRole("button", { name: "Tắt Fake SNI" }));
   await waitFor(() => expect((useGhost.getState().settings as any).fakeSni.enabled).toBe(false));
 });
 
@@ -167,10 +167,10 @@ test("the page switch reflects the saved state after a change", async () => {
   svc.GetSettings.mockResolvedValue({ ...structuredClone(settings), fakeSni: { enabled: false, ackVersion: 1 } } as any);
   useGhost.getState().setSettings({ ...structuredClone(settings), fakeSni: { enabled: true, ackVersion: 1 } } as any);
   render(<FakeSni />);
-  const sw = await screen.findByRole("switch", { name: "bật Fake SNI" });
+  const sw = await screen.findByRole("switch", { name: "Bật Fake SNI" });
   svc.GetFakeSNIView.mockResolvedValue({ ...structuredClone(view), ack: true, enabled: false });
   fireEvent.click(sw);
   await waitFor(() => expect(svc.SetFakeSNI).toHaveBeenCalledWith(false));
   await waitFor(() => expect((useGhost.getState().settings as any).fakeSni.enabled).toBe(false));
-  await waitFor(() => expect(screen.getByRole("switch", { name: "bật Fake SNI" })).toHaveAttribute("aria-checked", "false"));
+  await waitFor(() => expect(screen.getByRole("switch", { name: "Bật Fake SNI" })).toHaveAttribute("aria-checked", "false"));
 });

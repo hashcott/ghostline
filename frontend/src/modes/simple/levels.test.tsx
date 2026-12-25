@@ -58,7 +58,7 @@ test("levelOf reads the level from the settings", () => {
 test("the current level is shown and a fresh install is DNS only", () => {
   useGhost.getState().setSettings(settings());
   render(<SimpleView onOpenLogs={() => {}} />);
-  const group = screen.getByRole("radiogroup", { name: "mức bảo vệ" });
+  const group = screen.getByRole("radiogroup", { name: "Mức bảo vệ" });
   expect(group).toBeInTheDocument();
   expect(screen.getByRole("radio", { name: "Chỉ DNS" })).toHaveAttribute("aria-checked", "true");
   expect(screen.getByRole("radio", { name: "DNS + vượt DPI" }).getAttribute("title")).toMatch(/khuyên dùng/i);
@@ -165,7 +165,7 @@ test("a line under the levels describes the current one", async () => {
   expect(desc).toHaveTextContent("Chỉ mã hoá DNS");
   fireEvent.click(screen.getByRole("radio", { name: "DNS + vượt DPI" }));
   await waitFor(() => expect(desc).toHaveTextContent("Thêm vượt DPI cho mọi ứng dụng (khuyên dùng)"));
-  expect(screen.getByRole("radiogroup", { name: "mức bảo vệ" })).toHaveAttribute("aria-describedby", desc.id);
+  expect(screen.getByRole("radiogroup", { name: "Mức bảo vệ" })).toHaveAttribute("aria-describedby", desc.id);
 });
 
 
@@ -208,6 +208,6 @@ test("while connecting, the scan shows once: in step 2, not under the levels", (
   useGhost.getState().setSnapshot({ status: "connecting", step: 2, pickDone: 410, pickTotal: 906, warnings: [], servers: [], blockedSites: [], reasons: [], dpi: { enabled: false } } as any);
   useGhost.getState().setScan({ running: true, done: 417, total: 906 } as any);
   render(<SimpleView onOpenLogs={() => {}} />);
-  expect(screen.getByText(/chọn máy chủ 410\/906/)).toBeInTheDocument();
+  expect(screen.getByText(/Chọn máy chủ 410\/906/)).toBeInTheDocument();
   expect(screen.getByTestId("level-description")).not.toHaveTextContent("Đang tìm máy chủ");
 });

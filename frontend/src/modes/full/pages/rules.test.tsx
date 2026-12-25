@@ -53,37 +53,37 @@ beforeEach(() => {
 test("text tab: errors mark the line and keep the table; success switches back", async () => {
   render(<Rules />);
   await screen.findByText("ads.com");
-  fireEvent.click(screen.getByRole("tab", { name: "text" }));
-  const box = screen.getByRole("textbox", { name: "rules text" });
+  fireEvent.click(screen.getByRole("tab", { name: "Text" }));
+  const box = screen.getByRole("textbox", { name: "Rules text" });
   fireEvent.change(box, { target: { value: "ads.com block\nbad.com fragment=maybe\n" } });
   svc.SaveRulesText.mockResolvedValueOnce([{ line: 2, msg: "fragment must be auto, on or off" }] as any);
-  fireEvent.click(screen.getByRole("button", { name: "lưu" }));
-  expect(await screen.findByText(/dòng 2: fragment must be auto, on or off/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+  expect(await screen.findByText(/Dòng 2: fragment must be auto, on or off/)).toBeInTheDocument();
   expect(screen.getByTestId("line-2")).toHaveAttribute("data-error", "true");
 
   svc.SaveRulesText.mockResolvedValueOnce([] as any);
   svc.GetRules.mockResolvedValueOnce({ ...structuredClone(view), rules: [rule("ads.com", { block: true }), rule("new.com", { block: true })] } as any);
   fireEvent.change(box, { target: { value: "ads.com block\nnew.com block\n" } });
-  fireEvent.click(screen.getByRole("button", { name: "lưu" }));
-  fireEvent.click(await screen.findByRole("tab", { name: "bảng" }));
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+  fireEvent.click(await screen.findByRole("tab", { name: "Bảng" }));
   expect(await screen.findByText("new.com")).toBeInTheDocument();
 });
 
 test("table: disabling a rule shows #! in the text tab", async () => {
   render(<Rules />);
   await screen.findByText("ads.com");
-  fireEvent.click(screen.getByRole("switch", { name: "bật ads.com" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Bật ads.com" }));
   await waitFor(() => expect(svc.SaveRulesTable).toHaveBeenCalled());
   const saved = (svc.SaveRulesTable.mock.calls[0] as any[])[0];
   expect(saved[0].enabled).toBe(false);
-  fireEvent.click(screen.getByRole("tab", { name: "text" }));
-  expect((screen.getByRole("textbox", { name: "rules text" }) as HTMLTextAreaElement).value).toContain("#! ads.com block");
+  fireEvent.click(screen.getByRole("tab", { name: "Text" }));
+  expect((screen.getByRole("textbox", { name: "Rules text" }) as HTMLTextAreaElement).value).toContain("#! ads.com block");
 });
 
 test("table: move buttons reorder rules", async () => {
   render(<Rules />);
   await screen.findByText("ads.com");
-  fireEvent.click(screen.getByRole("button", { name: "lên youtube.com" }));
+  fireEvent.click(screen.getByRole("button", { name: "Lên youtube.com" }));
   await waitFor(() => expect(svc.SaveRulesTable).toHaveBeenCalled());
   const saved = (svc.SaveRulesTable.mock.calls[0] as any[])[0];
   expect(saved.map((r: any) => r.pattern)).toEqual(["youtube.com", "ads.com", "x.com"]);
@@ -103,8 +103,8 @@ test("lists: add from URL and show detection results", async () => {
   fireEvent.click(within(row).getByRole("button", { name: "2 dòng bỏ qua" }));
   expect(await screen.findByText("not a domain")).toBeInTheDocument();
 
-  fireEvent.change(screen.getByRole("textbox", { name: "link danh sách" }), { target: { value: "github.com/u/r/blob/main/x.txt" } });
-  fireEvent.click(screen.getByRole("button", { name: "+ thêm danh sách" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Link danh sách" }), { target: { value: "github.com/u/r/blob/main/x.txt" } });
+  fireEvent.click(screen.getByRole("button", { name: "+ Thêm danh sách" }));
   await waitFor(() => expect(svc.AddList).toHaveBeenCalled());
   const added = (svc.AddList.mock.calls[0] as any[])[0];
   expect(added.url).toBe("github.com/u/r/blob/main/x.txt");
@@ -114,10 +114,10 @@ test("lists: add from URL and show detection results", async () => {
 
 test("quick add shows license and repo and adds with the suggested action", async () => {
   render(<Rules />);
-  fireEvent.click(await screen.findByRole("button", { name: "thêm nhanh" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Thêm nhanh" }));
   expect(await screen.findByText("MIT")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /bigdargon\/hostsVN/ })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "thêm hostsVN" }));
+  fireEvent.click(screen.getByRole("button", { name: "Thêm hostsVN" }));
   await waitFor(() => expect(svc.AddList).toHaveBeenCalled());
   expect((svc.AddList.mock.calls[0] as any[])[0]).toMatchObject({ name: "hostsVN", source: "url", action: "block", format: "hosts" });
 });
@@ -125,10 +125,10 @@ test("quick add shows license and repo and adds with the suggested action", asyn
 test("domain tester explains the decision", async () => {
   render(<Rules />);
   await screen.findByText("ads.com");
-  fireEvent.change(screen.getByRole("textbox", { name: "thử tên miền" }), { target: { value: "x.ads.com" } });
-  fireEvent.click(screen.getByRole("button", { name: "thử" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Thử tên miền" }), { target: { value: "x.ads.com" } });
+  fireEvent.click(screen.getByRole("button", { name: "Thử" }));
   expect(svc.Explain).toHaveBeenCalledWith("x.ads.com");
-  expect(await screen.findByText("chặn — danh sách HaGeZi Light, dòng 120")).toBeInTheDocument();
+  expect(await screen.findByText("Chặn — danh sách HaGeZi Light, dòng 120")).toBeInTheDocument();
 });
 
 const catalog3 = [
@@ -144,20 +144,20 @@ test("quick add filters by group and search, and marks lists already added", asy
   svc.Catalog.mockResolvedValueOnce(catalog3 as any);
   svc.GetRules.mockResolvedValue({ ...structuredClone(view), lists: [...view.lists, { ...view.lists[0], id: "rd", name: "Reddit", url: catalog3[2].url }] } as any);
   render(<Rules />);
-  fireEvent.click(await screen.findByRole("button", { name: "thêm nhanh" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Thêm nhanh" }));
   expect(await screen.findByText("hostsVN")).toBeInTheDocument();
   // Translated description, not the English fallback.
-  expect(screen.getByText(/quảng cáo và tracker hay gặp trên các trang Việt Nam/)).toBeInTheDocument();
+  expect(screen.getByText(/Quảng cáo và tracker hay gặp trên các trang Việt Nam/)).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("button", { name: "bảo mật" }));
+  fireEvent.click(screen.getByRole("button", { name: "Bảo mật" }));
   expect(screen.queryByText("hostsVN")).not.toBeInTheDocument();
   expect(screen.getByText("URLhaus (abuse.ch)")).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("button", { name: "tất cả" }));
-  fireEvent.change(screen.getByRole("textbox", { name: "tìm danh sách" }), { target: { value: "redd" } });
+  fireEvent.click(screen.getByRole("button", { name: "Tất cả" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Tìm danh sách" }), { target: { value: "redd" } });
   const panel = screen.getByTestId("catalog");
   expect(within(panel).queryByText("URLhaus (abuse.ch)")).not.toBeInTheDocument();
   expect(within(panel).getByText("Reddit")).toBeInTheDocument();
-  expect(within(panel).getByText("đã thêm")).toBeInTheDocument();
-  expect(within(panel).queryByRole("button", { name: "thêm Reddit" })).not.toBeInTheDocument();
+  expect(within(panel).getByText("Đã thêm")).toBeInTheDocument();
+  expect(within(panel).queryByRole("button", { name: "Thêm Reddit" })).not.toBeInTheDocument();
 });

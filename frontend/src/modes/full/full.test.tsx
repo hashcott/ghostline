@@ -46,34 +46,34 @@ test("servers table filters by protocol chip and only-ok", async () => {
   expect(names()[1]).toBe("Cloudflare");
   fireEvent.click(screen.getByRole("button", { name: "dot" }));
   expect(names()).not.toContain("Quad9");
-  fireEvent.click(screen.getByRole("button", { name: "chỉ đạt" }));
+  fireEvent.click(screen.getByRole("button", { name: "Chỉ đạt" }));
   expect(names()).toEqual(["Cloudflare"]);
 });
 
 test("pin toggle calls SetPinned", async () => {
   render(<Servers />);
   await waitFor(() => expect(names()).toHaveLength(4));
-  fireEvent.click(screen.getByRole("button", { name: "ghim Cloudflare" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ghim Cloudflare" }));
   expect(svc.SetPinned).toHaveBeenCalledWith("cf", true);
 });
 
 test("scan button shows progress from scan:progress events and cancels on second click", async () => {
   render(<Servers />);
-  fireEvent.click(screen.getByRole("button", { name: /quét toàn bộ/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Quét toàn bộ/ }));
   expect(svc.ScanAll).toHaveBeenCalled();
   act(() => useGhost.getState().setScan({ done: 3, total: 10, running: true } as any));
-  const btn = screen.getByRole("button", { name: /đang quét 3\/10/ });
+  const btn = screen.getByRole("button", { name: /Đang quét 3\/10/ });
   fireEvent.click(btn);
   expect(svc.CancelScan).toHaveBeenCalled();
 });
 
 test("add dialog reports added count and rejected lines", async () => {
   render(<Servers />);
-  fireEvent.click(screen.getByRole("button", { name: "+ thêm" }));
+  fireEvent.click(screen.getByRole("button", { name: "+ Thêm" }));
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "https://a/dns-query\nudp://1.1.1.1" } });
-  fireEvent.click(screen.getByRole("button", { name: "lưu" }));
-  await screen.findByText("đã thêm 1 máy chủ");
-  expect(screen.getByText(/bị từ chối: udp:\/\/1\.1\.1\.1/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+  await screen.findByText("Đã thêm 1 máy chủ");
+  expect(screen.getByText(/Bị từ chối: udp:\/\/1\.1\.1\.1/)).toBeInTheDocument();
   expect(svc.AddServers).toHaveBeenCalledWith("https://a/dns-query\nudp://1.1.1.1");
 });
 
@@ -88,9 +88,9 @@ test("overview sparkline receives latency points", () => {
 test("full view switches pages from the sidebar", async () => {
   useGhost.getState().setSnapshot({ status: "disconnected", servers: [], warnings: [], blockedSites: [], dpi: {} } as any);
   render(<FullView />);
-  fireEvent.click(screen.getByRole("button", { name: "máy chủ" }));
+  fireEvent.click(screen.getByRole("button", { name: "Máy chủ" }));
   expect(useGhost.getState().page).toBe("servers");
-  await screen.findByText(/MÁY CHỦ/);
+  await screen.findByText(/^Máy chủ · /);
 });
 
 test("duplicate server names are told apart by host or IP", async () => {
@@ -111,14 +111,14 @@ test("sidebar status explains its numbers and offers a clear button", () => {
   useGhost.getState().setSnapshot({ status: "protected", servers: ["a", "b", "c", "d", "e"], latencyMs: 26, warnings: [], blockedSites: [], dpi: {} } as any);
   render(<FullView />);
   expect(screen.getByText(/26 ms · 5 máy chủ/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "⏻ NGẮT KẾT NỐI" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ngắt kết nối" }));
   expect(svc.Disconnect).toHaveBeenCalled();
 });
 
 test("sidebar button connects when disconnected", () => {
   useGhost.getState().setSnapshot({ status: "disconnected", servers: [], warnings: [], blockedSites: [], dpi: {} } as any);
   render(<FullView />);
-  fireEvent.click(screen.getByRole("button", { name: "⏻ KẾT NỐI" }));
+  fireEvent.click(screen.getByRole("button", { name: "Kết nối" }));
   expect(svc.Connect).toHaveBeenCalled();
 });
 
@@ -127,7 +127,7 @@ test("search filters servers by name, address, IP and tag, and can be cleared", 
   svc.ListServers.mockResolvedValue(withIPs);
   render(<Servers />);
   await waitFor(() => expect(names()).toHaveLength(4));
-  const box = screen.getByRole("searchbox", { name: "tìm máy chủ" });
+  const box = screen.getByRole("searchbox", { name: "Tìm máy chủ" });
 
   fireEvent.change(box, { target: { value: "GOOG" } }); // case-insensitive name
   expect(names()).toEqual(["Google"]);
@@ -143,13 +143,13 @@ test("search filters servers by name, address, IP and tag, and can be cleared", 
 
   // Combines with the chips.
   fireEvent.change(box, { target: { value: "o" } });
-  fireEvent.click(screen.getByRole("button", { name: "chỉ đạt" }));
+  fireEvent.click(screen.getByRole("button", { name: "Chỉ đạt" }));
   expect(names()).toEqual(["Quad9", "Cloudflare"]); // pinned first
 
   fireEvent.change(box, { target: { value: "nothing-matches" } });
-  expect(screen.getByText("không có máy chủ nào khớp")).toBeInTheDocument();
+  expect(screen.getByText("Không có máy chủ nào khớp")).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("button", { name: "xoá tìm kiếm" }));
+  fireEvent.click(screen.getByRole("button", { name: "Xoá tìm kiếm" }));
   expect((box as HTMLInputElement).value).toBe("");
   expect(names()).toEqual(["Quad9", "Cloudflare"]); // pinned first
 });
@@ -158,34 +158,34 @@ test("pinned servers: chip filter, pinned-only switch at the top, bulk pin and u
   render(<Servers />);
   await waitFor(() => expect(names()).toHaveLength(4));
   // The pinned-only switch sits above the table now.
-  const sw = screen.getByRole("switch", { name: "chỉ dùng máy chủ đã ghim" });
+  const sw = screen.getByRole("switch", { name: "Chỉ dùng máy chủ đã ghim" });
   expect(sw.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-  expect(screen.getByRole("button", { name: "★ đã ghim (1)" }).closest("[title]")?.getAttribute("title")).toBe("máy chủ đã ghim được ưu tiên khi kết nối");
+  expect(screen.getByRole("button", { name: "★ Đã ghim (1)" }).closest("[title]")?.getAttribute("title")).toBe("Máy chủ đã ghim được ưu tiên khi kết nối");
   // Two rows: search sits with the title; the pinned chip and switch with the filters.
-  const search = screen.getByRole("searchbox", { name: "tìm máy chủ" });
-  expect(search.closest("[data-row=head]")).toContainElement(screen.getByRole("button", { name: "⟳ quét toàn bộ" }));
+  const search = screen.getByRole("searchbox", { name: "Tìm máy chủ" });
+  expect(search.closest("[data-row=head]")).toContainElement(screen.getByRole("button", { name: "Quét toàn bộ" }));
   const filters = screen.getByRole("button", { name: "dot" }).closest("[data-row=filters]")!;
-  expect(filters).toContainElement(screen.getByRole("button", { name: "★ đã ghim (1)" }));
+  expect(filters).toContainElement(screen.getByRole("button", { name: "★ Đã ghim (1)" }));
   // The pinned-only switch starts its own row right below the filters.
-  const pinSw = screen.getByRole("switch", { name: "chỉ dùng máy chủ đã ghim" });
+  const pinSw = screen.getByRole("switch", { name: "Chỉ dùng máy chủ đã ghim" });
   expect(filters).not.toContainElement(pinSw);
   const pinRow = pinSw.closest("[data-row=pin]")!;
   expect(filters.nextElementSibling).toBe(pinRow);
   expect(pinRow.firstElementChild).toContainElement(pinSw);
-  expect(screen.queryByRole("button", { name: "bỏ ghim tất cả" })).not.toBeInTheDocument(); // only with the pinned filter on
-  fireEvent.click(screen.getByRole("button", { name: "★ đã ghim (1)" }));
+  expect(screen.queryByRole("button", { name: "Bỏ ghim tất cả" })).not.toBeInTheDocument(); // only with the pinned filter on
+  fireEvent.click(screen.getByRole("button", { name: "★ Đã ghim (1)" }));
   expect(names()).toEqual(["Quad9"]);
-  fireEvent.click(screen.getByRole("button", { name: "★ đã ghim (1)" }));
+  fireEvent.click(screen.getByRole("button", { name: "★ Đã ghim (1)" }));
   expect(names()).toHaveLength(4);
 
-  fireEvent.change(screen.getByRole("searchbox", { name: "tìm máy chủ" }), { target: { value: "doh" } });
-  fireEvent.click(screen.getByRole("button", { name: "★ ghim 2 kết quả" }));
+  fireEvent.change(screen.getByRole("searchbox", { name: "Tìm máy chủ" }), { target: { value: "doh" } });
+  fireEvent.click(screen.getByRole("button", { name: "★ Ghim 2 kết quả" }));
   await waitFor(() => expect(svc.SetPinnedMany).toHaveBeenCalledWith(["cf", "gg"], true));
 
-  fireEvent.change(screen.getByRole("searchbox", { name: "tìm máy chủ" }), { target: { value: "" } });
-  fireEvent.click(screen.getByRole("button", { name: "★ đã ghim (1)" }));
-  fireEvent.click(screen.getByRole("button", { name: "bỏ ghim tất cả" }));
+  fireEvent.change(screen.getByRole("searchbox", { name: "Tìm máy chủ" }), { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "★ Đã ghim (1)" }));
+  fireEvent.click(screen.getByRole("button", { name: "Bỏ ghim tất cả" }));
   await waitFor(() => expect(svc.SetPinnedMany).toHaveBeenCalledWith(["q9"], false));
 });
 
@@ -193,9 +193,9 @@ test("changing pins while connected offers a reconnect", async () => {
   useGhost.getState().setSnapshot({ status: "protected", warnings: [], servers: ["Cloudflare"], dpi: {} } as any);
   render(<Servers />);
   await waitFor(() => expect(names()).toHaveLength(4));
-  expect(screen.queryByText(/đã đổi máy chủ ghim/)).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "ghim Google" }));
-  fireEvent.click(await screen.findByRole("button", { name: "kết nối lại để áp dụng" }));
+  expect(screen.queryByText(/Đã đổi máy chủ ghim/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Ghim Google" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Kết nối lại để áp dụng" }));
   await waitFor(() => expect(svc.Connect).toHaveBeenCalled());
   expect(svc.Disconnect.mock.invocationCallOrder[0]).toBeLessThan(svc.Connect.mock.invocationCallOrder[0]);
 });

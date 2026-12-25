@@ -14,7 +14,7 @@ beforeAll(() => initI18n("en"));
 
 test("windows keeps base strings", () => {
   applyPlatform("windows");
-  expect(i18n.t("errors.SYSPROXY_FAILED.message")).toBe("could not set the Windows system proxy");
+  expect(i18n.t("errors.SYSPROXY_FAILED.message")).toBe("Could not set the Windows system proxy");
 });
 
 test("linux overrides replace Windows wording", async () => {

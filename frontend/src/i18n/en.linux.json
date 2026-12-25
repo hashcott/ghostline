@@ -1,9 +1,9 @@
 {
   "settings": {
-    "startWithWindows": "start with the system",
+    "startWithWindows": "Start with the system",
     "stopServiceConfirm": "The system service {{name}} holds port 53. Stopping it can break whatever uses it (a local DNS cache, container networking) until you restart it. Continue?",
     "certs": {
-      "none": "no Ghostline certificate on this system"
+      "none": "No Ghostline certificate on this system"
     },
     "backup": {
       "warn": {
@@ -19,17 +19,17 @@
       "action": "Check that /var/lib/ghostline/bin is not modified or mounted noexec, then try again"
     },
     "SYSPROXY_FAILED": {
-      "message": "could not set the desktop's system proxy"
+      "message": "Could not set the desktop's system proxy"
     },
     "SYSPROXY_RESTORE_FAILED": {
-      "message": "could not restore the desktop's system proxy",
+      "message": "Could not restore the desktop's system proxy",
       "action": "Open your desktop's network or proxy settings and turn the manual proxy off"
     },
     "CERT_INSTALL_FAILED": {
-      "message": "could not add the root certificate to the system's trusted certificates"
+      "message": "Could not add the root certificate to the system's trusted certificates"
     },
     "CERT_REMOVE_FAILED": {
-      "message": "a Ghostline certificate could not be removed from the system yet"
+      "message": "A Ghostline certificate could not be removed from the system yet"
     },
     "FAKESNI_SELFTEST_FAILED": {
       "message": "The system does not trust the Fake SNI certificate"

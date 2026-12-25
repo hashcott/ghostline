@@ -59,7 +59,7 @@ beforeEach(() => {
 
 test("share LAN shows the addresses and a QR code", async () => {
   render(<Proxy />);
-  fireEvent.click(screen.getByRole("switch", { name: "chia sẻ LAN" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Chia sẻ LAN" }));
   await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalled());
   expect((svc.SaveSettings.mock.calls[0] as any[])[0].proxy.shareLan).toBe(true);
   expect(await screen.findByText("192.168.1.5:8080")).toBeInTheDocument();
@@ -76,17 +76,17 @@ test("a Public network shows the warning", async () => {
 
 test("an invalid port is rejected before saving", async () => {
   render(<Proxy />);
-  const port = screen.getByRole("spinbutton", { name: "cổng" });
+  const port = screen.getByRole("spinbutton", { name: "Cổng" });
   fireEvent.change(port, { target: { value: "53" } });
   fireEvent.blur(port);
-  expect(await screen.findByText(/cổng phải từ 1024 đến 65535/)).toBeInTheDocument();
+  expect(await screen.findByText(/Cổng phải từ 1024 đến 65535/)).toBeInTheDocument();
   expect(svc.SaveSettings).not.toHaveBeenCalled();
 });
 
 test("upstream test reports the result", async () => {
   svc.TestUpstreamProxy.mockRejectedValueOnce(new Error("proxy: upstream \"tor\": dial refused"));
   render(<Proxy />);
-  fireEvent.click(screen.getByRole("button", { name: "kiểm tra tor" }));
+  fireEvent.click(screen.getByRole("button", { name: "Kiểm tra tor" }));
   expect(svc.TestUpstreamProxy).toHaveBeenCalledWith("tor");
   expect(await screen.findByText(/dial refused/)).toBeInTheDocument();
 });
@@ -94,7 +94,7 @@ test("upstream test reports the result", async () => {
 test("the fragment cache lists hosts and can be cleared", async () => {
   render(<Proxy />);
   expect(await screen.findByText("youtube.com")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "xoá youtube.com" }));
+  fireEvent.click(screen.getByRole("button", { name: "Xoá youtube.com" }));
   expect(svc.ClearFragCache).toHaveBeenCalledWith("youtube.com");
 });
 
@@ -111,7 +111,7 @@ test("SYSPROXY_EXISTING asks before replacing", async () => {
   } as any);
   render(<Warnings />);
   expect(screen.getByText(/10\.0\.0\.1:3128/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "ghi đè" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ghi đè" }));
   expect(svc.AnswerSysProxyOverride).toHaveBeenCalledWith(true);
 });
 
@@ -124,7 +124,7 @@ test("SYSPROXY_RESTORE_FAILED offers a restore button and the manual steps", asy
   useGhost.getState().setSnapshot({ ...useGhost.getState().snapshot, warnings: [{ code: "SYSPROXY_RESTORE_FAILED" }] } as any);
   render(<Warnings />);
   expect(screen.getByText(/Cài đặt Windows → Proxy/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "khôi phục system proxy" }));
+  fireEvent.click(screen.getByRole("button", { name: "Khôi phục system proxy" }));
   expect(svc.RestoreSystemProxy).toHaveBeenCalled();
 });
 
@@ -132,9 +132,9 @@ test("saving an upstream reloads settings from Go instead of faking passEnc", as
   const stored = { ...structuredClone(settings), proxy: { ...settings.proxy, upstreams: [{ id: "tor", type: "socks5", addr: "127.0.0.1:9050", user: "", passEnc: "enc" }] } };
   svc.GetSettings.mockResolvedValue(stored as any);
   render(<Proxy />);
-  fireEvent.click(screen.getByRole("button", { name: "sửa" }));
-  fireEvent.change(screen.getByLabelText("mật khẩu"), { target: { value: "pw" } });
-  fireEvent.click(screen.getByRole("button", { name: "lưu" }));
+  fireEvent.click(screen.getByRole("button", { name: "Sửa" }));
+  fireEvent.change(screen.getByLabelText("Mật khẩu"), { target: { value: "pw" } });
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
   await waitFor(() => expect(svc.GetSettings).toHaveBeenCalled());
   await waitFor(() => expect((useGhost.getState().settings as any).proxy.upstreams[0].passEnc).toBe("enc"));
 });

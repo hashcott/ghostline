@@ -31,7 +31,7 @@ beforeEach(() => {
 
 test("Settings: report a problem opens the prefilled bug form", async () => {
   render(<Settings />);
-  fireEvent.click(screen.getByRole("button", { name: "báo lỗi ↗" }));
+  fireEvent.click(screen.getByRole("button", { name: "Báo lỗi ↗" }));
   await waitFor(() => expect(browser.OpenURL).toHaveBeenCalledWith(FORM));
 });
 
@@ -40,8 +40,8 @@ test("Logs: copy and report puts the log on the clipboard, then opens the form",
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
   useGhost.getState().pushLog({ time: "2026-10-11T00:00:00Z", source: "system", code: "X_TEST", params: null } as any);
   render(<Logs />);
-  fireEvent.click(screen.getByRole("button", { name: "copy và báo lỗi ↗" }));
+  fireEvent.click(screen.getByRole("button", { name: "Copy và báo lỗi ↗" }));
   await waitFor(() => expect(browser.OpenURL).toHaveBeenCalledWith(FORM));
   expect(writeText).toHaveBeenCalledTimes(1);
-  expect(screen.getByText(/đã copy nhật ký/)).toBeInTheDocument();
+  expect(screen.getByText(/Đã copy nhật ký/)).toBeInTheDocument();
 });

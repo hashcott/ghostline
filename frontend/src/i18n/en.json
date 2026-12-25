@@ -1,6 +1,6 @@
 {
   "terms": {
-    "title": "TERMS OF USE",
+    "title": "Terms of use",
     "intro": "Before you use Ghostline, read these terms to the end and agree to them.",
     "purpose": "Ghostline is open-source software for privacy and network safety: it encrypts DNS queries, protects against DNS spoofing and hijacking, stops the network from inspecting or tampering with encrypted connections, and helps diagnose the network. It is developed for research and education.",
     "responsible": "You are solely responsible for how you use Ghostline, for complying with the laws of Vietnam or wherever you live, and for your network provider's terms.",
@@ -8,75 +8,75 @@
     "lists": "Ghostline does not ship, recommend or maintain lists of sites blocked by authorities. Lists and rules you add yourself are your own responsibility.",
     "warranty": "The software is provided \"as is\", without warranty of any kind. The authors are not liable for any damage, data loss, service disruption or legal consequences arising from its use.",
     "license": "Ghostline is free software under the GNU GPL-3.0 license.",
-    "full": "read the full disclaimer and privacy notice",
+    "full": "Read the full disclaimer and privacy notice",
     "scroll": "Scroll to the end of the terms to continue.",
     "agree": "I have read, understood and agree to these terms.",
-    "accept": "agree and continue",
-    "decline": "disagree, quit"
+    "accept": "Agree and continue",
+    "decline": "Disagree, quit"
   },
   "common": {
-    "cancel": "cancel",
-    "close": "close",
-    "save": "save",
-    "retry": "retry",
-    "dismiss": "dismiss",
-    "understood": "got it",
-    "confirm": "confirm",
-    "on": "on",
-    "off": "off",
-    "auto": "auto",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "retry": "Retry",
+    "dismiss": "Dismiss",
+    "understood": "Got it",
+    "confirm": "Confirm",
+    "on": "On",
+    "off": "Off",
+    "auto": "Auto",
     "ms": "{{value}} ms",
-    "openLogs": "open logs ›",
-    "details": "details"
+    "openLogs": "Open logs ›",
+    "details": "Details"
   },
   "title": {
-    "minimise": "minimise",
-    "close": "close",
-    "language": "language"
+    "minimise": "Minimise",
+    "close": "Close",
+    "language": "Language"
   },
   "mode": {
-    "simple": "SIMPLE",
-    "full": "FULL"
+    "simple": "Simple",
+    "full": "Full"
   },
   "status": {
-    "disconnected": "UNPROTECTED",
-    "connecting": "CONNECTING",
-    "protected": "PROTECTED",
-    "degraded": "DEGRADED",
-    "disconnecting": "DISCONNECTING",
-    "error": "ERROR"
+    "disconnected": "Unprotected",
+    "connecting": "Connecting",
+    "protected": "Protected",
+    "degraded": "Degraded",
+    "disconnecting": "Disconnecting",
+    "error": "Error"
   },
   "step": {
-    "1": "checking the system",
-    "2": "choosing servers",
-    "3": "starting the engine",
-    "4": "saving original DNS",
-    "5": "arming safety net",
-    "6": "setting DNS",
-    "7": "verifying no leaks"
+    "1": "Checking the system",
+    "2": "Choosing servers",
+    "3": "Starting the engine",
+    "4": "Saving original DNS",
+    "5": "Arming safety net",
+    "6": "Setting DNS",
+    "7": "Verifying no leaks"
   },
   "simple": {
-    "tapToConnect": "tap to connect",
-    "tapToCancel": "tap again to cancel",
-    "encrypted": "every DNS query is encrypted",
+    "tapToConnect": "Tap to connect",
+    "tapToCancel": "Tap again to cancel",
+    "encrypted": "Every DNS query is encrypted",
     "errorUnchanged": "Your DNS is unchanged, nothing was modified",
-    "server": "server",
-    "serverAuto": "auto",
-    "latency": "latency",
-    "dpi": "dpi bypass",
-    "uptime": "uptime",
-    "lastScan": "last scan",
-    "never": "never",
+    "server": "Server",
+    "serverAuto": "Auto",
+    "latency": "Latency",
+    "dpi": "DPI bypass",
+    "uptime": "Uptime",
+    "lastScan": "Last scan",
+    "never": "Never",
     "blocked": "{{count}}/{{total}} test sites are still blocked",
-    "autotune": "AUTO-TUNE DPI BYPASS",
-    "autotuning": "tuning: {{preset}} ({{index}}/{{total}})",
-    "enableFragment": "ENABLE DNS FRAGMENT",
-    "proxy": "proxy",
-    "openServers": "open servers",
-    "disablePinnedOnly": "turn off pinned-only",
+    "autotune": "Auto-tune DPI bypass",
+    "autotuning": "Tuning: {{preset}} ({{index}}/{{total}})",
+    "enableFragment": "Enable DNS fragment",
+    "proxy": "Proxy",
+    "openServers": "Open servers",
+    "disablePinnedOnly": "Turn off pinned-only",
     "dnsLan": "DNS for LAN",
     "level": {
-      "label": "protection level",
+      "label": "Protection level",
       "dns": "DNS only",
       "dpi": "DNS + DPI bypass",
       "max": "Maximum",
@@ -93,106 +93,106 @@
         "proxyNoSystem": "proxy (not for this PC)",
         "none": "DNS only"
       },
-      "editInFull": "change in the Full interface ›",
+      "editInFull": "Change in the Full interface ›",
       "fakeSniOff": "Fake SNI needs the proxy and will be turned off. Continue?",
       "applying": "Applying “{{level}}”…",
       "scanning": "Finding the best servers {{done}}/{{total}}…",
       "tuning": "Auto-tuning DPI bypass…"
     },
     "firstRun": {
-      "probe": "checking the test sites…",
-      "tune": "auto-tuning DPI bypass: trying {{index}}/{{total}}"
+      "probe": "Checking the test sites…",
+      "tune": "Auto-tuning DPI bypass: trying {{index}}/{{total}}"
     },
     "stepHint": {
-      "scan": "slow the first time on this network (measuring every server); a few seconds after that",
-      "firstRun": "only on the first connect"
+      "scan": "Slow the first time on this network (measuring every server); a few seconds after that",
+      "firstRun": "Only on the first connect"
     }
   },
   "nav": {
-    "overview": "overview",
-    "servers": "servers",
-    "dpi": "dpi bypass",
-    "tools": "tools",
-    "logs": "logs",
-    "settings": "settings",
-    "proxy": "proxy",
-    "rules": "rules",
-    "dnsserver": "dns server",
-    "fakesni": "fake sni",
+    "overview": "Overview",
+    "servers": "Servers",
+    "dpi": "DPI bypass",
+    "tools": "Tools",
+    "logs": "Logs",
+    "settings": "Settings",
+    "proxy": "Proxy",
+    "rules": "Rules",
+    "dnsserver": "DNS server",
+    "fakesni": "Fake SNI",
     "group": {
-      "basic": "basic",
-      "advanced": "advanced",
-      "diagnose": "diagnostics"
+      "basic": "Basic",
+      "advanced": "Advanced",
+      "diagnose": "Diagnostics"
     }
   },
   "overview": {
-    "latency60": "latency · 60 seconds",
-    "queries": "queries",
-    "inUse": "servers in use",
-    "proxy": "proxy",
+    "latency60": "Latency · 60 seconds",
+    "queries": "Queries",
+    "inUse": "Servers in use",
+    "proxy": "Proxy",
     "dnsserver": "DNS server",
     "dnsDevices": "{{count}} LAN devices",
     "fakesni": "Fake SNI",
     "fakesniDomains": "{{count}} domains",
-    "services": "services"
+    "services": "Services"
   },
   "servers": {
-    "title": "SERVERS",
-    "ok": "{{count}} ok",
-    "scanAll": "⟳ scan all",
-    "scanning": "scanning {{done}}/{{total}} · cancel",
-    "add": "+ add",
-    "name": "name",
-    "protocol": "protocol",
-    "latency": "latency",
-    "state": "state",
-    "tags": "tags",
-    "inUse": "in use",
-    "pass": "ok",
-    "notChecked": "not checked",
-    "filter": "filter",
-    "onlyOk": "only ok",
-    "pinnedOnly": "use pinned servers only",
-    "scannedAt": "scanned at {{time}}",
-    "pin": "pin",
-    "remove": "remove",
+    "title": "Servers",
+    "ok": "{{count}} OK",
+    "scanAll": "Scan all",
+    "scanning": "Scanning {{done}}/{{total}} · cancel",
+    "add": "+ Add",
+    "name": "Name",
+    "protocol": "Protocol",
+    "latency": "Latency",
+    "state": "State",
+    "tags": "Tags",
+    "inUse": "In use",
+    "pass": "OK",
+    "notChecked": "Not checked",
+    "filter": "Filter",
+    "onlyOk": "Only OK",
+    "pinnedOnly": "Use pinned servers only",
+    "scannedAt": "Scanned at {{time}}",
+    "pin": "Pin",
+    "remove": "Remove",
     "addTitle": "Add servers",
     "addHint": "Paste URLs (https://, tls://, quic://) or sdns:// stamps, one server per line.",
-    "importFile": "import from file",
-    "added": "added {{count}} servers",
-    "rejected": "rejected: {{lines}}",
-    "search": "search servers",
-    "searchHint": "search by name, IP, address, tag…",
-    "clearSearch": "clear search",
-    "noMatch": "no servers match",
+    "importFile": "Import from file",
+    "added": "Added {{count}} servers",
+    "rejected": "Rejected: {{lines}}",
+    "search": "Search servers",
+    "searchHint": "Search by name, IP, address, tag…",
+    "clearSearch": "Clear search",
+    "noMatch": "No servers match",
     "matched": "{{count}} match",
-    "pinnedChip": "★ pinned ({{count}})",
-    "pinAllResults": "★ pin {{count}} results",
-    "unpinAll": "unpin all",
-    "pinsChanged": "pinned servers changed",
-    "reconnect": "reconnect to apply",
-    "pinnedPreferred": "pinned servers are preferred when connecting",
+    "pinnedChip": "★ Pinned ({{count}})",
+    "pinAllResults": "★ Pin {{count}} results",
+    "unpinAll": "Unpin all",
+    "pinsChanged": "Pinned servers changed",
+    "reconnect": "Reconnect to apply",
+    "pinnedPreferred": "Pinned servers are preferred when connecting",
     "pinnedOnlyNeedsPin": "ⓘ No servers pinned yet. Click ☆ or double-click a row to pin one; \"use pinned servers only\" needs at least one pinned server.",
     "menu": {
-      "pin": "★ pin",
-      "unpin": "☆ unpin",
-      "useOnly": "⚡ use only this server",
-      "recheck": "⟳ check again",
-      "copyAddress": "⧉ copy address",
-      "copyIP": "⧉ copy IP",
-      "remove": "✕ remove",
+      "pin": "★ Pin",
+      "unpin": "☆ Unpin",
+      "useOnly": "Use only this server",
+      "recheck": "Check again",
+      "copyAddress": "Copy address",
+      "copyIP": "Copy IP",
+      "remove": "✕ Remove",
       "useOnlyConfirm": "Use only {{name}} and unpin {{count}} other servers?"
     },
     "notAuto": "not picked",
     "notAutoHint": "A filtering server (blocks ads or content): never picked automatically. Pin it to use it.",
-    "passRule": "Pass = answers {{domain}} correctly (the first one twice) within a few seconds, with a public IP. Not detected: a server that blocks only some sites, an ISP that returns fake public IPs, DNSSEC. For a closer look, use Tools › Scanner.",
-    "changeDomain": "change the test domain ›",
-    "passRuleTitle": "What does “pass” mean?"
+    "passRule": "OK = answers {{domain}} correctly (the first one twice) within a few seconds, with a public IP. Not detected: a server that blocks only some sites, an ISP that returns fake public IPs, DNSSEC. For a closer look, use Tools › Scanner.",
+    "changeDomain": "Change the test domain ›",
+    "passRuleTitle": "What does “OK” mean?"
   },
   "dpi": {
-    "title": "DPI BYPASS",
+    "title": "DPI bypass",
     "legalNote": "You are responsible for complying with the laws where you live and your network provider's terms. Do not use this feature to reach content that is prohibited by law.",
-    "preset": "preset",
+    "preset": "Preset",
     "presets": {
       "light": "Light",
       "medium": "Medium",
@@ -206,21 +206,21 @@
       "mode6": "Mode 6",
       "custom": "Custom"
     },
-    "customArgs": "custom arguments",
-    "autotune": "⚡ auto-tune",
-    "scope": "scope",
-    "scopeAll": "all connections",
-    "scopeBlacklist": "blacklist",
+    "customArgs": "Custom arguments",
+    "autotune": "Auto-tune",
+    "scope": "Scope",
+    "scopeAll": "All connections",
+    "scopeBlacklist": "Blacklist",
     "blacklistTitle": "Blacklist (one domain per line)",
-    "preview": "command line",
-    "fragment": "DNS FRAGMENT",
-    "chunks": "chunks",
-    "delay": "delay (ms)",
-    "redundant": "ⓘ redundant while DPI bypass is on",
+    "preview": "Command line",
+    "fragment": "DNS fragment",
+    "chunks": "Chunks",
+    "delay": "Delay (ms)",
+    "redundant": "ⓘ Redundant while DPI bypass is on",
     "waiting": "Enabled — starts when connected",
-    "starting": "starting…",
-    "probeSites": "TEST SITES",
-    "probeAgain": "⟳ test again",
+    "starting": "Starting…",
+    "probeSites": "Test sites",
+    "probeAgain": "Test again",
     "stage": {
       "ok": "✓",
       "dns": "✕ DNS",
@@ -229,12 +229,12 @@
       "http": "✕ HTTP"
     },
     "webFragmentNote": "Web fragment (Proxy page) only applies to apps that use the proxy; the DPI bypass here applies to every app.",
-    "blacklistSuggested": "suggested from the sample sites — edit, then save to use it",
-    "blacklistSaved": "saved",
-    "blacklistSavedRestart": "saved — {{engine}} restarted",
-    "engineTitle": "DPI BYPASS FOR EVERY APP",
+    "blacklistSuggested": "Suggested from the sample sites — edit, then save to use it",
+    "blacklistSaved": "Saved",
+    "blacklistSavedRestart": "Saved — {{engine}} restarted",
+    "engineTitle": "DPI bypass for every app",
     "engine": {
-      "label": "engine",
+      "label": "Engine",
       "zapret2": "zapret2 (recommended)",
       "goodbyedpi": "GoodbyeDPI",
       "zapret2Desc": "Stronger: fake packets, more split methods, QUIC support",
@@ -242,39 +242,39 @@
     },
     "engineHint": {
       "text": "Try the new zapret2 engine: stronger, with QUIC support.",
-      "try": "use zapret2",
-      "dismiss": "hide tip"
+      "try": "Use zapret2",
+      "dismiss": "Hide tip"
     },
     "fallback": {
       "text": "zapret2 was blocked (probably by antivirus); GoodbyeDPI is standing in. Add the folder {{dir}} to Windows Defender's exclusions, then try again.",
-      "retry": "retry zapret2"
+      "retry": "Retry zapret2"
     },
     "autoHostlist": {
-      "label": "detect interfered sites automatically",
-      "empty": "no sites detected yet",
-      "removeOne": "remove {{domain}}",
-      "clear": "remove all"
+      "label": "Detect interfered sites automatically",
+      "empty": "No sites detected yet",
+      "removeOne": "Remove {{domain}}",
+      "clear": "Remove all"
     },
-    "blacklistSavedReload": "saved — zapret2 loaded the new list",
-    "autotuneDone": "✓ auto-tune picked {{preset}} ({{engine}})",
+    "blacklistSavedReload": "Saved — zapret2 loaded the new list",
+    "autotuneDone": "✓ Auto-tune picked {{preset}} ({{engine}})",
     "mechanism": "Packet capture: {{mechanism}}"
   },
   "logs": {
-    "title": "LOGS",
-    "all": "all",
-    "engine": "engine",
-    "dpi": "dpi",
-    "system": "system",
-    "pause": "pause",
-    "resume": "resume",
-    "copy": "copy",
-    "save": "save file",
-    "report": "copy and report ↗",
-    "reportNote": "log copied: paste it into the Log field of the form that just opened",
-    "queries": "show queries",
-    "queriesNote": "kept in RAM only, at most 500 lines, never written to disk",
-    "proxy": "proxy",
-    "rules": "rules"
+    "title": "Logs",
+    "all": "All",
+    "engine": "Engine",
+    "dpi": "Dpi",
+    "system": "System",
+    "pause": "Pause",
+    "resume": "Resume",
+    "copy": "Copy",
+    "save": "Save file",
+    "report": "Copy and report ↗",
+    "reportNote": "Log copied: paste it into the Log field of the form that just opened",
+    "queries": "Show queries",
+    "queriesNote": "Kept in RAM only, at most 500 lines, never written to disk",
+    "proxy": "Proxy",
+    "rules": "Rules"
   },
   "log": {
     "CONNECTED": "connected to {{servers}} servers",
@@ -301,65 +301,65 @@
     "FAKESNI_ROTATED": "Fake SNI CA replaced ({{domains}} domains)"
   },
   "settings": {
-    "title": "SETTINGS",
-    "language": "language",
-    "startWithWindows": "start with windows",
-    "autoConnect": "connect on launch",
-    "closeToTray": "close → minimise to tray",
-    "adapters": "adapters",
-    "adaptersManual": "manual",
+    "title": "Settings",
+    "language": "Language",
+    "startWithWindows": "Start with Windows",
+    "autoConnect": "Connect on launch",
+    "closeToTray": "Close → minimise to tray",
+    "adapters": "Adapters",
+    "adaptersManual": "Manual",
     "dnsBackend": "System DNS",
-    "testDomain": "test domain",
-    "bootstrap": "bootstrap (ip:port, one per line)",
-    "maxUpstreams": "max servers",
-    "updateServerList": "update server list",
-    "checkApp": "notify about new versions",
-    "beta": "receive beta versions (earlier, less tested)",
-    "betaRunning": "always on while running a beta",
-    "restoreNow": "⚠ RESTORE DNS NOW",
+    "testDomain": "Test domain",
+    "bootstrap": "Bootstrap (ip:port, one per line)",
+    "maxUpstreams": "Max servers",
+    "updateServerList": "Update server list",
+    "checkApp": "Notify about new versions",
+    "beta": "Receive beta versions (earlier, less tested)",
+    "betaRunning": "Always on while running a beta",
+    "restoreNow": "⚠ Restore DNS now",
     "restored": "DNS restored",
     "stopService": "Stop service {{name}}",
     "stopServiceConfirm": "The Windows service {{name}} holds port 53. Stopping it can break Mobile Hotspot, WSL or Hyper-V until you restart. Continue?",
-    "saved": "saved",
-    "version": "version {{version}}",
+    "saved": "Saved",
+    "version": "Version {{version}}",
     "about": "Ghostline {{version}} · by {{author}}",
     "github": "GitHub ↗",
-    "report": "report a problem ↗",
-    "update": "new version {{tag}} ↗",
-    "checkUpdate": "check for updates",
-    "checking": "checking…",
-    "upToDate": "up to date ({{version}})",
-    "installUpdate": "update to {{tag}}",
-    "installing": "downloading {{tag}}…",
+    "report": "Report a problem ↗",
+    "update": "New version {{tag}} ↗",
+    "checkUpdate": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "Up to date ({{version}})",
+    "installUpdate": "Update to {{tag}}",
+    "installing": "Downloading {{tag}}…",
     "installConfirm": "Ghostline will download {{tag}}, close, install it and open again. Your settings are kept, and it connects again if it is connected now. Continue?",
-    "installFailed": "could not install, open the {{tag}} page ↗",
+    "installFailed": "Could not install, open the {{tag}} page ↗",
     "certs": {
-      "title": "certificates",
-      "none": "no Ghostline certificate in Windows",
-      "removeAll": "remove all Ghostline certificates",
+      "title": "Certificates",
+      "none": "No Ghostline certificate in Windows",
+      "removeAll": "Remove all Ghostline certificates",
       "confirmRemoveAll": "Remove every Ghostline certificate? The DNS server and Fake SNI will be turned off.",
-      "retry": "retry removal"
+      "retry": "Retry removal"
     },
     "backup": {
       "title": "Backup and move to another PC",
       "note": "Export settings, rules, lists and your own servers to one file to use on another PC.",
-      "export": "export settings…",
-      "import": "import settings…",
+      "export": "Export settings…",
+      "import": "Import settings…",
       "exportTitle": "Choose what to export",
-      "doExport": "export",
+      "doExport": "Export",
       "neverExported": "Never exported: home Wi-Fi name, network adapters, proxy passwords, logs, certificates.",
       "sec": {
-        "settings": "settings",
-        "rules": "rules and lists",
-        "customServers": "your servers",
+        "settings": "Settings",
+        "rules": "Rules and lists",
+        "customServers": "Your servers",
         "dpiBlacklist": "DPI blacklist",
         "dpiAutoHostlist": "zapret2 learned list"
       },
       "importTitle": "Import settings",
       "fileInfo": "File from Ghostline {{version}}, made on {{date}}",
       "counts": "(new {{new}} · replaced {{replaced}})",
-      "merge": "merge with what is here",
-      "doImport": "import",
+      "merge": "Merge with what is here",
+      "doImport": "Import",
       "imported": "Imported. Press Connect to use the new configuration.",
       "warn": {
         "flag_off": {
@@ -378,14 +378,14 @@
       },
       "sniTitle": "The file has rules that redirect decrypted traffic (sni= / connect=):",
       "sniAck": "I understand these rules redirect decrypted traffic",
-      "sniDrop": "import but drop these rules"
+      "sniDrop": "Import but drop these rules"
     },
     "testDomainHint": "One domain per line. A server passes when it answers every one correctly, the first one twice, within 3 seconds (1 more second for each other domain), with a public IP. Pick sites that always work. Applies from the next scan.",
     "testDomainMany": "Many domains are not recommended: {{count}} domains make every scan slower and can drop good servers. Use 1–2 (at most 5).",
     "group": {
-      "general": "general",
-      "network": "network",
-      "updates": "updates"
+      "general": "General",
+      "network": "Network",
+      "updates": "Updates"
     }
   },
   "errors": {
@@ -418,11 +418,11 @@
       "action": "Close that program or stop the service in Settings"
     },
     "NO_SERVERS": {
-      "message": "no working servers found ({{checked}} tried in {{elapsed}}s)",
+      "message": "No working servers found ({{checked}} tried in {{elapsed}}s)",
       "action": "Retry or enable DNS fragmentation"
     },
     "ENGINE_SELFTEST_FAILED": {
-      "message": "the local DNS engine failed to start",
+      "message": "The local DNS engine failed to start",
       "action": "Retry; check the logs if it repeats"
     },
     "DNS_INTERCEPTED": {
@@ -438,20 +438,20 @@
       }
     },
     "SET_DNS_FAILED": {
-      "message": "could not set DNS on {{adapter}}",
+      "message": "Could not set DNS on {{adapter}}",
       "action": "Choose another adapter in Settings"
     },
     "VERIFY_LEAK": {
       "message": "DNS queries are not going through Ghostline (a VPN or another tool owns DNS)",
       "action": "Turn off the VPN/other DNS tool and retry",
-      "adapters": "adapters with their own DNS, bypassing Ghostline: {{adapters}}"
+      "adapters": "Adapters with their own DNS, bypassing Ghostline: {{adapters}}"
     },
     "VPN_OWNS_DNS": {
       "message": "A VPN is managing DNS",
       "action": "Turn off the VPN, or the VPN's DNS, to use Ghostline"
     },
     "RESTORE_FAILED": {
-      "message": "could not restore the original DNS on {{adapter}}",
+      "message": "Could not restore the original DNS on {{adapter}}",
       "action": "Click Restore DNS now"
     },
     "DPI_START_FAILED": {
@@ -471,94 +471,94 @@
       "action": "Reinstall Ghostline"
     },
     "SERVERLIST_BAD_SIGNATURE": {
-      "message": "the downloaded server list had a bad signature and was ignored",
+      "message": "The downloaded server list had a bad signature and was ignored",
       "action": ""
     },
     "UPDATE_CHECK_FAILED": {
-      "message": "could not check for updates",
+      "message": "Could not check for updates",
       "action": ""
     },
     "UPDATE_INSTALL_FAILED": {
-      "message": "could not install the update",
+      "message": "Could not install the update",
       "action": "Download it from the release page instead"
     },
     "AUTOTUNE_NO_PRESET": {
-      "message": "no working DPI bypass configuration found",
+      "message": "No working DPI bypass configuration found",
       "action": "Try Mode 1–6 or custom arguments in the Full interface"
     },
     "INTERNAL": {
-      "message": "internal error at step {{step}}",
+      "message": "Internal error at step {{step}}",
       "action": "Retry; check the logs"
     },
     "SETTINGS_RESET": {
-      "message": "the settings file was corrupt, defaults are in use",
+      "message": "The settings file was corrupt, defaults are in use",
       "action": ""
     },
     "STATE_RESET": {
-      "message": "the state file was corrupt; adapters still pointing at Ghostline were reset to DHCP",
+      "message": "The state file was corrupt; adapters still pointing at Ghostline were reset to DHCP",
       "action": "Re-check adapter DNS if you used static DNS before"
     },
     "NOT_CONNECTED": {
-      "message": "connect first to auto-tune DPI bypass",
+      "message": "Connect first to auto-tune DPI bypass",
       "action": "Connect, then try again"
     },
     "PROXY_PORT_BUSY": {
-      "message": "port {{port}} is held by {{name}} (PID {{pid}})",
+      "message": "Port {{port}} is held by {{name}} (PID {{pid}})",
       "action": "Change the proxy port or close that program"
     },
     "PROXY_SELFTEST_FAILED": {
-      "message": "the proxy failed its self test",
+      "message": "The proxy failed its self test",
       "action": "Retry; check the logs if it repeats"
     },
     "PROXY_FIREWALL": {
-      "message": "could not create the firewall rule for LAN sharing",
+      "message": "Could not create the firewall rule for LAN sharing",
       "action": "Retry or turn LAN sharing off"
     },
     "SYSPROXY_EXISTING": {
-      "message": "this PC already uses another proxy ({{server}}{{pac}}). Replace it? Ghostline puts it back when disconnecting.",
+      "message": "This PC already uses another proxy ({{server}}{{pac}}). Replace it? Ghostline puts it back when disconnecting.",
       "action": "",
-      "override": "replace",
-      "keep": "don't use the system proxy"
+      "override": "Replace",
+      "keep": "Don't use the system proxy"
     },
     "SYSPROXY_FAILED": {
-      "message": "could not set the Windows system proxy",
+      "message": "Could not set the Windows system proxy",
       "action": "Retry or turn off \"use for this PC\""
     },
     "SYSPROXY_TAKEN_OVER": {
-      "message": "another app changed the system proxy; Ghostline will not fight it or restore over it",
+      "message": "Another app changed the system proxy; Ghostline will not fight it or restore over it",
       "action": ""
     },
     "SYSPROXY_RESTORE_FAILED": {
-      "message": "could not restore the Windows system proxy",
+      "message": "Could not restore the Windows system proxy",
       "action": "Open Windows Settings → Proxy and turn the manual proxy off",
-      "button": "restore system proxy"
+      "button": "Restore system proxy"
     },
     "RULES_PARSE": {
-      "message": "invalid rules on line {{line}}",
+      "message": "Invalid rules on line {{line}}",
       "action": ""
     },
     "LIST_FETCH_FAILED": {
-      "message": "could not download list {{id}}; the previous copy is in use",
+      "message": "Could not download list {{id}}; the previous copy is in use",
       "action": ""
     },
     "LIST_UNSUPPORTED_FORMAT": {
-      "message": "list {{id}} is in an unsupported format",
+      "message": "List {{id}} is in an unsupported format",
       "action": "Pick the format manually or use the text version"
     },
     "LIST_TOO_LARGE": {
-      "message": "list {{id}} is too large (50 MB / 2 million entries max) and was turned off",
+      "message": "List {{id}} is too large (50 MB / 2 million entries max) and was turned off",
       "action": ""
     },
     "UPSTREAM_PROXY_FAILED": {
-      "message": "upstream proxy {{id}} is not usable",
+      "message": "Upstream proxy {{id}} is not usable",
       "action": "Check the address or re-enter the password"
     },
     "NO_PINNED_SERVERS": {
-      "message": "no pinned server is usable ({{checked}} checked)",
+      "message": "No pinned server is usable ({{checked}} checked)",
       "action": "Pin more servers or turn off \"use pinned servers only\""
     },
     "DPI_BLACKLIST_EMPTY": {
-      "message": "the blacklist is empty",
+      "message": "The blacklist is empty",
       "action": "Add at least one domain, or pick \"all connections\""
     },
     "DPI_FALLBACK": {
@@ -582,31 +582,31 @@
       "action": "Change the DoH port or close the program holding it"
     },
     "DNSSERVER_FIREWALL": {
-      "message": "could not create the DNS server firewall rule: {{detail}}",
+      "message": "Could not create the DNS server firewall rule: {{detail}}",
       "action": "Retry or turn off LAN sharing"
     },
     "DNSSERVER_SELFTEST_FAILED": {
-      "message": "the DNS server failed its self test",
+      "message": "The DNS server failed its self test",
       "action": "Retry or open the logs"
     },
     "CERT_INSTALL_FAILED": {
-      "message": "could not install the root certificate in Windows",
+      "message": "Could not install the root certificate in Windows",
       "action": "Retry or open the logs"
     },
     "CERT_REMOVE_FAILED": {
-      "message": "a Ghostline certificate could not be removed from Windows yet",
+      "message": "A Ghostline certificate could not be removed from Windows yet",
       "action": "Click \"retry removal\", or remove it by hand in certlm.msc (Trusted Root Certification Authorities)"
     },
     "CERT_KEY_UNREADABLE": {
-      "message": "the LAN CA key cannot be read (other PC or damaged file)",
+      "message": "The LAN CA key cannot be read (other PC or damaged file)",
       "action": "Recreate the LAN CA"
     },
     "LIST_SIGNATURE_INVALID": {
-      "message": "the list signature is invalid; the previous copy is kept",
+      "message": "The list signature is invalid; the previous copy is kept",
       "action": "Try updating again later"
     },
     "SETUP_PAGE_FAILED": {
-      "message": "could not open the phone setup page",
+      "message": "Could not open the phone setup page",
       "action": "Use \"save files…\""
     },
     "FAKESNI_NEEDS_PROXY": {
@@ -622,7 +622,7 @@
       "action": "Retry or open the logs"
     },
     "FAKESNI_NOT_ACKED": {
-      "message": "read and confirm the Fake SNI warning first",
+      "message": "Read and confirm the Fake SNI warning first",
       "action": "Open the Fake SNI page"
     },
     "TOOL_BUSY": {
@@ -719,60 +719,60 @@
     "disconnect": "Disconnect"
   },
   "side": {
-    "connect": "⏻ CONNECT",
-    "disconnect": "⏻ DISCONNECT",
-    "cancel": "■ CANCEL",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "cancel": "Cancel",
     "summary": "{{latency}} ms · {{count}} servers"
   },
   "proxy": {
-    "title": "PROXY",
-    "enabled": "enable proxy",
-    "systemProxy": "use for this PC",
-    "shareLan": "share on LAN",
-    "port": "port",
-    "portInvalid": "the port must be 1024–65535 (and not 53)",
-    "note": "the proxy runs with Connect and always resolves names through Ghostline's encrypted DNS",
+    "title": "Proxy",
+    "enabled": "Enable proxy",
+    "systemProxy": "Use for this PC",
+    "shareLan": "Share on LAN",
+    "port": "Port",
+    "portInvalid": "The port must be 1024–65535 (and not 53)",
+    "note": "The proxy runs with Connect and always resolves names through Ghostline's encrypted DNS",
     "lan": {
-      "title": "share with other devices",
+      "title": "Share with other devices",
       "public": "This network is Public, so other devices cannot connect. Switch it to Private in Windows Settings to share.",
-      "none": "no LAN address found",
+      "none": "No LAN address found",
       "qr": "QR code for {{addr}}",
       "howto": "On a phone: Wi-Fi → this network → Proxy → Manual → enter the address and port above (HTTP)."
     },
     "fragment": {
-      "title": "web fragmentation",
-      "mode": "mode",
+      "title": "Web fragmentation",
+      "mode": "Mode",
       "modes": {
-        "auto": "auto on interference",
-        "always": "always",
-        "never": "off"
+        "auto": "Auto on interference",
+        "always": "Always",
+        "never": "Off"
       },
-      "method": "method",
+      "method": "Method",
       "methods": {
         "tcp": "TCP",
         "record": "TLS record",
-        "both": "combined"
+        "both": "Combined"
       },
-      "autoTimeout": "wait for server (ms)",
-      "cache": "remembered domains (this network)",
-      "cacheEmpty": "no domains yet",
-      "clearAll": "clear all",
-      "forget": "remove {{host}}"
+      "autoTimeout": "Wait for server (ms)",
+      "cache": "Remembered domains (this network)",
+      "cacheEmpty": "No domains yet",
+      "clearAll": "Clear all",
+      "forget": "Remove {{host}}"
     },
     "upstreams": {
-      "title": "upstream proxies",
-      "add": "+ add",
-      "empty": "no upstream proxies",
-      "id": "id",
-      "type": "type",
-      "addr": "address",
-      "user": "user",
-      "password": "password",
-      "test": "test",
-      "testFor": "test {{id}}",
-      "testOk": "reachable ✓",
-      "edit": "edit",
-      "deleteFor": "remove {{id}}"
+      "title": "Upstream proxies",
+      "add": "+ Add",
+      "empty": "No upstream proxies",
+      "id": "Id",
+      "type": "Type",
+      "addr": "Address",
+      "user": "User",
+      "password": "Password",
+      "test": "Test",
+      "testFor": "Test {{id}}",
+      "testOk": "Reachable ✓",
+      "edit": "Edit",
+      "deleteFor": "Remove {{id}}"
     },
     "stats": {
       "title": "statistics",
@@ -791,32 +791,32 @@
     "systemProxyManual": "Ghostline cannot change {{desktop}}'s proxy settings: set an HTTP proxy to {{addr}} by hand"
   },
   "rules": {
-    "title": "RULES",
-    "tabTable": "table",
-    "tabText": "text",
-    "textLabel": "rules text",
-    "lineError": "line {{line}}: {{msg}}",
-    "syntax": "syntax: <pattern> <action…> · patterns: domain, =domain, *.domain, ~keyword, /regexp/, CIDR · actions: block, allow, ip=, fragment=auto|on|off, upstream=<id> · # comment · #! disabled rule",
-    "enableFor": "enable {{pattern}}",
-    "up": "move up {{pattern}}",
-    "down": "move down {{pattern}}",
-    "delete": "remove {{pattern}}",
-    "empty": "no rules yet",
-    "pattern": "pattern",
-    "actionLabel": "action",
-    "add": "+ add rule",
+    "title": "Rules",
+    "tabTable": "Table",
+    "tabText": "Text",
+    "textLabel": "Rules text",
+    "lineError": "Line {{line}}: {{msg}}",
+    "syntax": "Syntax: <pattern> <action…> · patterns: domain, =domain, *.domain, ~keyword, /regexp/, CIDR · actions: block, allow, ip=, fragment=auto|on|off, upstream=<id> · # comment · #! disabled rule",
+    "enableFor": "Enable {{pattern}}",
+    "up": "Move up {{pattern}}",
+    "down": "Move down {{pattern}}",
+    "delete": "Remove {{pattern}}",
+    "empty": "No rules yet",
+    "pattern": "Pattern",
+    "actionLabel": "Action",
+    "add": "+ Add rule",
     "actions": {
-      "block": "block",
-      "allow": "allow",
-      "fragment=on": "fragment: on",
-      "fragment=off": "fragment: off",
-      "ip": "fake DNS (ip)",
-      "upstream": "upstream proxy"
+      "block": "Block",
+      "allow": "Allow",
+      "fragment=on": "Fragment: on",
+      "fragment=off": "Fragment: off",
+      "ip": "Fake DNS (ip)",
+      "upstream": "Upstream proxy"
     },
     "action": {
-      "block": "block",
-      "allow": "allow",
-      "ip": "fake DNS → {{ips}}",
+      "block": "Block",
+      "allow": "Allow",
+      "ip": "Fake DNS → {{ips}}",
       "fragment": "fragment: {{mode}}",
       "upstream": "upstream: {{id}}",
       "sni": "sni={{sni}}",
@@ -828,38 +828,38 @@
       "off": "off"
     },
     "explain": {
-      "title": "test a domain",
-      "input": "test a domain",
-      "go": "test",
-      "none": "no rule or list matches — goes direct",
-      "direct": "direct",
+      "title": "Test a domain",
+      "input": "Test a domain",
+      "go": "Test",
+      "none": "No rule or list matches — goes direct",
+      "direct": "Direct",
       "rule": "rule #{{n}}",
       "list": "list {{name}}, line {{line}}",
-      "fakesni": "decrypted with Fake SNI (sni={{sni}}, connect={{connect}})",
-      "sniIgnored": "list not trusted for Fake SNI: sni= and connect= ignored"
+      "fakesni": "Decrypted with Fake SNI (sni={{sni}}, connect={{connect}})",
+      "sniIgnored": "List not trusted for Fake SNI: sni= and connect= ignored"
     },
     "lists": {
-      "title": "lists",
-      "quick": "quick add",
-      "refreshAll": "⟳ update all",
-      "refreshFor": "update {{name}}",
+      "title": "Lists",
+      "quick": "Quick add",
+      "refreshAll": "Update all",
+      "refreshFor": "Update {{name}}",
       "skipped": "{{count}} lines skipped",
-      "empty": "no lists yet",
-      "link": "list link",
-      "add": "+ add list",
-      "addItem": "add {{name}}",
-      "addShort": "+ add",
-      "formats": "supported: hosts, domains, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray, sing-box (JSON), CIDR · GitHub links are turned into raw links",
+      "empty": "No lists yet",
+      "link": "List link",
+      "add": "+ Add list",
+      "addItem": "Add {{name}}",
+      "addShort": "+ Add",
+      "formats": "Supported: hosts, domains, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray, sing-box (JSON), CIDR · GitHub links are turned into raw links",
       "actions": {
         "block": "block",
         "allow": "allow",
         "fragment=on": "fragment: on",
         "fromFile": "from file (hosts/dnsmasq)"
       },
-      "all": "all",
-      "search": "search lists",
-      "added": "added",
-      "trustFor": "trust for Fake SNI: {{name}}",
+      "all": "All",
+      "search": "Search lists",
+      "added": "Added",
+      "trustFor": "Trust for Fake SNI: {{name}}",
       "trustConfirm": "Trust this list for Fake SNI? It will choose the fake SNI and the address to connect to for {{count}} domains.",
       "signed": "signed"
     },
@@ -868,16 +868,16 @@
       "zero": "0.0.0.0 / ::",
       "nxdomain": "NXDOMAIN"
     },
-    "blockModeNote": "applies from the next connect"
+    "blockModeNote": "Applies from the next connect"
   },
   "catalog": {
     "categories": {
-      "ads": "ads / trackers",
-      "security": "security",
-      "adult": "adult",
-      "gambling": "gambling",
-      "social": "social networks",
-      "telemetry": "device telemetry",
+      "ads": "Ads / trackers",
+      "security": "Security",
+      "adult": "Adult",
+      "gambling": "Gambling",
+      "social": "Social networks",
+      "telemetry": "Device telemetry",
       "vietnam": "Vietnam",
       "bypass": "DPI interference",
       "fakesni": "Fake SNI"
@@ -919,35 +919,35 @@
   "dnsserver": {
     "disconnectConfirm": "Devices on your network using this PC's DNS: {{count}}. They will lose the internet. Disconnect anyway?",
     "title": "DNS server",
-    "enabled": "local DoH",
-    "shareLan": "share on the LAN",
+    "enabled": "Local DoH",
+    "shareLan": "Share on the LAN",
     "dohPort": "DoH port",
-    "portInvalid": "the DoH port must be 1–65535 and differ from 53, 8053 and the proxy port",
-    "listening": "listening",
-    "skipped": "skipped {{addr}}: {{why}}",
+    "portInvalid": "The DoH port must be 1–65535 and differ from 53, 8053 and the proxy port",
+    "listening": "Listening",
+    "skipped": "Skipped {{addr}}: {{why}}",
     "note": "Local DoH for browsers on this PC. Sharing on the LAN adds DoH and port-53 DNS on the LAN addresses (Private networks only).",
     "stats": "{{queries}} queries · {{clients}} devices in 10 minutes",
     "devices": {
-      "title": "use on other devices",
+      "title": "Use on other devices",
       "dnsIp": "DNS IP",
       "dnsIpHint": "Router, TV, Android, Steam Deck: set this IP as the DNS for your home Wi-Fi only. No certificate needed.",
       "doh": "DoH URL",
       "fingerprint": "LAN CA fingerprint",
-      "ssid": "home Wi-Fi name",
-      "openSetup": "open the phone setup page",
+      "ssid": "Home Wi-Fi name",
+      "openSetup": "Open the phone setup page",
       "setupNeedsShare": "Connect and turn on LAN sharing to open the setup page.",
-      "closeSetup": "close the setup page",
+      "closeSetup": "Close the setup page",
       "setupQr": "QR code for {{url}}",
-      "remaining": "closes in {{time}}",
-      "saveFiles": "save files…",
-      "notShared": "turn on \"share on the LAN\" and connect so other devices can use it",
+      "remaining": "Closes in {{time}}",
+      "saveFiles": "Save files…",
+      "notShared": "Turn on \"share on the LAN\" and connect so other devices can use it",
       "ssidWarning": "No home Wi-Fi name yet: pick or type it here (exactly as on the phone). If you leave it empty, iPhone users must type the Wi-Fi name on the setup page."
     },
     "ca": {
       "title": "LAN CA",
-      "none": "no LAN CA yet (created the first time the DNS server runs)",
-      "reset": "recreate the LAN CA",
-      "remove": "remove the LAN CA",
+      "none": "No LAN CA yet (created the first time the DNS server runs)",
+      "reset": "Recreate the LAN CA",
+      "remove": "Remove the LAN CA",
       "confirmReset": "Create a new LAN CA? Devices with the old one must install it again.",
       "confirmRemove": "Remove the LAN CA from this PC? The DNS server will be turned off."
     }
@@ -963,66 +963,66 @@
       "p5": "The Ghostline root certificate installed in Windows can sign only the domains in your rules and is removed when you disconnect.",
       "p6": "It applies only to browsers on this PC going through Ghostline's proxy.",
       "understood": "I understand",
-      "continue": "continue"
+      "continue": "Continue"
     },
-    "enabled": "turn Fake SNI on",
+    "enabled": "Turn Fake SNI on",
     "needsProxy": "Fake SNI needs the proxy",
-    "enableProxy": "turn the proxy on",
-    "presets": "preset groups",
-    "rules": "hand-written sni= rules",
-    "noRules": "no hand-written sni= rules yet",
-    "ca": "session CA",
+    "enableProxy": "Turn the proxy on",
+    "presets": "Preset groups",
+    "rules": "Hand-written sni= rules",
+    "noRules": "No hand-written sni= rules yet",
+    "ca": "Session CA",
     "caInfo": "{{domains}} domains · expires {{date}}",
-    "caNone": "no session CA (Fake SNI is not running)",
+    "caNone": "No session CA (Fake SNI is not running)",
     "stats": {
-      "fakesni": "decrypted: {{n}}",
-      "fallback": "fell back to fragment: {{n}}",
-      "clientRejected": "browser refused: {{n}}",
-      "verifyFailed": "bad server certificate: {{n}}"
+      "fakesni": "Decrypted: {{n}}",
+      "fallback": "Fell back to fragment: {{n}}",
+      "clientRejected": "Browser refused: {{n}}",
+      "verifyFailed": "Bad server certificate: {{n}}"
     },
     "firefox": "Firefox: if it reports a certificate error, set security.enterprise_roots.enabled in about:config.",
     "banner": "Fake SNI is on — Ghostline is decrypting HTTPS for {{count}} domains",
-    "view": "view",
-    "off": "turn Fake SNI off"
+    "view": "View",
+    "off": "Turn Fake SNI off"
   },
   "tools": {
     "title": "Tools",
-    "copy": "copy",
+    "copy": "Copy",
     "tab": {
-      "logs": "logs",
-      "lookup": "lookup",
-      "scanner": "scanner",
-      "cfscan": "cloudflare ip",
-      "stamp": "stamp"
+      "logs": "Logs",
+      "lookup": "Lookup",
+      "scanner": "Scanner",
+      "cfscan": "Cloudflare IP",
+      "stamp": "Stamp"
     },
     "lookup": {
-      "name": "domain",
-      "placeholder": "e.g. example.com, or an IP for PTR",
-      "type": "record type",
-      "run": "look up",
-      "isp": "ISP DNS {{ip}}",
-      "unencrypted": "unencrypted",
-      "addSource": "add source",
-      "addSourceHint": "server URL/stamp, or a plain DNS IP",
-      "add": "add",
+      "name": "Domain",
+      "placeholder": "E.g. example.com, or an IP for PTR",
+      "type": "Record type",
+      "run": "Look up",
+      "isp": "Isp DNS {{ip}}",
+      "unencrypted": "Unencrypted",
+      "addSource": "Add source",
+      "addSourceHint": "Server URL/stamp, or a plain DNS IP",
+      "add": "Add",
       "ispNote": "The ISP DNS source sends an unencrypted query: your ISP sees the domain you look up. Use it only to compare when diagnosing.",
-      "details": "details",
+      "details": "Details",
       "col": {
-        "source": "source",
-        "status": "status",
-        "latency": "latency",
-        "answer": "answer"
+        "source": "Source",
+        "status": "Status",
+        "latency": "Latency",
+        "answer": "Answer"
       },
       "per": {
-        "poisoned": "poisoned",
-        "differs": "differs",
-        "match": "match",
-        "failed": "failed"
+        "poisoned": "Poisoned",
+        "differs": "Differs",
+        "match": "Match",
+        "failed": "Failed"
       },
       "fail": {
-        "timeout": "timed out",
-        "bootstrap": "server name not resolved",
-        "error": "error"
+        "timeout": "Timed out",
+        "bootstrap": "Server name not resolved",
+        "error": "Error"
       },
       "verdict": {
         "poisoned": {
@@ -1042,103 +1042,103 @@
           "body": "Every source failed or timed out. Check the network."
         }
       },
-      "running": "looking up…",
+      "running": "Looking up…",
       "busy": "Looking up {{name}} through {{count}} sources… (at most 5 seconds each)"
     },
     "stamp": {
       "decodeTitle": "Decode",
       "buildTitle": "Build a stamp",
-      "input": "stamps to decode",
-      "decode": "decode",
-      "add": "add to servers",
+      "input": "Stamps to decode",
+      "decode": "Decode",
+      "add": "Add to servers",
       "added": "Added {{count}} server(s)",
       "notUsable": "Ghostline does not use this type",
       "ipOptional": "IP (optional)",
-      "fromUrl": "fill from URL",
-      "build": "build stamp",
+      "fromUrl": "Fill from URL",
+      "build": "Build stamp",
       "f": {
-        "proto": "protocol",
+        "proto": "Protocol",
         "addr": "IP address",
-        "host": "host",
-        "path": "path",
-        "providerName": "provider name",
-        "publicKey": "public key",
-        "hashes": "certificate hashes"
+        "host": "Host",
+        "path": "Path",
+        "providerName": "Provider name",
+        "publicKey": "Public key",
+        "hashes": "Certificate hashes"
       }
     },
-    "scan": "scan",
-    "cancel": "cancel",
-    "options": "options",
-    "select": "select {{what}}",
+    "scan": "Scan",
+    "cancel": "Cancel",
+    "options": "Options",
+    "select": "Select {{what}}",
     "tri": {
-      "yes": "yes",
-      "no": "no",
-      "partial": "partly",
+      "yes": "Yes",
+      "no": "No",
+      "partial": "Partly",
       "unknown": "?"
     },
     "scanner": {
-      "fromList": "server list",
-      "fromPaste": "paste a list",
-      "pinnedOnly": "pinned servers only",
-      "pasteLabel": "servers to scan",
+      "fromList": "Server list",
+      "fromPaste": "Paste a list",
+      "pinnedOnly": "Pinned servers only",
+      "pasteLabel": "Servers to scan",
       "badLines": "Skipped invalid lines: {{lines}}",
-      "onlyDNSSEC": "only servers with DNSSEC",
-      "onlyAds": "only ad-filtering servers",
-      "pinSelected": "pin selected",
-      "exportCsv": "export CSV",
+      "onlyDNSSEC": "Only servers with DNSSEC",
+      "onlyAds": "Only ad-filtering servers",
+      "pinSelected": "Pin selected",
+      "exportCsv": "Export CSV",
       "col": {
-        "server": "server",
-        "median": "median",
-        "loss": "loss",
-        "ads": "ads",
-        "poison": "poisoned"
+        "server": "Server",
+        "median": "Median",
+        "loss": "Loss",
+        "ads": "Ads",
+        "poison": "Poisoned"
       },
-      "unreachable": "unusable ({{reason}})",
-      "add": "add",
+      "unreachable": "Unusable ({{reason}})",
+      "add": "Add",
       "added": "Added to the server list",
-      "useOnly": "use only",
-      "rounds": "rounds",
-      "workers": "workers",
-      "timeoutMs": "per-query timeout (ms)",
+      "useOnly": "Use only",
+      "rounds": "Rounds",
+      "workers": "Workers",
+      "timeoutMs": "Per-query timeout (ms)",
       "matching": "{{count}} servers match",
       "willCap": "{{max}} priority servers will be scanned (pinned, good last time, built in)",
       "capped": "Scanned {{max}} priority servers and skipped {{skipped}}. Raise \"max servers per scan\" in the options, or narrow the filter (protocol, tags).",
-      "maxServers": "max servers per scan",
+      "maxServers": "Max servers per scan",
       "maxServersNote": "50–2000. More servers take longer: 500 take about 1–2 minutes, 2000 about 6–8; a scan stops after at most 10 minutes."
     },
     "cfscan": {
-      "probePhase": "tried {{tried}} · working {{ok}}",
-      "speedPhase": "measuring download speed of the best IPs…",
+      "probePhase": "Tried {{tried}} · working {{ok}}",
+      "speedPhase": "Measuring download speed of the best IPs…",
       "direct": "The scan goes straight out, not through Ghostline's proxy; port 443 only, at most 200 new connections per second.",
-      "scannedAt": "scanned at {{time}}",
-      "createRule": "create rule",
-      "recheck": "check again",
+      "scannedAt": "Scanned at {{time}}",
+      "createRule": "Create rule",
+      "recheck": "Check again",
       "col": {
-        "latency": "latency"
+        "latency": "Latency"
       },
       "note": {
         "no_speed_endpoint": "The test host has no /__down, so the speed test was skipped."
       },
       "ruleNote": "An ip= rule only affects apps that use Ghostline's DNS or proxy, and only works for domains that really are behind Cloudflare.",
       "tooManyIps": "Choose at most {{max}} IPs for one rule.",
-      "domains": "domain",
-      "suggest": "suggestions:",
-      "create": "create",
+      "domains": "Domain",
+      "suggest": "Suggestions:",
+      "create": "Create",
       "ruleCreated": "Created ip= rules on the Rules page.",
-      "host": "test host",
-      "restoreDefault": "restore default",
-      "maxIps": "max IPs",
-      "want": "stop after (0 = all)",
-      "concurrency": "parallel connections",
-      "timeoutMs": "per-IP timeout (ms)",
-      "speedTest": "download speed test",
-      "rechecking": "checking…"
+      "host": "Test host",
+      "restoreDefault": "Restore default",
+      "maxIps": "Max IPs",
+      "want": "Stop after (0 = all)",
+      "concurrency": "Parallel connections",
+      "timeoutMs": "Per-IP timeout (ms)",
+      "speedTest": "Download speed test",
+      "rechecking": "Checking…"
     }
   },
   "service": {
-    "start": "start the service",
-    "install": "install the service",
-    "update": "update the service",
+    "start": "Start the service",
+    "install": "Install the service",
+    "update": "Update the service",
     "packageUpdate": "Update Ghostline with your package manager",
     "outdated": "The background service runs {{service}}, older than the app ({{app}}). Update it to get the latest fixes.",
     "updating": "Updating the background service…",

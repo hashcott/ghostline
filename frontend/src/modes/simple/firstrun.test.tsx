@@ -38,7 +38,7 @@ test("first connect: waits for Go's site check, then auto-tunes the blocked site
   useGhost.getState().setSettings(settings(false));
   useGhost.getState().setSnapshot(snap("protected"));
   render(<SimpleView onOpenLogs={() => {}} />);
-  expect(screen.getByText(/kiểm tra trang mẫu/)).toBeInTheDocument();
+  expect(screen.getByText(/Kiểm tra trang mẫu/)).toBeInTheDocument();
   expect(svc.StartAutotune, "DPI bypass may still be starting").not.toHaveBeenCalled();
 
   act(() => useGhost.getState().setSnapshot(snap("protected", true, ["youtube.com"])));
@@ -46,16 +46,16 @@ test("first connect: waits for Go's site check, then auto-tunes the blocked site
   expect(svc.ProbeNow, "no probing of its own").not.toHaveBeenCalled();
 
   act(() => useGhost.getState().setAutotune({ running: true, engine: "zapret2", preset: "z-split", index: 2, total: 4 } as any));
-  expect(screen.getByText(/tự dò vượt DPI: thử cách 2\/4/)).toBeInTheDocument();
-  expect(screen.getByText("đặt DNS").closest("[data-step]")).toHaveAttribute("data-step", "done");
-  expect(screen.queryByText(/đang dò:/), "no separate banner").toBeNull();
+  expect(screen.getByText(/Tự dò vượt DPI: thử cách 2\/4/)).toBeInTheDocument();
+  expect(screen.getByText("Đặt DNS").closest("[data-step]")).toHaveAttribute("data-step", "done");
+  expect(screen.queryByText(/Đang dò:/), "no separate banner").toBeNull();
   expect(svc.MarkNetworkChecked).not.toHaveBeenCalled();
 
   act(() => useGhost.getState().setSnapshot(snap("protected", true, [])));
   act(() => useGhost.getState().setAutotune({ running: false, engine: "zapret2", preset: "z-split", index: 0, total: 0 } as any));
   await waitFor(() => expect(svc.MarkNetworkChecked).toHaveBeenCalled());
   expect(useGhost.getState().settings?.simple?.checked).toBe(true);
-  expect(screen.queryByText(/tự dò vượt DPI: thử cách/)).toBeNull();
+  expect(screen.queryByText(/Tự dò vượt DPI: thử cách/)).toBeNull();
 });
 
 test("first connect: nothing blocked, nothing tuned", async () => {

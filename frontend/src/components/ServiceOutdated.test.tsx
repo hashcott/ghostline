@@ -73,7 +73,7 @@ test("a cancelled update is not asked again for that version; the button stays",
   cleanup();
 
   render(<ServiceOutdated />);
-  const button = await screen.findByRole("button", { name: "cập nhật dịch vụ" });
+  const button = await screen.findByRole("button", { name: "Cập nhật dịch vụ" });
   expect(svc.InstallService).toHaveBeenCalledTimes(1);
   svc.InstallService.mockImplementation(() => Promise.resolve());
   fireEvent.click(button);
@@ -92,6 +92,6 @@ test("a packaged service is not updated from the window", async () => {
   svc.ServiceInstall.mockImplementation(() => Promise.resolve({ ...appimage, packaged: true }));
   render(<ServiceOutdated />);
   expect(await screen.findByText("Cập nhật Ghostline bằng trình quản lý gói")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "cập nhật dịch vụ" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Cập nhật dịch vụ" })).toBeNull();
   expect(svc.InstallService).not.toHaveBeenCalled();
 });

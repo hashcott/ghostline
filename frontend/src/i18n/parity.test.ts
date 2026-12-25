@@ -35,7 +35,7 @@ describe("i18n", () => {
 
   test("fixed copy from the spec", () => {
     expect(vi.simple.errorUnchanged).toBe("DNS của máy vẫn như cũ, không có gì bị thay đổi");
-    expect(vi.simple.tapToConnect).toBe("bấm để kết nối");
+    expect(vi.simple.tapToConnect).toBe("Bấm để kết nối");
   });
 
   test("tCode translates codes with params and falls back to the code", async () => {

@@ -62,12 +62,12 @@ beforeEach(() => {
 
 test("toggles and the DoH port save through SetDNSServer", async () => {
   render(<DnsServer />);
-  fireEvent.click(screen.getByRole("switch", { name: "chia sẻ cho LAN" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Chia sẻ cho LAN" }));
   await waitFor(() => expect(svc.SetDNSServer).toHaveBeenCalledWith(true, false, 443));
-  const port = screen.getByRole("spinbutton", { name: "cổng DoH" });
+  const port = screen.getByRole("spinbutton", { name: "Cổng DoH" });
   fireEvent.change(port, { target: { value: "8053" } });
   fireEvent.blur(port);
-  expect(await screen.findByText(/cổng DoH phải khác 53, 8053/)).toBeInTheDocument();
+  expect(await screen.findByText(/Cổng DoH phải khác 53, 8053/)).toBeInTheDocument();
   expect(svc.SetDNSServer).toHaveBeenCalledTimes(1);
 });
 
@@ -81,7 +81,7 @@ test("shows device addresses, the fingerprint and skipped addresses", async () =
 
 test("the phone setup page shows a QR code and a countdown, then hides", async () => {
   render(<DnsServer />);
-  fireEvent.click(await screen.findByRole("button", { name: "mở trang cài đặt cho điện thoại" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Mở trang cài đặt cho điện thoại" }));
   await waitFor(() => expect(svc.OpenSetupPage).toHaveBeenCalled());
   act(() => useGhost.getState().setSetup({ url: "http://192.168.1.5:8053/", remainingSec: 125 }));
   expect(await screen.findByRole("img", { name: /192\.168\.1\.5:8053/ })).toBeInTheDocument();
@@ -94,8 +94,8 @@ test("an empty home Wi-Fi name is warned about while sharing", async () => {
   svc.GetDeviceInfo.mockResolvedValue({ ...device, ssid: "", wifiSuggestions: [] });
   render(<DnsServer />);
   expect(await screen.findByText(/chưa có tên Wi-Fi nhà/i)).toBeInTheDocument();
-  fireEvent.change(screen.getByRole("combobox", { name: "tên Wi-Fi nhà" }), { target: { value: "Home" } });
-  fireEvent.blur(screen.getByRole("combobox", { name: "tên Wi-Fi nhà" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Tên Wi-Fi nhà" }), { target: { value: "Home" } });
+  fireEvent.blur(screen.getByRole("combobox", { name: "Tên Wi-Fi nhà" }));
   await waitFor(() => expect(svc.SetIOSSSID).toHaveBeenCalledWith("Home"));
 });
 
@@ -108,7 +108,7 @@ test("a Public network shows the hint", async () => {
 test("removing the LAN CA asks first", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
   render(<DnsServer />);
-  const btn = await screen.findByRole("button", { name: "gỡ CA LAN" });
+  const btn = await screen.findByRole("button", { name: "Gỡ CA LAN" });
   fireEvent.click(btn);
   expect(svc.RemoveLANCA).not.toHaveBeenCalled();
   fireEvent.click(btn);
@@ -133,7 +133,7 @@ test("overview and simple mode show the DNS server", async () => {
 
 test("Wi-Fi names to pick from are offered", async () => {
   render(<DnsServer />);
-  const input = await screen.findByRole("combobox", { name: "tên Wi-Fi nhà" });
+  const input = await screen.findByRole("combobox", { name: "Tên Wi-Fi nhà" });
   const list = document.getElementById(input.getAttribute("list")!)!;
   expect(Array.from(list.querySelectorAll("option")).map((o) => o.getAttribute("value"))).toEqual(["Nhà", "Nhà 5G", "Hàng xóm"]);
 });
@@ -148,12 +148,12 @@ test("no warning once a home Wi-Fi name is saved", async () => {
 test("while disconnected the setup button says why it is off", async () => {
   useGhost.getState().setSnapshot({ ...structuredClone(running), status: "disconnected", dnsServer: { running: false, addrs: [] } } as any);
   render(<DnsServer />);
-  expect(await screen.findByRole("button", { name: "mở trang cài đặt cho điện thoại" })).toBeDisabled();
+  expect(await screen.findByRole("button", { name: "Mở trang cài đặt cho điện thoại" })).toBeDisabled();
   expect(screen.getByText("Cần kết nối và bật chia sẻ LAN để mở trang cài đặt.")).toBeInTheDocument();
 });
 
 test("no hint while the setup page can be opened", async () => {
   render(<DnsServer />);
-  expect(await screen.findByRole("button", { name: "mở trang cài đặt cho điện thoại" })).toBeEnabled();
+  expect(await screen.findByRole("button", { name: "Mở trang cài đặt cho điện thoại" })).toBeEnabled();
   expect(screen.queryByText(/Cần kết nối và bật chia sẻ LAN/)).not.toBeInTheDocument();
 });

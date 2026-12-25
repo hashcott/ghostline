@@ -39,12 +39,12 @@ beforeEach(() => {
 
 test("start, progress from events, cancel", async () => {
   render(<Scanner />);
-  fireEvent.click(screen.getByRole("button", { name: "quét" }));
+  fireEvent.click(screen.getByRole("button", { name: "Quét" }));
   await waitFor(() => expect(svc.StartAdvancedScan).toHaveBeenCalled());
   expect((svc.StartAdvancedScan.mock.calls[0] as any[])[0].filter).toBeTruthy();
   act(() => useGhost.getState().setAdvScan({ done: 1, total: 3, running: true }));
   expect(await screen.findByText("1/3")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "huỷ" }));
+  fireEvent.click(screen.getByRole("button", { name: "Huỷ" }));
   expect(svc.CancelAdvancedScan).toHaveBeenCalled();
 });
 
@@ -58,32 +58,32 @@ test("results load when the scan ends; filters, bulk pin, use only, add pasted, 
   expect(await screen.findByText("AA")).toBeInTheDocument();
   expect(screen.getByText("BB")).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("checkbox", { name: "chỉ server có DNSSEC" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Chỉ server có DNSSEC" }));
   expect(screen.queryByText("BB")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("checkbox", { name: "chỉ server có DNSSEC" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Chỉ server có DNSSEC" }));
 
-  fireEvent.click(screen.getByRole("checkbox", { name: "chọn AA" }));
-  fireEvent.click(screen.getByRole("button", { name: "ghim mục đã chọn" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Chọn AA" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ghim mục đã chọn" }));
   await waitFor(() => expect(svc.SetPinnedMany).toHaveBeenCalledWith(["aa"], true));
 
   const aa = screen.getByText("AA").closest("tr")!;
-  fireEvent.click(within(aa).getByRole("button", { name: "chỉ dùng" }));
+  fireEvent.click(within(aa).getByRole("button", { name: "Chỉ dùng" }));
   await waitFor(() => expect(svc.UseOnlyServer).toHaveBeenCalledWith("aa"));
 
   const bb = screen.getByText("BB").closest("tr")!;
-  fireEvent.click(within(bb).getByRole("button", { name: "thêm" }));
+  fireEvent.click(within(bb).getByRole("button", { name: "Thêm" }));
   await waitFor(() => expect(svc.AddScannedServers).toHaveBeenCalledWith(["bb"]));
 
-  fireEvent.click(screen.getByRole("button", { name: "xuất CSV" }));
+  fireEvent.click(screen.getByRole("button", { name: "Xuất CSV" }));
   expect(svc.ExportAdvancedCSV).toHaveBeenCalled();
 });
 
 test("SCAN_TOO_MANY is shown", async () => {
   svc.StartAdvancedScan.mockRejectedValueOnce(new Error("SCAN_TOO_MANY: 501 servers, at most 500 per scan"));
   render(<Scanner />);
-  fireEvent.click(screen.getByRole("radio", { name: "dán danh sách" }));
-  fireEvent.change(screen.getByRole("textbox", { name: "server cần quét" }), { target: { value: "https://a.example/dns-query" } });
-  fireEvent.click(screen.getByRole("button", { name: "quét" }));
+  fireEvent.click(screen.getByRole("radio", { name: "Dán danh sách" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Server cần quét" }), { target: { value: "https://a.example/dns-query" } });
+  fireEvent.click(screen.getByRole("button", { name: "Quét" }));
   expect(await screen.findByText(/at most 500 per scan/)).toBeInTheDocument();
   expect((svc.StartAdvancedScan.mock.calls[0] as any[])[0]).toEqual({ pasted: "https://a.example/dns-query", poisonDomains: ["youtube.com"] });
 });
@@ -91,8 +91,8 @@ test("SCAN_TOO_MANY is shown", async () => {
 test("options save tools.scanner and show range errors", async () => {
   svc.SaveSettings.mockRejectedValueOnce(new Error("tools: scanner rounds must be 3..20"));
   render(<Scanner />);
-  fireEvent.click(screen.getByText("tuỳ chọn"));
-  const rounds = screen.getByRole("spinbutton", { name: "số lượt đo" });
+  fireEvent.click(screen.getByText("Tuỳ chọn"));
+  const rounds = screen.getByRole("spinbutton", { name: "Số lượt đo" });
   fireEvent.change(rounds, { target: { value: "30" } });
   fireEvent.blur(rounds);
   await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalled());
@@ -108,7 +108,7 @@ test("the filter shows how many servers match, and a large one is capped at 500"
   expect(screen.getByText(/sẽ quét 500 server ưu tiên/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("checkbox", { name: "dot" }));
   await waitFor(() => expect(svc.CountScanServers).toHaveBeenLastCalledWith({ protocols: ["dot"], tags: [], sources: [], pinnedOnly: false }));
-  fireEvent.click(screen.getByRole("button", { name: "quét" }));
+  fireEvent.click(screen.getByRole("button", { name: "Quét" }));
   expect(await screen.findByText(/bỏ qua 825 server/)).toBeInTheDocument();
 });
 
@@ -118,15 +118,15 @@ test("the per-scan limit is a setting and drives the notes", async () => {
   svc.StartAdvancedScan.mockResolvedValueOnce({ total: 800, skipped: 525, bad: [] });
   render(<Scanner />);
   expect(await screen.findByText(/sẽ quét 800 server ưu tiên/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "quét" }));
+  fireEvent.click(screen.getByRole("button", { name: "Quét" }));
   expect(await screen.findByText(/Đã quét 800 server ưu tiên, bỏ qua 525/)).toBeInTheDocument();
 
-  fireEvent.click(screen.getByText("tuỳ chọn"));
-  const max = screen.getByRole("spinbutton", { name: "số server tối đa mỗi lượt quét" });
+  fireEvent.click(screen.getByText("Tuỳ chọn"));
+  const max = screen.getByRole("spinbutton", { name: "Số server tối đa mỗi lượt quét" });
   expect(max).toHaveValue(800);
   fireEvent.change(max, { target: { value: "2000" } });
   fireEvent.blur(max);
   await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalled());
   expect((svc.SaveSettings.mock.calls[svc.SaveSettings.mock.calls.length - 1] as any[])[0].tools.scanner.maxServers).toBe(2000);
-  expect(screen.getByText(/quét càng nhiều server càng lâu/i)).toBeInTheDocument();
+  expect(screen.getByText(/Quét càng nhiều server càng lâu/i)).toBeInTheDocument();
 });
