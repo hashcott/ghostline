@@ -88,6 +88,11 @@ func (in *installer) start() error {
 	return in.pkexec("systemctl", "enable", "--now", "ghostline.service")
 }
 
+// uninstall is not wired on Linux (packages remove their own service).
+func (*installer) uninstall() error {
+	return &app.AppError{Code: app.CodeServiceActionUnsupported}
+}
+
 // pkexec runs a command as root. On failure (dismissed, wrong password,
 // no polkit agent) the error carries the command to run in a terminal.
 func (in *installer) pkexec(args ...string) error {

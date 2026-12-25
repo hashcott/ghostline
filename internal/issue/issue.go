@@ -27,6 +27,7 @@ const (
 	PkgAppImage  = "Linux AppImage"
 	PkgTarball   = "Linux tar.gz"
 	PkgArch      = "Arch PKGBUILD"
+	PkgMacOSDMG  = "macOS (.dmg)"
 )
 
 // URL is repo's new-issue link for the bug form, prefilled with f.
@@ -71,6 +72,36 @@ func LinuxVersion(osRelease []byte) string {
 		return v
 	}
 	return strings.TrimSpace(osField(osRelease, "NAME") + " " + osField(osRelease, "VERSION_ID"))
+}
+
+// MacOSVersion formats sw_vers output as "macOS 27.2.1 (26B131)".
+func MacOSVersion(swVers []byte) string {
+	var name, version, build string
+	sc := bufio.NewScanner(bytes.NewReader(swVers))
+	for sc.Scan() {
+		k, v, ok := strings.Cut(sc.Text(), ":")
+		if !ok {
+			continue
+		}
+		v = strings.TrimSpace(v)
+		switch strings.TrimSpace(k) {
+		case "ProductName":
+			name = v
+		case "ProductVersion":
+			version = v
+		case "BuildVersion":
+			build = v
+		}
+	}
+	out := strings.TrimSpace(name + " " + version)
+	if build != "" {
+		if out != "" {
+			out += " (" + build + ")"
+		} else {
+			out = build
+		}
+	}
+	return out
 }
 
 func osField(osRelease []byte, key string) string {

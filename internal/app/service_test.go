@@ -281,4 +281,5 @@ func TestService_InstallActionsAreNotTheDaemons(t *testing.T) {
 	require.Equal(t, InstallInfo{}, s.ServiceInstall())
 	require.ErrorContains(t, s.InstallService(), CodeServiceActionUnsupported)
 	require.ErrorContains(t, s.StartService(), CodeServiceActionUnsupported)
+	require.ErrorContains(t, s.UninstallService(), CodeServiceActionUnsupported)
 }

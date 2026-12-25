@@ -1,0 +1,109 @@
+package client
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/hashcott/ghostline/internal/app"
+	"github.com/hashcott/ghostline/internal/brand"
+	"github.com/hashcott/ghostline/internal/issue"
+)
+
+const (
+	darwinLaunchdLabel  = "io.github.hashcott.ghostline"
+	darwinLaunchdPlist  = "/Library/LaunchDaemons/" + darwinLaunchdLabel + ".plist"
+	darwinLaunchdDaemon = "/Library/Application Support/Ghostline/bin/ghostlined"
+	darwinOsascriptPath = "/usr/bin/osascript"
+	darwinLaunchctlPath = "/bin/launchctl"
+	darwinSwVersPath    = "/usr/bin/sw_vers"
+)
+
+// installer runs the macOS service buttons via an osascript administrator
+// prompt. Its system calls are fields for tests.
+type installer struct {
+	exists     func(string) bool
+	executable func() (string, error)
+	run        func(name string, args ...string) error
+	swVers     func() []byte
+}
+
+func newInstaller() *installer {
+	return &installer{
+		exists:     func(p string) bool { _, err := os.Stat(p); return err == nil },
+		executable: os.Executable,
+		// No short timeout: the user may take time entering their password or Touch ID.
+		run: func(name string, args ...string) error { return exec.Command(name, args...).Run() },
+		swVers: func() []byte {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			b, _ := exec.CommandContext(ctx, darwinSwVersPath).Output()
+			return b
+		},
+	}
+}
+
+func (in *installer) info() app.InstallInfo {
+	var kind string
+	if exe, err := in.executable(); err == nil && in.exists(filepath.Join(filepath.Dir(exe), "ghostlined")) {
+		kind = "app"
+	}
+	unit := in.exists(darwinLaunchdPlist)
+	return app.InstallInfo{Kind: kind, Unit: unit, CanUninstall: unit}
+}
+
+// issueFields is this install as the bug form names it.
+func (in *installer) issueFields() issue.Fields {
+	return issue.Fields{
+		Version:   brand.Version,
+		OSVersion: issue.MacOSVersion(in.swVers()),
+		Package:   issue.PkgMacOSDMG,
+	}
+}
+
+// install runs the app bundle's ghostlined --install-system as root.
+func (in *installer) install() error {
+	exe, err := in.executable()
+	if err != nil {
+		return err
+	}
+	daemon := filepath.Join(filepath.Dir(exe), "ghostlined")
+	if !in.exists(daemon) {
+		return &app.AppError{Code: app.CodeServiceActionUnsupported}
+	}
+	return in.admin(shellQuote(daemon) + " --install-system")
+}
+
+// start enables and bootstraps the installed launchd service.
+func (in *installer) start() error {
+	return in.admin(darwinLaunchctlPath + " enable system/" + darwinLaunchdLabel + " && " + darwinLaunchctlPath + " bootstrap system " + darwinLaunchdPlist)
+}
+
+// uninstall runs the installed daemon's --uninstall-system as root.
+func (in *installer) uninstall() error {
+	return in.admin(shellQuote(darwinLaunchdDaemon) + " --uninstall-system")
+}
+
+// admin runs cmd through osascript's administrator prompt. The shell command
+// is passed via argv so AppleScript never parses paths or quotes.
+func (in *installer) admin(cmd string) error {
+	err := in.run(darwinOsascriptPath,
+		"-e", "on run argv",
+		"-e", "do shell script (item 1 of argv) with administrator privileges",
+		"-e", "end run",
+		"--", cmd)
+	if err != nil {
+		return fmt.Errorf("%s: sudo %s", app.CodePkexecFailed, cmd)
+	}
+	return nil
+}
+
+// shellQuote wraps s in POSIX single quotes so spaces and shell metacharacters
+// remain literal.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}

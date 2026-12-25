@@ -50,6 +50,11 @@ func (s *Service) StartService() error {
 	return s.waitDaemon()
 }
 
+// UninstallService removes the background service through the OS admin prompt.
+func (s *Service) UninstallService() error {
+	return s.inst.uninstall()
+}
+
 func (s *Service) waitDaemon() error {
 	deadline := time.Now().Add(daemonWait)
 	for {

@@ -857,13 +857,14 @@ func RunStats(s *Service, ctx context.Context, ticks <-chan time.Time) {
 	}
 }
 
-// InstallInfo is how the GUI was installed (Linux): which service buttons
-// it shows when the daemon cannot be reached or is older than the GUI.
+// InstallInfo is how the GUI was installed (Linux/macOS): which service
+// buttons it shows when the daemon cannot be reached or is older than the GUI.
 type InstallInfo struct {
-	Kind     string `json:"kind"` // "appimage", "package", "tarball"; "" without service buttons
-	Unit     bool   `json:"unit"`
-	SteamOS  bool   `json:"steamos"`
-	Packaged bool   `json:"packaged"` // the service came from a package
+	Kind         string `json:"kind"` // "appimage", "package", "tarball", "app"; "" without service buttons
+	Unit         bool   `json:"unit"`
+	CanUninstall bool   `json:"canUninstall"`
+	SteamOS      bool   `json:"steamos"`
+	Packaged     bool   `json:"packaged"` // the service came from a package
 	// ServiceVersion is the daemon's build ("" when it cannot be reached),
 	// AppVersion the GUI's. Outdated: the daemon is an older release.
 	ServiceVersion string `json:"serviceVersion"`
@@ -871,16 +872,21 @@ type InstallInfo struct {
 	Outdated       bool   `json:"outdated"`
 }
 
-// ServiceInstall is answered by the Linux GUI itself (internal/rpc/client):
+// ServiceInstall is answered by the Linux/macOS GUI itself (internal/rpc/client):
 // here, in the daemon and on Windows, there are no service buttons.
 func (s *Service) ServiceInstall() InstallInfo { return InstallInfo{} }
 
-// InstallService installs the background service; only the Linux GUI can.
+// InstallService installs the background service; only the Linux/macOS GUI can.
 func (s *Service) InstallService() error {
 	return &AppError{Code: CodeServiceActionUnsupported}
 }
 
-// StartService starts the background service; only the Linux GUI can.
+// StartService starts the background service; only the Linux/macOS GUI can.
 func (s *Service) StartService() error {
+	return &AppError{Code: CodeServiceActionUnsupported}
+}
+
+// UninstallService removes the background service; only the macOS GUI can.
+func (s *Service) UninstallService() error {
 	return &AppError{Code: CodeServiceActionUnsupported}
 }

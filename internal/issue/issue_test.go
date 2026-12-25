@@ -56,3 +56,13 @@ func TestLinuxVersion(t *testing.T) {
 	require.Equal(t, "Fedora Linux 41", LinuxVersion([]byte("NAME=\"Fedora Linux\"\nVERSION_ID=41\n")))
 	require.Equal(t, "", LinuxVersion(nil))
 }
+
+func TestMacOSVersion(t *testing.T) {
+	swVers := []byte("ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131\n")
+	require.Equal(t, "macOS 27.2.1 (26B131)", MacOSVersion(swVers))
+	require.Equal(t, "macOS 27.2.1 (26B131)", MacOSVersion([]byte("ProductName: macOS\nProductVersion: 27.2.1\nBuildVersion: 26B131\n")))
+	require.Equal(t, "macOS 27.2.1", MacOSVersion([]byte("ProductName: macOS\nProductVersion: 27.2.1\n")))
+	require.Equal(t, "26B131", MacOSVersion([]byte("BuildVersion: 26B131\n")))
+	require.Equal(t, "", MacOSVersion(nil))
+	require.Equal(t, "macOS (.dmg)", PkgMacOSDMG)
+}

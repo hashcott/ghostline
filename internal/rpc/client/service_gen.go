@@ -133,6 +133,7 @@ func init() {
 	application.RegisterBindingMethodID((*Service).SysProxyInfo, 3360194344)
 	application.RegisterBindingMethodID((*Service).TermsAccepted, 4106675115)
 	application.RegisterBindingMethodID((*Service).TestUpstreamProxy, 1421704818)
+	application.RegisterBindingMethodID((*Service).UninstallService, 2201020798)
 	application.RegisterBindingMethodID((*Service).UpdateList, 75098978)
 	application.RegisterBindingMethodID((*Service).UseOnlyServer, 2807799011)
 }
