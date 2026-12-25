@@ -17,6 +17,10 @@ const mod = "github.com/hashcott/ghostline"
 // file imports Windows code.
 var wails = []string{"github.com/wailsapp/wails"}
 
+// notDarwin is what the macOS daemon's shared packages must not pull in.
+var notDarwin = []string{"github.com/wailsapp/wails", mod + "/internal/winutil", "golang.org/x/sys/windows",
+	"github.com/google/nftables", "github.com/godbus/dbus"}
+
 // Rules is checked by `go run ./tools/depcheck` in CI.
 var Rules = []Rule{
 	{GOOS: "windows", Pkg: "./internal/app", Forbid: wails, Why: "internal/app is shared by the GUI and the daemon"},
@@ -32,4 +36,6 @@ var Rules = []Rule{
 	{GOOS: "linux", Pkg: "./internal/headless", Forbid: wails, Why: "headless modes are shared by the Windows exe and the Linux daemon"},
 	{GOOS: "linux", Pkg: "./cmd/ghostlined", Forbid: append(wails, "golang.org/x/sys/windows", mod+"/internal/winutil", mod+"/assets/goodbyedpi"),
 		Why: "the daemon runs without a GUI toolkit and without Windows code"},
+	{GOOS: "darwin", Pkg: "./internal/app", Forbid: notDarwin, Why: "internal/app is shared by the GUI and the daemon"},
+	{GOOS: "darwin", Pkg: "./internal/core", Forbid: notDarwin, Why: "core is shared by the GUI and the daemon"},
 }

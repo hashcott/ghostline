@@ -10,12 +10,12 @@ import (
 	"io"
 	"log/slog"
 	"net"
-	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/hashcott/ghostline/internal/testutil"
 	"github.com/stretchr/testify/require"
 )
 
@@ -26,7 +26,7 @@ func acceptAll(net.Conn) error { return nil }
 // serve starts a server on a fresh socket and returns its path.
 func serve(t *testing.T, h Handler, authorize func(net.Conn) error) (*Server, string) {
 	t.Helper()
-	sock := filepath.Join(t.TempDir(), "ctl.sock")
+	sock := testutil.SockPath(t)
 	l, err := net.Listen("unix", sock)
 	require.NoError(t, err)
 	s := NewServer(h, "test", authorize, quiet())
@@ -128,7 +128,7 @@ func TestErrorKeepsMessageAndJSON(t *testing.T) {
 }
 
 func TestHelloProtocolMismatch(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "ctl.sock")
+	sock := testutil.SockPath(t)
 	l, err := net.Listen("unix", sock)
 	require.NoError(t, err)
 	defer l.Close()
@@ -251,7 +251,7 @@ func TestReplyTooLargeIsAnError(t *testing.T) {
 }
 
 func TestClientKeepsDaemonVersion(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "ctl.sock")
+	sock := testutil.SockPath(t)
 	l, err := net.Listen("unix", sock)
 	require.NoError(t, err)
 	s := NewServer(echo, "0.6.0", acceptAll, quiet())

@@ -180,6 +180,9 @@ func TestServe_SkipsBusyAddr(t *testing.T) {
 	e := start(t, nil, &fakeUp{ip: net.IPv4(192, 0, 2, 80)})
 	l := newLANCert(t)
 	busy, err := net.Listen("tcp", "127.0.0.2:0")
+	if err != nil { // macOS has only 127.0.0.1
+		busy, err = net.Listen("tcp", "[::1]:0")
+	}
 	require.NoError(t, err)
 	defer busy.Close()
 	busyAP := netip.MustParseAddrPort(busy.Addr().String())

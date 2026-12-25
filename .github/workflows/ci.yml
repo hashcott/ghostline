@@ -158,3 +158,22 @@ jobs:
           chown -R builder /tmp/aur
           su builder -c 'cd /tmp/aur && makepkg --nodeps --noconfirm'
           bsdtar -tf /tmp/aur/ghostline-bin-*.pkg.tar.zst
+
+  # macOS: the shared packages only, until the GUI (M3). internal/shell does
+  # not build there yet, so it is left out, and there is no frontend build.
+  macos:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+      - name: Go vet
+        run: go vet $(go list ./internal/... ./cmd/... ./tools/... | grep -v /internal/shell)
+      - name: Go tests
+        run: go test $(go list ./internal/... ./cmd/... ./tools/... | grep -v /internal/shell)
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
+          args: ./internal/netwatch ./internal/platform ./internal/procs ./internal/rpc ./internal/sysdns ./internal/sysinstall

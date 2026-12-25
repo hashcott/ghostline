@@ -20,6 +20,7 @@ import (
 	"github.com/hashcott/ghostline/internal/brand"
 	"github.com/hashcott/ghostline/internal/rpc"
 	"github.com/hashcott/ghostline/internal/store"
+	"github.com/hashcott/ghostline/internal/testutil"
 	"github.com/stretchr/testify/require"
 )
 
@@ -95,7 +96,7 @@ func startServer(t *testing.T, sock string) *rpc.Server {
 
 // Review Focus 3: systemd restarts the daemon while the window is open.
 func TestService_ReconnectsAfterDaemonRestart(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "ctl.sock")
+	sock := testutil.SockPath(t)
 	srv := startServer(t, sock)
 	s, conn := New(sock, quiet(), nil)
 	defer conn.Close()
@@ -124,7 +125,7 @@ func TestService_ReconnectsAfterDaemonRestart(t *testing.T) {
 }
 
 func TestSetMode_RunsHookAfterCall(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "ctl.sock")
+	sock := testutil.SockPath(t)
 	l, err := net.Listen("unix", sock)
 	require.NoError(t, err)
 	srv := rpc.NewServer(func(context.Context, string, []json.RawMessage) (json.RawMessage, error) { return nil, nil }, "test", func(net.Conn) error { return nil }, quiet())
@@ -142,7 +143,7 @@ func TestCall_TimesOutWhenDaemonStalls(t *testing.T) {
 	old := callTimeout
 	callTimeout = 200 * time.Millisecond
 	defer func() { callTimeout = old }()
-	sock := filepath.Join(t.TempDir(), "ctl.sock")
+	sock := testutil.SockPath(t)
 	l, err := net.Listen("unix", sock)
 	require.NoError(t, err)
 	block := make(chan struct{})
@@ -191,7 +192,7 @@ func TestServiceInstall_DaemonVersion(t *testing.T) {
 	}
 	for _, c := range cases {
 		brand.Version = c.gui
-		sock := filepath.Join(t.TempDir(), "ctl.sock")
+		sock := testutil.SockPath(t)
 		l, err := net.Listen("unix", sock)
 		require.NoError(t, err)
 		srv := rpc.NewServer(rpc.ServiceHandler(fakeApp{}), c.daemon, func(net.Conn) error { return nil }, quiet())
