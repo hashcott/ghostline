@@ -1,3 +1,5 @@
+//go:build linux || darwin
+
 package main
 
 import (
@@ -13,6 +15,7 @@ import (
 	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/backup"
 	"github.com/hashcott/ghostline/internal/rpc/client"
+	"github.com/hashcott/ghostline/internal/testutil"
 	"github.com/stretchr/testify/require"
 )
 
@@ -23,7 +26,7 @@ func TestDaemon_EndToEnd(t *testing.T) {
 		t.Skip("runs only as a normal user")
 	}
 	dir := t.TempDir()
-	sock := filepath.Join(dir, "ctl.sock")
+	sock := testutil.SockPath(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() {
@@ -60,7 +63,7 @@ func TestDaemon_EndToEnd(t *testing.T) {
 	}, 2*time.Second, 10*time.Millisecond)
 
 	require.Equal(t, app.StatusDisconnected, s.GetSnapshot().Status)
-	require.Error(t, s.Connect(), "no system support yet: connecting fails before any change")
+	require.Error(t, s.Connect(), "not root: connecting stops at NOT_ADMIN, before any change")
 
 	require.NoError(t, s.ExportSettings(context.Background(), backup.AllSections))
 	select {
@@ -91,7 +94,7 @@ func TestRunDaemon_SecondInstanceDoesNothing(t *testing.T) {
 	}
 	dir := t.TempDir()
 	data := filepath.Join(dir, "d")
-	sock := filepath.Join(dir, "ctl.sock")
+	sock := testutil.SockPath(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	done := make(chan error, 1)
@@ -103,12 +106,13 @@ func TestRunDaemon_SecondInstanceDoesNothing(t *testing.T) {
 	logFile := filepath.Join(data, "log", "ghostline.log")
 	before, err := os.Stat(logFile)
 	require.NoError(t, err)
-	err = runDaemon(context.Background(), Args{Command: "daemon", DataDir: data, Socket: filepath.Join(dir, "other.sock"), AllowUID: os.Getuid()})
+	other := testutil.SockPath(t)
+	err = runDaemon(context.Background(), Args{Command: "daemon", DataDir: data, Socket: other, AllowUID: os.Getuid()})
 	require.ErrorContains(t, err, "another ghostlined is running")
 	after, err := os.Stat(logFile)
 	require.NoError(t, err)
 	require.Equal(t, before.Size(), after.Size(), "the second instance wrote nothing")
-	_, err = os.Stat(filepath.Join(dir, "other.sock"))
+	_, err = os.Stat(other)
 	require.True(t, os.IsNotExist(err))
 
 	cancel()

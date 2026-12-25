@@ -24,6 +24,10 @@ func agentStreams() map[string]session.StreamTask {
 	return s
 }
 
+// restoreHint is what a failed install or uninstall adds; Linux says nothing
+// more (systemd's ExecStopPost restores).
+func restoreHint(string) string { return "" }
+
 // runSessionAgent serves one request from the daemon (--session-agent).
 func runSessionAgent(in io.Reader, out io.Writer) int {
 	return session.Serve(in, out, agentTasks(), agentStreams())

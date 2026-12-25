@@ -1,8 +1,9 @@
-//go:build linux
+//go:build linux || darwin
 
-// Command ghostlined is Ghostline's Linux daemon. It runs as root (a
-// systemd service), owns DNS, DPI and the proxy, and serves the GUI over
-// the control socket; it also restores and exports without a GUI.
+// Command ghostlined is Ghostline's daemon on Linux and macOS. It runs as
+// root (a systemd or launchd service), owns DNS, DPI and the proxy (only DNS
+// on macOS so far), and serves the GUI over the control socket; it also
+// restores and exports without a GUI.
 package main
 
 import (
@@ -10,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"syscall"
@@ -101,8 +103,8 @@ func runCLI(a Args) int {
 	return 0
 }
 
-// runSystemInstall installs or removes the background service for the
-// AppImage and the tar.gz (packages do this in their scripts).
+// runSystemInstall installs or removes the background service without a
+// package manager (packages do this in their scripts).
 func runSystemInstall(a Args) int {
 	if os.Geteuid() != 0 {
 		fmt.Fprintf(os.Stderr, "ghostlined: --%s needs root (sudo)\n", a.Command)
@@ -113,26 +115,43 @@ func runSystemInstall(a Args) int {
 		fmt.Fprintln(os.Stderr, "ghostlined:", err)
 		return 1
 	}
-	in := sysinstall.Installer{Root: "/", Self: self, Sys: sysinstall.NewSystem()}
+	// What --restore does.
+	restore := func() error { return runHeadless(a, cli.KindRestore) }
+	return systemInstall(a, sysinstall.New(self), restore, restoreHint(self), os.Stderr)
+}
+
+// systemInstall runs install-system or uninstall-system on svc and returns
+// the exit code. An install that left no daemon running restores at once,
+// or DNS could stay on 127.0.0.1 until a reboot.
+func systemInstall(a Args, svc sysinstall.Service, restore func() error, hint string, errOut io.Writer) int {
+	var err error
 	if a.Command == "install-system" {
-		err = in.Install()
+		if err = svc.Install(); errors.Is(err, sysinstall.ErrNotRunning) {
+			err = errors.Join(err, restore())
+		}
 	} else {
-		err = in.Uninstall(a.Purge, func() error {
-			// What a package's prerm runs: DNS, proxy, certificates,
-			// firewall and the nftables table back as before.
-			p, err := depsFor(a)
-			if err != nil {
-				return err
-			}
-			if headless.Run(cli.Mode{Kind: cli.KindRemoveCerts}, p) != 0 {
-				return errors.New("restoring the system failed (see above)")
-			}
-			return nil
-		})
+		// What a package's prerm runs: DNS, proxy, certificates, firewall
+		// and the nftables table back as before.
+		err = svc.Uninstall(a.Purge, func() error { return runHeadless(a, cli.KindRemoveCerts) })
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "ghostlined:", err)
+		fmt.Fprintln(errOut, "ghostlined:", err)
+		if hint != "" {
+			fmt.Fprintln(errOut, hint)
+		}
 		return 1
 	}
 	return 0
+}
+
+// runHeadless runs a headless mode from inside an install or uninstall.
+func runHeadless(a Args, kind cli.Kind) error {
+	p, err := depsFor(a)
+	if err != nil {
+		return err
+	}
+	if headless.Run(cli.Mode{Kind: kind}, p) != 0 {
+		return errors.New("restoring the system failed (see above)")
+	}
+	return nil
 }

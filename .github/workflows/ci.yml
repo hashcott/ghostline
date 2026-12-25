@@ -116,6 +116,12 @@ jobs:
         env:
           CGO_ENABLED: "0"
         run: go build -o /dev/null ./cmd/ghostlined
+      - name: macOS daemon cross-builds
+        env:
+          CGO_ENABLED: "0"
+          GOOS: darwin
+          GOARCH: arm64
+        run: go build -o /dev/null ./cmd/ghostlined
       - name: Linux packages (deb, rpm, AppImage, tar.gz)
         run: wails3 task linux:package VERSION=0.0.0-ci
       - name: Package scripts
@@ -159,8 +165,9 @@ jobs:
           su builder -c 'cd /tmp/aur && makepkg --nodeps --noconfirm'
           bsdtar -tf /tmp/aur/ghostline-bin-*.pkg.tar.zst
 
-  # macOS: the shared packages only, until the GUI (M3). internal/shell does
-  # not build there yet, so it is left out, and there is no frontend build.
+  # macOS: the shared packages and the daemon, until the GUI (M3).
+  # internal/shell does not build there yet, so it is left out, and there is no
+  # frontend build.
   macos:
     runs-on: macos-26
     steps:
@@ -178,4 +185,8 @@ jobs:
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.15.0
-          args: ./internal/netwatch ./internal/platform ./internal/procs ./internal/rpc ./internal/sysdns ./internal/sysinstall
+          args: ./internal/netwatch ./internal/platform ./internal/procs ./internal/rpc ./internal/sysdns ./internal/sysinstall ./cmd/ghostlined
+      - name: Daemon builds without cgo
+        env:
+          CGO_ENABLED: "0"
+        run: go build -o /dev/null ./cmd/ghostlined

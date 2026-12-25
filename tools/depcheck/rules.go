@@ -11,7 +11,7 @@ type Rule struct {
 
 const mod = "github.com/hashcott/ghostline"
 
-// internal/app is shared by the Windows GUI and the Linux daemon, so it must
+// internal/app is shared by the Windows GUI and the daemon, so it must
 // not need the GUI toolkit. On Windows it reaches winutil legitimately
 // through the packages' _windows.go files; the Linux rule proves no shared
 // file imports Windows code.
@@ -38,4 +38,7 @@ var Rules = []Rule{
 		Why: "the daemon runs without a GUI toolkit and without Windows code"},
 	{GOOS: "darwin", Pkg: "./internal/app", Forbid: notDarwin, Why: "internal/app is shared by the GUI and the daemon"},
 	{GOOS: "darwin", Pkg: "./internal/core", Forbid: notDarwin, Why: "core is shared by the GUI and the daemon"},
+	{GOOS: "darwin", Pkg: "./cmd/ghostlined",
+		Forbid: append(notDarwin, mod+"/assets/goodbyedpi", mod+"/assets/zapret2", mod+"/internal/session"),
+		Why:    "the macOS daemon has no GUI toolkit, DPI engine or session agent"},
 }

@@ -1,4 +1,4 @@
-//go:build linux
+//go:build linux || darwin
 
 package main
 
@@ -14,7 +14,7 @@ import (
 
 // listen opens the control socket. A socket file left by a killed daemon
 // is replaced; a live daemon on it is an error. Everyone may connect: the
-// server checks each peer (SO_PEERCRED).
+// server checks each peer's credentials.
 func listen(socket string) (net.Listener, error) {
 	if c, err := net.DialTimeout("unix", socket, 500*time.Millisecond); err == nil {
 		c.Close()

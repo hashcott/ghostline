@@ -1,4 +1,4 @@
-//go:build linux
+//go:build linux || darwin
 
 package main
 
@@ -8,12 +8,13 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/hashcott/ghostline/internal/testutil"
 	"github.com/stretchr/testify/require"
 )
 
 // Review Focus 2: a killed daemon leaves its socket file behind.
 func TestListen_ReplacesStaleSocket(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "run", "ctl.sock")
+	sock := filepath.Join(filepath.Dir(testutil.SockPath(t)), "run", "ctl.sock")
 	require.NoError(t, os.MkdirAll(filepath.Dir(sock), 0o755))
 	require.NoError(t, os.WriteFile(sock, []byte("stale"), 0o600))
 	l, err := listen(sock)
@@ -26,7 +27,7 @@ func TestListen_ReplacesStaleSocket(t *testing.T) {
 }
 
 func TestListen_RefusesWhenLive(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "ctl.sock")
+	sock := testutil.SockPath(t)
 	live, err := net.Listen("unix", sock)
 	require.NoError(t, err)
 	defer live.Close()
