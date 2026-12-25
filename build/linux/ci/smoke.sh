@@ -67,10 +67,12 @@ tarball)
 	systemctl is-active --quiet ghostline || die "service not active after install.sh"
 	wait_socket
 	sudo /var/lib/ghostline/bin/ghostlined status
+	[ -x /usr/local/lib/ghostline/uninstall.sh ] || die "no installed uninstall.sh"
 	end
 	step "connect"; connect /var/lib/ghostline/bin/ghostlined; end
 	step "uninstall.sh --purge"
-	sudo "$dir/uninstall.sh" --purge
+	sudo /usr/local/lib/ghostline/uninstall.sh --purge
+	[ ! -e /usr/local/lib/ghostline ] || die "/usr/local/lib/ghostline left"
 	clean
 	[ ! -e /etc/systemd/system/ghostline.service ] || die "unit left"
 	[ ! -e /usr/local/bin/ghostline ] || die "/usr/local/bin/ghostline left"
