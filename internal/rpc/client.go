@@ -33,18 +33,28 @@ const eventQueue = 4096
 
 // Dial connects to the daemon and exchanges hellos. A refused peer gives
 // an error starting with CodeNotAuthorized, a different protocol one
-// starting with CodeProtocol.
+// starting with CodeProtocol. ctx limits all of it, not the connection
+// returned.
 func Dial(ctx context.Context, socket, version string) (*Client, error) {
 	var d net.Dialer
 	c, err := d.DialContext(ctx, "unix", socket)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", CodeUnreachable, err)
 	}
+	// Closing is what ends a read or write that waits for the daemon.
+	stop := context.AfterFunc(ctx, func() { c.Close() })
+	defer stop()
+	unreachable := func(err error) error {
+		if ctx.Err() != nil {
+			err = ctx.Err() // not "use of closed network connection"
+		}
+		return fmt.Errorf("%s: %w", CodeUnreachable, err)
+	}
 	w := newWire(c)
 	first, err := w.read()
 	if err != nil {
 		c.Close()
-		return nil, fmt.Errorf("%s: %w", CodeUnreachable, err)
+		return nil, unreachable(err)
 	}
 	if first.Error != nil {
 		c.Close()
@@ -60,7 +70,10 @@ func Dial(ctx context.Context, socket, version string) (*Client, error) {
 	}
 	if err := w.write(Msg{Hello: &Hello{Version: version, Protocol: Protocol}}); err != nil {
 		c.Close()
-		return nil, fmt.Errorf("%s: %w", CodeUnreachable, err)
+		return nil, unreachable(err)
+	}
+	if !stop() { // ctx ended just now, and c is being closed
+		return nil, unreachable(ctx.Err())
 	}
 	cl := &Client{w: w, daemonVersion: first.Hello.Version, pending: map[uint64]chan Msg{}, done: make(chan struct{}), events: make(chan Msg, eventQueue)}
 	go cl.loop()

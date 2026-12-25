@@ -262,3 +262,58 @@ func TestClientKeepsDaemonVersion(t *testing.T) {
 	t.Cleanup(func() { _ = c.Close() })
 	require.Equal(t, "0.6.0", c.DaemonVersion())
 }
+
+// A daemon that accepts but never greets must not hang its client: Dial ends
+// with its context, by deadline or by cancellation.
+func TestDial_SilentDaemonEndsWithTheContext(t *testing.T) {
+	sock := testutil.SockPath(t)
+	l, err := net.Listen("unix", sock) // connections wait in its backlog
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = l.Close() })
+
+	for name, c := range map[string]struct {
+		ctx  func() (context.Context, context.CancelFunc)
+		want error
+	}{
+		"deadline": {func() (context.Context, context.CancelFunc) {
+			return context.WithTimeout(context.Background(), 100*time.Millisecond)
+		}, context.DeadlineExceeded},
+		"cancel": {func() (context.Context, context.CancelFunc) {
+			ctx, cancel := context.WithCancel(context.Background())
+			time.AfterFunc(100*time.Millisecond, cancel)
+			return ctx, cancel
+		}, context.Canceled},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ctx, cancel := c.ctx()
+			defer cancel()
+			done := make(chan error, 1)
+			go func() {
+				_, err := Dial(ctx, sock, "test")
+				done <- err
+			}()
+			select {
+			case err := <-done:
+				require.ErrorIs(t, err, c.want)
+				require.True(t, strings.HasPrefix(err.Error(), CodeUnreachable+": "), err.Error())
+			case <-time.After(5 * time.Second):
+				t.Fatal("Dial is still waiting")
+			}
+		})
+	}
+}
+
+// Dial's context limits Dial only, not the connection it returns.
+func TestDial_ConnectionOutlivesItsContext(t *testing.T) {
+	_, sock := serve(t, echo, acceptAll)
+	ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
+	defer cancel()
+	c, err := Dial(ctx, sock, "test")
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = c.Close() })
+	<-ctx.Done()
+	time.Sleep(50 * time.Millisecond)
+	var name string
+	require.NoError(t, c.Call(context.Background(), "Name", &name))
+	require.Equal(t, "Name", name)
+}

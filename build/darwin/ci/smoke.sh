@@ -168,6 +168,26 @@ tell() { # finish's messages; if their reader is gone (Ctrl-C ends a "| tee" too
 	echo "$*"
 }
 
+still_installed() {
+	tell "GHOSTLINE IS STILL INSTALLED and can still change DNS. Run these, in this order:"
+	tell "  sudo $(quote "$bin") --uninstall-system --purge"
+	tell "  bash $(quote "$recovery")"
+}
+
+exited() { ! kill -0 "$1" 2>/dev/null; }
+disconnect() { # for 15 s at most: the daemon may be what is stuck. Prints why it failed
+	local pid
+	"$bin" disconnect 2>&1 &
+	pid=$!
+	if within 15 exited "$pid"; then
+		wait "$pid"
+	else
+		{ kill -9 "$pid"; wait "$pid"; } 2>/dev/null # bash's "Killed" too
+		echo "no answer in 15 s"
+		return 1
+	fi
+}
+
 installed=0 verdict=
 finish() { # finish <exit code>: Ghostline removed, DNS as before; on every way out
 	# Ignored here and, by inheritance, in what this runs: a second Ctrl-C must
@@ -187,8 +207,9 @@ finish() { # finish <exit code>: Ghostline removed, DNS as before; on every way 
 			tell "FAIL: could not remove Ghostline: $out"
 			stuck=1
 			[ "$rc" -ne 0 ] || rc=1
+			still_installed # at once, and again at the end
 			# A Connect outlives its client; this stops it, and needs no sudo.
-			out=$("$bin" disconnect 2>&1) || tell "disconnect: $out"
+			out=$(disconnect) || tell "disconnect: $out"
 		fi
 	fi
 	out=$(changed)
@@ -211,9 +232,7 @@ finish() { # finish <exit code>: Ghostline removed, DNS as before; on every way 
 		tell "DNS is as before"
 	fi
 	if [ "$stuck" = 1 ]; then
-		tell "GHOSTLINE IS STILL INSTALLED and can still change DNS. Run these, in this order:"
-		tell "  sudo $(quote "$bin") --uninstall-system --purge"
-		tell "  bash $(quote "$recovery")"
+		still_installed
 	elif [ -n "$out" ]; then
 		tell "put it back with: bash $(quote "$recovery")"
 	else
