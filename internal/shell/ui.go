@@ -67,6 +67,9 @@ type ui struct {
 	updItem     *application.MenuItem
 	lastState   app.Status
 	lastFakeSNI bool
+	lastDPI     bool
+	dpiKnown    bool // true once the daemon has answered with DPI capability
+	dpiChecking bool // prevents concurrent DPIInfo probes
 	updTag      string // newer release, "" if none
 	// selfUpdate: the window's update button installs the release (Windows
 	// installer builds), so the tray item opens the window instead of the
@@ -175,7 +178,8 @@ func (u *ui) resize(mode string) {
 func (u *ui) createTray() {
 	u.tray = u.app.SystemTray.New()
 	setTrayIcon(u.tray, app.StatusDisconnected)
-	tt := trayText(u.b.GetSettings().Language)
+	s := u.b.GetSettings()
+	tt := trayText(s.Language)
 	u.tray.SetTooltip(brand.AppName + " · " + tt.status[app.StatusDisconnected])
 	menu := application.NewMenu()
 	u.updItem = menu.Add("").SetHidden(true).OnClick(func(*application.Context) {
@@ -199,19 +203,8 @@ func (u *ui) createTray() {
 			}
 		}()
 	})
-	if len(u.b.DPIInfo().Engines) > 0 {
-		u.dpiItem = menu.AddCheckbox(tt.dpi, u.b.GetSettings().DPI.Enabled)
-		u.dpiItem.OnClick(func(c *application.Context) {
-			on := c.IsChecked()
-			go func() {
-				if err := u.b.SetDPIEnabled(on); err != nil {
-					u.log.Warn("tray: switching DPI bypass failed", "on", on, "err", err)
-					u.dpiItem.SetChecked(!on)
-				}
-			}()
-		})
-	}
-	u.proxyItem = menu.Add(tt.proxyLabel(u.b.GetSettings().Proxy.Enabled)).OnClick(func(*application.Context) {
+	u.initDPIItem(menu, tt.dpi, s)
+	u.proxyItem = menu.Add(tt.proxyLabel(s.Proxy.Enabled)).OnClick(func(*application.Context) {
 		go func() {
 			on := !u.b.GetSettings().Proxy.Enabled
 			if err := u.b.SetProxyEnabled(on); err != nil {
@@ -231,20 +224,72 @@ func (u *ui) createTray() {
 	u.tray.OnRightClick(u.tray.OpenMenu) // works around tray menu issue #6161
 }
 
+func (u *ui) initDPIItem(menu *application.Menu, label string, s store.Settings) {
+	hasDPI := len(u.b.DPIInfo().Engines) > 0
+	u.mu.Lock()
+	u.dpiKnown = s.Version != 0 || hasDPI
+	u.lastDPI = s.DPI.Enabled
+	u.dpiItem = menu.AddCheckbox(label, s.DPI.Enabled).SetHidden(!hasDPI)
+	u.mu.Unlock()
+	u.dpiItem.OnClick(func(c *application.Context) {
+		on := c.IsChecked()
+		go func() {
+			if err := u.b.SetDPIEnabled(on); err != nil {
+				u.log.Warn("tray: switching DPI bypass failed", "on", on, "err", err)
+				u.mu.Lock()
+				u.dpiItem.SetChecked(!on)
+				u.mu.Unlock()
+			}
+		}()
+	})
+}
+
+func (u *ui) checkDPI(s app.Snapshot) {
+	if s.Platform == "" || u.b == nil {
+		return
+	}
+	u.mu.Lock()
+	if u.dpiItem == nil || u.dpiKnown || u.dpiChecking {
+		u.mu.Unlock()
+		return
+	}
+	u.dpiChecking = true
+	u.mu.Unlock()
+	go u.resolveDPI()
+}
+
+func (u *ui) resolveDPI() {
+	hasDPI := len(u.b.DPIInfo().Engines) > 0
+	u.mu.Lock()
+	if u.dpiItem != nil {
+		u.dpiItem.SetHidden(!hasDPI)
+		if hasDPI {
+			u.dpiItem.SetChecked(u.lastDPI)
+		}
+	}
+	u.dpiKnown = true
+	u.dpiChecking = false
+	u.mu.Unlock()
+}
+
 func (u *ui) onState(s app.Snapshot) {
 	u.mu.Lock()
 	changed := s.Status != u.lastState || s.FakeSNI.Active != u.lastFakeSNI
 	u.lastState = s.Status
 	u.lastFakeSNI = s.FakeSNI.Active
+	u.lastDPI = s.DPI.Enabled
 	u.mu.Unlock()
+	u.checkDPI(s)
 	if !changed || u.tray == nil {
 		return
 	}
 	setTrayIcon(u.tray, s.Status)
 	u.relabel(s.Status)
+	u.mu.Lock()
 	if u.dpiItem != nil {
 		u.dpiItem.SetChecked(s.DPI.Enabled)
 	}
+	u.mu.Unlock()
 }
 
 // relabel applies the current language to the tray (also called when the
