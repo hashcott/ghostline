@@ -12,6 +12,7 @@ import (
 	"github.com/hashcott/ghostline/internal/certstore"
 	"github.com/hashcott/ghostline/internal/engine"
 	"github.com/hashcott/ghostline/internal/firewall"
+	"github.com/hashcott/ghostline/internal/store"
 	"github.com/stretchr/testify/require"
 )
 
@@ -300,7 +301,7 @@ func TestPhaseD_NoRetryWhenDisabled(t *testing.T) {
 	h := newDNSHarness(t)
 	h.srv.err = engine.ErrNoLoopbackDoH
 	require.NoError(t, h.o.Connect(context.Background()))
-	h.settings.DNSServer.Enabled = false
+	h.setSettings(func(s *store.Settings) { s.DNSServer.Enabled = false })
 	h.o.d.Now = func() time.Time { return time.Now().Add(time.Hour) }
 	n := len(h.srv.runs)
 	h.o.checkDNSHealth(context.Background())

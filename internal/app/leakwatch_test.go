@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -339,7 +340,15 @@ func TestLeakWatch_OffByDefault(t *testing.T) {
 
 // Two checks that overlap one outage are one failure, not two.
 func TestLeakWatch_OverlappingFailuresCountOnce(t *testing.T) {
-	h := leakHarness(t)
+	h := newHarness(t)
+	h.o.d.LeakWatch = true
+	// Every reading is later than the one before: the clock on Windows is too
+	// coarse to order checks this close together.
+	base := time.Now()
+	var reads atomic.Int64
+	h.o.d.Now = func() time.Time { return base.Add(time.Duration(reads.Add(1)) * time.Millisecond) }
+	require.NoError(t, h.o.Connect(context.Background()))
+	t.Cleanup(func() { _ = h.o.Disconnect(context.Background()) })
 	started, release := holdLookup(h, false)
 	first := make(chan bool)
 	go func() { first <- h.o.checkLeak(context.Background()) }()

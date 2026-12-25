@@ -33,7 +33,7 @@ func (darwinInspector) PortOwners(port uint16) ([]PortOwner, error) {
 	// matched on stdout; a failure also says why on stderr. -w keeps warnings
 	// off it, so they are not taken for one.
 	var exit *exec.ExitError
-	if err != nil && !(errors.As(err, &exit) && exit.ExitCode() == 1 && len(exit.Stderr) == 0) {
+	if err != nil && (!errors.As(err, &exit) || exit.ExitCode() != 1 || len(exit.Stderr) != 0) {
 		if exit != nil {
 			return nil, fmt.Errorf("procs: lsof: %w: %s", err, exit.Stderr)
 		}
