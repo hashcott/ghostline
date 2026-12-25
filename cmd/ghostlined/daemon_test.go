@@ -15,6 +15,7 @@ import (
 	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/backup"
 	"github.com/hashcott/ghostline/internal/rpc/client"
+	"github.com/hashcott/ghostline/internal/store"
 	"github.com/hashcott/ghostline/internal/testutil"
 	"github.com/stretchr/testify/require"
 )
@@ -84,6 +85,38 @@ func TestDaemon_EndToEnd(t *testing.T) {
 	}
 	_, err := os.Stat(sock)
 	require.True(t, os.IsNotExist(err), "socket removed on shutdown")
+}
+
+// launchd has no ExecStopPost: a daemon that cannot open its log restores what
+// a killed one left before it gives up, in its own data directory.
+func TestRunDaemon_RestoresWhenTheLogCannotBeOpened(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("runs only as a normal user")
+	}
+	dir := t.TempDir()
+	statePath := filepath.Join(dir, "data", "state.json")
+	require.NoError(t, os.MkdirAll(filepath.Dir(statePath), 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "log"), nil, 0o600)) // not a directory
+	st := store.CleanState()
+	st.Phase, st.PID = store.PhaseDNSSet, 999999999 // and no DNS: nothing is changed on this machine
+	require.NoError(t, store.WriteJSONAtomic(statePath, st))
+	a := Args{Command: "daemon", DataDir: dir, Socket: testutil.SockPath(t), AllowUID: -1}
+
+	err := runDaemon(context.Background(), a)
+	require.ErrorContains(t, err, filepath.Join(dir, "log"))
+	require.NotContains(t, err.Error(), "restoring")
+	b, err := os.ReadFile(statePath)
+	require.NoError(t, err)
+	got := store.State{}
+	require.NoError(t, json.Unmarshal(b, &got))
+	require.Equal(t, store.PhaseClean, got.Phase)
+
+	// A state that cannot be read: the failed restore is reported too.
+	require.NoError(t, os.Remove(statePath))
+	require.NoError(t, os.Mkdir(statePath, 0o700))
+	err = runDaemon(context.Background(), a)
+	require.ErrorContains(t, err, filepath.Join(dir, "log"))
+	require.ErrorContains(t, err, "restoring the system failed")
 }
 
 // A second daemon on the same directories stops before doing anything:

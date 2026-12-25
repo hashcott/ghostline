@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/brand"
+	"github.com/hashcott/ghostline/internal/cli"
 	"github.com/hashcott/ghostline/internal/core"
 	"github.com/hashcott/ghostline/internal/platform"
 	"github.com/hashcott/ghostline/internal/rpc"
@@ -53,7 +55,9 @@ func runDaemon(ctx context.Context, a Args) error {
 	defer unlock()
 	log, logw, err := core.OpenLog(p.Paths)
 	if err != nil {
-		return err
+		// Do what --restore does before giving up: a killed daemon may have
+		// left DNS on 127.0.0.1, and launchd runs nothing after this one.
+		return errors.Join(err, runHeadless(a, cli.KindRestore))
 	}
 	defer logw.Close()
 	slog.SetDefault(log)
