@@ -141,6 +141,7 @@ func Run(o Options) error {
 	wapp = application.New(opts)
 	em.app = wapp
 	ui.app = wapp
+	onAppReady(wapp, ui)
 	if o.Mode.Kind != cli.KindAutostart {
 		// Started with Windows: stay in the tray without a window, so no
 		// WebView2 runs until the user opens Ghostline.

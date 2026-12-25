@@ -23,6 +23,7 @@ func (f *fakeTray) SetDPIEnabled(bool) error                 { return nil }
 func (f *fakeTray) SetProxyEnabled(bool) error               { return nil }
 func (f *fakeTray) CheckUpdateNow() (app.UpdateCheck, error) { return app.UpdateCheck{}, nil }
 func (f *fakeTray) LANDNSClients() int                       { return f.clients }
+func (f *fakeTray) DPIInfo() app.DPIInfo                     { return app.DPIInfo{} }
 
 func TestTrayToggle_ConnectsWhenDisconnected(t *testing.T) {
 	f := &fakeTray{status: app.StatusDisconnected}

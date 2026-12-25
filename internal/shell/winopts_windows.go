@@ -38,3 +38,5 @@ func applyPlatformOptions(opts *application.Options, orch *app.Orchestrator) {
 		},
 	}
 }
+
+func onAppReady(*application.App, *ui) {}

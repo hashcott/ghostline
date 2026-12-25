@@ -13,6 +13,17 @@ import (
 // c (thickness size/10) and a centre dot, anti-aliased by 4×4 supersampling
 // so the edges stay smooth at tray sizes.
 func Ring(c color.RGBA, size int) []byte {
+	return ring(c, size, true)
+}
+
+// RingTemplate returns a size×size monochrome black PNG for macOS template
+// menu bar icons: an outer ring with a solid centre dot when filled, or an
+// open ring when not.
+func RingTemplate(filled bool, size int) []byte {
+	return ring(color.RGBA{A: 0xff}, size, filled)
+}
+
+func ring(c color.RGBA, size int, centerDot bool) []byte {
 	img := image.NewNRGBA(image.Rect(0, 0, size, size))
 	cx, cy := float64(size)/2, float64(size)/2
 	outer := float64(size)/2 - 0.5
@@ -25,7 +36,7 @@ func Ring(c color.RGBA, size int) []byte {
 			for sy := 0; sy < ss; sy++ {
 				for sx := 0; sx < ss; sx++ {
 					d := math.Hypot(float64(x)+(float64(sx)+0.5)/ss-cx, float64(y)+(float64(sy)+0.5)/ss-cy)
-					if (d <= outer && d >= outer-thick) || d <= dot {
+					if (d <= outer && d >= outer-thick) || (centerDot && d <= dot) {
 						hit++
 					}
 				}

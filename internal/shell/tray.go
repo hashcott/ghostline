@@ -18,6 +18,7 @@ type trayBackend interface {
 	SetProxyEnabled(on bool) error
 	CheckUpdateNow() (app.UpdateCheck, error)
 	LANDNSClients() int
+	DPIInfo() app.DPIInfo
 }
 
 // trayToggle connects, or disconnects once confirm agrees when LAN

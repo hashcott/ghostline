@@ -12,3 +12,5 @@ import (
 func applyPlatformOptions(opts *application.Options, _ *app.Orchestrator) {
 	opts.Linux.DisableQuitOnLastWindowClosed = true
 }
+
+func onAppReady(*application.App, *ui) {}

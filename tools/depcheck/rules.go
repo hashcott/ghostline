@@ -41,4 +41,6 @@ var Rules = []Rule{
 	{GOOS: "darwin", Pkg: "./cmd/ghostlined",
 		Forbid: append(notDarwin, mod+"/assets/goodbyedpi", mod+"/assets/zapret2", mod+"/internal/session"),
 		Why:    "the macOS daemon has no GUI toolkit, DPI engine or session agent"},
+	{GOOS: "darwin", Pkg: ".", Forbid: []string{mod + "/internal/winutil", mod + "/assets/goodbyedpi", mod + "/assets/zapret2", "golang.org/x/sys/windows", "github.com/google/nftables", "github.com/godbus/dbus", mod + "/internal/session"},
+		Why: "Windows and Linux-only code must not reach the macOS app"},
 }

@@ -1,18 +1,17 @@
+//go:build linux || darwin
+
 package shell
 
 import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log/slog"
 	"os"
-	"path/filepath"
 
 	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/brand"
 	"github.com/hashcott/ghostline/internal/cli"
-	"github.com/hashcott/ghostline/internal/logx"
 	"github.com/hashcott/ghostline/internal/platform"
 	"github.com/hashcott/ghostline/internal/rpc/client"
 	"github.com/hashcott/ghostline/internal/store"
@@ -20,9 +19,10 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
-// runClient is the Linux GUI: a window and tray over ghostlined. The
-// frontend talks to client.Service, which forwards every call to the
-// daemon; the daemon's events come back and are re-emitted to it.
+// runClient is the Unix GUI (Linux and macOS): a window and tray over
+// ghostlined. The frontend talks to client.Service, which forwards every
+// call to the daemon; the daemon's events come back and are re-emitted to
+// it.
 func runClient(o Options) error {
 	log, logw := clientLog()
 	defer logw.Close()
@@ -100,10 +100,11 @@ func runClient(o Options) error {
 	wapp = application.New(opts)
 	em.app = wapp
 	ui.app = wapp
+	onAppReady(wapp, ui)
 	if o.Mode.Kind != cli.KindAutostart {
-		// Opened once GTK is up, through show(), which centres it: a window
-		// created before Run is centred by Wails alone, off-screen with
-		// display scaling (see centre).
+		// Opened once the toolkit is up, through show(), which centres it:
+		// a window created before Run is centred by Wails alone, off-screen
+		// with display scaling on Linux (see centre).
 		wapp.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) { ui.show() })
 	}
 	ui.createTray()
@@ -113,15 +114,4 @@ func runClient(o Options) error {
 		return fmt.Errorf("shell: %w", err)
 	}
 	return nil
-}
-
-// clientLog writes the GUI's log under ~/.config/ghostline/logs; without
-// a config directory it goes to stderr.
-func clientLog() (*slog.Logger, io.Closer) {
-	if dir, err := os.UserConfigDir(); err == nil {
-		if w, err := logx.NewRotating(filepath.Join(dir, "ghostline", "logs"), "ghostline-gui", 5<<20, 3); err == nil {
-			return slog.New(slog.NewTextHandler(w, nil)), w
-		}
-	}
-	return slog.New(slog.NewTextHandler(os.Stderr, nil)), io.NopCloser(nil)
 }

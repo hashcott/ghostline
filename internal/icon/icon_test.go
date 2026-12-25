@@ -39,3 +39,30 @@ func TestRing_AntiAliased(t *testing.T) {
 	}
 	require.Greater(t, partial, 20)
 }
+
+func TestRingTemplate(t *testing.T) {
+	for _, filled := range []bool{true, false} {
+		img, err := png.Decode(bytes.NewReader(icon.RingTemplate(filled, 44)))
+		require.NoError(t, err)
+		require.Equal(t, 44, img.Bounds().Dx())
+		require.Equal(t, 44, img.Bounds().Dy())
+		for y := 0; y < 44; y++ {
+			for x := 0; x < 44; x++ {
+				r, g, b, a := img.At(x, y).RGBA()
+				if a > 0 {
+					require.Equal(t, [3]uint32{0, 0, 0}, [3]uint32{r, g, b}, "non-transparent pixel (%d,%d) must be pure black", x, y)
+				}
+			}
+		}
+		_, _, _, corner := img.At(0, 0).RGBA()
+		require.Zero(t, corner)
+		_, _, _, ringPx := img.At(22, 2).RGBA()
+		require.Equal(t, uint32(0xffff), ringPx, "ring must be opaque")
+		_, _, _, centre := img.At(22, 22).RGBA()
+		if filled {
+			require.Equal(t, uint32(0xffff), centre, "filled centre must be opaque")
+		} else {
+			require.Zero(t, centre, "open centre must be transparent")
+		}
+	}
+}

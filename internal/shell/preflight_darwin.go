@@ -1,0 +1,18 @@
+package shell
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+)
+
+// preflight has nothing to check on macOS: WKWebView ships with the OS.
+func preflight() error { return nil }
+
+// envAttrs describes the machine for the start line.
+func envAttrs() []any { return []any{"arch", runtime.GOARCH} }
+
+// fatalBox reports a startup failure on stderr.
+func fatalBox(err error) {
+	fmt.Fprintf(os.Stderr, "Ghostline không thể khởi động / could not start: %v\n", err)
+}

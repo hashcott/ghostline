@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/brand"
-	"github.com/hashcott/ghostline/internal/icon"
 	"github.com/hashcott/ghostline/internal/store"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -88,12 +87,12 @@ func (u *ui) createWindow() {
 		Title:               brand.AppName,
 		Width:               simpleW,
 		Height:              simpleH,
-		Frameless:           true,
 		DisableResize:       true,
 		MaximiseButtonState: application.ButtonDisabled,
 		BackgroundColour:    application.NewRGB(5, 7, 10),
 		URL:                 "/",
 	}
+	applyWindowPlatformOptions(&opts)
 	if s.Mode == store.ModeFull {
 		opts.Width, opts.Height = max(s.FullWindow.Width, minFullW), max(s.FullWindow.Height, minFullH)
 		opts.MinWidth, opts.MinHeight = minFullW, minFullH
@@ -175,7 +174,7 @@ func (u *ui) resize(mode string) {
 
 func (u *ui) createTray() {
 	u.tray = u.app.SystemTray.New()
-	u.tray.SetIcon(icon.Ring(statusColour[app.StatusDisconnected], trayIconSize()))
+	setTrayIcon(u.tray, app.StatusDisconnected)
 	tt := trayText(u.b.GetSettings().Language)
 	u.tray.SetTooltip(brand.AppName + " · " + tt.status[app.StatusDisconnected])
 	menu := application.NewMenu()
@@ -200,16 +199,18 @@ func (u *ui) createTray() {
 			}
 		}()
 	})
-	u.dpiItem = menu.AddCheckbox(tt.dpi, u.b.GetSettings().DPI.Enabled)
-	u.dpiItem.OnClick(func(c *application.Context) {
-		on := c.IsChecked()
-		go func() {
-			if err := u.b.SetDPIEnabled(on); err != nil {
-				u.log.Warn("tray: switching DPI bypass failed", "on", on, "err", err)
-				u.dpiItem.SetChecked(!on)
-			}
-		}()
-	})
+	if len(u.b.DPIInfo().Engines) > 0 {
+		u.dpiItem = menu.AddCheckbox(tt.dpi, u.b.GetSettings().DPI.Enabled)
+		u.dpiItem.OnClick(func(c *application.Context) {
+			on := c.IsChecked()
+			go func() {
+				if err := u.b.SetDPIEnabled(on); err != nil {
+					u.log.Warn("tray: switching DPI bypass failed", "on", on, "err", err)
+					u.dpiItem.SetChecked(!on)
+				}
+			}()
+		})
+	}
 	u.proxyItem = menu.Add(tt.proxyLabel(u.b.GetSettings().Proxy.Enabled)).OnClick(func(*application.Context) {
 		go func() {
 			on := !u.b.GetSettings().Proxy.Enabled
@@ -239,9 +240,11 @@ func (u *ui) onState(s app.Snapshot) {
 	if !changed || u.tray == nil {
 		return
 	}
-	u.tray.SetIcon(icon.Ring(statusColour[s.Status], trayIconSize()))
+	setTrayIcon(u.tray, s.Status)
 	u.relabel(s.Status)
-	u.dpiItem.SetChecked(s.DPI.Enabled)
+	if u.dpiItem != nil {
+		u.dpiItem.SetChecked(s.DPI.Enabled)
+	}
 }
 
 // relabel applies the current language to the tray (also called when the
@@ -270,7 +273,9 @@ func (u *ui) relabel(status app.Status) {
 	} else {
 		u.connItem.SetLabel(tt.connect)
 	}
-	u.dpiItem.SetLabel(tt.dpi)
+	if u.dpiItem != nil {
+		u.dpiItem.SetLabel(tt.dpi)
+	}
 	u.proxyItem.SetLabel(tt.proxyLabel(u.b.GetSettings().Proxy.Enabled))
 	u.checkItem.SetLabel(tt.checkUpdate)
 	u.openItem.SetLabel(tt.open)
