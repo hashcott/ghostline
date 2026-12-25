@@ -21,6 +21,7 @@ type fakeServices struct {
 	failRead []string                       // names DNS fails on
 	listErr  error                          // Services fails
 	locErr   error                          // Locations fails
+	savedErr error                          // Saved fails
 	writes   []string
 	flushes  int
 	sleeps   []time.Duration
@@ -78,6 +79,27 @@ func (f *fakeServices) SetDNS(name string, servers []string) error {
 	}
 	f.dns[f.current][name] = slices.Clone(servers)
 	return nil
+}
+
+func (f *fakeServices) Saved(id string) ([]string, bool, error) {
+	for location, svcs := range f.services {
+		for _, s := range svcs {
+			if s.ID == id {
+				return slices.Clone(f.dns[location][s.Name]), true, f.savedErr
+			}
+		}
+	}
+	return nil, false, f.savedErr
+}
+
+// rename renames a location, which stays the current one if it was.
+func (f *fakeServices) rename(from, to string) {
+	f.services[to], f.dns[to] = f.services[from], f.dns[from]
+	delete(f.services, from)
+	delete(f.dns, from)
+	if f.current == from {
+		f.current = to
+	}
 }
 
 func (f *fakeServices) Flush() error     { f.flushes++; return nil }
@@ -297,9 +319,10 @@ func TestServices_RestoreNamesAnotherLocation(t *testing.T) {
 	require.Equal(t, []string{"Ethernet="}, f.writes)
 }
 
-// A retry skips what is already restored and finishes the other location
-// once it is current again.
-func TestServices_RestoreRetried(t *testing.T) {
+// bothLocations connects in Home, then switches to Office, where
+// reconciling records and applies Office's own "Wi-Fi".
+func bothLocations(t *testing.T) (*fakeServices, Backend, Snapshot) {
+	t.Helper()
 	f := newFakeServices()
 	f.addOffice()
 	f.dns["Office"]["Wi-Fi"] = []string{"4.4.4.4"}
@@ -308,17 +331,76 @@ func TestServices_RestoreRetried(t *testing.T) {
 	next, toApply, _, err := b.Reconcile(s, Selection{})
 	require.NoError(t, err)
 	require.NoError(t, b.Apply(toApply, false))
+	f.writes = nil
+	return f, b, next
+}
+
+// A retry skips what is already restored and keeps naming what is not.
+func TestServices_RestoreRetried(t *testing.T) {
+	f, b, s := bothLocations(t)
+	home := []string{"Wi-Fi (Home)", "Ethernet (Home)"}
+	require.Equal(t, home, targets(b.Restore(s)))
+	require.Equal(t, []string{"Wi-Fi=4.4.4.4"}, f.writes)
 
 	f.writes = nil
-	require.Equal(t, []string{"Wi-Fi (Home)", "Ethernet (Home)"}, targets(b.Restore(next)))
+	require.Equal(t, home, targets(b.Restore(b.StillOurs(s))))
+	require.Empty(t, f.writes)
+}
+
+func TestServices_RestoreEndsAfterEachLocation(t *testing.T) {
+	f, b, s := bothLocations(t)
+	require.Equal(t, []string{"Wi-Fi (Home)", "Ethernet (Home)"}, targets(b.Restore(s)))
 	require.Equal(t, []string{"Wi-Fi=4.4.4.4"}, f.writes)
 
 	f.writes, f.current = nil, "Home"
-	require.Equal(t, []string{"Wi-Fi (Office)"}, targets(b.Restore(b.StillOurs(next))))
+	require.Empty(t, b.Restore(b.StillOurs(s)))
 	require.Equal(t, []string{"Wi-Fi=2606:4700:4700::1111,1.1.1.1", "Ethernet="}, f.writes)
+}
 
-	delete(f.services, "Office")
-	require.Empty(t, b.Restore(b.StillOurs(next)))
+// What Saved cannot read is still to restore.
+func TestServices_RestoreKeepsUnreadableSaved(t *testing.T) {
+	f, b, s := bothLocations(t)
+	b.Restore(s)
+	f.current, f.savedErr, f.writes = "Home", errors.New("no preferences"), nil
+	require.Equal(t, []string{"Wi-Fi (Office)"}, targets(b.Restore(s)))
+	require.Len(t, b.StillOurs(s).Services, 1, "Home's are restored, Office's is unknown")
+}
+
+func TestServices_RenamedLocationIsRestored(t *testing.T) {
+	f := newFakeServices()
+	b, s := connect(t, f)
+	f.rename("Home", "House")
+
+	next, toApply, changes, err := b.Reconcile(s, Selection{})
+	require.NoError(t, err)
+	require.Equal(t, s.Services, next.Services, "the same services")
+	require.True(t, toApply.Empty())
+	require.Empty(t, changes)
+	require.NoError(t, b.Apply(s, false))
+	require.Equal(t, []string{"Wi-Fi=127.0.0.1", "Ethernet=127.0.0.1"}, f.writes)
+	require.Equal(t, s, b.StillOurs(s))
+
+	f.writes = nil
+	require.Empty(t, b.Restore(s))
+	require.Equal(t, []string{"Wi-Fi=2606:4700:4700::1111,1.1.1.1", "Ethernet="}, f.writes)
+}
+
+// Without an ID only the location's name can tell: it is still to restore
+// while that location exists and is not the current one.
+func TestServices_RestoreWithoutIDByLocation(t *testing.T) {
+	f := newFakeServices()
+	b, s := connect(t, f)
+	s.Services = s.Services[:1]
+	s.Services[0].ID = ""
+	f.addOffice()
+	f.current = "Office"
+	require.Equal(t, []string{"Wi-Fi (Home)"}, targets(b.Restore(s)))
+	require.Equal(t, s, b.StillOurs(s))
+
+	f.rename("Home", "House")
+	require.Empty(t, b.Restore(s))
+	require.Empty(t, b.StillOurs(s).Services)
+	require.Empty(t, f.writes)
 }
 
 func TestServices_StillOurs(t *testing.T) {
@@ -331,6 +413,9 @@ func TestServices_StillOurs(t *testing.T) {
 	f.dns["Home"]["Ethernet"] = []string{"8.8.8.8"} // the user's
 	f.failRead = []string{"USB LAN"}
 	f.services["Home"] = f.services["Home"][:5] // Dock deleted
+	// Another location's service that is no longer on loopback.
+	f.services["Office"] = append(f.services["Office"], service{ID: "10", Name: "LAN", Enabled: true})
+	s.Services = append(s.Services, model.ServiceDNS{ID: "10", Name: "LAN", Location: "Office"})
 
 	got := b.StillOurs(s)
 	require.Equal(t, "macos", got.Backend)
