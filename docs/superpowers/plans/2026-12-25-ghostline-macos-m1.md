@@ -23,8 +23,8 @@
 - Code shared by Linux and macOS goes in a file tagged `//go:build linux || darwin`.
 - Every system command runs by absolute path with a 10 s timeout. Its output is never parsed by message text, which can be localised; only by structure (IP addresses, `key : value`, a leading `*`, `** Error`).
 - Paths: data `/Library/Application Support/Ghostline/data` (0700), binaries `/Library/Application Support/Ghostline/bin` (0755), logs `/Library/Logs/Ghostline` (0750), run `/var/run/ghostline` (0755). Label `io.github.hashcott.ghostline`.
-- **Never run the `integration_root` tests or the smoke script on a company-managed Mac.** They change the machine's DNS. They run in CI.
-- Commits: `type(scope): sentence`, on branch `feat/macos`. **Never** add a `Co-Authored-By` trailer or a "Generated with" line. **Push only after asking the user**; the `macos` CI job needs a push.
+- **The user decided on 2026-12-25: no push, tests run locally.** Ordinary tests run on the development Mac. The `integration_root` tests and the smoke script change that Mac's real DNS and need `sudo`, so **only the user runs them**, after being told what they change and how to undo it. Agents never call `sudo` and never change DNS, routes or launchd themselves.
+- Commits: `type(scope): sentence`, on branch `feat/macos`. **Never** add a `Co-Authored-By` trailer or a "Generated with" line. **Do not push.** The CI jobs are written, but stay unproven until the user pushes.
 
 ## Decisions made in this plan
 
@@ -45,7 +45,7 @@ The spec leaves these open; change them here if you disagree.
 
 ## What was checked before writing this
 
-Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo. The CI runner is macOS 26, so Task 5's root test confirms the formats there.
+Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo. Other macOS versions are unproven.
 
 | Fact | Consequence |
 |---|---|
@@ -262,7 +262,7 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - `TestRoot_MacOSRoundTrip`: `NewMacOS()`; snapshot, apply; `StillOurs` is not empty and `scutil --dns` shows `127.0.0.1`; restore; a new snapshot equals the first.
   - `TestRoot_SystemResolverReachesLoopback`: a `miekg/dns` server on `127.0.0.1:53` answers `192.0.2.1`; after apply and flush, `net.DefaultResolver` resolves `<random>.verify.ghostline.test` to `192.0.2.1`.
   - `TestRoot_WatchSeesDNSChange`: `onChange` runs within 8 s of an apply.
-- [ ] **Step 7: Run them in CI.** Add to the `macos` job: `sudo -E "$(which go)" test -count=1 -tags integration_root ./internal/sysdns/`. Ask the user before pushing. Expected: PASS. **If `TestRoot_SystemResolverReachesLoopback` fails, stop and report**: Connect's leak check would need another test name.
+- [ ] **Step 7: Have the user run them.** Add to the `macos` CI job, for later: `sudo -E "$(which go)" test -count=1 -tags integration_root ./internal/sysdns/`. Compile them with `go vet -tags integration_root ./internal/sysdns`; the user runs them with `sudo`, VPNs off. Expected: PASS. **If `TestRoot_SystemResolverReachesLoopback` fails, stop and report**: Connect's leak check would need another test name.
 - [ ] **Step 8: Commit.** `feat(sysdns): set and watch macOS DNS through networksetup and scutil`
 
 ### Task 6: Wire macOS, wake-up detection, no certificate features
@@ -396,15 +396,15 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   5. Connect again, then `sudo launchctl bootout system/io.github.hashcott.ghostline`: DNS is as before. Bootstrap it again.
   6. `--install-system` again (the update): `status` answers.
   7. `--uninstall-system --purge`: DNS is as before; the plist, `/Library/Application Support/Ghostline`, `/Library/Logs/Ghostline` and `/var/run/ghostline` are gone; `launchctl print` no longer finds the label.
-- [ ] **Step 3: Run `shellcheck build/darwin/ci/smoke.sh`** → no output. Do not run the script locally.
-- [ ] **Step 4: Add it to the `macos` job** after the root tests: build with `CGO_ENABLED=0`, then `bash build/darwin/ci/smoke.sh`. Ask the user, push, and read the job log. Expected: green, and **no "connect failed" warning**. With the warning, steps 3–5 were not proven; say so.
+- [ ] **Step 3: Check the syntax** with `bash -n build/darwin/ci/smoke.sh` → no output (`shellcheck` too, if installed). The script must refuse to start when Ghostline is already installed or a service already points at loopback. Agents do not run it.
+- [ ] **Step 4: Add it to the `macos` job** after the root tests: build with `CGO_ENABLED=0`, then `bash build/darwin/ci/smoke.sh`. The user runs it locally. Expected: it ends without an error, and **no "connect failed" warning**. With the warning, steps 3–5 were not proven; say so.
 - [ ] **Step 5: Commit.** `ci(macos): install, connect, kill and uninstall on a real runner`
 
 ## Done when
 
-- All three CI jobs (`test`, `linux`, `macos`) are green.
+- The tests pass on this Mac, and Linux and Windows still type-check (`go vet`). Their own tests, and the CI jobs, are proven only once the user pushes; until then say so.
 - Spec criteria 1 and 4 (DNS part) are proven by Tasks 5 and 10.
-- **Criterion 6 and the items below need a personal Mac with no company management. Nobody has been named yet, so until then M1 is "done in CI, not tried on a real network".** On macOS 26 and, if possible, 27:
+- **Criterion 6 and the items below need a personal Mac with no company management. Nobody has been named yet, so until then M1 is "tested on the development Mac only".** On macOS 26 and, if possible, 27:
   - [ ] Connect, hold the power button, start again: DNS is as before, or reconnected when both "start with the system" and "auto-connect" are on.
   - [ ] Sleep for 5 minutes and wake: names resolve within 10 s.
   - [ ] Switch Wi-Fi, and plug in a USB-C network adapter: `ghostlined status` stays `protected`.
