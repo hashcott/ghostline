@@ -51,6 +51,11 @@ type Orchestrator struct {
 	dns dnsState
 	// sni is the Fake SNI phase state; guarded by opMu.
 	sni sniState
+	// leak is the leak watch state; guarded by opMu.
+	leak leakState
+	// session counts the connections ended, so a leak check that outlives
+	// one records nothing; guarded by mu.
+	session uint64
 	// blockPublic is whether the Public-profile block rule is in place;
 	// guarded by opMu.
 	blockPublic bool
@@ -487,6 +492,9 @@ func (o *Orchestrator) connectSteps() []step {
 				}
 			}
 			if !verifyHit(ips, err) || !saw {
+				if o.vpnOwnsDNS() {
+					return appErr(CodeVPNOwnsDNS, err)
+				}
 				ae := o.verifyLeakError(err, ips, saw, dnsSnap.Windows, v6)
 				if retried {
 					ae.Params["netshRetried"] = true
@@ -584,7 +592,9 @@ func (o *Orchestrator) disconnectLocked(ctx context.Context) []sysdns.RestoreErr
 	warnIgnored("recovery task delete", o.d.Safety.DeleteRecoveryTask())
 	o.mu.Lock()
 	o.dnsSnap, o.stopWatchdog, o.servers, o.healthStop, o.dirty = sysdns.Snapshot{}, nil, nil, nil, false
+	o.session++
 	o.mu.Unlock()
+	o.clearLeak()
 	o.ClearWarning(CodeRestoreFailed)
 	return nil
 }

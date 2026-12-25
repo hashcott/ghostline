@@ -76,9 +76,11 @@ func TestEngine_AnswersVerifyLocally(t *testing.T) {
 	e := start(t, nil, up)
 	e.ExpectVerify("n1")
 	require.False(t, e.SawVerify("n1"))
+	e.ExpectVerify("n1") // asking forgot it
 	r := query(t, e, "n1.verify.ghostline.test.")
 	require.Equal(t, "192.0.2.1", r.Answer[0].(*dns.A).A.String())
 	require.True(t, e.SawVerify("n1"))
+	require.False(t, e.SawVerify("n1"), "the nonce is forgotten once asked about")
 	require.Zero(t, up.calls.Load())
 }
 

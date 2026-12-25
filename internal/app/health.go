@@ -105,6 +105,7 @@ func (o *Orchestrator) healthLoop(ctx context.Context, ticks <-chan time.Time) {
 			return
 		case now = <-ticks:
 		}
+		go o.checkLeak(ctx) // its lookup must not hold up healing
 		o.checkProxyHealth(ctx)
 		o.checkDNSHealth(ctx)
 		o.checkSNIHealth(ctx)
@@ -222,6 +223,13 @@ func (o *Orchestrator) OnNetworkChange(ctx context.Context) {
 			o.mu.Unlock()
 			o.applyChanges(toApply, changes, v6)
 		}
+	}
+	if o.d.LeakWatch {
+		bg, cancel := o.background(context.WithoutCancel(ctx))
+		go func() {
+			defer cancel()
+			o.checkLeakAfterChange(bg)
+		}()
 	}
 	// Another network has its own ranking: use it, or build one.
 	go func() {

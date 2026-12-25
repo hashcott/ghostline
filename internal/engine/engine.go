@@ -207,11 +207,16 @@ func (e *Engine) ExpectVerify(nonce string) {
 	e.mu.Unlock()
 }
 
-// SawVerify reports whether the nonce's query reached the engine.
+// SawVerify reports whether the nonce's query reached the engine, and
+// forgets the nonce: a check every 30 s would grow the maps for ever.
 func (e *Engine) SawVerify(nonce string) bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return e.seen[strings.ToLower(nonce)]
+	nonce = strings.ToLower(nonce)
+	saw := e.seen[nonce]
+	delete(e.expect, nonce)
+	delete(e.seen, nonce)
+	return saw
 }
 
 // SelfTest queries the engine through its own listener.

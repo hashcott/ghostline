@@ -44,6 +44,12 @@ type DNSReporter interface {
 	Report() ([]sysdns.AdapterDNS, error)
 }
 
+// DNSOwner is a DNS backend that can tell when a VPN decides the system's
+// DNS (macOS), whatever the network services are set to.
+type DNSOwner interface {
+	VPNOwnsDNS() bool
+}
+
 // DNSNetshApplier is a DNS backend that can point the snapshot at loopback
 // again through netsh (Windows), for a leak check the engine never saw.
 type DNSNetshApplier interface {
@@ -208,4 +214,9 @@ type Deps struct {
 	// AfterFunc is time.AfterFunc (tests replace it); the result stops
 	// the timer.
 	AfterFunc func(d time.Duration, f func()) (stop func() bool)
+	// LeakWatch repeats Connect's leak check while connected (macOS).
+	LeakWatch bool
+	// Online reports whether there is a network, so that a failed check
+	// without one is not called a leak; nil means always.
+	Online func() bool
 }

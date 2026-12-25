@@ -440,6 +440,10 @@
       "action": "Turn off the VPN/other DNS tool and retry",
       "adapters": "adapters with their own DNS, bypassing Ghostline: {{adapters}}"
     },
+    "VPN_OWNS_DNS": {
+      "message": "A VPN is managing DNS",
+      "action": "Turn off the VPN, or the VPN's DNS, to use Ghostline"
+    },
     "RESTORE_FAILED": {
       "message": "could not restore the original DNS on {{adapter}}",
       "action": "Click Restore DNS now"

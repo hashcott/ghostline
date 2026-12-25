@@ -105,9 +105,15 @@ type fDNS struct {
 	// applyFail makes Apply fail on these adapters (by alias) and set the rest.
 	applyFail    map[string]bool
 	reconcileErr error
+	vpn          bool // returned by VPNOwnsDNS
+	vpnAsked     int
 }
 
 func (d *fDNS) Name() string { return "fake" }
+func (d *fDNS) VPNOwnsDNS() bool {
+	d.vpnAsked++
+	return d.vpn
+}
 func (d *fDNS) Snapshot(sysdns.Selection) (sysdns.Snapshot, error) {
 	var out []model.AdapterSnapshot
 	for _, a := range d.adapters {
@@ -374,12 +380,31 @@ type fResolver struct {
 	r   *rec
 	ips []netip.Addr // nil: the verify answer
 	err error
+	mu  sync.Mutex // guards err and hold against background leak checks
+	// hold takes over the next lookup only.
+	hold func(context.Context) error
 }
 
-func (f *fResolver) LookupNetIP(context.Context, string, string) ([]netip.Addr, error) {
+// setErr changes the outcome while a background check may be running.
+func (f *fResolver) setErr(err error) {
+	f.mu.Lock()
+	f.err = err
+	f.mu.Unlock()
+}
+
+func (f *fResolver) LookupNetIP(ctx context.Context, _, _ string) ([]netip.Addr, error) {
 	if err := f.r.add("resolve"); err != nil {
 		return nil, err
 	}
+	f.mu.Lock()
+	hold := f.hold
+	f.hold = nil
+	f.mu.Unlock()
+	if hold != nil {
+		return nil, hold(ctx)
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	if f.ips == nil && f.err == nil {
 		return []netip.Addr{netip.MustParseAddr("192.0.2.1")}, nil
 	}

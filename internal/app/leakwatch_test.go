@@ -1,0 +1,275 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+)
+
+var errNoLookup = errors.New("no answer")
+
+// leakHarness is a connected harness with the leak watch on.
+func leakHarness(t *testing.T) *harness {
+	t.Helper()
+	h := newHarness(t)
+	h.o.d.LeakWatch = true
+	require.NoError(t, h.o.Connect(context.Background()))
+	t.Cleanup(func() { _ = h.o.Disconnect(context.Background()) })
+	return h
+}
+
+func count(h *harness, call string) int {
+	n := 0
+	for _, c := range h.r.list() {
+		if c == call {
+			n++
+		}
+	}
+	return n
+}
+
+func leakFails(h *harness) int {
+	h.o.opMu.Lock()
+	defer h.o.opMu.Unlock()
+	return h.o.leak.fails
+}
+
+func logCount(h *harness, code string) int {
+	n := 0
+	for _, e := range h.sink.events() {
+		if e.Code == code {
+			n++
+		}
+	}
+	return n
+}
+
+func requireClean(t *testing.T, h *harness) {
+	t.Helper()
+	sn := h.o.Snapshot()
+	require.Equal(t, StatusProtected, sn.Status)
+	require.Empty(t, sn.Reasons)
+	require.Empty(t, sn.Warnings)
+}
+
+// holdLookup blocks the next lookup until release is called (or, with
+// honourCtx, until its context ends). started is closed once it is waiting.
+func holdLookup(h *harness, honourCtx bool) (started chan struct{}, release func()) {
+	started = make(chan struct{})
+	gate := make(chan struct{})
+	h.res.mu.Lock()
+	h.res.hold = func(ctx context.Context) error {
+		close(started)
+		done := ctx.Done()
+		if !honourCtx {
+			done = nil
+		}
+		select {
+		case <-gate:
+			return errNoLookup
+		case <-done:
+			return ctx.Err()
+		}
+	}
+	h.res.mu.Unlock()
+	return started, func() { close(gate) }
+}
+
+func TestConnect_VPNOwnsDNS(t *testing.T) {
+	for _, c := range []struct {
+		vpn  bool
+		code string
+	}{{true, CodeVPNOwnsDNS}, {false, CodeVerifyLeak}} {
+		t.Run(c.code, func(t *testing.T) {
+			h := newHarness(t)
+			h.res.err = errNoLookup
+			h.dns.vpn = c.vpn
+			require.Error(t, h.o.Connect(context.Background()))
+			sn := h.o.Snapshot()
+			require.Equal(t, StatusError, sn.Status)
+			require.Equal(t, c.code, sn.Error.Code)
+			require.Contains(t, h.r.list(), "dns.restore")
+		})
+	}
+}
+
+func TestConnect_VPNOwnsDNSNotAskedWhenCheckPasses(t *testing.T) {
+	h := newHarness(t)
+	require.NoError(t, h.o.Connect(context.Background()))
+	require.Zero(t, h.dns.vpnAsked)
+}
+
+func TestLeakWatch_TwoFailuresDegrade(t *testing.T) {
+	h := newHarness(t)
+	h.o.d.LeakWatch = true
+	ticks := make(chan time.Time)
+	h.o.d.Ticker = func(time.Duration) (<-chan time.Time, func()) { return ticks, func() {} }
+	require.NoError(t, h.o.Connect(context.Background()))
+	t.Cleanup(func() { _ = h.o.Disconnect(context.Background()) })
+	h.dns.vpn = true
+	h.res.setErr(errNoLookup)
+
+	ticks <- time.Now()
+	require.Eventually(t, func() bool { return leakFails(h) == 1 }, time.Second, time.Millisecond)
+	requireClean(t, h)
+
+	ticks <- time.Now()
+	require.Eventually(t, func() bool { return leakFails(h) == 2 }, time.Second, time.Millisecond)
+	sn := h.o.Snapshot()
+	require.Equal(t, StatusDegraded, sn.Status)
+	require.Equal(t, []string{reasonDNSLeak}, sn.Reasons)
+	require.Equal(t, []string{CodeVPNOwnsDNS}, warningCodes(h.o.Snapshot()))
+	require.NotContains(t, h.r.list(), "dns.restore")
+	require.NotContains(t, h.r.list(), "engine.stop")
+
+	h.o.checkLeak(context.Background())
+	require.Equal(t, []string{CodeVPNOwnsDNS}, warningCodes(h.o.Snapshot()))
+	require.Equal(t, 1, logCount(h, CodeVPNOwnsDNS), "one log per episode")
+
+	h.res.setErr(nil)
+	h.o.checkLeak(context.Background())
+	requireClean(t, h)
+	require.Zero(t, leakFails(h))
+}
+
+func TestLeakWatch_WithoutVPNSaysLeak(t *testing.T) {
+	h := leakHarness(t)
+	h.res.setErr(errNoLookup)
+	h.o.checkLeak(context.Background())
+	h.o.checkLeak(context.Background())
+	require.Equal(t, StatusDegraded, h.o.Snapshot().Status)
+	require.Equal(t, []string{CodeVerifyLeak}, warningCodes(h.o.Snapshot()))
+
+	// The cause changes: the new warning replaces the old one.
+	h.dns.vpn = true
+	h.o.checkLeak(context.Background())
+	require.Equal(t, []string{CodeVPNOwnsDNS}, warningCodes(h.o.Snapshot()))
+}
+
+func TestLeakWatch_NetworkChangeChecksTwice(t *testing.T) {
+	h := leakHarness(t)
+	delays := make(chan time.Duration, 1)
+	h.o.d.AfterFunc = func(d time.Duration, f func()) func() bool {
+		delays <- d
+		go f()
+		return func() bool { return true }
+	}
+	h.res.setErr(errNoLookup)
+	h.o.OnNetworkChange(context.Background())
+	require.Eventually(t, func() bool { return h.o.Snapshot().Status == StatusDegraded }, time.Second, time.Millisecond)
+	require.Equal(t, 3*time.Second, <-delays)
+}
+
+func TestLeakWatch_DisconnectCancelsTheRecheck(t *testing.T) {
+	h := leakHarness(t)
+	waiting := make(chan struct{})
+	stopped := make(chan struct{})
+	h.o.d.AfterFunc = func(time.Duration, func()) func() bool {
+		close(waiting)
+		return func() bool { close(stopped); return true }
+	}
+	h.res.setErr(errNoLookup)
+	h.o.OnNetworkChange(context.Background())
+	<-waiting
+	require.NoError(t, h.o.Disconnect(context.Background()))
+	select {
+	case <-stopped:
+	case <-time.After(time.Second):
+		t.Fatal("the recheck is still waiting")
+	}
+}
+
+func TestLeakWatch_DisconnectClears(t *testing.T) {
+	h := leakHarness(t)
+	h.res.setErr(errNoLookup)
+	h.o.checkLeak(context.Background())
+	h.o.checkLeak(context.Background())
+	require.NoError(t, h.o.Disconnect(context.Background()))
+	require.Empty(t, h.o.Snapshot().Warnings)
+	require.Empty(t, h.o.Snapshot().Reasons)
+
+	h.res.setErr(nil)
+	require.NoError(t, h.o.Connect(context.Background()))
+	h.res.setErr(errNoLookup)
+	h.o.checkLeak(context.Background())
+	requireClean(t, h)
+}
+
+func TestLeakWatch_OfflineIsNotALeak(t *testing.T) {
+	h := leakHarness(t)
+	online := true
+	h.o.d.Online = func() bool { return online }
+	h.res.setErr(errNoLookup)
+	h.o.checkLeak(context.Background())
+	online = false
+	h.o.checkLeak(context.Background())
+	h.o.checkLeak(context.Background())
+	requireClean(t, h)
+	require.Equal(t, 1, leakFails(h))
+}
+
+func TestLeakWatch_CancelledCheckDoesNotCount(t *testing.T) {
+	// A Disconnect that cannot restore DNS keeps the connection up, so a
+	// check it interrupted would be visible if it were recorded.
+	t.Run("interrupted", func(t *testing.T) {
+		h := leakHarness(t)
+		started, _ := holdLookup(h, true)
+		done := make(chan struct{})
+		go func() { h.o.checkLeak(context.Background()); close(done) }()
+		<-started
+		h.dns.restoreErr = true
+		require.NoError(t, h.o.Disconnect(context.Background())) // does not wait for the lookup
+		<-done
+		require.Zero(t, leakFails(h))
+		h.dns.restoreErr = false
+	})
+	t.Run("later session", func(t *testing.T) {
+		h := leakHarness(t)
+		started, release := holdLookup(h, false)
+		done := make(chan struct{})
+		go func() { h.o.checkLeak(context.Background()); close(done) }()
+		<-started
+		require.NoError(t, h.o.Disconnect(context.Background()))
+		require.NoError(t, h.o.Connect(context.Background()))
+		release()
+		<-done
+		require.Zero(t, leakFails(h))
+	})
+	// A failed swap ends the session without cancelling anything.
+	t.Run("session ended by a failed swap", func(t *testing.T) {
+		h := leakHarness(t)
+		started, release := holdLookup(h, false)
+		done := make(chan struct{})
+		go func() { h.o.checkLeak(context.Background()); close(done) }()
+		<-started
+		h.r.mu.Lock()
+		h.r.fail["engine.swap"] = true
+		h.r.mu.Unlock()
+		h.o.opMu.Lock()
+		h.o.swapTo(context.Background(), nil)
+		h.o.opMu.Unlock()
+		require.NoError(t, h.o.Connect(context.Background()))
+		require.Equal(t, StatusProtected, h.o.Snapshot().Status)
+		release()
+		<-done
+		require.Zero(t, leakFails(h))
+	})
+}
+
+func TestLeakWatch_OffByDefault(t *testing.T) {
+	h := newHarness(t)
+	ticks := make(chan time.Time)
+	h.o.d.Ticker = func(time.Duration) (<-chan time.Time, func()) { return ticks, func() {} }
+	require.NoError(t, h.o.Connect(context.Background()))
+	t.Cleanup(func() { _ = h.o.Disconnect(context.Background()) })
+
+	ticks <- time.Now()
+	ticks <- time.Now()
+	h.o.OnNetworkChange(context.Background())
+	h.o.checkLeak(context.Background())
+	require.Never(t, func() bool { return count(h, "resolve") > 1 }, 50*time.Millisecond, 5*time.Millisecond)
+	require.Zero(t, h.dns.vpnAsked)
+}

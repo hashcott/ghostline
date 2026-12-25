@@ -184,6 +184,10 @@ func New(o Options) (*Core, error) {
 		LANAddrs:     netid.LocalLANAddrs,
 		SetMITM:      pw.mitm.set,
 		MITMSelfTest: pw.mitm.selfTest,
+		LeakWatch:    p.LeakWatch,
+		Online: func() bool { // private addresses count
+			return slices.ContainsFunc(netid.LocalUnicastAddrs(), netip.Addr.IsGlobalUnicast)
+		},
 	})
 	// A test domain most servers fail on is ignored; say so until it is fixed.
 	picker.BrokenTestDomains = func(ds []string) {

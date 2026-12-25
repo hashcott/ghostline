@@ -440,6 +440,10 @@
       "action": "Tắt VPN/công cụ DNS khác rồi thử lại",
       "adapters": "card mạng có DNS riêng, không qua Ghostline: {{adapters}}"
     },
+    "VPN_OWNS_DNS": {
+      "message": "DNS đang do VPN quản lý",
+      "action": "Tắt VPN, hoặc tắt DNS của VPN, để dùng Ghostline"
+    },
     "RESTORE_FAILED": {
       "message": "không trả được DNS về như cũ cho {{adapter}}",
       "action": "Bấm Khôi phục DNS ngay"

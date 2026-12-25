@@ -28,6 +28,7 @@ const (
 	CodeDNSIntercepted       = "DNS_INTERCEPTED" // another program takes 127.0.0.1:53 packets; param name, "" when unknown
 	CodeSetDNSFailed         = "SET_DNS_FAILED"
 	CodeVerifyLeak           = "VERIFY_LEAK"
+	CodeVPNOwnsDNS           = "VPN_OWNS_DNS" // the leak check failed and a VPN decides the DNS (macOS)
 	CodeRestoreFailed        = "RESTORE_FAILED"
 	CodeDPIStartFailed       = "DPI_START_FAILED"
 	CodeDPIBlockedByAV       = "DPI_BLOCKED_BY_AV"
