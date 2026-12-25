@@ -4,12 +4,15 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 )
 
 // restoreHint is the way back after a failed install or uninstall. self is
-// named in full: ghostlined may not be in PATH.
+// named in full (ghostlined may not be in PATH) and single-quoted, so the
+// shell it is pasted into expands nothing.
 func restoreHint(self string) string {
-	return fmt.Sprintf("ghostlined: to put DNS back, run: sudo %q --restore", self)
+	quoted := "'" + strings.ReplaceAll(self, "'", `'\''`) + "'"
+	return "ghostlined: to put DNS back, run: sudo " + quoted + " --restore"
 }
 
 // runSessionAgent: macOS has no session tasks yet.

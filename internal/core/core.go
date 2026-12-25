@@ -1,6 +1,6 @@
 // Package core builds Ghostline's logic: the orchestrator, the UI service,
 // the event bus and the background loops. It has no window and no Wails:
-// the Windows GUI runs it in-process, the Linux daemon serves it over RPC.
+// the Windows GUI runs it in-process, the daemon serves it over RPC.
 package core
 
 import (
@@ -48,7 +48,7 @@ type Options struct {
 	Log      *slog.Logger
 	Emitter  app.Emitter // receives every UI event
 	// Remote is true when the UI runs in other processes, for other users
-	// (the Linux daemon, as root): lists may not name a local file.
+	// (the daemon, as root): lists may not name a local file.
 	Remote bool
 	// GUI hooks; nil in the daemon.
 	SetMode           func(mode string)

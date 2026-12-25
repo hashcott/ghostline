@@ -115,29 +115,35 @@ func runSystemInstall(a Args) int {
 		fmt.Fprintln(os.Stderr, "ghostlined:", err)
 		return 1
 	}
-	// What --restore does.
-	restore := func() error { return runHeadless(a, cli.KindRestore) }
-	return systemInstall(a, sysinstall.New(self), restore, restoreHint(self), os.Stderr)
+	restore := func() error { return runHeadless(a, cli.KindRestore) } // what --restore does
+	// What a package's prerm runs: DNS, proxy, certificates, firewall and
+	// the nftables table back as before.
+	removeAll := func() error { return runHeadless(a, cli.KindRemoveCerts) }
+	return systemInstall(a, sysinstall.New(self), restore, removeAll, restoreHint(self), os.Stderr)
 }
 
 // systemInstall runs install-system or uninstall-system on svc and returns
 // the exit code. An install that left no daemon running restores at once,
 // or DNS could stay on 127.0.0.1 until a reboot.
-func systemInstall(a Args, svc sysinstall.Service, restore func() error, hint string, errOut io.Writer) int {
+func systemInstall(a Args, svc sysinstall.Service, restore, removeAll func() error, hint string, errOut io.Writer) int {
 	var err error
+	restored := false
 	if a.Command == "install-system" {
 		if err = svc.Install(); errors.Is(err, sysinstall.ErrNotRunning) {
-			err = errors.Join(err, restore())
+			restoreErr := restore()
+			restored = restoreErr == nil
+			err = errors.Join(err, restoreErr)
 		}
 	} else {
-		// What a package's prerm runs: DNS, proxy, certificates, firewall
-		// and the nftables table back as before.
-		err = svc.Uninstall(a.Purge, func() error { return runHeadless(a, cli.KindRemoveCerts) })
+		err = svc.Uninstall(a.Purge, removeAll)
 	}
 	if err != nil {
-		fmt.Fprintln(errOut, "ghostlined:", err)
-		if hint != "" {
-			fmt.Fprintln(errOut, hint)
+		_, _ = fmt.Fprintln(errOut, "ghostlined:", err)
+		switch {
+		case restored:
+			_, _ = fmt.Fprintln(errOut, "ghostlined: DNS was restored")
+		case hint != "":
+			_, _ = fmt.Fprintln(errOut, hint)
 		}
 		return 1
 	}

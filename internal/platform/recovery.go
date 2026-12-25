@@ -11,7 +11,7 @@ import (
 
 // Recovery wires recovery to this OS. The GUI's startup restore and the
 // headless --restore, --watchdog and --remove-certs modes all use it (and
-// the Linux daemon will), so none of them can miss a cleanup step.
+// the daemon), so none of them can miss a cleanup step.
 func (d Deps) Recovery(states *store.StateStore, stopDPI func() error, log *slog.Logger) watchdog.Deps {
 	return watchdog.Deps{
 		States:          states,
