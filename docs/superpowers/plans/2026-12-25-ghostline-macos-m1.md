@@ -415,8 +415,9 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
 - Modify: `cmd/ghostlined/killrestore_integration_test.go` (tag `(linux || darwin) && integration_root`), `.github/workflows/ci.yml`
 - Create: `build/darwin/ci/smoke.sh`
 
-- [ ] **Step 1: Make the kill test portable.** `TestRoot_RestoreAfterKill` takes its backend from `depsFor(Args{DataDir: dir})` instead of `sysdns.DetectLinux`. The rest is unchanged. Add `./cmd/ghostlined/` to the `macos` job's root tests.
+- [ ] **Step 1: Make the kill test portable.** `TestRoot_RestoreAfterKill` takes its backend from `depsFor(Args{DataDir: dir})` instead of `sysdns.DetectLinux`. On both systems it skips, changing nothing, when the DNS it would save is already on loopback, and logs the saved DNS before changing it. The rest is unchanged. In the `macos` job, the root tests of `./internal/sysdns` and `./cmd/ghostlined` are compiled by the normal user (`go test -c`) and only the binaries run under `sudo`, with `-test.run TestRoot` and `GHOSTLINED_BIN`: root then never writes to the Go cache, and it is what the user runs locally.
 - [ ] **Step 2: Write `smoke.sh`**, in the style of `build/linux/ci/smoke.sh`, with a `trap` that always uninstalls. DNS before = `networksetup -getdnsservers` for every service. Steps, each with its own failure message:
+  0. Before any change: refuse as in Step 3, print what will change, and write the commands that put each service's DNS back to a file, whose path is printed. The file stays when the script ends with DNS not as before. The `trap` (exit, Ctrl-C, SIGTERM) uninstalls, compares DNS with before, and if it still differs puts it back with those commands and fails.
   1. `sudo ./ghostlined --install-system`; the socket appears within 10 s; `ghostlined status` prints `status: disconnected`.
   2. `ghostlined connect`. If the runner's network prevents it, warn and go to 6, as the Linux script does.
   3. Every managed service has `127.0.0.1`; `dscacheutil -q host -a name example.com` gives an address.
