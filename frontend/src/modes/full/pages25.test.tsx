@@ -68,14 +68,14 @@ test("dpi toggle and probe", async () => {
   render(<Dpi />);
   fireEvent.click(screen.getByRole("switch", { name: "Vượt DPI cho mọi ứng dụng" }));
   expect(svc.SetDPIEnabled).toHaveBeenCalledWith(true);
-  fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+  fireEvent.click(screen.getByRole("button", { name: "Thử ngay" }));
   expect(await screen.findByText("✓")).toBeInTheDocument();
   expect(await screen.findByText(/goodbyedpi\.exe -p -r/)).toBeInTheDocument();
 });
 
 test("query log toggle calls SetQueryLog and shows RAM-only note", () => {
   render(<Logs />);
-  expect(screen.getByText(/Chỉ giữ trong RAM/)).toBeInTheDocument();
+  expect(screen.getByText(/Truy vấn chỉ giữ trong RAM/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("switch", { name: "Hiện truy vấn" }));
   expect(svc.SetQueryLog).toHaveBeenCalledWith(true);
 });
@@ -87,7 +87,7 @@ test("logs translate codes and filter by source", () => {
   ] as any);
   render(<Logs />);
   expect(screen.getByText("đã kết nối với 5 máy chủ")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Dpi" }));
+  fireEvent.click(screen.getByRole("button", { name: "DPI" }));
   expect(screen.queryByText("đã kết nối với 5 máy chủ")).toBeNull();
   expect(screen.getByText("goodbyedpi đã chạy (preset medium)")).toBeInTheDocument();
 });
@@ -176,4 +176,14 @@ test("settings: several test domains are allowed, with a warning past two", () =
   expect(screen.queryByRole("status")).toBeNull();
   fireEvent.change(box, { target: { value: "www.google.com\nyoutube.com\ndiscord.com" } });
   expect(screen.getByRole("status")).toHaveTextContent("Không nên dùng nhiều tên miền: 3 tên miền");
+});
+
+test("pausing the log also holds back new queries", () => {
+  useGhost.getState().setQueryLog(true);
+  render(<Logs />);
+  fireEvent.click(screen.getByRole("button", { name: "Tạm dừng" }));
+  act(() => useGhost.getState().pushQuery({ Domain: "late.example", Type: "A", Upstream: "", Err: "" } as any));
+  expect(screen.queryByText(/late\.example/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+  expect(screen.getByText(/late\.example/)).toBeInTheDocument();
 });

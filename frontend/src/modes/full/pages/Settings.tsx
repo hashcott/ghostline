@@ -7,9 +7,11 @@ import { useUpdate } from "../../../app/format";
 import { saveSettings } from "../../../app/settings";
 import { describeError, initI18n } from "../../../i18n";
 import { Toggle } from "../../../components/neon/Toggle";
+import { NumberField } from "../../../components/neon/NumberField";
 import { Chip } from "../../../components/neon/Chip";
 import css from "../full.module.css";
 import { Backup } from "./settings/Backup";
+import { Dialog } from "../Dialog";
 import { UpdateAction } from "../../../components/UpdateAction";
 import { openIssueForm } from "../../../app/report";
 
@@ -20,7 +22,13 @@ export function Settings() {
   const info = useGhost((s) => s.info);
   const runningBeta = (info?.version ?? "").includes("-");
   const [error, setError] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<{ text: string } | null>(null); // a new object each time restarts the timer
+  const upd = useUpdate();
+  useEffect(() => {
+    if (!note) return;
+    const id = setTimeout(() => setNote(null), 2500);
+    return () => clearTimeout(id);
+  }, [note]);
   const [adapters, setAdapters] = useState<Adapter[]>([]);
   const [dnsInfo, setDnsInfo] = useState<{ chain: string; adapterPick: boolean } | null>(null);
   const [bootstrap, setBootstrap] = useState((settings?.bootstrap ?? []).join("\n"));
@@ -65,13 +73,12 @@ export function Settings() {
   const save = async (patch: Parameters<typeof saveSettings>[0]) => {
     const err = await saveSettings(patch);
     setError(err);
-    setNote(err ? null : t("settings.saved"));
+    setNote(err ? null : { text: t("settings.saved") });
   };
 
   const busyService = snap.error?.code === "PORT53_BUSY" ? String(snap.error.params?.service ?? "") : "";
   const manual = settings.adapters === "manual";
   const guids = settings.adapterGuids ?? [];
-  const upd = useUpdate();
 
   const toggleRow = (label: string, checked: boolean, patch: (v: boolean) => Parameters<typeof saveSettings>[0], hint?: string) => (
     <div className={css.setting}>
@@ -85,24 +92,9 @@ export function Settings() {
 
   return (
     <div className={css.page}>
-      <div className={css.head}>
-        <span>{t("settings.title")}</span>
-        <span className={css.count}>
-          {t("settings.version", { version: info?.version ?? "" })}
-          {upd ? (
-            <UpdateAction className={css.ok} style={{ marginLeft: 8 }} />
-          ) : (
-            check && <span className={check.error ? css.bad : css.dim} style={{ marginLeft: 8 }}>{check.text}</span>
-          )}
-          <button className={css.ok} style={{ marginLeft: 8 }} disabled={check?.busy} onClick={checkUpdate}>
-            {check?.busy ? t("settings.checking") : t("settings.checkUpdate")}
-          </button>
-        </span>
-      </div>
-      {error && <div className={css.bad} role="alert">{error}</div>}
-      {note && !error && <div className={css.ok} role="status">{note}</div>}
-      <div className={css.panel}>
-        <div className={css.panelTitle}>{t("settings.group.general")}</div>
+      <div className={css.grid2}>
+        <div className={css.panel}>
+          <div className={css.panelTitle}>{t("settings.group.general")}</div>
         <div className={css.setting}>
           <span>{t("settings.language")}</span>
           <span className={css.row}>
@@ -116,10 +108,30 @@ export function Settings() {
         {toggleRow(t("settings.startWithWindows"), settings.startWithWindows, (v) => (s) => ({ ...s, startWithWindows: v }))}
         {toggleRow(t("settings.autoConnect"), settings.autoConnect, (v) => (s) => ({ ...s, autoConnect: v }))}
         {toggleRow(t("settings.closeToTray"), settings.closeToTray, (v) => (s) => ({ ...s, closeToTray: v }))}
+        </div>
+
+        <div className={css.panel}>
+          <div className={css.panelTitle}>{t("settings.group.updates")}</div>
+          <div className={css.setting}>
+            <span>{t("settings.version", { version: info?.version ?? "" })}</span>
+            {upd ? (
+              <UpdateAction className={css.ok} />
+            ) : (
+              <Chip disabled={check?.busy} onClick={checkUpdate}>{check?.busy ? t("settings.checking") : t("settings.checkUpdate")}</Chip>
+            )}
+          </div>
+          {!upd && check?.text && <div role="status" className={check.error ? css.bad : css.dim}>{check.text}</div>}
+        {toggleRow(t("settings.updateServerList"), settings.updates.updateServerList, (v) => (s) => ({ ...s, updates: { ...s.updates, updateServerList: v } }))}
+        {toggleRow(t("settings.checkApp"), settings.updates.checkApp, (v) => (s) => ({ ...s, updates: { ...s.updates, checkApp: v } }))}
+        {/* A beta build always gets betas (core betaChannel); the switch shows it. */}
+        {toggleRow(t("settings.beta"), runningBeta || !!settings.updates.beta, (v) => (s) => ({ ...s, updates: { ...s.updates, beta: v } }),
+          runningBeta ? t("settings.betaRunning") : undefined)}
+        </div>
       </div>
 
-      <div className={css.panel}>
-        <div className={css.panelTitle}>{t("settings.group.network")}</div>
+      <div className={css.grid2}>
+        <div className={css.panel}>
+          <div className={css.panelTitle}>{t("settings.group.network")}</div>
         {dnsInfo && !dnsInfo.adapterPick && (
           <div className={css.setting}>
             <span>{t("settings.dnsBackend")}</span>
@@ -151,97 +163,107 @@ export function Settings() {
           </>
         )}
         <div className={css.setting}>
-          <span>{t("settings.testDomain")}</span>
-          <textarea
-            style={{ width: 200, minHeight: 40 }}
-            aria-label={t("settings.testDomain")}
-            aria-describedby="test-domain-hint"
-            value={testDomain}
-            onChange={(e) => setTestDomain(e.target.value)}
-            onBlur={() => void save((s) => ({ ...s, testDomain }))}
-          />
+          <span>{t("settings.maxUpstreams")}</span>
+          <NumberField label={t("settings.maxUpstreams")} min={1} max={10} value={settings.maxUpstreams}
+            onCommit={(maxUpstreams) => void save((s) => ({ ...s, maxUpstreams }))} />
         </div>
-        <div id="test-domain-hint" className={css.passRule}>{t("settings.testDomainHint")}</div>
+          <div className={css.stack}>
+            <span>{t("settings.bootstrap")}</span>
+            <textarea
+              aria-label={t("settings.bootstrap")}
+              rows={3}
+              value={bootstrap}
+              onChange={(e) => setBootstrap(e.target.value)}
+              onBlur={() => {
+                const next = bootstrap.split(/\s+/).filter(Boolean);
+                if (next.join() !== (settings.bootstrap ?? []).join()) void save((s) => ({ ...s, bootstrap: next }));
+              }}
+            />
+            <div className={css.passRule}>{t("settings.bootstrapHint")}</div>
+          </div>
+        </div>
+
+        <div className={css.panel}>
+          <div className={css.panelTitle}>{t("settings.testDomain")}</div>
+          <div className={css.stack}>
+            <textarea
+              aria-label={t("settings.testDomain")}
+              aria-describedby="test-domain-hint"
+              rows={3}
+              value={testDomain}
+              onChange={(e) => setTestDomain(e.target.value)}
+              onBlur={() => testDomain !== (settings.testDomain ?? "") && void save((s) => ({ ...s, testDomain }))}
+            />
+            <div id="test-domain-hint" className={css.passRule}>{t("settings.testDomainHint")}</div>
+          </div>
         {domainCount > 2 && (
           <div role="status" className={css.passRuleWarn}>
             {t("settings.testDomainMany", { count: domainCount })}
           </div>
         )}
-        <div className={css.setting}>
-          <span>{t("settings.bootstrap")}</span>
-          <textarea
-            style={{ width: 200, minHeight: 50 }}
-            value={bootstrap}
-            onChange={(e) => setBootstrap(e.target.value)}
-            onBlur={() => void save((s) => ({ ...s, bootstrap: bootstrap.split(/\s+/).filter(Boolean) }))}
-          />
-        </div>
-        <div className={css.setting}>
-          <span>{t("settings.maxUpstreams")}</span>
-          <input type="number" min={1} max={10} style={{ width: 70 }} value={settings.maxUpstreams}
-            onChange={(e) => void save((s) => ({ ...s, maxUpstreams: Number(e.target.value) }))} />
         </div>
       </div>
 
-      <div className={css.panel}>
-        <div className={css.panelTitle}>{t("settings.group.updates")}</div>
-        {toggleRow(t("settings.updateServerList"), settings.updates.updateServerList, (v) => (s) => ({ ...s, updates: { ...s.updates, updateServerList: v } }))}
-        {toggleRow(t("settings.checkApp"), settings.updates.checkApp, (v) => (s) => ({ ...s, updates: { ...s.updates, checkApp: v } }))}
-        {/* A beta build always gets betas (core betaChannel); the switch shows it. */}
-        {toggleRow(t("settings.beta"), runningBeta || !!settings.updates.beta, (v) => (s) => ({ ...s, updates: { ...s.updates, beta: v } }),
-          runningBeta ? t("settings.betaRunning") : undefined)}
-      </div>
-
-      <div className={css.row}>
-        <button
-          className={css.danger}
-          onClick={() =>
-            void Service.RestoreDNSNow()
-              .then(() => (setError(null), setNote(t("settings.restored"))))
-              .catch((e) => setError(describeError(e)))
-          }
-        >
-          {t("settings.restoreNow")}
-        </button>
-        {busyService && (
-          <button className={css.danger} style={{ borderColor: "var(--amber)", color: "var(--amber)" }} onClick={() => setConfirmService(busyService)}>
-            {t("settings.stopService", { name: busyService })}
-          </button>
-        )}
-      </div>
-
-      <div className={css.panel}>
-        <div className={css.panelTitle}>{t("settings.certs.title")}</div>
-        {certs.length === 0 && <div className={css.dim}>{t("settings.certs.none")}</div>}
-        {certs.map((c) => (
-          <div key={c.thumbprint} className={css.setting}>
-            <span>{c.subject}</span>
-            <span className={css.dim}>{String(c.notAfter).slice(0, 10)} · {c.thumbprint.slice(0, 12)}…</span>
+      <div className={css.grid2}>
+        <div className={css.panel}>
+          <div className={css.panelTitle}>{t("settings.group.rescue")}</div>
+          <div className={css.dim}>{t("settings.restoreNote")}</div>
+          <div className={css.row} style={{ marginTop: 6 }}>
+            <button
+              className={css.danger}
+              onClick={() =>
+                void Service.RestoreDNSNow()
+                  .then(() => (setError(null), setNote({ text: t("settings.restored") })))
+                  .catch((e) => setError(describeError(e)))
+              }
+            >
+              {t("settings.restoreNow")}
+            </button>
+            {busyService && (
+              <button className={css.danger} style={{ borderColor: "var(--amber)", color: "var(--amber)" }} onClick={() => setConfirmService(busyService)}>
+                {t("settings.stopService", { name: busyService })}
+              </button>
+            )}
           </div>
-        ))}
-        <div className={css.row}>
-          {certs.length > 0 && <button className={css.danger} onClick={removeAllCerts}>{t("settings.certs.removeAll")}</button>}
-          {removeFailed && <Chip onClick={() => void Service.RetryCertRemoval().then(loadCerts).catch((e) => setError(describeError(e)))}>{t("settings.certs.retry")}</Chip>}
+        </div>
+
+        <div className={css.panel}>
+          <div className={css.panelTitle}>{t("settings.certs.title")}</div>
+          {certs.length === 0 && <div className={css.dim}>{t("settings.certs.none")}</div>}
+          {certs.map((c) => (
+            <div key={c.thumbprint} className={css.setting}>
+              <span>{c.subject}</span>
+              <span className={css.dim} style={{ whiteSpace: "nowrap" }} title={c.thumbprint}>{t("settings.certs.expires", { date: String(c.notAfter).slice(0, 10) })}</span>
+            </div>
+          ))}
+          <div className={css.row}>
+            {certs.length > 0 && <button className={css.danger} onClick={removeAllCerts}>{t("settings.certs.removeAll")}</button>}
+            {removeFailed && <Chip onClick={() => void Service.RetryCertRemoval().then(loadCerts).catch((e) => setError(describeError(e)))}>{t("settings.certs.retry")}</Chip>}
+          </div>
         </div>
       </div>
 
       <Backup />
 
       {info?.repoUrl && (
-        <div className={css.panel}>
-          <div className={css.setting}>
-            <span>{t("settings.about", { version: info.version, author: info.author })}</span>
-            <span>
-              <button className={css.ok} onClick={() => void openIssueForm()}>{t("settings.report")}</button>{" "}
-              <button className={css.ok} onClick={() => void Browser.OpenURL(info.repoUrl)}>{t("settings.github")}</button>
-            </span>
-          </div>
+        <div className={css.row}>
+          <span className={css.dim} style={{ flex: 1 }}>{t("settings.about", { version: info.version, author: info.author })}</span>
+          <Chip onClick={() => void openIssueForm()}>{t("settings.report")}</Chip>
+          <Chip onClick={() => void Browser.OpenURL(info.repoUrl)}>{t("settings.github")}</Chip>
         </div>
       )}
 
+      {/* Fixed, so a save far down the page is still seen. */}
+      {error ? (
+        <div className={`${css.toast} ${css.bad}`} role="alert">
+          ✕ {error} <button className={css.pin} aria-label={t("common.dismiss")} onClick={() => setError(null)}>✕</button>
+        </div>
+      ) : (
+        note && <div className={`${css.toast} ${css.ok}`} role="status">✓ <span>{note.text}</span></div>
+      )}
+
       {confirmService && (
-        <div className={css.dialog} role="dialog">
-          <div className={css.dialogBox}>
+        <Dialog label={t("settings.stopService", { name: confirmService })} onClose={() => setConfirmService(null)}>
             <div>{t("settings.stopServiceConfirm", { name: confirmService })}</div>
             <div className={css.row}>
               <button
@@ -253,12 +275,9 @@ export function Settings() {
               >
                 {t("common.confirm")}
               </button>
-              <button className={css.dim} onClick={() => setConfirmService(null)}>
-                {t("common.cancel")}
-              </button>
+              <Chip onClick={() => setConfirmService(null)}>{t("common.cancel")}</Chip>
             </div>
-          </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

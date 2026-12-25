@@ -89,11 +89,10 @@ test("TerminalPanel renders key/value rows", () => {
 
 test("Sidebar marks the active item and selects", () => {
   const onSelect = vi.fn();
-  render(<Sidebar items={[{ id: "a", label: "tổng quan" }, { id: "b", label: "máy chủ" }]} active="b" onSelect={onSelect} footer={<span>foot</span>} />);
+  render(<Sidebar items={[{ id: "a", label: "tổng quan" }, { id: "b", label: "máy chủ" }]} active="b" onSelect={onSelect} />);
   expect(screen.getByRole("button", { name: "máy chủ" })).toHaveAttribute("aria-current", "page");
   fireEvent.click(screen.getByRole("button", { name: "tổng quan" }));
   expect(onSelect).toHaveBeenCalledWith("a");
-  expect(screen.getByText("foot")).toBeInTheDocument();
 });
 
 test("Sidebar shows group headers that are not buttons", () => {

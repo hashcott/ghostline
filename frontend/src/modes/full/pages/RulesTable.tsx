@@ -27,6 +27,11 @@ export function RulesTable({ rules, upstreams, onSave }: Props) {
   const [action, setAction] = useState<string>("block");
   const [value, setValue] = useState("");
 
+  const ready = !!pattern.trim() && ((action !== "ip" && action !== "upstream") || !!value.trim());
+  const remove = (i: number) => {
+    if (window.confirm(t("rules.deleteConfirm", { name: rules[i].pattern }))) onSave(rules.filter((_, k) => k !== i));
+  };
+
   const move = (i: number, d: number) => {
     const j = i + d;
     if (j < 0 || j >= rules.length) return;
@@ -37,7 +42,7 @@ export function RulesTable({ rules, upstreams, onSave }: Props) {
 
   return (
     <div>
-      <table style={{ width: "100%" }}>
+      <table className={css.ruleTable}>
         <tbody>
           {rules.map((r, i) => (
             <tr key={i + r.pattern}>
@@ -45,16 +50,16 @@ export function RulesTable({ rules, upstreams, onSave }: Props) {
                 <Toggle label={t("rules.enableFor", { pattern: r.pattern })} checked={r.enabled}
                   onChange={(v) => onSave(rules.map((x, k) => (k === i ? { ...x, enabled: v } : x)))} />
               </td>
-              <td>{r.pattern}</td>
+              <td className={css.ruleName} data-off={!r.enabled}>{r.pattern}</td>
               <td className={css.dim}>
                 {actionText(r as any, t)}
               </td>
               <td className={css.dim}>{r.comment}</td>
               <td>
-                <span className={css.row}>
-                  <Chip label={t("rules.up", { pattern: r.pattern })} onClick={() => move(i, -1)}>▲</Chip>
-                  <Chip label={t("rules.down", { pattern: r.pattern })} onClick={() => move(i, 1)}>▼</Chip>
-                  <Chip label={t("rules.delete", { pattern: r.pattern })} onClick={() => onSave(rules.filter((_, k) => k !== i))}>✕</Chip>
+                <span className={css.rowTools}>
+                  <Chip label={t("rules.up", { pattern: r.pattern })} disabled={i === 0} onClick={() => move(i, -1)}>▲</Chip>
+                  <Chip label={t("rules.down", { pattern: r.pattern })} disabled={i === rules.length - 1} onClick={() => move(i, 1)}>▼</Chip>
+                  <Chip label={t("rules.delete", { pattern: r.pattern })} onClick={() => remove(i)}>✕</Chip>
                 </span>
               </td>
             </tr>
@@ -62,34 +67,36 @@ export function RulesTable({ rules, upstreams, onSave }: Props) {
         </tbody>
       </table>
       {rules.length === 0 && <div className={css.dim}>{t("rules.empty")}</div>}
-      <div className={css.row} style={{ marginTop: 8, flexWrap: "wrap" }}>
+      {rules.length > 1 && <div className={css.dim}>{t("rules.orderNote")}</div>}
+      <form
+        className={css.row}
+        style={{ marginTop: 8 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!ready) return;
+          onSave([...rules, buildRule(pattern, action, value)]);
+          setPattern("");
+          setValue("");
+        }}
+      >
         <input aria-label={t("rules.pattern")} placeholder="example.com · *.ads.com · ~ads · 10.0.0.0/8" value={pattern}
           onChange={(e) => setPattern(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
-        <select aria-label={t("rules.actionLabel")} value={action} onChange={(e) => setAction(e.target.value)}>
+        <select aria-label={t("rules.actionLabel")} value={action} onChange={(e) => { setAction(e.target.value); setValue(""); }}>
           {ACTIONS.map((a) => (
             <option key={a} value={a}>{t(`rules.actions.${a}`)}</option>
           ))}
         </select>
-        {action === "ip" && <input aria-label="ip" placeholder="1.2.3.4" value={value} onChange={(e) => setValue(e.target.value)} style={{ width: 140 }} />}
+        {action === "ip" && <input aria-label={t("rules.actions.ip")} placeholder="1.2.3.4" value={value} onChange={(e) => setValue(e.target.value)} style={{ width: 140 }} />}
         {action === "upstream" && (
           <select aria-label={t("rules.actions.upstream")} value={value} onChange={(e) => setValue(e.target.value)}>
-            <option value="" />
+            <option value="">{t(upstreams.length ? "rules.pickUpstream" : "rules.noUpstream")}</option>
             {upstreams.map((u) => (
               <option key={u} value={u}>{u}</option>
             ))}
           </select>
         )}
-        <Chip
-          onClick={() => {
-            if (!pattern.trim()) return;
-            onSave([...rules, buildRule(pattern, action, value)]);
-            setPattern("");
-            setValue("");
-          }}
-        >
-          {t("rules.add")}
-        </Chip>
-      </div>
+        <Chip submit disabled={!ready}>{t("rules.add")}</Chip>
+      </form>
     </div>
   );
 }

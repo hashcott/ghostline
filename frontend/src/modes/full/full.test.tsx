@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { Servers } from "./pages/Servers";
 import { Overview } from "./pages/Overview";
 import { FullView } from "./FullView";
+import { StatusStrip } from "./StatusStrip";
 import { useGhost } from "../../app/store";
 import { initI18n } from "../../i18n";
 
@@ -107,17 +108,17 @@ test("duplicate server names are told apart by host or IP", async () => {
   expect(screen.getAllByText("DOH").length).toBeGreaterThan(0);
 });
 
-test("sidebar status explains its numbers and offers a clear button", () => {
+test("status strip explains its numbers and offers a clear button", () => {
   useGhost.getState().setSnapshot({ status: "protected", servers: ["a", "b", "c", "d", "e"], latencyMs: 26, warnings: [], blockedSites: [], dpi: {} } as any);
-  render(<FullView />);
+  render(<StatusStrip />);
   expect(screen.getByText(/26 ms · 5 máy chủ/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Ngắt kết nối" }));
   expect(svc.Disconnect).toHaveBeenCalled();
 });
 
-test("sidebar button connects when disconnected", () => {
+test("status strip connects when disconnected", () => {
   useGhost.getState().setSnapshot({ status: "disconnected", servers: [], warnings: [], blockedSites: [], dpi: {} } as any);
-  render(<FullView />);
+  render(<StatusStrip />);
   fireEvent.click(screen.getByRole("button", { name: "Kết nối" }));
   expect(svc.Connect).toHaveBeenCalled();
 });

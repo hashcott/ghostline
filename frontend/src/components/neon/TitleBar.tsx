@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Window } from "@wailsio/runtime";
 import { APP_LABEL } from "../../brand";
@@ -10,11 +11,13 @@ type Props = {
   onMode: (m: Mode) => void;
   lang: Lang;
   onLang: (l: Lang) => void;
+  /** Shown at the right of the tabs. */
+  children?: ReactNode;
 };
 
 const noDrag = { "--wails-draggable": "no-drag" } as React.CSSProperties;
 
-export function TitleBar({ mode, onMode, lang, onLang }: Props) {
+export function TitleBar({ mode, onMode, lang, onLang, children }: Props) {
   const { t } = useTranslation();
   const other: Lang = lang === "vi" ? "en" : "vi";
   return (
@@ -33,18 +36,21 @@ export function TitleBar({ mode, onMode, lang, onLang }: Props) {
           </button>
         </div>
       </div>
-      <div className={css.tabs} role="tablist">
-        {(["simple", "full"] as Mode[]).map((m) => (
-          <button
-            key={m}
-            role="tab"
-            aria-selected={mode === m}
-            className={mode === m ? css.on : undefined}
-            onClick={() => onMode(m)}
-          >
-            {mode === m ? `[${t(`mode.${m}`)}]` : t(`mode.${m}`)}
-          </button>
-        ))}
+      <div className={css.tabRow}>
+        <div className={css.tabs} role="tablist">
+          {(["simple", "full"] as Mode[]).map((m) => (
+            <button
+              key={m}
+              role="tab"
+              aria-selected={mode === m}
+              className={mode === m ? css.on : undefined}
+              onClick={() => onMode(m)}
+            >
+              {mode === m ? `[${t(`mode.${m}`)}]` : t(`mode.${m}`)}
+            </button>
+          ))}
+        </div>
+        {children}
       </div>
     </header>
   );

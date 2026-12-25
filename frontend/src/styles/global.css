@@ -41,6 +41,16 @@ textarea {
   user-select: text;
 }
 
+::file-selector-button {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  padding: 2px 8px;
+  margin-right: 8px;
+  cursor: pointer;
+}
+
 :focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
@@ -49,6 +59,9 @@ textarea {
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--line-strong);

@@ -57,6 +57,12 @@ export function DataTable<T>({ columns, rows, rowKey, initialSort, highlight, pi
             <th
               key={c.key}
               onClick={() => onHeader(c)}
+              tabIndex={c.sort ? 0 : undefined}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault();
+                onHeader(c);
+              }}
               style={{ textAlign: c.align ?? "left", cursor: c.sort ? "pointer" : "default" }}
               aria-sort={sort?.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}
             >

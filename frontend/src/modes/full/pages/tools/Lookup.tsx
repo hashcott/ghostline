@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Service, type LookupResult, type LookupSource } from "../../../../app/api";
 import { describeError, tCode } from "../../../../i18n";
+import { CopyButton } from "../../../../components/neon/CopyButton";
 import css from "../../full.module.css";
 import tc from "./tools.module.css";
 
@@ -44,7 +45,9 @@ export function Lookup() {
     setAddress("");
   };
 
+  const ready = !busy && !!name.trim() && options.some((o) => o.checked);
   const run = async () => {
+    if (!ready) return; // Enter reaches here too
     setBusy(true);
     setResult(null); // an old answer must not look like the new one
     setError(null);
@@ -73,7 +76,7 @@ export function Lookup() {
           <select aria-label={t("tools.lookup.type")} value={qtype} onChange={(e) => setQtype(e.target.value)}>
             {types.map((ty) => <option key={ty} value={ty}>{ty}</option>)}
           </select>
-          <button onClick={() => void run()} disabled={busy || !name.trim() || !options.some((o) => o.checked)}>
+          <button className={tc.go} onClick={() => void run()} disabled={!ready}>
             {busy ? t("tools.lookup.running") : t("tools.lookup.run")}
           </button>
         </div>
@@ -89,7 +92,7 @@ export function Lookup() {
         <div className={css.row}>
           <input aria-label={t("tools.lookup.addSource")} placeholder={t("tools.lookup.addSourceHint")} value={address}
             className={tc.grow} onChange={(e) => setAddress(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addAddress()} />
-          <button onClick={addAddress}>{t("tools.lookup.add")}</button>
+          <button onClick={addAddress} disabled={!address.trim()}>{t("tools.lookup.add")}</button>
         </div>
         <div className={css.dim}>{t("tools.lookup.ispNote")}</div>
       </div>
@@ -103,7 +106,7 @@ export function Lookup() {
 
       {error && (
         <div className={css.panel}>
-          <div className={css.bad}>✕ {error}</div>
+          <div className={css.bad} role="alert">✕ {error}</div>
           {errorCode && <div className={css.dim}>{tCode(`errors.${errorCode}.action`)}</div>}
         </div>
       )}
@@ -124,7 +127,7 @@ export function Lookup() {
                   <th>{t("tools.lookup.col.status")}</th>
                   <th>{t("tools.lookup.col.latency")}</th>
                   <th>{t("tools.lookup.col.answer")}</th>
-                  <th>AD</th>
+                  <th title={t("tools.lookup.adNote")}>DNSSEC</th>
                 </tr>
               </thead>
               <tbody>
@@ -147,11 +150,11 @@ export function Lookup() {
                 })}
               </tbody>
             </table>
-            <button onClick={() => setDetails((d) => !d)} aria-expanded={details}>{t("tools.lookup.details")}</button>
+            <button style={{ marginTop: 6 }} onClick={() => setDetails((d) => !d)} aria-expanded={details}>{t("tools.lookup.details")}</button>
             {details && (result.answers ?? []).map((a, i) => a.dig && (
               <div key={i}>
                 <pre className={`${css.code} ${tc.dig}`}>{a.dig}</pre>
-                <button onClick={() => void navigator.clipboard?.writeText(a.dig)}>{t("tools.copy")}</button>
+                <CopyButton text={() => a.dig} label={t("tools.copy")} />
               </div>
             ))}
           </div>

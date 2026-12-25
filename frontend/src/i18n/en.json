@@ -137,6 +137,9 @@
     "services": "Services"
   },
   "servers": {
+    "removeConfirm": "Delete the server {{name}}?",
+    "checking": "Checking…",
+    "resetFilters": "Clear all filters",
     "title": "Servers",
     "ok": "{{count}} OK",
     "scanAll": "Scan all",
@@ -220,6 +223,11 @@
     "waiting": "Enabled — starts when connected",
     "starting": "Starting…",
     "probeSites": "Test sites",
+    "probeEdit": "Edit the site list",
+    "probeNow": "Test now",
+    "probing": "Testing…",
+    "probeBlocked": "Blocked",
+    "probeNone": "Not tested",
     "probeAgain": "Test again",
     "stage": {
       "ok": "✓",
@@ -260,10 +268,11 @@
     "mechanism": "Packet capture: {{mechanism}}"
   },
   "logs": {
+    "empty": "Nothing logged yet",
     "title": "Logs",
     "all": "All",
     "engine": "Engine",
-    "dpi": "Dpi",
+    "dpi": "DPI",
     "system": "System",
     "pause": "Pause",
     "resume": "Resume",
@@ -272,7 +281,7 @@
     "report": "Copy and report ↗",
     "reportNote": "Log copied: paste it into the Log field of the form that just opened",
     "queries": "Show queries",
-    "queriesNote": "Kept in RAM only, at most 500 lines, never written to disk",
+    "queriesNote": "Queries are kept in RAM only, at most 500 lines, never written to disk",
     "proxy": "Proxy",
     "rules": "Rules"
   },
@@ -301,6 +310,8 @@
     "FAKESNI_ROTATED": "Fake SNI CA replaced ({{domains}} domains)"
   },
   "settings": {
+    "restoreNote": "For when the internet is down after Ghostline stopped unexpectedly: puts this PC's DNS back as it was before connecting.",
+    "bootstrapHint": "DNS used to find the addresses of the encrypted servers themselves",
     "title": "Settings",
     "language": "Language",
     "startWithWindows": "Start with Windows",
@@ -334,6 +345,7 @@
     "installConfirm": "Ghostline will download {{tag}}, close, install it and open again. Your settings are kept, and it connects again if it is connected now. Continue?",
     "installFailed": "Could not install, open the {{tag}} page ↗",
     "certs": {
+      "expires": "expires {{date}}",
       "title": "Certificates",
       "none": "No Ghostline certificate in Windows",
       "removeAll": "Remove all Ghostline certificates",
@@ -383,6 +395,7 @@
     "testDomainHint": "One domain per line. A server passes when it answers every one correctly, the first one twice, within 3 seconds (1 more second for each other domain), with a public IP. Pick sites that always work. Applies from the next scan.",
     "testDomainMany": "Many domains are not recommended: {{count}} domains make every scan slower and can drop good servers. Use 1–2 (at most 5).",
     "group": {
+      "rescue": "No internet?",
       "general": "General",
       "network": "Network",
       "updates": "Updates"
@@ -742,8 +755,9 @@
     "fragment": {
       "title": "Web fragmentation",
       "mode": "Mode",
+      "autoNote": "Splits packets only when a connection is interfered with",
       "modes": {
-        "auto": "Auto on interference",
+        "auto": "Automatic",
         "always": "Always",
         "never": "Off"
       },
@@ -755,6 +769,7 @@
       },
       "autoTimeout": "Wait for server (ms)",
       "cache": "Remembered domains (this network)",
+      "tune": "Fine-tune",
       "cacheEmpty": "No domains yet",
       "clearAll": "Clear all",
       "forget": "Remove {{host}}"
@@ -772,10 +787,11 @@
       "testFor": "Test {{id}}",
       "testOk": "Reachable ✓",
       "edit": "Edit",
+      "deleteConfirm": "Delete the upstream proxy {{id}}?",
       "deleteFor": "Remove {{id}}"
     },
     "stats": {
-      "title": "statistics",
+      "title": "Statistics",
       "open": "{{count}} connections",
       "lan": "{{count}} LAN devices",
       "direct": "direct",
@@ -791,6 +807,14 @@
     "systemProxyManual": "Ghostline cannot change {{desktop}}'s proxy settings: set an HTTP proxy to {{addr}} by hand"
   },
   "rules": {
+    "mine": "Your rules",
+    "saved": "Saved",
+    "unsaved": "Not saved",
+    "discardConfirm": "Discard the changes you have not saved?",
+    "deleteConfirm": "Delete {{name}}?",
+    "orderNote": "Rules higher up win, and your rules always come before lists",
+    "pickUpstream": "Choose an upstream",
+    "noUpstream": "None yet, add one on the Proxy page",
     "title": "Rules",
     "tabTable": "Table",
     "tabText": "Text",
@@ -817,8 +841,8 @@
       "block": "Block",
       "allow": "Allow",
       "ip": "Fake DNS → {{ips}}",
-      "fragment": "fragment: {{mode}}",
-      "upstream": "upstream: {{id}}",
+      "fragment": "Fragment: {{mode}}",
+      "upstream": "Upstream: {{id}}",
       "sni": "sni={{sni}}",
       "connect": "connect={{host}}"
     },
@@ -839,6 +863,12 @@
       "sniIgnored": "List not trusted for Fake SNI: sni= and connect= ignored"
     },
     "lists": {
+      "entries": "entries",
+      "trust": "Trust for Fake SNI",
+      "trustNote": "Lets this list choose the fake SNI and the address to connect to",
+      "refreshing": "Updating…",
+      "adding": "Adding…",
+      "formatsTitle": "Supported formats",
       "title": "Lists",
       "quick": "Quick add",
       "refreshAll": "Update all",
@@ -851,10 +881,11 @@
       "addShort": "+ Add",
       "formats": "Supported: hosts, domains, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray, sing-box (JSON), CIDR · GitHub links are turned into raw links",
       "actions": {
-        "block": "block",
-        "allow": "allow",
-        "fragment=on": "fragment: on",
-        "fromFile": "from file (hosts/dnsmasq)"
+        "block": "Block",
+        "allow": "Allow",
+        "fragment=on": "Fragment: on",
+        "perLine": "Set per line",
+        "fromFile": "From file (hosts/dnsmasq)"
       },
       "all": "All",
       "search": "Search lists",
@@ -928,10 +959,16 @@
     "note": "Local DoH for browsers on this PC. Sharing on the LAN adds DoH and port-53 DNS on the LAN addresses (Private networks only).",
     "stats": "{{queries}} queries · {{clients}} devices in 10 minutes",
     "devices": {
+      "phone": "Set up a phone",
+      "ssidSaved": "Saved",
+      "ssidFound": "This is the Wi-Fi in use and it is not saved yet. Press Save if it is your home Wi-Fi.",
+      "setupNote": "Open the page, then scan the QR code with the phone to install the certificate and DoH.",
+      "scan": "Scan the code with the phone, or type this address in its browser.",
+      "saveFilesNote": "Save the certificate and the iPhone profile to copy to a device yourself",
       "title": "Use on other devices",
       "dnsIp": "DNS IP",
       "dnsIpHint": "Router, TV, Android, Steam Deck: set this IP as the DNS for your home Wi-Fi only. No certificate needed.",
-      "doh": "DoH URL",
+      "doh": "DoH URL (needs the certificate)",
       "fingerprint": "LAN CA fingerprint",
       "ssid": "Home Wi-Fi name",
       "openSetup": "Open the phone setup page",
@@ -939,12 +976,13 @@
       "closeSetup": "Close the setup page",
       "setupQr": "QR code for {{url}}",
       "remaining": "Closes in {{time}}",
-      "saveFiles": "Save files…",
-      "notShared": "Turn on \"share on the LAN\" and connect so other devices can use it",
+      "saveFiles": "Save setup files…",
+      "notShared": "Turn on both switches on the left, then connect, so other devices can use it",
       "ssidWarning": "No home Wi-Fi name yet: pick or type it here (exactly as on the phone). If you leave it empty, iPhone users must type the Wi-Fi name on the setup page."
     },
     "ca": {
-      "title": "LAN CA",
+      "info": "{{name}} · expires {{date}}",
+      "title": "LAN certificate (CA)",
       "none": "No LAN CA yet (created the first time the DNS server runs)",
       "reset": "Recreate the LAN CA",
       "remove": "Remove the LAN CA",
@@ -962,12 +1000,14 @@
       "p4": "Do not use it for banking or important accounts.",
       "p5": "The Ghostline root certificate installed in Windows can sign only the domains in your rules and is removed when you disconnect.",
       "p6": "It applies only to browsers on this PC going through Ghostline's proxy.",
+      "scroll": "Read to the end above to continue",
       "understood": "I understand",
       "continue": "Continue"
     },
     "enabled": "Turn Fake SNI on",
     "needsProxy": "Fake SNI needs the proxy",
     "enableProxy": "Turn the proxy on",
+    "openRules": "Open Rules ›",
     "presets": "Preset groups",
     "rules": "Hand-written sni= rules",
     "noRules": "No hand-written sni= rules yet",
@@ -986,6 +1026,7 @@
     "off": "Turn Fake SNI off"
   },
   "tools": {
+    "copied": "Copied",
     "title": "Tools",
     "copy": "Copy",
     "tab": {
@@ -996,11 +1037,13 @@
       "stamp": "Stamp"
     },
     "lookup": {
+      "about": "Ask several DNS servers for the same name and compare the answers, to see whether your ISP blocks it",
+      "adNote": "The server checked the answer with DNSSEC (AD flag)",
       "name": "Domain",
       "placeholder": "E.g. example.com, or an IP for PTR",
       "type": "Record type",
       "run": "Look up",
-      "isp": "Isp DNS {{ip}}",
+      "isp": "ISP DNS {{ip}}",
       "unencrypted": "Unencrypted",
       "addSource": "Add source",
       "addSourceHint": "Server URL/stamp, or a plain DNS IP",
@@ -1046,6 +1089,7 @@
       "busy": "Looking up {{name}} through {{count}} sources… (at most 5 seconds each)"
     },
     "stamp": {
+      "about": "Read or make DNS server addresses in the sdns:// form",
       "decodeTitle": "Decode",
       "buildTitle": "Build a stamp",
       "input": "Stamps to decode",
@@ -1077,6 +1121,11 @@
       "unknown": "?"
     },
     "scanner": {
+      "about": "Measure many DNS servers at once to pick a fast one you can trust",
+      "pinned": "Servers pinned: {{count}}",
+      "onlyReconnect": "Set to use only {{name}}. Disconnect and connect again to apply it",
+      "onlyUsing": "Will use only {{name}} when you connect",
+      "noneMatch": "No server matches the filter",
       "fromList": "Server list",
       "fromPaste": "Paste a list",
       "pinnedOnly": "Pinned servers only",
@@ -1102,11 +1151,12 @@
       "timeoutMs": "Per-query timeout (ms)",
       "matching": "{{count}} servers match",
       "willCap": "{{max}} priority servers will be scanned (pinned, good last time, built in)",
-      "capped": "Scanned {{max}} priority servers and skipped {{skipped}}. Raise \"max servers per scan\" in the options, or narrow the filter (protocol, tags).",
+      "capped": "This scan covers {{max}} priority servers and skips {{skipped}}. Raise \"max servers per scan\" in the options, or narrow the filter (protocol, tags).",
       "maxServers": "Max servers per scan",
       "maxServersNote": "50–2000. More servers take longer: 500 take about 1–2 minutes, 2000 about 6–8; a scan stops after at most 10 minutes."
     },
     "cfscan": {
+      "about": "Find Cloudflare IPs that are fast on this network, then give them to domains with a rule",
       "probePhase": "Tried {{tried}} · working {{ok}}",
       "speedPhase": "Measuring download speed of the best IPs…",
       "direct": "The scan goes straight out, not through Ghostline's proxy; port 443 only, at most 200 new connections per second.",

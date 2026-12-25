@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { Settings } from "./Settings";
 import { useGhost } from "../../../app/store";
 import { initI18n } from "../../../i18n";
@@ -38,4 +38,12 @@ test("windows keeps the adapter picker", async () => {
   render(<Settings />);
   expect(await screen.findByText("Chọn tay")).toBeInTheDocument();
   expect(screen.queryByText("DNS hệ thống")).not.toBeInTheDocument();
+});
+
+test("settings that arrive after the first render do not break the page", () => {
+  const st = useGhost.getState().settings;
+  useGhost.setState({ settings: null });
+  render(<Settings />);
+  act(() => useGhost.setState({ settings: st }));
+  expect(screen.getByText("Tên miền thử")).toBeInTheDocument();
 });

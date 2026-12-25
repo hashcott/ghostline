@@ -41,7 +41,6 @@ export function FakeSni() {
   if (!view.ack) {
     return (
       <div className={css.page}>
-        <div className={css.head}><span>{t("fakesni.title")}</span></div>
         <FakeSniWarning onAck={() => void run(Service.AckFakeSNIWarning())} />
       </div>
     );
@@ -63,11 +62,6 @@ export function FakeSni() {
 
   return (
     <div className={css.page}>
-      <div className={css.head}>
-        <span>{t("fakesni.title")}</span>
-        <span className={css.count}>{fs?.active ? t("overview.fakesniDomains", { count: fs.domains }) : t("common.off")}</span>
-      </div>
-
       {fs?.error && fs.error.code !== "FAKESNI_NEEDS_PROXY" && (
         <div className={css.panel}>
           <div className={css.bad}>✕ {tCode(`errors.${fs.error.code}.message`, fs.error.params ?? undefined)}</div>
@@ -76,14 +70,15 @@ export function FakeSni() {
       )}
 
       <div className={css.panel}>
-        <div className={css.setting}>
+        <div className={css.panelTitle}>
           <span>{t("fakesni.enabled")}</span>
           <Toggle label={t("fakesni.enabled")} checked={view.enabled} onChange={(v) => void run(Service.SetFakeSNI(v))} />
         </div>
+        {fs?.active && <div className={css.ok}>● {t("overview.fakesniDomains", { count: fs.domains })}</div>}
         {!settings.proxy?.enabled && (
-          <div className={css.warn}>
-            ⚠ {t("fakesni.needsProxy")}{" "}
-            <button className={css.ok} onClick={() => void run(Service.SetProxyEnabled(true))}>{t("fakesni.enableProxy")}</button>
+          <div className={css.row}>
+            <span className={css.warn}>⚠ {t("fakesni.needsProxy")}</span>
+            <Chip onClick={() => void run(Service.SetProxyEnabled(true))}>{t("fakesni.enableProxy")}</Chip>
           </div>
         )}
         {error && <div className={css.bad}>{error}</div>}
@@ -116,7 +111,7 @@ export function FakeSni() {
           ) : (
             <div className={css.dim}>{t("fakesni.caNone")}</div>
           )}
-          <div className={css.row} style={{ flexWrap: "wrap", gap: 12, marginTop: 8 }}>
+          <div className={css.row} style={{ columnGap: 16, rowGap: 0, marginTop: 8 }}>
             {COUNTERS.map(([key, outcome]) => (
               <span key={key} className={css.dim}>{t(`fakesni.stats.${key}`, { n: byOutcome[outcome] ?? 0 })}</span>
             ))}
@@ -125,7 +120,10 @@ export function FakeSni() {
       </div>
 
       <div className={css.panel}>
-        <div className={css.panelTitle}>{t("fakesni.rules")}</div>
+        <div className={css.panelTitle}>
+          <span>{t("fakesni.rules")}</span>
+          <Chip onClick={() => useGhost.getState().setPage("rules")}>{t("fakesni.openRules")}</Chip>
+        </div>
         {(view.rules ?? []).length === 0 && <div className={css.dim}>{t("fakesni.noRules")}</div>}
         {(view.rules ?? []).map((r, i) => (
           <div key={i + r.pattern} className={css.setting}>
@@ -133,7 +131,6 @@ export function FakeSni() {
             <span className={css.dim}>{actionText(r as any, t)}</span>
           </div>
         ))}
-        <Chip onClick={() => useGhost.getState().setPage("rules")}>{t("nav.rules")}</Chip>
       </div>
     </div>
   );

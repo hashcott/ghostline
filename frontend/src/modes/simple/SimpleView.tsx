@@ -7,6 +7,7 @@ import { isConnected, powerState, serverSummary, useUptime } from "../../app/for
 import { tCode } from "../../i18n";
 import { useStrategyName } from "../../app/strategies";
 import { PowerButton } from "../../components/neon/PowerButton";
+import { Sparkline } from "../../components/neon/Sparkline";
 import { TerminalPanel } from "../../components/neon/TerminalPanel";
 import { Banner } from "../../components/neon/Banner";
 import { UpdateAction } from "../../components/UpdateAction";
@@ -201,6 +202,8 @@ export function SimpleView({
               {t("simple.blocked", { count: blocked.length, total: settings?.probeSites?.length ?? blocked.length })}
             </Banner>
           )}
+          {/* Only in room that is free: extra rows (proxy, LAN DNS) come first. */}
+          {status === "protected" && latency.length > 1 && !snap.proxy?.running && !lanDNS && <Sparkline points={latency} width={350} height={44} />}
           {below}
           <UpdateAction className={css.update} />
         </div>

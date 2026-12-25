@@ -44,7 +44,7 @@
     "protected": "Đã bảo vệ",
     "degraded": "Suy giảm",
     "disconnecting": "Đang ngắt",
-    "error": "LỖI"
+    "error": "Lỗi"
   },
   "step": {
     "1": "Kiểm tra hệ thống",
@@ -137,6 +137,9 @@
     "services": "Dịch vụ"
   },
   "servers": {
+    "removeConfirm": "Xoá máy chủ {{name}}?",
+    "checking": "Đang kiểm tra…",
+    "resetFilters": "Bỏ mọi bộ lọc",
     "title": "Máy chủ",
     "ok": "đạt {{count}}",
     "scanAll": "Quét toàn bộ",
@@ -220,6 +223,11 @@
     "waiting": "Đã bật — sẽ chạy khi kết nối",
     "starting": "Đang khởi động…",
     "probeSites": "Trang mẫu",
+    "probeEdit": "Sửa danh sách trang",
+    "probeNow": "Thử ngay",
+    "probing": "Đang thử…",
+    "probeBlocked": "Bị chặn",
+    "probeNone": "Chưa thử",
     "probeAgain": "Thử lại",
     "stage": {
       "ok": "✓",
@@ -260,10 +268,11 @@
     "mechanism": "Bắt gói: {{mechanism}}"
   },
   "logs": {
+    "empty": "Chưa có dòng nào",
     "title": "Nhật ký",
     "all": "Tất cả",
     "engine": "Engine",
-    "dpi": "Dpi",
+    "dpi": "DPI",
     "system": "Hệ thống",
     "pause": "Tạm dừng",
     "resume": "Tiếp tục",
@@ -272,7 +281,7 @@
     "report": "Copy và báo lỗi ↗",
     "reportNote": "Đã copy nhật ký: dán vào ô Nhật ký trong mẫu báo lỗi vừa mở",
     "queries": "Hiện truy vấn",
-    "queriesNote": "Chỉ giữ trong RAM, tối đa 500 dòng, không ghi xuống đĩa",
+    "queriesNote": "Truy vấn chỉ giữ trong RAM, tối đa 500 dòng, không ghi xuống đĩa",
     "proxy": "Proxy",
     "rules": "Rules"
   },
@@ -301,11 +310,13 @@
     "FAKESNI_ROTATED": "đã thay CA Fake SNI ({{domains}} tên miền)"
   },
   "settings": {
+    "restoreNote": "Dùng khi mất mạng sau khi Ghostline dừng đột ngột: đưa DNS của máy về như trước khi kết nối.",
+    "bootstrapHint": "DNS dùng để tìm địa chỉ của chính các máy chủ mã hoá",
     "title": "Cài đặt",
     "language": "Ngôn ngữ",
     "startWithWindows": "Khởi động cùng Windows",
     "autoConnect": "Tự kết nối khi mở",
-    "closeToTray": "Đóng → thu xuống khay",
+    "closeToTray": "Đóng cửa sổ thì thu xuống khay",
     "adapters": "Card mạng",
     "adaptersManual": "Chọn tay",
     "dnsBackend": "DNS hệ thống",
@@ -334,6 +345,7 @@
     "installConfirm": "Ghostline sẽ tải {{tag}}, tự đóng, cài bản mới rồi mở lại. Cài đặt được giữ nguyên, đang kết nối thì sẽ tự kết nối lại. Tiếp tục?",
     "installFailed": "Không cài được, mở trang {{tag}} ↗",
     "certs": {
+      "expires": "hết hạn {{date}}",
       "title": "Chứng chỉ",
       "none": "Không có chứng chỉ Ghostline nào trong Windows",
       "removeAll": "Gỡ tất cả chứng chỉ Ghostline",
@@ -383,6 +395,7 @@
     "testDomainHint": "Mỗi dòng một tên miền. Máy chủ đạt khi trả lời đúng mọi tên miền này, 2 lần với tên miền đầu, trong 3 giây (thêm 1 giây cho mỗi tên miền sau), bằng IP công cộng. Chọn trang luôn mở được. Áp dụng từ lần quét sau.",
     "testDomainMany": "Không nên dùng nhiều tên miền: {{count}} tên miền làm mỗi lượt quét lâu hơn và dễ loại nhầm máy chủ tốt. Nên dùng 1–2 (tối đa 5).",
     "group": {
+      "rescue": "Mất mạng?",
       "general": "Chung",
       "network": "Mạng",
       "updates": "Cập nhật"
@@ -731,7 +744,7 @@
     "shareLan": "Chia sẻ LAN",
     "port": "Cổng",
     "portInvalid": "Cổng phải từ 1024 đến 65535 (và khác 53)",
-    "note": "Proxy chạy cùng nút Connect và luôn phân giải tên miền qua DNS mã hoá của Ghostline",
+    "note": "Proxy chạy cùng nút Kết nối và luôn phân giải tên miền qua DNS mã hoá của Ghostline",
     "lan": {
       "title": "Chia sẻ cho thiết bị khác",
       "public": "Mạng đang là Public, thiết bị khác không vào được. Đổi sang Private trong Cài đặt Windows để chia sẻ.",
@@ -742,8 +755,9 @@
     "fragment": {
       "title": "Fragment web",
       "mode": "Chế độ",
+      "autoNote": "Chỉ cắt gói khi kết nối bị can thiệp",
       "modes": {
-        "auto": "Tự động khi bị can thiệp",
+        "auto": "Tự động",
         "always": "Luôn bật",
         "never": "Tắt"
       },
@@ -755,6 +769,7 @@
       },
       "autoTimeout": "Chờ server (ms)",
       "cache": "Domain đã ghi nhớ (mạng này)",
+      "tune": "Tinh chỉnh",
       "cacheEmpty": "Chưa có domain nào",
       "clearAll": "Xoá hết",
       "forget": "Xoá {{host}}"
@@ -772,10 +787,11 @@
       "testFor": "Kiểm tra {{id}}",
       "testOk": "Kết nối được ✓",
       "edit": "Sửa",
+      "deleteConfirm": "Xoá upstream proxy {{id}}?",
       "deleteFor": "Xoá {{id}}"
     },
     "stats": {
-      "title": "thống kê",
+      "title": "Thống kê",
       "open": "{{count}} kết nối",
       "lan": "{{count}} thiết bị LAN",
       "direct": "thẳng",
@@ -791,6 +807,14 @@
     "systemProxyManual": "Ghostline không đổi được cài đặt proxy của {{desktop}}: hãy tự đặt proxy HTTP về {{addr}}"
   },
   "rules": {
+    "mine": "Rule của bạn",
+    "saved": "Đã lưu",
+    "unsaved": "Chưa lưu",
+    "discardConfirm": "Bỏ các thay đổi chưa lưu?",
+    "deleteConfirm": "Xoá {{name}}?",
+    "orderNote": "Rule ở trên được ưu tiên, và rule của bạn luôn đi trước danh sách",
+    "pickUpstream": "Chọn upstream",
+    "noUpstream": "Chưa có, thêm ở trang Proxy",
     "title": "Rules",
     "tabTable": "Bảng",
     "tabText": "Text",
@@ -817,8 +841,8 @@
       "block": "Chặn",
       "allow": "Cho phép",
       "ip": "DNS giả → {{ips}}",
-      "fragment": "fragment: {{mode}}",
-      "upstream": "upstream: {{id}}",
+      "fragment": "Fragment: {{mode}}",
+      "upstream": "Upstream: {{id}}",
       "sni": "sni={{sni}}",
       "connect": "connect={{host}}"
     },
@@ -839,6 +863,12 @@
       "sniIgnored": "Danh sách chưa được tin cho Fake SNI: bỏ qua sni= và connect="
     },
     "lists": {
+      "entries": "mục",
+      "trust": "Tin cho Fake SNI",
+      "trustNote": "Cho danh sách này chọn SNI giả và địa chỉ kết nối",
+      "refreshing": "Đang cập nhật…",
+      "adding": "Đang thêm…",
+      "formatsTitle": "Định dạng hỗ trợ",
       "title": "Danh sách",
       "quick": "Thêm nhanh",
       "refreshAll": "Cập nhật tất cả",
@@ -851,10 +881,11 @@
       "addShort": "+ Thêm",
       "formats": "Hỗ trợ: hosts, domain, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray, sing-box (JSON), CIDR · link GitHub tự chuyển sang raw",
       "actions": {
-        "block": "chặn",
-        "allow": "cho phép",
-        "fragment=on": "fragment: bật",
-        "fromFile": "theo file (hosts/dnsmasq)"
+        "block": "Chặn",
+        "allow": "Cho phép",
+        "fragment=on": "Fragment: bật",
+        "perLine": "Theo từng dòng",
+        "fromFile": "Theo file (hosts/dnsmasq)"
       },
       "all": "Tất cả",
       "search": "Tìm danh sách",
@@ -928,10 +959,16 @@
     "note": "DoH cục bộ cho trình duyệt trên máy này. Chia sẻ cho LAN mở thêm DoH và DNS cổng 53 trên IP LAN (chỉ mạng Private).",
     "stats": "{{queries}} truy vấn · {{clients}} thiết bị trong 10 phút",
     "devices": {
+      "phone": "Cài cho điện thoại",
+      "ssidSaved": "Đã lưu",
+      "ssidFound": "Tên này là Wi-Fi đang dùng, chưa được lưu. Bấm Lưu nếu đây là Wi-Fi nhà.",
+      "setupNote": "Mở trang rồi quét mã QR bằng điện thoại để cài chứng chỉ và DoH.",
+      "scan": "Quét mã bằng điện thoại, hoặc gõ địa chỉ này vào trình duyệt.",
+      "saveFilesNote": "Lưu chứng chỉ và hồ sơ iPhone để tự chép sang thiết bị",
       "title": "Dùng cho thiết bị khác",
       "dnsIp": "IP DNS",
       "dnsIpHint": "Router, TV, Android, Steam Deck: đặt DNS là IP này cho riêng Wi-Fi nhà. Không cần chứng chỉ.",
-      "doh": "URL DoH",
+      "doh": "URL DoH (cần cài chứng chỉ)",
       "fingerprint": "Vân tay CA LAN",
       "ssid": "Tên Wi-Fi nhà",
       "openSetup": "Mở trang cài đặt cho điện thoại",
@@ -939,12 +976,13 @@
       "closeSetup": "Đóng trang cài đặt",
       "setupQr": "Mã QR cho {{url}}",
       "remaining": "Tự đóng sau {{time}}",
-      "saveFiles": "Lưu file…",
-      "notShared": "Bật \"chia sẻ cho LAN\" và kết nối để thiết bị khác dùng được",
+      "saveFiles": "Lưu file cài đặt…",
+      "notShared": "Bật cả hai công tắc bên trái rồi kết nối để thiết bị khác dùng được",
       "ssidWarning": "Chưa có tên Wi-Fi nhà: chọn hoặc nhập ở đây (đúng như trên điện thoại). Nếu để trống, người dùng iPhone phải tự nhập tên Wi-Fi trên trang cài đặt."
     },
     "ca": {
-      "title": "CA LAN",
+      "info": "{{name}} · hết hạn {{date}}",
+      "title": "Chứng chỉ LAN (CA)",
       "none": "Chưa có CA LAN (tạo khi DNS server chạy lần đầu)",
       "reset": "Tạo lại CA LAN",
       "remove": "Gỡ CA LAN",
@@ -962,12 +1000,14 @@
       "p4": "Không dùng cho ngân hàng hay tài khoản quan trọng.",
       "p5": "Chứng chỉ gốc Ghostline cài vào Windows chỉ ký được cho đúng các tên miền trong rule và bị gỡ khi ngắt kết nối.",
       "p6": "Chỉ áp dụng cho trình duyệt trên máy này khi đi qua proxy của Ghostline.",
+      "scroll": "Đọc hết phần trên để tiếp tục",
       "understood": "Tôi đã hiểu",
       "continue": "Tiếp tục"
     },
     "enabled": "Bật Fake SNI",
     "needsProxy": "Fake SNI cần bật proxy",
     "enableProxy": "Bật proxy",
+    "openRules": "Mở trang Rules ›",
     "presets": "Nhóm preset",
     "rules": "Rule sni= viết tay",
     "noRules": "Chưa có rule sni= viết tay",
@@ -986,6 +1026,7 @@
     "off": "Tắt Fake SNI"
   },
   "tools": {
+    "copied": "Đã chép",
     "title": "Công cụ",
     "copy": "Sao chép",
     "tab": {
@@ -996,6 +1037,8 @@
       "stamp": "Stamp"
     },
     "lookup": {
+      "about": "Hỏi cùng một tên miền qua nhiều DNS rồi so câu trả lời, để biết nhà mạng có chặn không",
+      "adNote": "Câu trả lời đã được máy chủ kiểm chứng bằng DNSSEC (cờ AD)",
       "name": "Tên miền",
       "placeholder": "Ví dụ example.com, hoặc một IP khi tra PTR",
       "type": "Loại bản ghi",
@@ -1046,6 +1089,7 @@
       "busy": "Đang tra {{name}} qua {{count}} nguồn… (tối đa 5 giây mỗi nguồn)"
     },
     "stamp": {
+      "about": "Đọc hoặc tạo địa chỉ máy chủ DNS dạng sdns://",
       "decodeTitle": "Giải mã",
       "buildTitle": "Tạo stamp",
       "input": "Stamp cần giải mã",
@@ -1077,6 +1121,11 @@
       "unknown": "?"
     },
     "scanner": {
+      "about": "Đo nhiều máy chủ DNS cùng lúc để chọn máy chủ nhanh và đáng tin",
+      "pinned": "Đã ghim {{count}} máy chủ",
+      "onlyReconnect": "Đã chọn chỉ dùng {{name}}. Ngắt rồi kết nối lại để áp dụng",
+      "onlyUsing": "Khi kết nối sẽ chỉ dùng {{name}}",
+      "noneMatch": "Không máy chủ nào khớp bộ lọc",
       "fromList": "Danh sách có sẵn",
       "fromPaste": "Dán danh sách",
       "pinnedOnly": "Chỉ server đã ghim",
@@ -1102,11 +1151,12 @@
       "timeoutMs": "Thời hạn mỗi truy vấn (ms)",
       "matching": "{{count}} server khớp",
       "willCap": "sẽ quét {{max}} server ưu tiên (đã ghim, chạy tốt lần trước, có sẵn trong app)",
-      "capped": "Đã quét {{max}} server ưu tiên, bỏ qua {{skipped}} server. Tăng \"số server tối đa mỗi lượt quét\" trong tuỳ chọn, hoặc lọc thêm (giao thức, thẻ).",
+      "capped": "Lượt này quét {{max}} server ưu tiên, bỏ qua {{skipped}} server. Tăng \"số server tối đa mỗi lượt quét\" trong tuỳ chọn, hoặc lọc thêm (giao thức, thẻ).",
       "maxServers": "Số server tối đa mỗi lượt quét",
       "maxServersNote": "50–2000. Quét càng nhiều server càng lâu: 500 server mất khoảng 1–2 phút, 2000 server khoảng 6–8 phút; một lượt quét dừng sau tối đa 10 phút."
     },
     "cfscan": {
+      "about": "Tìm IP Cloudflare chạy nhanh trên mạng này rồi gán cho tên miền bằng một rule",
       "probePhase": "Đã thử {{tried}} · dùng được {{ok}}",
       "speedPhase": "Đang đo tốc độ tải các IP tốt nhất…",
       "direct": "Quét đi thẳng ra mạng, không qua proxy của Ghostline; chỉ cổng 443, tối đa 200 kết nối mới mỗi giây.",

@@ -1,11 +1,10 @@
-import type { ReactNode } from "react";
 import css from "./neon.module.css";
 
 // A header item is a group label, not a page; an empty label is a divider.
 type Item = { id: string; label: string; header?: boolean };
-type Props = { items: Item[]; active: string; onSelect: (id: string) => void; footer?: ReactNode };
+type Props = { items: Item[]; active: string; onSelect: (id: string) => void };
 
-export function Sidebar({ items, active, onSelect, footer }: Props) {
+export function Sidebar({ items, active, onSelect }: Props) {
   return (
     <nav className={css.side}>
       {items.map((it) =>
@@ -21,7 +20,6 @@ export function Sidebar({ items, active, onSelect, footer }: Props) {
           </button>
         ),
       )}
-      {footer && <div className={css.foot}>{footer}</div>}
     </nav>
   );
 }

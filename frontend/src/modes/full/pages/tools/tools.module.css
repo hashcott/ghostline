@@ -79,7 +79,7 @@
 
 .columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   align-items: start;
 }
@@ -113,6 +113,7 @@
 /* Buttons and boxes on the tools page and the backup section look like the
    rest of the app (neon Chip), not like plain text. */
 .ui button:not([role="tab"]) {
+  min-height: 26px;
   white-space: nowrap;
   border: 1px solid rgba(0, 255, 163, 0.3);
   color: var(--text);
@@ -162,4 +163,65 @@
   .spinner {
     animation: none;
   }
+}
+
+/* The one main action of a tool. */
+.ui button.go:not([role="tab"]) {
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+.ui label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  cursor: pointer;
+}
+.ui input[type="checkbox"],
+.ui input[type="radio"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex: none;
+}
+.push {
+  flex: 1;
+}
+
+/* Rarely changed numbers, two to a row. */
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0 24px;
+}
+.options > button {
+  justify-self: start;
+}
+
+.table td {
+  vertical-align: middle;
+}
+.table th:empty:first-child,
+.table td:first-child:has(> input) {
+  width: 28px;
+}
+.scan td:nth-child(n + 3):nth-child(-n + 8):not([colspan]) {
+  white-space: nowrap;
+}
+.scan th,
+.scan td {
+  padding-right: 10px;
+}
+
+.form :global(select),
+.form input:not([type="checkbox"]) {
+  min-width: 0;
+}
+.table td > input {
+  display: block;
+}
+.form button.go {
+  margin: 6px 0;
 }

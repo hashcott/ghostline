@@ -7,6 +7,7 @@ import { DataTable } from "../../../components/neon/DataTable";
 import { Toggle } from "../../../components/neon/Toggle";
 import { ContextMenu, type MenuItem } from "../../../components/neon/ContextMenu";
 import { AddServersDialog } from "../AddServersDialog";
+import { describeError } from "../../../i18n";
 import { prettyServerName, serverDetail } from "../../../app/format";
 import css from "../full.module.css";
 
@@ -45,6 +46,10 @@ export function Servers() {
   const status = useGhost((s) => String(s.snapshot.status));
   const connected = status === "protected" || status === "degraded";
   const [adding, setAdding] = useState(false);
+  const [checking, setChecking] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  // run shows why an action failed instead of dropping it.
+  const run = (p: Promise<unknown>) => void p.then(() => setError(null)).catch((e) => setError(describeError(e)));
 
   const load = useCallback(
     () =>
@@ -116,22 +121,38 @@ export function Servers() {
     if (connected) await reconnect();
   };
   const recheck = async (r: ServerRow) => {
-    const fresh = await Service.CheckServer(r.server.id);
-    if (fresh) setRows((rs) => rs.map((x) => (x.server.id === fresh.server.id ? fresh : x)));
+    setChecking((c) => [...c, r.server.id]);
+    try {
+      const fresh = await Service.CheckServer(r.server.id);
+      if (fresh) setRows((rs) => rs.map((x) => (x.server.id === fresh.server.id ? fresh : x)));
+    } finally {
+      setChecking((c) => c.filter((id) => id !== r.server.id));
+    }
+  };
+  const remove = (r: ServerRow) => {
+    if (window.confirm(t("servers.removeConfirm", { name: prettyServerName(r.server) }))) run(Service.RemoveCustomServer(r.server.id).then(load));
+  };
+  const filtered = protocols.length < PROTOCOLS.length || tags.length < TAGS.length || onlyOk || showPinned || !!query;
+  const resetFilters = () => {
+    setProtocols(PROTOCOLS);
+    setTags(TAGS);
+    setOnlyOk(false);
+    setShowPinned(false);
+    setQuery("");
   };
   const menuItems = (r: ServerRow): MenuItem[] => {
     const items: MenuItem[] = [
-      { label: r.pinned ? t("servers.menu.unpin") : t("servers.menu.pin"), onSelect: () => void pin(r) },
-      { label: t("servers.menu.useOnly"), onSelect: () => void useOnly(r) },
-      { label: t("servers.menu.recheck"), onSelect: () => void recheck(r) },
+      { label: r.pinned ? t("servers.menu.unpin") : t("servers.menu.pin"), onSelect: () => run(pin(r)) },
+      { label: t("servers.menu.useOnly"), onSelect: () => run(useOnly(r)) },
+      { label: t("servers.menu.recheck"), onSelect: () => run(recheck(r)) },
       { label: t("servers.menu.copyAddress"), onSelect: () => void navigator.clipboard?.writeText(r.server.address) },
     ];
     if (r.server.ips?.length) items.push({ label: t("servers.menu.copyIP"), onSelect: () => void navigator.clipboard?.writeText(r.server.ips!.join(", ")) });
-    if (r.server.source === "custom") items.push({ label: t("servers.menu.remove"), onSelect: () => void Service.RemoveCustomServer(r.server.id).then(load) });
+    if (r.server.source === "custom") items.push({ label: t("servers.menu.remove"), onSelect: () => remove(r) });
     return items;
   };
 
-  const onScan = () => (scan?.running ? void Service.CancelScan() : void Service.ScanAll());
+  const onScan = () => run(scan?.running ? Service.CancelScan() : Service.ScanAll());
   const lastScan = live.map((r) => r.result?.checkedAt).filter(Boolean).sort().pop();
 
   return (
@@ -192,6 +213,9 @@ export function Servers() {
           {t("servers.passRule", { domain: (settings?.testDomain || "www.google.com").split(/[\s,]+/).filter(Boolean).join(", ") })}{" "}
           <button className={css.linkBtn} onClick={() => useGhost.getState().setPage("settings")}>{t("servers.changeDomain")}</button>
         </details>
+        {!query && lastScan && (
+          <span className={css.dim} style={{ marginLeft: "auto" }}>{t("servers.scannedAt", { time: new Date(lastScan).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) })}</span>
+        )}
         {query && (
           <span className={css.searchInfo}>
             <span className={css.count}>{t("servers.matched", { count: visible.length })}</span>
@@ -204,17 +228,23 @@ export function Servers() {
       {pinsChanged && connected && (
         <div className={css.row}>
           <span className={css.warn}>{t("servers.pinsChanged")}</span>
-          <Chip onClick={() => void reconnect()}>{t("servers.reconnect")}</Chip>
+          <Chip onClick={() => run(reconnect())}>{t("servers.reconnect")}</Chip>
         </div>
       )}
-      {query && visible.length === 0 && <div className={css.dim}>{t("servers.noMatch")}</div>}
+      {error && <div className={css.bad} role="alert">✕ {error}</div>}
+      {filtered && rows.length > 0 && visible.length === 0 && (
+        <div className={css.row}>
+          <span className={css.dim}>{t("servers.noMatch")}</span>
+          <Chip onClick={resetFilters}>{t("servers.resetFilters")}</Chip>
+        </div>
+      )}
       <DataTable<ServerRow>
         rows={visible}
         rowKey={(r) => r.server.id}
         highlight={(r) => r.inUse}
         pinTop={(r) => r.pinned}
         onRowMenu={(row, x, y) => setMenu({ row, x, y })}
-        onRowDoubleClick={(row) => void pin(row)}
+        onRowDoubleClick={(row) => run(pin(row))}
         initialSort={{ key: "latency", dir: "asc" }}
         columns={[
           {
@@ -223,7 +253,7 @@ export function Servers() {
             width: "28px",
             align: "center",
             render: (r) => (
-              <button className={css.pin} aria-pressed={r.pinned} aria-label={`${t("servers.pin")} ${r.server.name}`} onClick={() => void pin(r)}>
+              <button className={css.pin} aria-pressed={r.pinned} aria-label={`${t("servers.pin")} ${r.server.name}`} onClick={() => run(pin(r))}>
                 {r.pinned ? "★" : "☆"}
               </button>
             ),
@@ -262,7 +292,9 @@ export function Servers() {
             label: t("servers.state"),
             width: "150px",
             render: (r) =>
-              r.inUse ? (
+              checking.includes(r.server.id) ? (
+                <span className={css.dim}>{t("servers.checking")}</span>
+              ) : r.inUse ? (
                 <span className={css.ok}>● {t("servers.inUse")}</span>
               ) : !r.result ? (
                 <span className={css.dim}>{t("servers.notChecked")}</span>
@@ -280,16 +312,13 @@ export function Servers() {
             align: "center",
             render: (r) =>
               r.server.source === "custom" ? (
-                <button className={css.dim} aria-label={`${t("servers.remove")} ${r.server.name}`} onClick={() => void Service.RemoveCustomServer(r.server.id).then(load)}>
+                <button className={css.pin} aria-label={`${t("servers.remove")} ${r.server.name}`} onClick={() => remove(r)}>
                   ✕
                 </button>
               ) : null,
           },
         ]}
       />
-      <div className={css.foot}>
-        <span>{lastScan ? t("servers.scannedAt", { time: new Date(lastScan).toLocaleTimeString() }) : ""}</span>
-      </div>
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menuItems(menu.row)} onClose={() => setMenu(null)} />}
       {adding && (
         <AddServersDialog

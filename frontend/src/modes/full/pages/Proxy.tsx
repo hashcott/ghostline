@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Service, type LANInfo, type UpstreamProxy } from "../../../app/api";
 import { useGhost } from "../../../app/store";
+import { isConnected } from "../../../app/format";
 import { saveSettings } from "../../../app/settings";
 import { describeError, tCode } from "../../../i18n";
 import { Toggle } from "../../../components/neon/Toggle";
+import { NumberField } from "../../../components/neon/NumberField";
 import { Chip } from "../../../components/neon/Chip";
 import { QRCode } from "../../../components/neon/QRCode";
 import css from "../full.module.css";
@@ -76,6 +78,7 @@ export function Proxy() {
       return;
     }
     if (n !== proxy.port) setProxy({ port: n });
+    else setError(null);
   };
 
   const testUpstream = (id: string) => {
@@ -100,6 +103,7 @@ export function Proxy() {
   };
 
   const deleteUpstream = (id: string) =>
+    window.confirm(t("proxy.upstreams.deleteConfirm", { id })) &&
     Service.DeleteUpstreamProxy(id)
       .then(() => useGhost.getState().setSettings({ ...settings, proxy: { ...proxy, upstreams: (proxy.upstreams ?? []).filter((u) => u.id !== id) } }))
       .catch((e) => setError(describeError(e)));
@@ -109,14 +113,10 @@ export function Proxy() {
 
   const blockedEven = stats?.byOutcome?.blockedEvenFragmented ?? 0;
   const pxErr = snap.proxy?.error;
+  const connected = isConnected(String(snap.status));
 
   return (
     <div className={css.page}>
-      <div className={css.head}>
-        <span>{t("proxy.title")}</span>
-        <span className={css.count}>{snap.proxy?.running ? snap.proxy.addr : t("common.off")}</span>
-      </div>
-
       {pxErr && (
         <div className={css.panel}>
           <div className={css.bad}>✕ {tCode(`errors.${pxErr.code}.message`, pxErr.params ?? undefined)}</div>
@@ -126,39 +126,93 @@ export function Proxy() {
         </div>
       )}
 
-      <div className={css.panel}>
-        <div className={css.setting}>
-          <span>{t("proxy.enabled")}</span>
-          <Toggle label={t("proxy.enabled")} checked={proxy.enabled} onChange={(v) => setProxy({ enabled: v })} />
-        </div>
-        <div className={css.setting}>
-          <span>{t("proxy.systemProxy")}</span>
-          <Toggle label={t("proxy.systemProxy")} checked={proxy.systemProxy} onChange={(v) => setProxy({ systemProxy: v })} />
-        </div>
-        {sysInfo?.desktop &&
-          (sysInfo.supported ? (
-            <div className={css.dim}>{t("proxy.systemProxyDesktop", { desktop: sysInfo.desktop })}</div>
+      <div className={css.grid2}>
+        <div className={css.panel}>
+          <div className={css.panelTitle}>
+            <span>{t("proxy.enabled")}</span>
+            <Toggle label={t("proxy.enabled")} checked={proxy.enabled} onChange={(v) => setProxy({ enabled: v })} />
+          </div>
+          {snap.proxy?.running ? (
+            <div className={css.ok}>● {snap.proxy.addr}</div>
           ) : (
-            <div className={css.warn}>{t("proxy.systemProxyManual", { desktop: sysInfo.desktop, addr: `127.0.0.1:${proxy.port}` })}</div>
-          ))}
-        <div className={css.setting}>
-          <span>{t("proxy.shareLan")}</span>
-          <Toggle label={t("proxy.shareLan")} checked={proxy.shareLan} onChange={(v) => setProxy({ shareLan: v })} />
+            proxy.enabled && !pxErr && <div className={css.dim}>○ {t(connected ? "dpi.starting" : "dpi.waiting")}</div>
+          )}
+          <div className={css.setting}>
+            <span>{t("proxy.systemProxy")}</span>
+            <Toggle label={t("proxy.systemProxy")} checked={proxy.systemProxy} onChange={(v) => setProxy({ systemProxy: v })} />
+          </div>
+          {sysInfo?.desktop &&
+            (sysInfo.supported ? (
+              <div className={css.dim}>{t("proxy.systemProxyDesktop", { desktop: sysInfo.desktop })}</div>
+            ) : (
+              <div className={css.warn}>{t("proxy.systemProxyManual", { desktop: sysInfo.desktop, addr: `127.0.0.1:${proxy.port}` })}</div>
+            ))}
+          <div className={css.setting}>
+            <span>{t("proxy.shareLan")}</span>
+            <Toggle label={t("proxy.shareLan")} checked={proxy.shareLan} onChange={(v) => setProxy({ shareLan: v })} />
+          </div>
+          <div className={css.setting}>
+            <span>{t("proxy.port")}</span>
+            <input type="number" aria-label={t("proxy.port")} min={1024} max={65535} style={{ width: 90 }} value={port}
+              onChange={(e) => setPort(e.target.value)} onBlur={commitPort} onKeyDown={(e) => e.key === "Enter" && commitPort()} />
+          </div>
+          {error && <div className={css.bad}>{error}</div>}
+          <div className={css.dim}>{t("proxy.note")}</div>
         </div>
-        <div className={css.setting}>
-          <span>{t("proxy.port")}</span>
-          <input type="number" aria-label={t("proxy.port")} min={1024} max={65535} style={{ width: 90 }} value={port}
-            onChange={(e) => setPort(e.target.value)} onBlur={commitPort} />
+
+        <div className={css.panel}>
+          <div className={css.panelTitle}>{t("proxy.fragment.title")}</div>
+          <div role="group" aria-label={t("proxy.fragment.mode")} className={css.row}>
+            {MODES.map((m) => (
+              <Chip key={m} active={proxy.fragment.mode === m} onClick={() => setFrag({ mode: m })}>{t(`proxy.fragment.modes.${m}`)}</Chip>
+            ))}
+          </div>
+          {proxy.fragment.mode === "auto" && <div className={css.dim}>{t("proxy.fragment.autoNote")}</div>}
+          <details className={css.passRule}>
+            <summary>{t("proxy.fragment.tune")}</summary>
+            <div className={css.setting}>
+              <span>{t("proxy.fragment.method")}</span>
+              <span className={css.row}>
+                {METHODS.map((m) => (
+                  <Chip key={m} active={proxy.fragment.method === m} onClick={() => setFrag({ method: m })}>{t(`proxy.fragment.methods.${m}`)}</Chip>
+                ))}
+              </span>
+            </div>
+            <div className={css.setting}>
+              <span>{t("dpi.chunks")}</span>
+              <NumberField label={t("dpi.chunks")} min={2} max={64} value={proxy.fragment.chunks} onCommit={(chunks) => setFrag({ chunks })} />
+            </div>
+            <div className={css.setting}>
+              <span>{t("dpi.delay")}</span>
+              <NumberField label={t("dpi.delay")} min={0} max={100} value={proxy.fragment.delayMs} onCommit={(delayMs) => setFrag({ delayMs })} />
+            </div>
+            <div className={css.setting}>
+              <span>{t("proxy.fragment.autoTimeout")}</span>
+              <NumberField label={t("proxy.fragment.autoTimeout")} min={1000} max={10000} step={500} width={80}
+                value={proxy.fragment.autoTimeoutMs} onCommit={(autoTimeoutMs) => setFrag({ autoTimeoutMs })} />
+            </div>
+          </details>
+          <details className={css.passRule}>
+            <summary>{t("proxy.fragment.cache")} · {cache.length}</summary>
+            {cache.length === 0 && <div>{t("proxy.fragment.cacheEmpty")}</div>}
+            {cache.map((h) => (
+              <div key={h} className={css.setting}>
+                <span>{h}</span>
+                <Chip label={t("proxy.fragment.forget", { host: h })} onClick={() => clearCache(h)}>✕</Chip>
+              </div>
+            ))}
+            {cache.length > 0 && <Chip onClick={() => clearCache("")}>{t("proxy.fragment.clearAll")}</Chip>}
+          </details>
+          {blockedEven > 0 && <div className={css.warn}>⚠ {t("proxy.hint.goodbyedpi", { count: blockedEven })}</div>}
         </div>
-        {error && <div className={css.bad}>{error}</div>}
-        <div className={css.dim}>{t("proxy.note")}</div>
+
       </div>
 
       {shareLan && (
         <div className={css.panel}>
           <div className={css.panelTitle}>{t("proxy.lan.title")}</div>
           {lan?.public && <div className={css.warn}>⚠ {t("proxy.lan.public")}</div>}
-          <div className={css.row} style={{ alignItems: "flex-start", gap: 16 }}>
+          <div className={css.row} style={{ alignItems: "flex-start", flexWrap: "nowrap", gap: 16 }}>
             {qr && lan?.addrs?.[0] && <QRCode matrix={qr} label={t("proxy.lan.qr", { addr: lan.addrs[0] })} />}
             <div>
               {(lan?.addrs ?? []).length === 0 && <div className={css.dim}>{t("proxy.lan.none")}</div>}
@@ -170,58 +224,6 @@ export function Proxy() {
           </div>
         </div>
       )}
-
-      <div className={css.grid2}>
-        <div className={css.panel}>
-          <div className={css.panelTitle}>{t("proxy.fragment.title")}</div>
-          <div className={css.setting}>
-            <span>{t("proxy.fragment.mode")}</span>
-            <span className={css.row}>
-              {MODES.map((m) => (
-                <Chip key={m} active={proxy.fragment.mode === m} onClick={() => setFrag({ mode: m })}>{t(`proxy.fragment.modes.${m}`)}</Chip>
-              ))}
-            </span>
-          </div>
-          <div className={css.setting}>
-            <span>{t("proxy.fragment.method")}</span>
-            <span className={css.row}>
-              {METHODS.map((m) => (
-                <Chip key={m} active={proxy.fragment.method === m} onClick={() => setFrag({ method: m })}>{t(`proxy.fragment.methods.${m}`)}</Chip>
-              ))}
-            </span>
-          </div>
-          <div className={css.setting}>
-            <span>{t("dpi.chunks")}</span>
-            <input type="number" aria-label={t("dpi.chunks")} min={2} max={64} style={{ width: 70 }} value={proxy.fragment.chunks}
-              onChange={(e) => setFrag({ chunks: Number(e.target.value) })} />
-          </div>
-          <div className={css.setting}>
-            <span>{t("dpi.delay")}</span>
-            <input type="number" aria-label={t("dpi.delay")} min={0} max={100} style={{ width: 70 }} value={proxy.fragment.delayMs}
-              onChange={(e) => setFrag({ delayMs: Number(e.target.value) })} />
-          </div>
-          <div className={css.setting}>
-            <span>{t("proxy.fragment.autoTimeout")}</span>
-            <input type="number" aria-label={t("proxy.fragment.autoTimeout")} min={1000} max={10000} step={500} style={{ width: 80 }}
-              value={proxy.fragment.autoTimeoutMs} onChange={(e) => setFrag({ autoTimeoutMs: Number(e.target.value) })} />
-          </div>
-          {blockedEven > 0 && <div className={css.warn}>⚠ {t("proxy.hint.goodbyedpi", { count: blockedEven })}</div>}
-        </div>
-
-        <div className={css.panel}>
-          <div className={css.panelTitle}>
-            <span>{t("proxy.fragment.cache")}</span>
-            {cache.length > 0 && <Chip onClick={() => clearCache("")}>{t("proxy.fragment.clearAll")}</Chip>}
-          </div>
-          {cache.length === 0 && <div className={css.dim}>{t("proxy.fragment.cacheEmpty")}</div>}
-          {cache.map((h) => (
-            <div key={h} className={css.setting}>
-              <span>{h}</span>
-              <Chip label={t("proxy.fragment.forget", { host: h })} onClick={() => clearCache(h)}>✕</Chip>
-            </div>
-          ))}
-        </div>
-      </div>
 
       <div className={css.panel}>
         <div className={css.panelTitle}>
@@ -243,7 +245,14 @@ export function Proxy() {
           </div>
         ))}
         {draft && (
-          <div className={css.row} style={{ flexWrap: "wrap", marginTop: 8 }}>
+          <form
+            className={css.row}
+            style={{ marginTop: 8 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveDraft();
+            }}
+          >
             <input aria-label={t("proxy.upstreams.id")} placeholder="tor" value={draft.id} onChange={(e) => setDraft({ ...draft, id: e.target.value })} style={{ width: 90 }} />
             <select aria-label={t("proxy.upstreams.type")} value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })}>
               <option value="socks5">socks5</option>
@@ -253,9 +262,9 @@ export function Proxy() {
             <input aria-label={t("proxy.upstreams.user")} placeholder={t("proxy.upstreams.user")} value={draft.user} onChange={(e) => setDraft({ ...draft, user: e.target.value })} style={{ width: 100 }} />
             <input aria-label={t("proxy.upstreams.password")} type="password" placeholder={draft.passEnc ? "••••" : t("proxy.upstreams.password")}
               value={password} onChange={(e) => setPassword(e.target.value)} style={{ width: 110 }} />
-            <Chip onClick={saveDraft}>{t("common.save")}</Chip>
-            <Chip onClick={() => setDraft(null)}>{t("common.cancel")}</Chip>
-          </div>
+            <Chip submit disabled={!draft.id.trim() || !draft.addr.trim()}>{t("common.save")}</Chip>
+            <Chip onClick={() => { setDraft(null); setPassword(""); }}>{t("common.cancel")}</Chip>
+          </form>
         )}
       </div>
 

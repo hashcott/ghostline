@@ -19,11 +19,14 @@
 
 .controls {
   display: flex;
-  gap: 12px;
+  gap: 4px;
   align-items: center;
+  margin: -4px -8px -4px 0; /* roomy targets, same bar height */
 }
 
 .controls button {
+  min-width: 28px;
+  min-height: 26px;
   color: var(--dim);
   letter-spacing: 0.1em;
 }
@@ -32,19 +35,29 @@
   color: var(--green);
 }
 
-.lang {
+.controls .lang {
+  min-height: 24px;
   border: 1px solid var(--line-strong);
   padding: 0 6px;
+  margin-right: 4px;
   color: var(--green) !important;
 }
 
 /* Simple / Full: the original row, made easier to spot. */
+.tabRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
 .tabs {
   display: flex;
   gap: 4px;
-  padding: 4px 14px 0;
   font-size: 12px;
-  border-bottom: 1px solid var(--line);
+  align-self: flex-end;
 }
 
 .tabs button {

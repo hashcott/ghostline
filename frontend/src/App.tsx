@@ -5,6 +5,7 @@ import { Service } from "./app/api";
 import { TitleBar } from "./components/neon/TitleBar";
 import { SimpleView } from "./modes/simple/SimpleView";
 import { FullView } from "./modes/full/FullView";
+import { StatusStrip } from "./modes/full/StatusStrip";
 import { FakeSniBanner } from "./components/FakeSniBanner";
 import { ServiceError } from "./components/ConnectError";
 import { ServiceOutdated } from "./components/ServiceOutdated";
@@ -46,7 +47,9 @@ function App() {
 
   return (
     <div className={css.app}>
-      <TitleBar mode={mode} onMode={onMode} lang={lang} onLang={onLang} />
+      <TitleBar mode={mode} onMode={onMode} lang={lang} onLang={onLang}>
+        {mode === "full" && terms === "accepted" && <StatusStrip />}
+      </TitleBar>
       <FakeSniBanner />
       <ServiceOutdated />
       {terms !== "accepted" && <ServiceError />}

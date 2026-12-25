@@ -157,3 +157,14 @@ test("no hint while the setup page can be opened", async () => {
   expect(await screen.findByRole("button", { name: "Mở trang cài đặt cho điện thoại" })).toBeEnabled();
   expect(screen.queryByText(/Cần kết nối và bật chia sẻ LAN/)).not.toBeInTheDocument();
 });
+
+test("a detected Wi-Fi name is not saved until Save is pressed, and then once", async () => {
+  render(<DnsServer />);
+  expect(await screen.findByText(/chưa được lưu/)).toBeInTheDocument();
+  expect(svc.SetIOSSSID).not.toHaveBeenCalled();
+  const input = screen.getByRole("combobox", { name: "Tên Wi-Fi nhà" });
+  fireEvent.blur(input); // what a click on Save does first
+  fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+  expect(svc.SetIOSSSID).toHaveBeenCalledTimes(1);
+  expect(await screen.findByText(/✓ Đã lưu/)).toBeInTheDocument();
+});

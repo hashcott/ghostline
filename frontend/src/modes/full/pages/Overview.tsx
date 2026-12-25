@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useGhost } from "../../../app/store";
-import { isConnected, useUptime } from "../../../app/format";
+import { isConnected } from "../../../app/format";
 import { Sparkline } from "../../../components/neon/Sparkline";
 import css from "../full.module.css";
 
@@ -12,24 +12,17 @@ export function Overview() {
   const queries = useGhost((s) => s.queries);
   const proxyStats = useGhost((s) => s.proxyStats);
   const dnsStats = useGhost((s) => s.dnsStats);
-  const uptime = useUptime(snap.since);
-  const status = String(snap.status);
+  const connected = isConnected(String(snap.status));
   const servers = snap.servers ?? [];
 
   return (
     <div className={css.page}>
       <div className={css.panel}>
         <div className={css.panelTitle}>
-          <span>{t(`status.${status}`)}</span>
-          <span className={css.dim}>{isConnected(status) ? uptime : ""}</span>
-        </div>
-      </div>
-      <div className={css.panel}>
-        <div className={css.panelTitle}>
           <span>{t("overview.latency60")}</span>
-          <span className={css.big}>{t("common.ms", { value: latency.length ? latency[latency.length - 1] : snap.latencyMs })}</span>
+          <span className={css.big}>{connected ? t("common.ms", { value: latency.length ? latency[latency.length - 1] : snap.latencyMs }) : "—"}</span>
         </div>
-        <Sparkline points={latency} width={600} height={70} />
+        <Sparkline points={latency} width={600} height={130} />
       </div>
       <div className={css.grid2}>
         <div className={css.panel}>

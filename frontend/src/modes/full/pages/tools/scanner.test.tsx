@@ -22,6 +22,7 @@ const svc = vi.hoisted(() => ({
   SetPinnedMany: vi.fn(() => Promise.resolve()),
   UseOnlyServer: vi.fn(() => Promise.resolve()),
   SaveSettings: vi.fn(() => Promise.resolve()),
+  GetSettings: vi.fn(() => Promise.resolve(null as any)),
 }));
 vi.mock("../../../../app/api", () => ({ Service: svc }));
 
@@ -119,7 +120,7 @@ test("the per-scan limit is a setting and drives the notes", async () => {
   render(<Scanner />);
   expect(await screen.findByText(/sẽ quét 800 server ưu tiên/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Quét" }));
-  expect(await screen.findByText(/Đã quét 800 server ưu tiên, bỏ qua 525/)).toBeInTheDocument();
+  expect(await screen.findByText(/Lượt này quét 800 server ưu tiên, bỏ qua 525/)).toBeInTheDocument();
 
   fireEvent.click(screen.getByText("Tuỳ chọn"));
   const max = screen.getByRole("spinbutton", { name: "Số server tối đa mỗi lượt quét" });
@@ -129,4 +130,20 @@ test("the per-scan limit is a setting and drives the notes", async () => {
   await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalled());
   expect((svc.SaveSettings.mock.calls[svc.SaveSettings.mock.calls.length - 1] as any[])[0].tools.scanner.maxServers).toBe(2000);
   expect(screen.getByText(/Quét càng nhiều server càng lâu/i)).toBeInTheDocument();
+});
+
+test("using one server only asks first when it would drop other pins", async () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  useGhost.getState().setSettings({ ...structuredClone(settings), pinned: ["x", "y"] } as any);
+  svc.GetSettings.mockResolvedValueOnce({ ...structuredClone(settings), pinned: ["aa"] });
+  svc.AdvancedResults.mockResolvedValueOnce([row("aa")]).mockResolvedValueOnce([row("aa")]);
+  render(<Scanner />);
+  const btn = await screen.findByRole("button", { name: "Chỉ dùng" });
+  fireEvent.click(btn);
+  expect(svc.UseOnlyServer).not.toHaveBeenCalled();
+  fireEvent.click(btn);
+  await waitFor(() => expect(svc.UseOnlyServer).toHaveBeenCalledWith("aa"));
+  // The new pins reach the store, so a later save cannot bring the old ones back.
+  await waitFor(() => expect(useGhost.getState().settings?.pinned).toEqual(["aa"]));
+  confirm.mockRestore();
 });

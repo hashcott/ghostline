@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Service, type ImportPreview } from "../../../../app/api";
 import { useGhost } from "../../../../app/store";
 import { describeError, initI18n } from "../../../../i18n";
+import { Dialog } from "../../Dialog";
 import css from "../../full.module.css";
 import tc from "../tools/tools.module.css";
 
@@ -47,12 +48,11 @@ export function Backup() {
         <button disabled={!canImport} onClick={() => void openImport()}>{t("settings.backup.import")}</button>
       </div>
       {!canImport && <div className={css.dim}>{t("errors.IMPORT_WHILE_CONNECTED.message")}</div>}
-      {error && <div className={css.bad}>✕ {error}</div>}
-      {done && <div className={css.ok}>{done}</div>}
+      {error && <div className={css.bad} role="alert">✕ {error}</div>}
+      {done && <div className={css.ok} role="status">✓ {done}</div>}
 
       {exportOpen && (
-        <div className={css.dialog} role="dialog">
-          <div className={css.dialogBox}>
+        <Dialog label={t("settings.backup.exportTitle")} onClose={() => setExportOpen(false)}>
             <div className={css.panelTitle}>{t("settings.backup.exportTitle")}</div>
             {sections.map((s) => (
               <label key={s} className={css.setting}>
@@ -65,8 +65,7 @@ export function Backup() {
               <button disabled={pick.length === 0} onClick={doExport}>{t("settings.backup.doExport")}</button>
               <button className={css.dim} onClick={() => setExportOpen(false)}>{t("common.cancel")}</button>
             </div>
-          </div>
-        </div>
+        </Dialog>
       )}
 
       {preview && (
@@ -115,8 +114,7 @@ function ImportDialog({ p, onClose }: { p: ImportPreview; onClose: (done: string
   };
 
   return (
-    <div className={css.dialog} role="dialog">
-      <div className={css.dialogBox}>
+    <Dialog label={t("settings.backup.importTitle")} onClose={() => onClose(null)}>
         <div className={css.panelTitle}>{t("settings.backup.importTitle")}</div>
         <div className={css.dim}>{t("settings.backup.fileInfo", { version: pv.appVersion, date: String(pv.createdAt).slice(0, 10) })}</div>
         {secs.map((s) => {
@@ -154,7 +152,6 @@ function ImportDialog({ p, onClose }: { p: ImportPreview; onClose: (done: string
           <button disabled={chosen.length === 0 || (needsAck && !ack)} onClick={() => void apply(needsAck ? "accept" : "")}>{t("settings.backup.doImport")}</button>
           <button className={css.dim} onClick={() => onClose(null)}>{t("common.cancel")}</button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

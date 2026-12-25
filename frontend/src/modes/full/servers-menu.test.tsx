@@ -63,9 +63,14 @@ test("right-click shows the row actions; copy IP only with IPs, delete only for 
   fireEvent.keyDown(menu, { key: "Escape" });
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  menu = await openMenu("My DoH");
+  fireEvent.click(within(menu).getByRole("menuitem", { name: "✕ Xoá" }));
+  expect(svc.RemoveCustomServer).not.toHaveBeenCalled();
   menu = await openMenu("My DoH");
   fireEvent.click(within(menu).getByRole("menuitem", { name: "✕ Xoá" }));
   await waitFor(() => expect(svc.RemoveCustomServer).toHaveBeenCalledWith("my"));
+  confirm.mockRestore();
 });
 
 test("menu pin and re-check update the row", async () => {

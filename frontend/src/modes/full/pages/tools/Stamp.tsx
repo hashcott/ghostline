@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Service, type StampCard, type StampFields } from "../../../../app/api";
 import { describeError } from "../../../../i18n";
+import { CopyButton } from "../../../../components/neon/CopyButton";
 import css from "../../full.module.css";
 import tc from "./tools.module.css";
 
@@ -17,7 +18,7 @@ export function Stamp() {
   const { t } = useTranslation();
   const [text, setText] = useState("");
   const [cards, setCards] = useState<StampCard[]>([]);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<{ side: "decode" | "build"; ok: boolean; text: string } | null>(null);
   const [url, setUrl] = useState("");
   const [ip, setIp] = useState("");
   const [f, setF] = useState<StampFields>(blank);
@@ -25,14 +26,23 @@ export function Stamp() {
   const [out, setOut] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const decode = async () => setCards((await Service.DecodeStamps(text)) ?? []);
+  const decode = async () => {
+    setNote(null);
+    try {
+      setCards((await Service.DecodeStamps(text)) ?? []);
+    } catch (e) {
+      setNote({ side: "decode", ok: false, text: describeError(e) });
+    }
+  };
+  const noteFor = (side: "decode" | "build") =>
+    note?.side === side && <div role="status" className={note.ok ? css.ok : css.bad}>{note.ok ? "✓" : "✕"} <span>{note.text}</span></div>;
 
-  const add = async (stamp: string) => {
+  const add = async (stamp: string, side: "decode" | "build") => {
     try {
       const [n] = await Service.AddServers(stamp);
-      setNote(t("tools.stamp.added", { count: n }));
+      setNote({ side, ok: true, text: t("tools.stamp.added", { count: n }) });
     } catch (e) {
-      setNote(describeError(e));
+      setNote({ side, ok: false, text: describeError(e) });
     }
   };
 
@@ -65,13 +75,13 @@ export function Stamp() {
   const hasHost = ["doh", "dot", "doq"].includes(f.proto);
 
   return (
-    <div className={tc.columns}>
+    <div className={`${tc.columns} ${tc.form}`}>
       <div className={css.panel}>
         <div className={css.panelTitle}>{t("tools.stamp.decodeTitle")}</div>
         <textarea aria-label={t("tools.stamp.input")} rows={4} className={tc.wide} value={text}
           placeholder="sdns://…" onChange={(e) => setText(e.target.value)} />
-        <button onClick={() => void decode()} disabled={!text.trim()}>{t("tools.stamp.decode")}</button>
-        {note && <div className={css.ok}>{note}</div>}
+        <button className={tc.go} onClick={() => void decode()} disabled={!text.trim()}>{t("tools.stamp.decode")}</button>
+        {noteFor("decode")}
         {cards.map((c, i) => (
           <div key={i} className={tc.card}>
             {c.error || !c.fields ? (
@@ -92,7 +102,7 @@ export function Stamp() {
                   {[c.fields.dnssec && "DNSSEC", c.fields.noLog && "no-log", c.fields.noFilter && "no-filter"].filter(Boolean).join(" · ")}
                 </div>
                 {c.fields.usable ? (
-                  <button onClick={() => void add(c.fields!.stamp)}>{t("tools.stamp.add")}</button>
+                  <button onClick={() => void add(c.fields!.stamp, "decode")}>{t("tools.stamp.add")}</button>
                 ) : (
                   <div className={css.warn}>{t("tools.stamp.notUsable")}</div>
                 )}
@@ -105,8 +115,8 @@ export function Stamp() {
       <div className={css.panel}>
         <div className={css.panelTitle}>{t("tools.stamp.buildTitle")}</div>
         <div className={css.row}>
-          <input aria-label="URL" placeholder="https://dns.example/dns-query" className={tc.grow} value={url} onChange={(e) => setUrl(e.target.value)} />
-          <input aria-label={t("tools.stamp.ipOptional")} placeholder="1.2.3.4" value={ip} onChange={(e) => setIp(e.target.value)} />
+          <input aria-label="URL" placeholder="https://dns.example/dns-query" className={tc.wide} value={url} onChange={(e) => setUrl(e.target.value)} />
+          <input aria-label={t("tools.stamp.ipOptional")} placeholder={t("tools.stamp.ipOptional")} className={tc.grow} value={ip} onChange={(e) => setIp(e.target.value)} />
           <button onClick={() => void fromURL()} disabled={!url.trim()}>{t("tools.stamp.fromUrl")}</button>
         </div>
         <div className={css.setting}>
@@ -154,15 +164,16 @@ export function Stamp() {
           <label><input type="checkbox" aria-label="no-log" checked={f.noLog} onChange={set("noLog")} /> no-log</label>
           <label><input type="checkbox" aria-label="no-filter" checked={f.noFilter} onChange={set("noFilter")} /> no-filter</label>
         </div>
-        <button onClick={() => void build()}>{t("tools.stamp.build")}</button>
-        {error && <div className={css.bad}>✕ {error}</div>}
+        <button className={tc.go} onClick={() => void build()}>{t("tools.stamp.build")}</button>
+        {error && <div className={css.bad} role="alert">✕ {error}</div>}
         {out && (
           <>
             <div className={css.code}>{out}</div>
             <div className={css.row}>
-              <button onClick={() => void navigator.clipboard?.writeText(out)}>{t("tools.copy")}</button>
-              {f.proto !== "plain" && <button onClick={() => void add(out)}>{t("tools.stamp.add")}</button>}
+              <CopyButton text={() => out} label={t("tools.copy")} />
+              {f.proto !== "plain" && <button onClick={() => void add(out, "build")}>{t("tools.stamp.add")}</button>}
             </div>
+            {noteFor("build")}
           </>
         )}
       </div>

@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Service, type CFView, type CfResult, type Settings } from "../../../../app/api";
 import { useGhost } from "../../../../app/store";
-import { describeError, tCode } from "../../../../i18n";
+import i18n, { describeError, tCode } from "../../../../i18n";
+import { CopyButton } from "../../../../components/neon/CopyButton";
+import { Dialog } from "../../Dialog";
 import css from "../../full.module.css";
 import tc from "./tools.module.css";
 
@@ -18,6 +20,7 @@ export function CfScan() {
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [created, setCreated] = useState(false);
   const [ruleOpen, setRuleOpen] = useState(false);
   const [rechecking, setRechecking] = useState(false);
 
@@ -49,15 +52,12 @@ export function CfScan() {
       .finally(() => setRechecking(false));
   };
 
-  const copy = () => void navigator.clipboard?.writeText(selected.join("\n"));
-
   const results: CfResult[] = view?.results ?? [];
   return (
     <>
       <div className={css.panel}>
-        {settings && <CfOptions settings={settings} onError={setError} />}
         <div className={css.row}>
-          <button onClick={start} disabled={running}>{t("tools.scan")}</button>
+          <button className={tc.go} onClick={start} disabled={running}>{t("tools.scan")}</button>
           {running && <button onClick={() => void Service.CancelCFScan()}>{t("tools.cancel")}</button>}
           {progress && running && (
             <span className={css.dim}>
@@ -70,19 +70,22 @@ export function CfScan() {
         {running && progress && progress.total > 0 && (
           <div className={tc.bar}><div className={tc.barFill} style={{ width: `${Math.min(100, (100 * progress.tried) / progress.total)}%` }} /></div>
         )}
-        {error && <div className={css.bad}>✕ {error}</div>}
+        {error && <div className={css.bad} role="alert">✕ {error}</div>}
         {note && <div className={css.warn}>{note}</div>}
+        {created && <div className={css.ok} role="status">✓ {t("tools.cfscan.ruleCreated")}</div>}
         <div className={css.dim}>{t("tools.cfscan.direct")}</div>
+        {settings && <CfOptions settings={settings} onError={setError} />}
       </div>
 
       {results.length > 0 && (
         <div className={css.panel}>
           <div className={css.row}>
             {view?.scannedAt && !view.running && (
-              <span className={css.dim}>{t("tools.cfscan.scannedAt", { time: new Date(view.scannedAt).toLocaleString() })}</span>
+              <span className={css.dim}>{t("tools.cfscan.scannedAt", { time: new Date(view.scannedAt).toLocaleString(i18n.language, { dateStyle: "short", timeStyle: "short" }) })}</span>
             )}
-            <button disabled={selected.length === 0} onClick={copy}>{t("tools.copy")}</button>
-            <button disabled={selected.length === 0} onClick={() => setRuleOpen(true)}>{t("tools.cfscan.createRule")}</button>
+            <span className={tc.push} />
+            <CopyButton disabled={selected.length === 0} text={() => selected.join("\n")} label={t("tools.copy")} />
+            <button disabled={selected.length === 0} onClick={() => { setCreated(false); setRuleOpen(true); }}>{t("tools.cfscan.createRule")}</button>
             <button disabled={selected.length === 0 || running || rechecking} onClick={recheck}>
               {rechecking ? t("tools.cfscan.rechecking") : t("tools.cfscan.recheck")}
             </button>
@@ -102,7 +105,7 @@ export function CfScan() {
                 <tr key={r.ip}>
                   <td><input type="checkbox" aria-label={t("tools.select", { what: r.ip })} checked={selected.includes(r.ip)} onChange={() => toggle(r.ip)} /></td>
                   <td>{r.ip}</td>
-                  <td className={r.ok ? undefined : css.bad}>{r.ok ? `${r.latencyMs} ms` : r.reason}</td>
+                  <td className={r.ok ? undefined : css.bad}>{r.ok ? `${r.latencyMs} ms` : /timeout/.test(r.reason ?? "") ? t("tools.lookup.fail.timeout") : r.reason}</td>
                   <td>{r.colo}</td>
                   <td>{r.mbps ? r.mbps.toFixed(1) : "—"}</td>
                 </tr>
@@ -118,7 +121,7 @@ export function CfScan() {
           onToggle={toggle}
           onClose={(created) => {
             setRuleOpen(false);
-            if (created) setNote(t("tools.cfscan.ruleCreated"));
+            if (created) setCreated(true);
           }}
         />
       )}
@@ -145,8 +148,7 @@ function RuleDialog({ ips, onToggle, onClose }: { ips: string[]; onToggle: (ip: 
     }
   };
   return (
-    <div className={css.dialog} role="dialog">
-      <div className={css.dialogBox}>
+    <Dialog label={t("tools.cfscan.createRule")} onClose={() => onClose(false)}>
         <div className={css.panelTitle}>{t("tools.cfscan.createRule")}</div>
         <div className={css.dim}>{t("tools.cfscan.ruleNote")}</div>
         <div className={tc.sources}>
@@ -167,18 +169,22 @@ function RuleDialog({ ips, onToggle, onClose }: { ips: string[]; onToggle: (ip: 
           <button onClick={() => void submit()} disabled={ips.length === 0 || ips.length > MAX_RULE_IPS || patterns.length === 0}>{t("tools.cfscan.create")}</button>
           <button className={css.dim} onClick={() => onClose(false)}>{t("common.cancel")}</button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
 function CfOptions({ settings, onError }: { settings: Settings; onError: (e: string | null) => void }) {
   const { t } = useTranslation();
   const cf = settings.tools?.cfscan;
-  const [v, setV] = useState({
+  const saved = {
     host: cf?.host ?? DEFAULT_HOST, maxIps: String(cf?.maxIps ?? 2000), want: String(cf?.want ?? 50),
     concurrency: String(cf?.concurrency ?? 64), timeoutMs: String(cf?.timeoutMs ?? 2000),
-  });
+  };
+  const [v, setV] = useState(saved);
+  const leave = () => {
+    if (Object.values(v).some((x) => !x.trim())) return setV(saved); // an emptied field goes back
+    if (JSON.stringify(v) !== JSON.stringify(saved)) save();
+  };
   const save = (patch: Partial<NonNullable<typeof cf>> = {}, nextV = v) => {
     const cfscan = {
       ...cf!, host: nextV.host.trim(), maxIps: Number(nextV.maxIps), want: Number(nextV.want),
@@ -191,12 +197,13 @@ function CfOptions({ settings, onError }: { settings: Settings; onError: (e: str
     <div className={css.setting}>
       <span>{label}</span>
       <input type={type} aria-label={label} style={{ width: type === "text" ? 200 : 90 }} value={v[k]}
-        onChange={(e) => setV({ ...v, [k]: e.target.value })} onBlur={() => save()} />
+        onChange={(e) => setV({ ...v, [k]: e.target.value })} onBlur={leave} />
     </div>
   );
   return (
-    <details>
+    <details className={css.passRule}>
       <summary>{t("tools.options")}</summary>
+      <div className={tc.options}>
       {field("host", t("tools.cfscan.host"), "text")}
       <button onClick={() => { const nv = { ...v, host: DEFAULT_HOST }; setV(nv); save({}, nv); }}>{t("tools.cfscan.restoreDefault")}</button>
       {field("maxIps", t("tools.cfscan.maxIps"))}
@@ -206,6 +213,7 @@ function CfOptions({ settings, onError }: { settings: Settings; onError: (e: str
       <div className={css.setting}>
         <span>{t("tools.cfscan.speedTest")}</span>
         <input type="checkbox" aria-label={t("tools.cfscan.speedTest")} checked={!!cf?.speedTest} onChange={(e) => save({ speedTest: e.target.checked })} />
+      </div>
       </div>
     </details>
   );

@@ -14,9 +14,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 16px;
-  padding: 22px 0 8px; /* the ring keeps clear of the tabs */
+  padding: 32px 0 8px; /* from the top, so the button stays put in every state */
 }
 
 /* Connecting: one line scans down over the grid. */
@@ -145,6 +144,7 @@
 }
 
 .link {
+  min-height: 24px;
   color: var(--cyan);
 }
 
@@ -178,6 +178,7 @@
 }
 
 .level {
+  min-height: 26px;
   padding: 4px 8px;
   font-size: 11.5px;
   color: var(--text);

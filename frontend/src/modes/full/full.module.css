@@ -90,7 +90,7 @@
 
 .grid2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* a long value never widens its column */
   gap: 10px;
 }
 
@@ -98,15 +98,6 @@
   font-size: 24px;
   font-weight: 700;
   color: var(--text-strong);
-}
-
-.foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--dim);
-  border-top: 1px solid var(--line);
-  padding-top: 8px;
 }
 
 .ok {
@@ -120,22 +111,25 @@
 }
 
 .pin {
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px; /* fills the cell without making the row taller */
   color: var(--dim);
 }
 .pin[aria-pressed="true"] {
   color: var(--amber);
 }
 
-.sideStatus {
-  line-height: 1.7;
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-}
-
 .dialog {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
   background: rgba(0, 0, 0, 0.7);
   display: grid;
   place-items: center;
@@ -206,6 +200,7 @@
 }
 
 .danger {
+  min-height: 26px;
   border: 1px solid var(--red);
   color: var(--red);
   padding: 4px 10px;
@@ -237,20 +232,21 @@
   color: var(--amber);
 }
 
-/* Sidebar status card */
-.sideCard {
-  display: grid;
-  gap: 6px;
-  padding-bottom: 12px;
+/* Connection state and its action, at the right of the tab row */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  white-space: nowrap;
 }
-.sideState {
+.stripState {
   display: flex;
   align-items: center;
   gap: 8px;
   font-weight: 700;
-  letter-spacing: 0.08em;
 }
-.sideState::before {
+.stripState::before {
   content: "";
   width: 8px;
   height: 8px;
@@ -258,18 +254,27 @@
   background: currentColor;
   box-shadow: 0 0 8px currentColor;
 }
-.sideBtn {
-  margin-top: 4px;
-  width: 100%;
-  border: 1px solid currentColor;
-  padding: 7px 0;
-  white-space: nowrap; /* "⏻ NGẮT KẾT NỐI" fits the sidebar on one line */
-  letter-spacing: 0.02em;
+.stripBtn {
+  min-width: 14ch; /* the row keeps still when the action changes */
+  border: 1px solid var(--line-strong);
+  padding: 3px 12px;
+  color: var(--text-strong);
   font-weight: 700;
   text-align: center;
 }
-.sideBtn:hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
+.stripBtn:hover:not(:disabled) {
+  border-color: var(--text-strong);
+}
+.stripBtn.primary {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--bg);
+}
+.stripBtn:disabled {
+  opacity: 0.45;
+}
+.busy {
+  color: var(--cyan);
 }
 
 .chipTab {
@@ -328,6 +333,10 @@
   border-bottom: 1px solid rgba(0, 255, 163, 0.08);
 }
 
+.blacklist:last-child {
+  border-bottom: 0;
+}
+
 /* A page with sub-pages: a tab row, then the sub-page. */
 .tabbed {
   flex: 1;
@@ -348,6 +357,7 @@
   flex-basis: 100%;
 }
 .passRule summary {
+  padding: 4px 0;
   width: fit-content;
   cursor: pointer;
 }
@@ -362,6 +372,7 @@
   line-height: 1.5;
 }
 .linkBtn {
+  min-height: 24px;
   background: none;
   border: 0;
   padding: 0;
@@ -380,4 +391,110 @@
 .serviceState {
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+/* Rules page: rows of user rules and of community lists. */
+.ruleTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ruleTable td {
+  padding: 5px 12px 5px 0;
+  border-bottom: 1px solid rgba(0, 255, 163, 0.08);
+}
+.ruleTable td:first-child {
+  width: 1px;
+}
+.ruleTable td:last-child {
+  width: 1px;
+  padding-right: 0;
+}
+.ruleTable tr:last-child td {
+  border-bottom: 0;
+}
+.ruleName {
+  overflow-wrap: anywhere;
+}
+.ruleName[data-off="true"] {
+  color: var(--dim);
+}
+.rowTools,
+.trust {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.trust,
+.listMeta {
+  color: var(--dim);
+  font-size: 11.5px;
+}
+.listMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.listMeta button {
+  min-height: 24px;
+}
+.catalog {
+  margin: 4px 0 8px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+}
+.catalogItems {
+  max-height: 280px;
+  margin-top: 6px;
+  padding-right: 8px;
+  overflow-y: auto;
+}
+.catalogItems a {
+  color: var(--cyan);
+}
+/* Addresses people type or paste into another device. */
+.copyable {
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+/* Corner marks would scroll away with the lines. */
+.log::after {
+  display: none;
+}
+.logFoot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.logFoot > span:first-child {
+  flex: 1;
+  white-space: normal;
+}
+
+/* A label over a full-width box. */
+.stack {
+  display: grid;
+  gap: 4px;
+  padding: 6px 0;
+}
+.stack textarea {
+  width: 100%;
+  resize: vertical;
+}
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 16px;
+  z-index: 5;
+  max-width: 60%;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  background: var(--bg);
+}
+.toast button {
+  margin: 0 -8px 0 4px;
 }

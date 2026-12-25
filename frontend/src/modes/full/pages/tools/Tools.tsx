@@ -23,6 +23,7 @@ export function Tools() {
         <Logs />
       ) : (
         <div className={`${css.page} ${tc.ui}`}>
+          <div className={css.dim}>{t(`tools.${tab}.about`)}</div>
           {tab === "lookup" && <Lookup />}
           {tab === "scanner" && <Scanner />}
           {tab === "cfscan" && <CfScan />}

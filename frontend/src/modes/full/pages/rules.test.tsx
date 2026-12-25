@@ -161,3 +161,35 @@ test("quick add filters by group and search, and marks lists already added", asy
   expect(within(panel).getByText("Đã thêm")).toBeInTheDocument();
   expect(within(panel).queryByRole("button", { name: "Thêm Reddit" })).not.toBeInTheDocument();
 });
+
+test("text tab: a second click keeps the edits, and leaving asks first", async () => {
+  render(<Rules />);
+  await screen.findByText("ads.com");
+  fireEvent.click(screen.getByRole("tab", { name: "Text" }));
+  const box = screen.getByRole("textbox", { name: "Rules text" }) as HTMLTextAreaElement;
+  fireEvent.change(box, { target: { value: "new.com block\n" } });
+  fireEvent.click(screen.getByRole("tab", { name: "Text" }));
+  expect(box.value).toBe("new.com block\n");
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByRole("tab", { name: "Bảng" }));
+  expect(confirm).toHaveBeenCalled();
+  expect(screen.getByRole("textbox", { name: "Rules text" })).toBeInTheDocument();
+  confirm.mockRestore();
+});
+
+test("table: a fake DNS rule needs an address, and deleting asks first", async () => {
+  render(<Rules />);
+  await screen.findByText("ads.com");
+  fireEvent.change(screen.getByRole("textbox", { name: "Mẫu" }), { target: { value: "a.com" } });
+  fireEvent.change(screen.getAllByRole("combobox", { name: "Hành động" })[0], { target: { value: "ip" } });
+  expect(screen.getByRole("button", { name: "+ Thêm rule" })).toBeDisabled();
+  fireEvent.change(screen.getByRole("textbox", { name: "DNS giả (ip)" }), { target: { value: "1.2.3.4" } });
+  expect(screen.getByRole("button", { name: "+ Thêm rule" })).toBeEnabled();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByRole("button", { name: "Xoá ads.com" }));
+  expect(svc.SaveRulesTable).not.toHaveBeenCalled();
+  confirm.mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: "Xoá ads.com" }));
+  expect(svc.SaveRulesTable).toHaveBeenCalledTimes(1);
+  confirm.mockRestore();
+});
