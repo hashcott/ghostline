@@ -25,16 +25,16 @@ const (
 	daemonRunDir  = "/var/run/ghostline"
 )
 
-// New wires the macOS daemon. DNS and processes are real; the system proxy,
-// firewall and DPI engine are not offered yet.
+// New wires the macOS daemon. DNS, system proxy, firewall, network identity
+// and processes are real; certificates and the DPI engine are not offered yet.
 func New(exe string) (Deps, error) {
-	return newDarwin(daemonDataDir, daemonLogDir, daemonRunDir)
+	return newDarwin(exe, daemonDataDir, daemonLogDir, daemonRunDir)
 }
 
 // NewDev lays the daemon out under dir, for development and tests that
 // run without root.
 func NewDev(dir string) (Deps, error) {
-	return newDarwin(filepath.Join(dir, "data"), filepath.Join(dir, "log"), filepath.Join(dir, "run"))
+	return newDarwin("", filepath.Join(dir, "data"), filepath.Join(dir, "log"), filepath.Join(dir, "run"))
 }
 
 // ClientSocket is the socket the GUI connects to: $GHOSTLINE_SOCKET for
@@ -46,7 +46,7 @@ func ClientSocket() string {
 	return filepath.Join(daemonRunDir, "ctl.sock")
 }
 
-func newDarwin(dataDir, logDir, runDir string) (Deps, error) {
+func newDarwin(exe, dataDir, logDir, runDir string) (Deps, error) {
 	paths := store.PathsIn(dataDir, logDir)
 	paths.BinDir = filepath.Join(filepath.Dir(dataDir), "bin") // outside data/ (0700)
 	secretKey := secrets.NewFileKey(filepath.Join(dataDir, "secret.key"))
@@ -57,9 +57,9 @@ func newDarwin(dataDir, logDir, runDir string) (Deps, error) {
 		Socket: filepath.Join(runDir, "ctl.sock"),
 
 		DNS:      sysdns.NewMacOS(),
-		SysProxy: sysproxy.Unsupported{},
+		SysProxy: sysproxy.NewMacOS(),
 		Certs:    certstore.Unsupported{},
-		Firewall: firewall.Unsupported{},
+		Firewall: firewall.NewMacOS(exe, paths.DataDir),
 
 		DPIRunner:      dpi.UnsupportedRunner{},
 		DPIInterceptor: dpi.NoInterceptor{},
@@ -75,7 +75,7 @@ func newDarwin(dataDir, logDir, runDir string) (Deps, error) {
 		UserSecrets:    secretKey,
 		MachineSecrets: secretKey,
 
-		NetID:         netid.Unsupported{},
+		NetID:         netid.NewMacOS(),
 		Procs:         procs.NewDarwin(),
 		AttachConsole: func() {},
 		UsesDaemon:    true,

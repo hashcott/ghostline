@@ -3,6 +3,8 @@ package platform
 import (
 	"testing"
 
+	"github.com/hashcott/ghostline/internal/firewall"
+	"github.com/hashcott/ghostline/internal/netid"
 	"github.com/stretchr/testify/require"
 )
 
@@ -20,4 +22,23 @@ func TestNew_DarwinLayout(t *testing.T) {
 	require.True(t, d.LeakWatch)
 	require.True(t, d.RetryRestore)
 	require.NotNil(t, d.WatchResume)
+	require.True(t, d.SysProxy.Info().Supported)
+	require.NotNil(t, d.Firewall)
+	_, fwUnsupported := d.Firewall.(firewall.Unsupported)
+	require.False(t, fwUnsupported)
+	require.NotNil(t, d.NetID)
+	_, nidUnsupported := d.NetID.(netid.Unsupported)
+	require.False(t, nidUnsupported)
+}
+
+func TestNewDev_DarwinLayout(t *testing.T) {
+	d, err := NewDev(t.TempDir())
+	require.NoError(t, err)
+	require.True(t, d.SysProxy.Info().Supported)
+	require.NotNil(t, d.Firewall)
+	_, fwUnsupported := d.Firewall.(firewall.Unsupported)
+	require.False(t, fwUnsupported)
+	require.NotNil(t, d.NetID)
+	_, nidUnsupported := d.NetID.(netid.Unsupported)
+	require.False(t, nidUnsupported)
 }
