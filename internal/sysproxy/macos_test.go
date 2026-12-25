@@ -20,7 +20,7 @@ type fakeMacOSAPI struct {
 	state    map[string]model.MacOSServiceProxy
 	getErr   map[string]error
 	setErr   error
-	restErr  error
+	restErr  map[string]error
 	swallow  bool
 	setCalls []string
 	restores map[string]model.MacOSServiceProxy
@@ -35,6 +35,7 @@ func newFakeMacOSAPI(services []string, initial map[string]model.MacOSServicePro
 		services: services,
 		state:    cp,
 		getErr:   map[string]error{},
+		restErr:  map[string]error{},
 		restores: map[string]model.MacOSServiceProxy{},
 	}
 }
@@ -77,8 +78,8 @@ func (f *fakeMacOSAPI) Set(service, host string, port int, bypass []string) erro
 func (f *fakeMacOSAPI) Restore(service string, saved model.MacOSServiceProxy) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if f.restErr != nil {
-		return f.restErr
+	if err := f.restErr[service]; err != nil {
+		return err
 	}
 	f.restores[service] = saved
 	f.state[service] = saved
@@ -412,4 +413,98 @@ func TestMacOSProxy_Watch(t *testing.T) {
 	case <-time.After(500 * time.Millisecond):
 		t.Fatal("expected change notification after Apply")
 	}
+}
+
+func TestMacOSProxy_RestoreIfOursContinuesAfterError(t *testing.T) {
+	oursProxy := model.MacOSServiceProxy{
+		Web:       model.MacOSProxyEntry{Enabled: true, Server: "127.0.0.1", Port: 8080},
+		SecureWeb: model.MacOSProxyEntry{Enabled: true, Server: "127.0.0.1", Port: 8080},
+		SOCKS:     model.MacOSProxyEntry{Enabled: true, Server: "127.0.0.1", Port: 8080},
+		Bypass:    BypassMacOS(),
+	}
+	origEth := model.MacOSServiceProxy{Web: model.MacOSProxyEntry{Enabled: true, Server: "10.0.0.1", Port: 3128}}
+	origWiFi := model.MacOSServiceProxy{Bypass: []string{"*.local"}}
+
+	api := newFakeMacOSAPI([]string{"Ethernet", "Wi-Fi"}, map[string]model.MacOSServiceProxy{
+		"Ethernet": oursProxy,
+		"Wi-Fi":    oursProxy,
+	})
+	api.restErr["Ethernet"] = errors.New("service locked")
+
+	restored, err := newMacOS(api, time.Second).RestoreIfOurs("127.0.0.1:8080", Snapshot{
+		Backend: "macos",
+		MacOS: &model.MacOSProxy{
+			Services: map[string]model.MacOSServiceProxy{
+				"Ethernet": origEth,
+				"Wi-Fi":    origWiFi,
+			},
+		},
+	})
+	require.Error(t, err)
+	require.ErrorContains(t, err, "Ethernet")
+	require.ErrorContains(t, err, "service locked")
+	require.True(t, restored)
+	require.Equal(t, origWiFi, api.state["Wi-Fi"])
+	require.Equal(t, oursProxy, api.state["Ethernet"])
+}
+
+func TestMacOSProxy_ActiveServicesFailClosed(t *testing.T) {
+	// 1. Empty scutil output fails closed instead of returning unmanaged/VPN services.
+	emptySCOut := map[string]string{
+		"/usr/sbin/networksetup -listnetworkserviceorder":             "(1) Wi-Fi\n(Hardware Port: Wi-Fi, Device: en0)\n\n(2) Corp VPN\n(Hardware Port: com.example.vpn, Device: )\n",
+		"/usr/sbin/scutil < list Setup:/Network/Service/[^/]+/Interface": "",
+	}
+	_, err := (&networkSetupProxy{run: (&fakeCmdRun{out: emptySCOut}).run}).ActiveServices()
+	require.Error(t, err)
+	require.ErrorContains(t, err, "scutil")
+
+	// 2. Duplicate-named services stay unmatched and are skipped instead of failing open on VPNs.
+	dupOut := map[string]string{
+		"/usr/sbin/networksetup -listnetworkserviceorder": `(1) Wi-Fi
+(Hardware Port: Wi-Fi, Device: en0)
+
+(2) Dup
+(Hardware Port: com.example.vpn, Device: )
+
+(3) Dup
+(Hardware Port: Ethernet, Device: en4)
+`,
+	}
+	addFakeSCService(dupOut, "ID-WIFI", "Wi-Fi", "Ethernet", "", "en0")
+	addFakeSCService(dupOut, "ID-DUP-VPN", "Dup", "VPN", "com.example.vpn", "")
+	addFakeSCService(dupOut, "ID-DUP-ETH", "Dup", "Ethernet", "", "en4")
+
+	svcs, err := (&networkSetupProxy{run: (&fakeCmdRun{out: dupOut}).run}).ActiveServices()
+	require.NoError(t, err)
+	require.Equal(t, []string{"Wi-Fi"}, svcs)
+}
+
+func TestMacOSProxy_AutoProxyBreaksIsOursAndLeftover(t *testing.T) {
+	oursWithPAC := model.MacOSServiceProxy{
+		Web:       model.MacOSProxyEntry{Enabled: true, Server: "127.0.0.1", Port: 8080},
+		SecureWeb: model.MacOSProxyEntry{Enabled: true, Server: "127.0.0.1", Port: 8080},
+		SOCKS:     model.MacOSProxyEntry{Enabled: true, Server: "127.0.0.1", Port: 8080},
+		AutoProxy: model.MacOSAutoProxy{Enabled: true, URL: "http://user.local/proxy.pac"},
+	}
+
+	// 1. IsOurs is false if AutoProxy remains enabled, so RestoreIfOurs keeps the user's PAC.
+	api := newFakeMacOSAPI([]string{"Wi-Fi"}, map[string]model.MacOSServiceProxy{"Wi-Fi": oursWithPAC})
+	b := newMacOS(api, time.Second)
+	ours, err := b.IsOurs("127.0.0.1:8080")
+	require.NoError(t, err)
+	require.False(t, ours)
+
+	restored, err := b.RestoreIfOurs("127.0.0.1:8080", Snapshot{
+		Backend: "macos",
+		MacOS:   &model.MacOSProxy{Services: map[string]model.MacOSServiceProxy{"Wi-Fi": {}}},
+	})
+	require.NoError(t, err)
+	require.False(t, restored)
+	require.Equal(t, oursWithPAC, api.state["Wi-Fi"])
+	require.Empty(t, api.restores)
+
+	// 2. Snapshot keeps a service with an active PAC URL rather than discarding it as a crash leftover.
+	snap, err := b.Snapshot("127.0.0.1:8080")
+	require.NoError(t, err)
+	require.Equal(t, oursWithPAC, snap.MacOS.Services["Wi-Fi"])
 }

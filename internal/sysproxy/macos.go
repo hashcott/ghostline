@@ -56,12 +56,16 @@ func entryMatches(e model.MacOSProxyEntry, host string, port int) bool {
 }
 
 func serviceIsOurs(cur model.MacOSServiceProxy, host string, port int) bool {
-	return entryMatches(cur.Web, host, port) &&
+	return !cur.AutoProxy.Enabled &&
+		entryMatches(cur.Web, host, port) &&
 		entryMatches(cur.SecureWeb, host, port) &&
 		entryMatches(cur.SOCKS, host, port)
 }
 
 func isLeftoverOfOurs(cur model.MacOSServiceProxy, host string, port int) bool {
+	if cur.AutoProxy.Enabled {
+		return false
+	}
 	entries := []model.MacOSProxyEntry{cur.Web, cur.SecureWeb, cur.SOCKS}
 	anyOurs := false
 	for _, e := range entries {
@@ -199,6 +203,7 @@ func (m *macosBackend) RestoreIfOurs(addr string, snap Snapshot) (bool, error) {
 		return false, err
 	}
 	restored := false
+	var errs []error
 	for _, svc := range slices.Sorted(maps.Keys(snap.MacOS.Services)) {
 		saved := snap.MacOS.Services[svc]
 		cur, err := m.api.Get(svc)
@@ -209,11 +214,12 @@ func (m *macosBackend) RestoreIfOurs(addr string, snap Snapshot) (bool, error) {
 			slog.Warn("sysproxy: read current proxy failed; restoring anyway", "err", err, "service", svc, "ours", addr)
 		}
 		if err := m.api.Restore(svc, saved); err != nil {
-			return restored, err
+			errs = append(errs, fmt.Errorf("%s: %w", svc, err))
+			continue
 		}
 		restored = true
 	}
-	return restored, nil
+	return restored, errors.Join(errs...)
 }
 
 func (m *macosBackend) stateSnapshot() (map[string]model.MacOSServiceProxy, error) {
@@ -387,6 +393,9 @@ func (n *networkSetupProxy) scServices() ([]scService, error) {
 			device:  iface["DeviceName"],
 		})
 	}
+	if len(svcs) == 0 {
+		return nil, errors.New("scutil lists no network services")
+	}
 	return svcs, nil
 }
 
@@ -449,7 +458,7 @@ func (n *networkSetupProxy) ActiveServices() ([]string, error) {
 
 	var active []string
 	for i, e := range entries {
-		if e[1] == "*" || matched[i].isVPN() {
+		if e[1] == "*" || matched[i].id == "" || matched[i].isVPN() {
 			continue
 		}
 		active = append(active, e[2])
