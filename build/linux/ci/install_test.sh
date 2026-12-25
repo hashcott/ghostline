@@ -30,6 +30,7 @@ setup() { # setup [package manager…]
 	for c in "$@"; do
 		# Anything left on stdin is the rest of the piped script.
 		stub "$c" "[ -z \"\$(cat)\" ] || echo 'read the script from stdin' >> '$tmp/log'
+[ \"\$1\" != -T ] || exit \${FAKE_DEPS:-127} # pacman: are these installed?
 line=$c; for a; do line=\"\$line \${a##*/}\"; done; echo \"\$line\" >> '$tmp/log'
 exit \${FAKE_PM_EXIT:-0}"
 	done
@@ -83,6 +84,8 @@ setup dnf; run; expect "fedora" "dnf install -y ghostline-9.9.9-1.x86_64.rpm" 0
 setup pacman; run; expect "arch" "$gtk"$'\n'"install.sh" 0
 setup apt-get; selfinstall; run; expect "tar.gz stays tar.gz" "install.sh" 0
 setup apt-get; selfinstall; packaged; run; expect "package beside an old tar.gz" "$deb" 0
+# Asking for packages that are there could upgrade them alone, or miss the mirror.
+setup pacman; run FAKE_DEPS=0; expect "arch with GTK" "install.sh" 0
 setup pacman; packaged; run; expect "arch package" "" 1 "PKGBUILD"
 setup apt-get; rm "$tmp/bin/curl"
 stub curl "case \"\$*\" in *'%{url_effective}'*) echo https://x/releases/tag/v9.9.9 ;; *) exec '$curl' \"\$@\" ;; esac"
@@ -102,6 +105,8 @@ setup apt-get; run FAKE_NO_SUDO=1; expect "sudo refuses" "" 1 "sudo did not work
 setup apt-get; run FAKE_GLIBC=2.35; expect "ubuntu 22.04" "" 1 "Ubuntu 24.04"
 setup apt-get; run FAKE_GLIBC=2.36; expect "debian 12" "" 1 "Debian 13"
 setup apt-get; run FAKE_GLIBC=2.41; expect "debian 13" "$deb" 0
+# Started with wget, for example.
+setup apt-get; rm "$tmp/bin/curl"; run; expect "no curl" "" 1 "curl is not installed"
 # The curl snap cannot write to /tmp.
 setup apt-get; mkdir -p "$tmp/root/snap/bin"; mv "$tmp/bin/curl" "$tmp/root/snap/bin/"
 run FAKE_PATH="$tmp/root/snap/bin:$tmp/bin"; expect "curl snap" "" 1 "sudo apt install curl"

@@ -46,6 +46,7 @@ main() {
 	2.[0-9] | 2.[12][0-9] | 2.3[0-8]) fail "this system is too old: Ghostline needs Ubuntu 24.04, Mint 22, Debian 13, Fedora 41 or newer." ;;
 	esac
 	case $(command -v curl) in
+	"") fail "curl is not installed. Install it (Ubuntu, Debian, Mint: sudo apt install curl), then run the line again." ;;
 	"$root"/snap/*) fail "the curl snap cannot save files where this script needs them. Run: sudo snap remove curl; sudo apt install curl. Then run the line again." ;;
 	esac
 
@@ -112,7 +113,8 @@ main() {
 		;;
 	rpm) as_root dnf install -y "$tmp/$name" || fail "dnf could not install it. The reason is above. Ghostline needs Fedora 41 or newer." ;;
 	tarball)
-		if has pacman; then
+		# Only when they are missing: -S could upgrade these two alone.
+		if has pacman && ! pacman -T 'gtk4>=4.14' webkitgtk-6.0 </dev/null >/dev/null 2>&1; then
 			as_root pacman -S --needed --noconfirm gtk4 webkitgtk-6.0 || fail "pacman could not install GTK and WebKitGTK. Update the system with: sudo pacman -Syu, then run the line again."
 		fi
 		tar -C "$tmp" -xzf "$tmp/$name"
