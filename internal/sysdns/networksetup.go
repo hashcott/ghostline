@@ -43,7 +43,7 @@ func lines(out string) []string {
 // "(1) Wi-Fi", or "(*) Wi-Fi" when disabled, then "(Hardware Port: …, Device: en0)".
 var serviceEntry = regexp.MustCompile(`(?m)^\((\*|\d+)\) (.+)\n\(.*Device: (.*)\)$`)
 
-// scService is what scutil knows about a service.
+// scService is what the system configuration knows about a service.
 type scService struct{ id, name, typ, subtype, device string }
 
 // isVPN reports a VPN, the built-in IPSec and L2TP ones included; PPP is
@@ -99,9 +99,66 @@ func (n *networkSetup) scServices() ([]scService, error) {
 	return svcs, nil
 }
 
+// savedServices is the current location's services that are not in known, from
+// macOS's saved settings.
+func (n *networkSetup) savedServices(known []scService) ([]scService, error) {
+	set, err := n.plist("CurrentSet", "raw")
+	if err != nil {
+		return nil, err
+	}
+	set, ok := strings.CutPrefix(strings.TrimSpace(set), "/Sets/")
+	if !ok {
+		return nil, errors.New("the saved settings name no current location")
+	}
+	ids, err := n.plist("Sets."+set+".Network.Service", "raw")
+	if err != nil {
+		return nil, err
+	}
+	saved, err := n.plist("NetworkServices", "raw")
+	if err != nil {
+		return nil, err
+	}
+	var svcs []scService
+	for _, id := range lines(ids) {
+		if slices.ContainsFunc(known, func(k scService) bool { return k.id == id }) || !slices.Contains(lines(saved), id) {
+			continue
+		}
+		path := "NetworkServices." + id
+		keys, err := n.plist(path, "raw")
+		if err != nil {
+			return nil, err
+		}
+		if !slices.Contains(lines(keys), "Interface") {
+			continue // it cannot be told from a VPN; scutil lists none like it either
+		}
+		s := scService{id: id}
+		if slices.Contains(lines(keys), "UserDefinedName") {
+			name, err := n.plist(path+".UserDefinedName", "raw")
+			if err != nil {
+				return nil, err
+			}
+			s.name = strings.TrimSuffix(name, "\n")
+		}
+		out, err := n.plist(path+".Interface", "json")
+		if err != nil {
+			return nil, err
+		}
+		var iface struct{ Type, SubType, DeviceName string }
+		if err := json.Unmarshal([]byte(out), &iface); err != nil {
+			return nil, fmt.Errorf("plutil %s.Interface: %w", path, err)
+		}
+		s.typ, s.subtype, s.device = iface.Type, iface.SubType, iface.DeviceName
+		svcs = append(svcs, s)
+	}
+	return svcs, nil
+}
+
 // Services lists the current location's services. A service gets the ID
 // that has its name, failing that the one unclaimed ID on its device, and
 // none where either is shared: better left alone than taken for another.
+// configd does not publish a disabled service, so scutil's IDs are for the
+// enabled ones; what is then still without an ID is looked up in the saved
+// settings too.
 func (n *networkSetup) Services() ([]service, error) {
 	out, err := n.networksetup("-listnetworkserviceorder")
 	if err != nil {
@@ -122,38 +179,51 @@ func (n *networkSetup) Services() ([]service, error) {
 	}
 	found := make([]scService, len(entries)) // zero: no ID
 	claimed := map[string]bool{}
-	// only is the one unclaimed service that matches.
-	only := func(match func(scService) bool) (scService, bool) {
+	// claim gives entry i the one unclaimed service that matches.
+	claim := func(i int, match func(scService) bool) {
 		var hits []scService
 		for _, k := range known {
 			if !claimed[k.id] && match(k) {
 				hits = append(hits, k)
 			}
 		}
-		if len(hits) != 1 {
-			return scService{}, false
-		}
-		return hits[0], true
-	}
-	for i, e := range entries {
-		if k, ok := only(func(k scService) bool { return k.name == e[2] }); ok && names[e[2]] == 1 {
-			found[i], claimed[k.id] = k, true
+		if len(hits) == 1 {
+			found[i], claimed[hits[0].id] = hits[0], true
 		}
 	}
-	devices := map[string]int{} // of the services still without an ID
-	for i, e := range entries {
-		if found[i].id == "" {
-			devices[e[3]]++
+	// assign looks for the IDs still missing in known, and reports whether
+	// any that can be told by name is missing afterwards.
+	assign := func(disabledToo bool) (missing bool) {
+		wanted := func(i int) bool {
+			e := entries[i]
+			return found[i].id == "" && names[e[2]] == 1 && (disabledToo || e[1] != "*")
 		}
+		for i, e := range entries {
+			if wanted(i) {
+				claim(i, func(k scService) bool { return k.name == e[2] })
+			}
+		}
+		devices := map[string]int{} // of the services still without an ID
+		for i, e := range entries {
+			if found[i].id == "" {
+				devices[e[3]]++
+			}
+		}
+		for i, e := range entries {
+			if wanted(i) && e[3] != "" && devices[e[3]] == 1 {
+				claim(i, func(k scService) bool { return k.device == e[3] })
+			}
+			missing = missing || found[i].id == "" && names[e[2]] == 1
+		}
+		return missing
 	}
-	for i, e := range entries {
-		device := e[3]
-		if found[i].id != "" || names[e[2]] != 1 || device == "" || devices[device] != 1 {
-			continue
+	if assign(false) {
+		saved, err := n.savedServices(known)
+		if err != nil {
+			return nil, err
 		}
-		if k, ok := only(func(k scService) bool { return k.device == device }); ok {
-			found[i], claimed[k.id] = k, true
-		}
+		known = append(known, saved...)
+		assign(true)
 	}
 
 	svcs := make([]service, len(entries))
@@ -216,11 +286,11 @@ func (n *networkSetup) SetDNS(name string, servers []string) error {
 	return nil
 }
 
-// plist extracts NetworkServices+path from macOS's saved settings.
+// plist extracts path from macOS's saved settings.
 func (n *networkSetup) plist(path, format string) (string, error) {
-	out, err := n.run("", "/usr/bin/plutil", "-extract", "NetworkServices"+path, format, "-o", "-", preferences)
+	out, err := n.run("", "/usr/bin/plutil", "-extract", path, format, "-o", "-", preferences)
 	if err != nil {
-		return "", fmt.Errorf("plutil NetworkServices%s: %w", path, err)
+		return "", fmt.Errorf("plutil %s: %w", path, err)
 	}
 	return out, nil
 }
@@ -228,7 +298,7 @@ func (n *networkSetup) plist(path, format string) (string, error) {
 // Saved walks down the keys: plutil exits 1 alike for a key that is not
 // there and a file it cannot read.
 func (n *networkSetup) Saved(id string) ([]string, bool, error) {
-	ids, err := n.plist("", "raw")
+	ids, err := n.plist("NetworkServices", "raw")
 	if err != nil {
 		return nil, false, err
 	}
@@ -238,7 +308,7 @@ func (n *networkSetup) Saved(id string) ([]string, bool, error) {
 	if !slices.Contains(lines(ids), id) {
 		return nil, false, nil
 	}
-	path := "." + id
+	path := "NetworkServices." + id
 	for _, key := range []string{"DNS", "ServerAddresses"} {
 		keys, err := n.plist(path, "raw")
 		if err != nil {
@@ -255,7 +325,7 @@ func (n *networkSetup) Saved(id string) ([]string, bool, error) {
 	}
 	var servers []string
 	if err := json.Unmarshal([]byte(out), &servers); err != nil {
-		return nil, false, fmt.Errorf("plutil NetworkServices%s: %w", path, err)
+		return nil, false, fmt.Errorf("plutil %s: %w", path, err)
 	}
 	return servers, true, nil
 }

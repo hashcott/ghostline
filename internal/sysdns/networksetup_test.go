@@ -2,6 +2,7 @@ package sysdns
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -49,6 +50,24 @@ func addSCService(out map[string]string, id, name, typ, device string) {
 	out[listIDs] += "  subKey [0] = Setup:/Network/Service/" + id + "/Interface\n"
 }
 
+// addSaved adds what preferences.plist holds about a service of the current
+// location, or with elsewhere of another one.
+func addSaved(out map[string]string, id, name, typ, device string, elsewhere bool) {
+	out[prefKey("CurrentSet", "raw")] = "/Sets/SET\n"
+	out[plistKey("", "raw")] += id + "\n"
+	if !elsewhere {
+		out[prefKey("Sets.SET.Network.Service", "raw")] += id + "\n"
+	}
+	out[plistKey("."+id, "raw")] = "Interface\n"
+	if name != "" {
+		out[plistKey("."+id, "raw")] += "UserDefinedName\n"
+		out[plistKey("."+id+".UserDefinedName", "raw")] = name + "\n"
+	}
+	typ, subtype, _ := strings.Cut(typ, "/")
+	out[plistKey("."+id+".Interface", "json")] = fmt.Sprintf(
+		`{"Type":%q,"SubType":%q,"DeviceName":%q,"UserDefinedName":"other","HiddenConfiguration":true}`, typ, subtype, device)
+}
+
 func servicesOutput() map[string]string {
 	out := map[string]string{serviceOrder: `An asterisk (*) denotes that a network service is disabled.
 (1) Wi-Fi
@@ -68,9 +87,13 @@ func servicesOutput() map[string]string {
 
 `}
 	addSCService(out, "ID-WIFI", "Wi-Fi", "Ethernet", "en0")
-	addSCService(out, "ID-OLD", "Old LAN", "Ethernet", "en3")
 	addSCService(out, "ID-VPN", "Corp VPN", "VPN", "")
 	addSCService(out, "ID-PHONE", "iPhone", "Ethernet", "en5")
+	addSaved(out, "ID-WIFI", "Wi-Fi", "Ethernet", "en0", false)
+	// configd does not publish a disabled service: scutil knows none.
+	addSaved(out, "ID-OLD", "Old LAN", "Ethernet", "en3", false)
+	addSaved(out, "ID-VPN", "Corp VPN", "VPN", "", false)
+	addSaved(out, "ID-PHONE", "iPhone", "Ethernet", "en5", false)
 	return out
 }
 
@@ -105,6 +128,7 @@ func TestNetworkSetup_ServicesAmbiguous(t *testing.T) {
 	addSCService(out, "2", "Hidden", "Ethernet", "en3")
 	addSCService(out, "3", "Hidden too", "Ethernet", "en3")
 	addSCService(out, "4", "Other", "Ethernet", "en4")
+	addSaved(out, "5", "Hidden as well", "Ethernet", "en3", false)
 	n, _ := fakeSystem(out)
 	got, err := n.Services()
 	require.NoError(t, err)
@@ -124,6 +148,14 @@ func TestNetworkSetup_ServicesFail(t *testing.T) {
 		"scutil lists nothing": func(o map[string]string) { o[listIDs] = "  no keys.\n" },
 		"scutil show fails":    func(o map[string]string) { delete(o, "scutil < show Setup:/Network/Service/ID-WIFI") },
 		"scutil shows nothing": func(o map[string]string) { o["scutil < show Setup:/Network/Service/ID-WIFI/Interface"] = "" },
+		"no current set":       func(o map[string]string) { delete(o, prefKey("CurrentSet", "raw")) },
+		"strange current set":  func(o map[string]string) { o[prefKey("CurrentSet", "raw")] = "SET\n" },
+		"no list of the set":   func(o map[string]string) { delete(o, prefKey("Sets.SET.Network.Service", "raw")) },
+		"no saved services":    func(o map[string]string) { delete(o, plistKey("", "raw")) },
+		"saved service fails":  func(o map[string]string) { delete(o, plistKey(".ID-OLD", "raw")) },
+		"saved name fails":     func(o map[string]string) { delete(o, plistKey(".ID-OLD.UserDefinedName", "raw")) },
+		"interface fails":      func(o map[string]string) { delete(o, plistKey(".ID-OLD.Interface", "json")) },
+		"interface is no JSON": func(o map[string]string) { o[plistKey(".ID-OLD.Interface", "json")] = "?" },
 	} {
 		out := servicesOutput()
 		breakIt(out)
@@ -150,11 +182,11 @@ func TestNetworkSetup_Locations(t *testing.T) {
 	require.Error(t, err)
 }
 
-const plutilExtract = "plutil -extract NetworkServices"
-
-func plistKey(path, format string) string {
-	return plutilExtract + path + " " + format + " -o - /Library/Preferences/SystemConfiguration/preferences.plist"
+func prefKey(path, format string) string {
+	return "plutil -extract " + path + " " + format + " -o - /Library/Preferences/SystemConfiguration/preferences.plist"
 }
+
+func plistKey(path, format string) string { return prefKey("NetworkServices"+path, format) }
 
 func TestNetworkSetup_Saved(t *testing.T) {
 	out := map[string]string{
