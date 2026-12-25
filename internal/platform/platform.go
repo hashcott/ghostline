@@ -21,7 +21,7 @@ import (
 
 // Deps is everything OS-specific Ghostline uses.
 type Deps struct {
-	// Name is the OS ("windows", "linux"), so shared code never asks
+	// Name is the OS ("windows", "linux", "darwin"), so shared code never asks
 	// runtime.GOOS.
 	Name string
 
@@ -62,4 +62,15 @@ type Deps struct {
 	// UsesDaemon is true where a root daemon runs Ghostline and the GUI is
 	// its client (Linux from L2 on).
 	UsesDaemon bool
+
+	// NoCerts is true where Ghostline has no certificate store (macOS): the
+	// DNS server for the LAN and Fake SNI stay off whatever the settings say.
+	NoCerts bool
+	// LeakWatch repeats Connect's leak check while connected (macOS, where a
+	// VPN can take DNS over without changing the services' settings).
+	LeakWatch bool
+	// RetryRestore repeats a startup restore that failed on every network
+	// change (macOS, where another location's DNS can only be restored once
+	// the user switches back to it).
+	RetryRestore bool
 }

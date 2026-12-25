@@ -25,8 +25,8 @@ const (
 	daemonRunDir  = "/var/run/ghostline"
 )
 
-// New wires the macOS daemon. The system backends are stubs for now:
-// connecting fails before anything changes.
+// New wires the macOS daemon. DNS and processes are real; the system proxy,
+// firewall and DPI engine are not offered yet.
 func New(exe string) (Deps, error) {
 	return newDarwin(daemonDataDir, daemonLogDir, daemonRunDir)
 }
@@ -56,7 +56,7 @@ func newDarwin(dataDir, logDir, runDir string) (Deps, error) {
 		Lock:   newFileLock(filepath.Join(runDir, "state.lock")),
 		Socket: filepath.Join(runDir, "ctl.sock"),
 
-		DNS:      sysdns.UnsupportedBackend{},
+		DNS:      sysdns.NewMacOS(),
 		SysProxy: sysproxy.Unsupported{},
 		Certs:    certstore.Unsupported{},
 		Firewall: firewall.Unsupported{},
@@ -76,8 +76,13 @@ func newDarwin(dataDir, logDir, runDir string) (Deps, error) {
 		MachineSecrets: secretKey,
 
 		NetID:         netid.Unsupported{},
-		Procs:         procs.Unsupported{},
+		Procs:         procs.NewDarwin(),
 		AttachConsole: func() {},
 		UsesDaemon:    true,
+
+		WatchResume:  watchResume,
+		NoCerts:      true,
+		LeakWatch:    true,
+		RetryRestore: true,
 	}, nil
 }

@@ -19,6 +19,9 @@ func TestNewDev_PutsEverythingUnderDir(t *testing.T) {
 	}
 	require.True(t, d.UsesDaemon)
 	require.Equal(t, "linux", d.Name)
+	require.False(t, d.NoCerts)
+	require.False(t, d.LeakWatch)
+	require.False(t, d.RetryRestore)
 }
 
 func TestNew_DaemonDirectories(t *testing.T) {

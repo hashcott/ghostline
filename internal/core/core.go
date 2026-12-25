@@ -76,6 +76,8 @@ type Core struct {
 	cat     *catalog
 	strats  *strategyBox
 	checker *updateChecker
+	// retryRestore repeats a failed startup restore (see Deps.RetryRestore).
+	retryRestore func()
 }
 
 // New builds everything in the order the GUI always has: settings, state,
@@ -144,6 +146,7 @@ func New(o Options) (*Core, error) {
 	pw := newProxyWiring(box, eng, p, bus, log)
 	cw := newCertWiring(p)
 	dw := &dnsWiring{eng: eng, certs: cw}
+	dnsServer, certDep := certDeps(p, dw, cw)
 	var svc *app.Service // assigned below; ConfirmOverride runs only after startup
 	orch := app.New(app.Deps{
 		Platform: p.Name,
@@ -176,8 +179,8 @@ func New(o Options) (*Core, error) {
 		},
 		Rules: pw.holder.Load,
 
-		DNSServer:    dw,
-		Certs:        cw,
+		DNSServer:    dnsServer,
+		Certs:        certDep,
 		LANAddrs:     netid.LocalLANAddrs,
 		SetMITM:      pw.mitm.set,
 		MITMSelfTest: pw.mitm.selfTest,
@@ -314,8 +317,15 @@ func New(o Options) (*Core, error) {
 		log.Warn("rules.json", "err", err, "recovered", recovered)
 		orch.AddWarning(app.AppError{Code: app.CodeRulesParse, Params: map[string]any{"line": 0}})
 	}
+	retry := retryRestore(startErr != nil, func() error {
+		out, err := watchdog.RestoreIfOrphaned(recoverDeps)
+		if err == nil && out != watchdog.NothingToDo {
+			log.Info("startup restore", "outcome", out)
+		}
+		return err
+	})
 	return &Core{Orch: orch, Svc: svc, Bus: bus, Settings: box,
-		p: p, paths: paths, log: log, eng: eng, pw: pw, cat: cat, strats: strats, checker: checker}, nil
+		p: p, paths: paths, log: log, eng: eng, pw: pw, cat: cat, strats: strats, checker: checker, retryRestore: retry}, nil
 }
 
 // Start watches the network and the system proxy (in place when Start
@@ -329,7 +339,12 @@ func (c *Core) Start(ctx context.Context) (wait func()) {
 	} else if stop != nil {
 		stops = append(stops, stop)
 	}
-	if stop, err := c.p.DNS.Watch(func() { c.Orch.OnNetworkChange(context.Background()) }); err != nil {
+	if stop, err := c.p.DNS.Watch(func() {
+		if c.p.RetryRestore {
+			c.retryRestore()
+		}
+		c.Orch.OnNetworkChange(context.Background())
+	}); err != nil {
 		c.log.Warn("network watch", "err", err)
 	} else if stop != nil {
 		stops = append(stops, stop)
@@ -376,6 +391,29 @@ func (c *Core) Start(ctx context.Context) (wait func()) {
 		wg.Wait()
 		for _, stop := range stops {
 			stop()
+		}
+	}
+}
+
+// certDeps is what the orchestrator gets for the certificate features.
+// Without a certificate store both are untyped nils, which turn them off: a
+// nil pointer inside an interface is not nil.
+func certDeps(p platform.Deps, dw app.DNSServer, cw app.Certs) (app.DNSServer, app.Certs) {
+	if p.NoCerts {
+		return nil, nil
+	}
+	return dw, cw
+}
+
+// retryRestore returns a function that runs recover on each call until it
+// succeeds once, never two at a time; with failed false it does nothing.
+func retryRestore(failed bool, recover func() error) func() {
+	var mu sync.Mutex
+	return func() {
+		mu.Lock()
+		defer mu.Unlock()
+		if failed {
+			failed = recover() != nil
 		}
 	}
 }
