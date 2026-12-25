@@ -1,7 +1,8 @@
 #!/bin/bash
-# Installs, connects (best effort: needs the internet), kills, stops, updates
-# and purges Ghostline, and checks each time that DNS is as before. It changes
-# this Mac's real DNS; whatever happens, it removes Ghostline and puts DNS back.
+# Installs, connects (best effort: needs the internet), kills, stops,
+# disconnects, updates and purges Ghostline, and checks each time that DNS is as
+# before. It changes this Mac's real DNS; whatever happens, it removes Ghostline
+# and puts DNS back.
 # Usage: smoke.sh [ghostlined]   (default ./ghostlined; not as root)
 set -euo pipefail
 PATH=/usr/bin:/bin:/usr/sbin:/sbin # macOS's own tools, not Homebrew's
@@ -251,7 +252,7 @@ trap 'finish 141' PIPE
 trap 'finish 143' TERM
 
 echo "This installs Ghostline as a system service, points the DNS of these services at it,"
-echo "kills, stops, updates and removes it, and puts DNS back:"
+echo "kills, stops, disconnects, updates and removes it, and puts DNS back:"
 for i in "${ours[@]}"; do echo "  ${services[i]} (now: ${before[i]:-not set})"; done
 echo "Until it ends, keep this window open and leave Wi-Fi, VPNs and the network location alone."
 echo "If DNS is broken afterwards: bash $(quote "$recovery")"
@@ -291,7 +292,8 @@ within 10 test -S "$run/ctl.sock" || die "no $run/ctl.sock after 10 s"
 within 5 answers || die "the daemon does not answer: $("$bin" status 2>&1)"
 status=$("$bin" status)
 echo "$status"
-[ "$status" = "status: disconnected" ] || die "not disconnected after the install"
+# The whole output: a warning or a reason would be a line of its own.
+[ "$status" = "status: disconnected" ] || die "not disconnected, or with a warning, after the install"
 end
 
 unproven= idle=
@@ -306,9 +308,10 @@ if connect; then
 	step "4. kill -9"
 	pid=$(daemon_pid)
 	[ -n "$pid" ] || die "launchd shows no PID for $label"
+	killed=$SECONDS
 	sudo kill -9 "$pid" || die "could not kill the daemon ($pid)"
 	within 20 recovered || die "20 s after kill -9 of $pid: daemon '$(daemon_pid)', $("$bin" status 2>&1), DNS not as before: '$(changed)'"
-	echo "a new daemon ($(daemon_pid), was $pid) restored DNS"
+	echo "a new daemon ($(daemon_pid), was $pid) restored DNS; recovery took $((SECONDS - killed)) s"
 	end
 	step "5. stop"
 	if connect; then
@@ -319,15 +322,29 @@ if connect; then
 		within 10 start || die "could not start $label again"
 		within 10 answers || die "the daemon does not answer after the restart"
 	else
-		unproven="step 5"
+		unproven="steps 5 and 6"
 	fi
 else
-	unproven="steps 3-5"
+	unproven="steps 3-6"
 fi
 end
 
-# Connected again before 6 and 7: otherwise there is no DNS to bring back.
-step "6. update"
+step "6. disconnect"
+if connect; then
+	out=$("$bin" disconnect 2>&1) || die "disconnect failed: $out"
+	dns_back || die "the disconnect left DNS changed: $(changed)"
+	status=$("$bin" status) || die "no status after the disconnect"
+	echo "$status"
+	# The first line only: a warning about something else may follow.
+	[ "${status%%$'\n'*}" = "status: disconnected" ] || die "not disconnected after the disconnect"
+	echo "DNS is as before"
+else
+	unproven=${unproven:-step 6}
+fi
+end
+
+# Connected again before 7 and 8: otherwise there is no DNS to bring back.
+step "7. update"
 connect || idle=1
 sudo "$bin" --install-system || die "--install-system over an installed Ghostline failed"
 within 10 answers || die "the daemon does not answer after the update"
@@ -335,7 +352,7 @@ dns_back || die "the update left DNS changed: $(changed)"
 "$bin" status
 end
 
-step "7. uninstall --purge"
+step "8. uninstall --purge"
 connect || idle=1
 sudo "$bin" --uninstall-system --purge || die "--uninstall-system --purge failed"
 dns_back || die "the uninstall left DNS changed: $(changed)"
@@ -347,7 +364,7 @@ end
 if [ -n "$unproven" ]; then
 	verdict="PASSED IN PART: $unproven NOT PROVEN, because connect failed (see the warning)."
 else
-	verdict="PASSED: steps 3-5 proven, DNS came back after kill -9 and after a stop."
+	verdict="PASSED: steps 3-6 proven, DNS came back after kill -9, after a stop and after a disconnect."
 fi
 if [ -n "$idle" ]; then
 	verdict="$verdict The update or the uninstall was checked only while disconnected."
