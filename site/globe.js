@@ -1,13 +1,13 @@
 // The Earth at night behind the homepage's opening. Lights are real cities
-// sized by population (lights.js). Packets fly from Hanoi to cities with a
-// dnscry.pt server, and the answers fly back.
+// sized by population (lights.js). Packets fly from the visitor's city, or
+// Hanoi, to cities with a dnscry.pt server, and the answers fly back.
 (() => {
   const canvas = document.getElementById("sky"), ctx = canvas.getContext("2d");
   const pin = document.getElementById("pin"), stop = document.getElementById("stop");
   // Sky, rim and lights are painted here once, and again only while it turns.
   const base = document.createElement("canvas"), sky = base.getContext("2d");
 
-  const RAD = Math.PI / 180, TILT = -34 * RAD, SEGMENTS = 48;
+  const RAD = Math.PI / 180, SEGMENTS = 48;
   const BG = "5,5,6", SILVER = "#f3f1ee";
   const INTRO = 2.1; // seconds before the first packet leaves
 
@@ -29,11 +29,30 @@
     lamps.push([...onGlobe(view.getInt16(i, true) / 100, view.getInt16(i + 2, true) / 100), bytes[i + 4] / 255]);
   }
   const cities = CITIES.map(([lat, lon]) => onGlobe(lat, lon));
-  const home = onGlobe(...HANOI);
-  const sinTilt = Math.sin(TILT), cosTilt = Math.cos(TILT);
+
+  // Where the example starts: the city of this computer's time zone. It is
+  // read here and sent nowhere; an IP lookup would tell someone else.
+  const RENAMED = { Asmera: "Asmara", Calcutta: "Kolkata", Coral_Harbour: "Atikokan", Enderbury: "Kanton", Faeroe: "Faroe", Godthab: "Nuuk", Katmandu: "Kathmandu", Kiev: "Kyiv", Ponape: "Pohnpei", Rangoon: "Yangon", Truk: "Chuuk" };
+  function start() {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const last = zone.split("/").pop(), city = RENAMED[last] || last;
+    // Windows in Vietnam with another region set says Bangkok.
+    const vietnamese = [Site.lang, ...navigator.languages].some((l) => l.startsWith("vi"));
+    const place = !(city === "Bangkok" && vietnamese) && PLACES.split("|").find((p) => p.startsWith(city + " "));
+    if (place) {
+      const [, lat, lon] = place.split(" ").map(Number);
+      const v = onGlobe(lat, lon), reach = cities.filter((c) => angle(c, v) > 0.09 && angle(c, v) < 1.2);
+      if (reach.length > 2) return { city: city.replaceAll("_", " "), lat, lon };
+    }
+    return { lat: HANOI[0], lon: HANOI[1] }; // also Vietnam, and browsers that hide the zone
+  }
+  const from = start(), home = onGlobe(from.lat, from.lon);
+  // Home sits at the same height on screen wherever it is, a little lower in
+  // the far south.
+  const tilt = Math.max(-78, from.lat - 55) * RAD, sinTilt = Math.sin(tilt), cosTilt = Math.cos(tilt);
 
   let width, height, radius, cx, cy, unitSize, ratio, sin, cos;
-  let lon = 104, time = 0, last = 0, frame = 0, drag = null, dirty = true, seen = true, routes = [];
+  let lon, time = 0, last = 0, frame = 0, drag = null, dirty = true, seen = true, routes = [];
   let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!playing) time = 9.1; // a still picture with packets under way
 
@@ -64,16 +83,26 @@
     return [cx + x * radius, cy - (v[1] * cosTilt - z * sinTilt) * radius, v[1] * sinTilt + z * cosTilt];
   }
 
-  // Servers on screen at rest and clear of the command box, one per area,
-  // each with its own curve and rhythm.
-  function plan() {
+  // Everything written over the sky, line by line, with some air around it.
+  function writing() {
+    const top = canvas.getBoundingClientRect(), range = document.createRange();
+    return [...document.querySelectorAll(".words > *, #cap")].flatMap((el) => {
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].map((b) => [b.left - top.left - 20, b.top - top.top - 20, b.right - top.left + 20, b.bottom - top.top + 20]);
+    });
+  }
+
+  // Servers on screen at rest whose line crosses no words, one per area, each
+  // with its own curve and rhythm.
+  function plan(words) {
     turn(lon);
     routes = [];
-    const top = canvas.getBoundingClientRect(), box = document.querySelector("#run .line").getBoundingClientRect();
-    const covered = (p) => box.width && p[0] < box.right - top.left + 30 && p[1] > box.top - top.top - 30 && p[1] < box.bottom - top.top + 30;
+    const clear = (p) => !words.some((b) => p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3]);
+    const h = project(home);
+    if (h[0] < 120 || h[0] > width - 24 || !clear(h) || !clear([h[0] - 100, h[1] - 24])) return;
     const near = cities.map((v) => [v, angle(v, home)]).filter(([v, d]) => {
       const p = project(v);
-      return d > 0.09 && d < 1.2 && p[2] > 0.08 && p[0] > 8 && p[0] < width - 8 && p[1] < height - 40 && !covered(p);
+      return d > 0.09 && d < 1.2 && p[2] > 0.08 && p[0] > 8 && p[0] < width - 8 && p[1] < height - 40;
     }).sort((a, b) => a[1] - b[1]);
     for (const [v, d] of near) {
       if (routes.some((r) => angle(r.v, v) < 0.075)) continue;
@@ -88,6 +117,7 @@
         const a = Math.sin((1 - t) * d) / Math.sin(d), b = Math.sin(t * d) / Math.sin(d);
         points.push(home.map((x, j) => (x * a + v[j] * b) * (1 + bow * d * 0.24) + side[j] * bow * d * 0.13));
       }
+      if (!points.every((q) => clear(project(q)))) continue;
       const i = routes.length;
       routes.push({ v, d, points, fly: 0.75 + d * 1.15, start: i * 0.17, rest: 1.1 + ((i * 0.618) % 1) * 2.2 });
     }
@@ -103,7 +133,17 @@
     cx = width * (narrow ? 0.56 : 0.72);
     cy = narrow ? height - radius * 0.02 : height * 0.36 + radius;
     unitSize = Math.max(0.62, Math.min(1.25, radius / 720));
-    plan();
+    // Turn to the nearest view with enough lines, or the one with most.
+    const words = writing(), front = from.lon - 1.85;
+    let best = [-1, front];
+    for (const off of [0, 5, -5, 10, -10, 15, -15, 20, -20, 25, -25, 30, -30]) {
+      lon = front + off;
+      plan(words);
+      if (routes.length > best[0]) best = [routes.length, lon];
+      if (routes.length > 5) break;
+    }
+    lon = best[1];
+    plan(words);
     dirty = true;
     ask();
   }
@@ -246,8 +286,22 @@
   }
   function ask() { if (!frame) frame = requestAnimationFrame(tick); }
 
-  const STOP = { vi: ["Chạy chuyển động", "Dừng chuyển động"], en: ["Play motion", "Stop motion"] };
-  const label = () => { stop.textContent = STOP[Site.lang][+playing]; };
+  const TEXT = {
+    vi: {
+      stop: ["Chạy chuyển động", "Dừng chuyển động"], hanoi: "Hà Nội",
+      cap: (city, guess) => `Ví dụ từ ${city}${guess ? ", đoán theo múi giờ của máy bạn" : ""}: câu hỏi đã mã hoá bay tới thành phố có máy chủ dnscry.pt, câu trả lời bay về. Chuyển động là minh hoạ.`,
+    },
+    en: {
+      stop: ["Play motion", "Stop motion"], hanoi: "Hanoi",
+      cap: (city, guess) => `An example from ${city}${guess ? ", guessed from your computer’s time zone" : ""}: encrypted questions fly to cities with a dnscry.pt server, and the answers fly back. The motion is an illustration.`,
+    },
+  };
+  function label() {
+    const t = TEXT[Site.lang], city = from.city || t.hanoi;
+    stop.textContent = t.stop[+playing];
+    pin.firstElementChild.textContent = city;
+    document.getElementById("story").textContent = t.cap(city, from.city);
+  }
   stop.addEventListener("click", () => { playing = !playing; label(); ask(); });
   canvas.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse") return; // a finger scrolls the page
