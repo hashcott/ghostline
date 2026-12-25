@@ -289,14 +289,20 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   // LeakWatch repeats Connect's leak check while connected (macOS, where a
   // VPN can take DNS over without changing the services' settings).
   LeakWatch bool
+  // RetryRestore repeats a startup restore that failed on every network
+  // change (macOS, where another location's DNS can only be restored once
+  // the user switches back to it).
+  RetryRestore bool
   ```
+- Produces, in `core`: `retryRestore(failed bool, recover func() error) func()`: each call runs `recover` until it succeeds once, never two at a time; with `failed` false it does nothing. `Core.Start`'s DNS watch calls it before `OnNetworkChange` when `RetryRestore` is set. A live session is safe: `RestoreIfOrphaned` leaves state alone while its owner runs.
 - Produces, in `core`: `certDeps(p platform.Deps, dw app.DNSServer, cw app.Certs) (app.DNSServer, app.Certs)`, which returns untyped nils when `NoCerts`. The orchestrator already turns both features off for nil.
 
 - [ ] **Step 1: Write the failing tests.**
   - `TestSlept`: `slept(wall, mono, limit time.Duration) bool` is true for `(60s, 5s, 10s)`; false for `(5s, 5s, 10s)`, `(12s, 5s, 10s)` and `(-3600s, 5s, 10s)` (the clock was set back).
-  - `TestNew_DarwinLayout`: the four paths of the Global Constraints, `Socket` `/var/run/ghostline/ctl.sock`, `NoCerts` and `LeakWatch` true, `WatchResume` set.
+  - `TestNew_DarwinLayout`: the four paths of the Global Constraints, `Socket` `/var/run/ghostline/ctl.sock`, `NoCerts`, `LeakWatch` and `RetryRestore` true, `WatchResume` set.
   - `TestCertDeps`: with `NoCerts` both results `== nil`; without it both are what was passed in.
-  - `platform_linux_test.go`: add `require.False` for `NoCerts` and `LeakWatch`.
+  - `TestRetryRestore`: `recover` fails twice, then succeeds: four calls run it three times. With `failed` false it never runs.
+  - `platform_linux_test.go`: add `require.False` for `NoCerts`, `LeakWatch` and `RetryRestore`.
 - [ ] **Step 2: Run them** → FAIL.
 - [ ] **Step 3: Implement.** `watchResume` ticks every 5 s and compares wall time (`Round(0)`) with monotonic time, which stops during sleep on macOS; limit 10 s. Replace Task 1's DNS and Procs stubs.
 - [ ] **Step 4: Run them again**, plus `go test ./internal/core ./internal/platform ./internal/headless` → PASS.
