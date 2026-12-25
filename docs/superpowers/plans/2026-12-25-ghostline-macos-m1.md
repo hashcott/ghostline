@@ -50,7 +50,7 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
 
 | Fact | Consequence |
 |---|---|
-| `networksetup -listallnetworkservices` lists VPN services too | Filter them by `Type : VPN` from `scutil` |
+| `networksetup -listallnetworkservices` lists VPN services too | Filter them by the interface type from `scutil`: `VPN`, `IPSec`, or `PPP` with subtype `L2TP` or `PPTP` |
 | Some Ethernet services in `scutil` are missing from `networksetup`, and the reverse | `networksetup` decides what is managed; no `scutil` entry means "ID unknown, not a VPN" |
 | `/Library/Preferences/SystemConfiguration/preferences.plist` is world-readable and keeps every location's services by ID, with `DNS.ServerAddresses` when set | Read (never write) it with `plutil` to learn whether another location's service is still on loopback |
 | `networksetup` can show another name than `UserDefinedName` ("iPhone USB" for "iPhone"), with the same device | Match a service to its ID by name, then by device |
@@ -260,7 +260,7 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - `netwatch_darwin_test.go`: `TestRouteMessage`: types `0xc`, `0xd`, `0xe` trigger; `0x7` (RTM_MISS), `0x1`, and a 3-byte message do not. `TestWatch_StopsQuickly`: `stop()` returns within 1 s.
 - [ ] **Step 2: Run them** → FAIL (undefined names).
 - [ ] **Step 3: Implement the parsing and commands.**
-  - `Services`: `/usr/sbin/networksetup -listnetworkserviceorder`: `(1) Name`, or `(*) Name` when disabled, then a line ending in `Device: en0)`. IDs from `/usr/sbin/scutil` with stdin `list Setup:/Network/Service/[^/]+/Interface`; then one `scutil` run per ID with stdin `show Setup:/Network/Service/<ID>` and `show Setup:/Network/Service/<ID>/Interface`. The first dictionary gives `UserDefinedName`, the second `Type` and `DeviceName`. A service gets the ID with its name; failing that, the one unmatched ID with its device; failing that, none. When `scutil` fails or lists nothing, `Services` fails: it never returns a list without IDs because of an error.
+  - `Services`: `/usr/sbin/networksetup -listnetworkserviceorder`: `(1) Name`, or `(*) Name` when disabled, then a line ending in `Device: en0)`. IDs from `/usr/sbin/scutil` with stdin `list Setup:/Network/Service/[^/]+/Interface`; then one `scutil` run per ID with stdin `show Setup:/Network/Service/<ID>` and `show Setup:/Network/Service/<ID>/Interface`. The first dictionary gives `UserDefinedName`, the second `Type`, `SubType` and `DeviceName`. A VPN is type `VPN` or `IPSec`, or `PPP` with subtype `L2TP` or `PPTP`. A service gets the ID with its name; failing that, the one unmatched ID with its device; failing that, none. When `scutil` fails or lists nothing, `Services` fails: it never returns a list without IDs because of an error.
   - `Saved`: `/usr/bin/plutil -extract NetworkServices.<ID> raw -o - /Library/Preferences/SystemConfiguration/preferences.plist` lists the service's keys, one per line, and exits 1 both for a missing service and an unreadable file; so first list `NetworkServices` the same way (failure is an error) and look for the ID. Without a `DNS` key, or a `ServerAddresses` key under `NetworkServices.<ID>.DNS`, it is not set; else `-extract NetworkServices.<ID>.DNS.ServerAddresses json` gives the list.
   - `Locations`: `-getcurrentlocation`, `-listlocations`.
   - `Flush`: `/usr/bin/dscacheutil -flushcache`, then `/usr/bin/killall -HUP mDNSResponder`.
@@ -271,7 +271,7 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   - `TestRoot_MacOSRoundTrip`: `NewMacOS()`; snapshot, apply; `StillOurs` is not empty, `Saved` shows loopback for every service with an ID at once, and `scutil --dns` shows `127.0.0.1`; restore; a new snapshot equals the first.
   - `TestRoot_SystemResolverReachesLoopback`: a `miekg/dns` server on `127.0.0.1:53` answers `192.0.2.1`; after apply and flush, `net.DefaultResolver` resolves `<random>.verify.ghostline.test` to `192.0.2.1`.
   - `TestRoot_WatchSeesDNSChange`: `onChange` runs within 8 s of an apply.
-- [ ] **Step 7: Have the user run them.** Add to the `macos` CI job, for later: `sudo -E "$(which go)" test -count=1 -tags integration_root ./internal/sysdns/`. Compile them with `go vet -tags integration_root ./internal/sysdns`; the user runs them with `sudo`, VPNs off. Expected: PASS. **If `TestRoot_SystemResolverReachesLoopback` fails, stop and report**: Connect's leak check would need another test name.
+- [ ] **Step 7: Have the user run them.** Add to the `macos` CI job, for later: `sudo -E "$(which go)" test -count=1 -tags integration_root ./internal/sysdns/`. Compile them with `go vet -tags integration_root ./internal/sysdns`. The user builds the test with `go test -c` and runs only that binary with `sudo` and `-test.v`, VPNs off, so root never writes to the Go cache. Expected: PASS. **If `TestRoot_SystemResolverReachesLoopback` fails, stop and report**: Connect's leak check would need another test name.
 - [ ] **Step 8: Commit.** `feat(sysdns): set and watch macOS DNS through networksetup and scutil`
 
 ### Task 6: Wire macOS, wake-up detection, no certificate features
