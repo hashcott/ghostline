@@ -1,377 +1,275 @@
-/* ---------- PowerButton (Minimalist Tactile Orb — Raycast / Tailscale) ---------- */
+/* ---------- PowerButton ---------- */
 .power {
   --c: var(--green);
   position: relative;
-  width: var(--size, 112px);
-  height: var(--size, 112px);
+  width: var(--size, 150px);
+  height: var(--size, 150px);
   border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--c) 75%, transparent);
-  background: var(--panel);
+  border: 2px solid var(--c);
   display: grid;
   place-items: center;
   color: var(--c);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 0 0 6px color-mix(in srgb, var(--c) 7%, transparent),
-    var(--rim-top);
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+  box-shadow: 0 0 30px color-mix(in srgb, var(--c) 35%, transparent), inset 0 0 30px color-mix(in srgb, var(--c) 15%, transparent);
+  transition: box-shadow 0.3s, border-color 0.3s, color 0.3s;
 }
-
 .power svg {
-  width: 34%;
-  height: 34%;
+  width: 36%;
+  height: 36%;
+  filter: drop-shadow(0 0 8px var(--c));
 }
-
 .power::before {
   content: "";
   position: absolute;
-  inset: -10px;
+  inset: -13px;
   border-radius: 50%;
-  border: 1px solid transparent;
-  transition: border-color 0.2s ease;
+  border: 1px dashed color-mix(in srgb, var(--cyan) 65%, transparent);
+  animation: spin 18s linear infinite;
 }
-
 .power[data-state="off"] {
-  --c: var(--dim);
-  border-color: var(--line-strong);
-  background: var(--panel);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), var(--rim-top);
+  --c: rgba(0, 255, 163, 0.45);
+  box-shadow: none;
 }
-
+.power[data-state="off"]::before {
+  border-color: rgba(0, 208, 255, 0.2);
+  animation: none;
+}
 .power[data-state="busy"] {
   --c: var(--cyan);
 }
-
 .power[data-state="busy"]::before {
-  border: 1.5px dashed color-mix(in srgb, var(--cyan) 70%, transparent);
-  animation: spin 4s linear infinite;
+  border: 2px dotted var(--cyan);
+  animation-duration: 2s;
 }
-
 .power[data-state="err"] {
   --c: var(--red);
 }
-
+.power[data-state="err"]::before {
+  border-color: rgba(255, 77, 109, 0.35);
+  animation: none;
+}
 .power[data-state="warn"] {
   --c: var(--amber);
 }
-
-.power[data-state="on"] {
-  --c: var(--green);
-  background: color-mix(in srgb, var(--green) 8%, var(--panel));
+.power:hover {
+  box-shadow: 0 0 40px color-mix(in srgb, var(--c) 55%, transparent), inset 0 0 30px color-mix(in srgb, var(--c) 20%, transparent);
 }
-
-.power:hover:not(:disabled) {
-  background: var(--surface-raised);
-  border-color: color-mix(in srgb, var(--c) 95%, white 10%);
-}
-
-.power:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.power:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-/* ---------- TerminalPanel (Minimalist Key-Value List) ---------- */
+/* ---------- TerminalPanel ---------- */
 .term {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border: 1px solid rgba(0, 255, 163, 0.2);
   background: var(--panel);
-  box-shadow: var(--rim-top);
-  padding: 8px 14px;
-  line-height: 1.7;
-  font-size: 12.5px;
+  padding: 10px 12px;
+  line-height: 1.95;
+  font-size: 12px;
 }
-
 .term .row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
 }
-
-.term .row:last-child {
-  border-bottom: 0;
-}
-
 .term .k {
   color: var(--dim);
   white-space: nowrap;
 }
-
+.term .k::before {
+  content: "> ";
+  color: var(--cyan);
+}
 .term .v {
   color: var(--text-strong);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
   text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 [data-tone="ok"] {
   color: var(--green) !important;
 }
-
 [data-tone="dim"] {
   color: var(--dim) !important;
 }
-
 [data-tone="warn"] {
   color: var(--amber) !important;
 }
-
 [data-tone="err"] {
   color: var(--red) !important;
 }
 
-/* ---------- Toggle (Linear / macOS Pill Switch) ---------- */
+/* ---------- Toggle ---------- */
 .toggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
-
 .track {
-  width: 34px;
-  height: 19px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-inset);
+  width: 30px;
+  height: 16px;
+  border: 1px solid var(--dim);
   position: relative;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
-
 .track::after {
   content: "";
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
+  width: 10px;
+  height: 10px;
   background: var(--dim);
-  transition: left 0.14s ease, background-color 0.14s ease;
+  transition: left 0.15s;
 }
-
 .toggle[aria-checked="true"] .track {
   border-color: var(--green);
-  background: var(--green);
+  background: rgba(0, 255, 163, 0.2);
 }
-
 .toggle[aria-checked="true"] .track::after {
-  left: 17px;
-  background: #0b0c0e;
+  left: 16px;
+  background: var(--green);
 }
 
 /* ---------- Banner ---------- */
 .banner {
-  border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--line));
-  border-left: 2.5px solid var(--amber);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--amber) 7%, var(--panel));
-  color: #fbd38d;
-  padding: 9px 12px;
+  border: 1px solid rgba(255, 176, 32, 0.55);
+  background: rgba(255, 176, 32, 0.07);
+  color: var(--amber);
+  padding: 8px 10px;
   line-height: 1.5;
-  font-size: 12.5px;
 }
-
 .banner[data-tone="violet"] {
-  color: #ddd6fe;
-  border-color: color-mix(in srgb, var(--violet) 38%, var(--line));
-  border-left-color: var(--violet);
-  background: color-mix(in srgb, var(--violet) 8%, var(--panel));
+  color: var(--violet);
+  border-color: rgba(179, 136, 255, 0.55);
+  background: rgba(179, 136, 255, 0.08);
 }
-
 .banner[data-tone="ok"] {
-  color: #a7f3d0;
-  border-color: color-mix(in srgb, var(--green) 35%, var(--line));
-  border-left-color: var(--green);
-  background: color-mix(in srgb, var(--green) 7%, var(--panel));
+  border-color: rgba(0, 255, 156, 0.45);
+  background: rgba(0, 255, 156, 0.06);
 }
-
 .banner[data-tone="err"] {
-  color: #fecdd3;
-  border-color: color-mix(in srgb, var(--red) 38%, var(--line));
-  border-left-color: var(--red);
-  background: color-mix(in srgb, var(--red) 8%, var(--panel));
+  border-color: rgba(255, 77, 109, 0.55);
+  background: rgba(255, 77, 109, 0.07);
+  color: #ff8fa3;
 }
-
 .actions {
   display: flex;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 6px;
   flex-wrap: wrap;
 }
-
 .btn {
-  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
-  border-radius: var(--radius-sm);
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 500;
+  border: 1px solid currentColor;
+  padding: 2px 8px;
+  letter-spacing: 0.05em;
   color: inherit;
-  transition: background-color 0.14s ease;
 }
-
-.btn:hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-}
-
 .btn.primary {
   background: currentColor;
-  border-color: currentColor;
 }
-
 .btn.primary span {
   color: var(--bg);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ---------- Chip ---------- */
 .chip {
-  white-space: nowrap;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface-inset);
+  white-space: nowrap; /* a chip never breaks into two lines */
+  border: 1px solid rgba(0, 255, 163, 0.3);
   color: var(--text);
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  padding: 0 6px;
+  line-height: 1.6;
 }
-
-.chip:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.25);
-  background: var(--surface-raised);
-  color: var(--text-strong);
-}
-
 .chip:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
-
 .chip[aria-pressed="true"],
 .chip[aria-checked="true"] {
-  color: var(--text-strong);
-  border-color: rgba(255, 255, 255, 0.3);
-  background: var(--surface-raised);
-  box-shadow: var(--rim-top);
+  color: var(--green);
+  border-color: var(--green);
 }
 
-/* ---------- DataTable (Linear Precision Table) ---------- */
+/* ---------- DataTable ---------- */
 .table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 12.5px;
+  font-size: 11.5px;
 }
-
 .table th {
   text-align: left;
-  font-weight: 500;
-  font-size: 11.5px;
+  font-weight: 400;
   color: var(--dim);
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line-strong);
-  background: var(--surface-inset);
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(0, 255, 163, 0.25);
   cursor: pointer;
   white-space: nowrap;
 }
-
-.table th:hover {
-  color: var(--text-strong);
-}
-
 .table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
+  padding: 6px;
+  border-bottom: 1px solid rgba(0, 255, 163, 0.08);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: middle;
-  font-variant-numeric: tabular-nums;
 }
-
+.table tbody tr:nth-child(even) td {
+  background: rgba(0, 255, 163, 0.02);
+}
 .table tbody tr:hover td {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(0, 208, 255, 0.07);
 }
-
 .table tr[data-highlight="true"] td {
-  background: rgba(52, 211, 153, 0.06);
+  background: rgba(0, 255, 163, 0.06);
 }
 
-/* ---------- Sidebar (Linear Minimalist Rail) ---------- */
+/* ---------- Sidebar ---------- */
 .side {
-  width: 196px;
+  width: 168px;
   flex-shrink: 0;
-  background: var(--surface-rail);
   border-right: 1px solid var(--line);
-  padding: 12px 10px;
+  padding: 10px 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
-
 .side button {
   text-align: left;
-  padding: 7px 10px;
-  border-radius: var(--radius-sm);
-  color: var(--dim);
-  font-size: 13px;
-  font-weight: 500;
-  transition: background-color 0.14s ease, color 0.14s ease;
+  padding: 6px 14px;
+  color: var(--text); /* pages read clearly; group labels stay quieter */
 }
-
 .side button:hover {
   color: var(--text-strong);
-  background: rgba(255, 255, 255, 0.04);
 }
-
+/* Group label: quieter than the pages, so it reads as a label. */
 .sideHeader {
-  margin: 12px 10px 4px;
+  margin: 10px 14px 2px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
   color: var(--dim);
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
-
 .sideHeader:first-child {
   margin-top: 0;
   padding-top: 2px;
   border-top: 0;
 }
-
 .sideDivider {
-  margin: 8px 10px 6px;
+  margin: 10px 14px 6px;
   border-top: 1px solid var(--line);
 }
-
 .side button[aria-current="page"] {
-  color: var(--text-strong);
-  background: rgba(255, 255, 255, 0.075);
-  box-shadow: var(--rim-top);
+  color: var(--green);
+  background: rgba(0, 255, 163, 0.08);
+  box-shadow: inset 2px 0 var(--green);
 }
-
 .side .foot {
   margin-top: auto;
   border-top: 1px solid var(--line);
-  padding: 12px 2px 2px;
+  padding: 10px 14px 0;
 }
 
 /* ---------- ContextMenu ---------- */
@@ -380,27 +278,22 @@
   z-index: 50;
   min-width: 220px;
   padding: 4px;
-  background: #17181d;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), var(--rim-top);
+  background: var(--bg, #05070a);
+  border: 1px solid var(--cyan);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
   display: grid;
-  gap: 1px;
   outline: none;
 }
-
 .menuItem {
   text-align: left;
   padding: 6px 10px;
-  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text);
+  color: inherit;
   font: inherit;
   border: 0;
   cursor: pointer;
 }
-
 .menuItem[data-active="true"] {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-strong);
+  background: color-mix(in srgb, var(--cyan) 18%, transparent);
+  color: var(--cyan);
 }

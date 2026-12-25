@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useGhost } from "../../../app/store";
-import { isConnected, powerState, useUptime } from "../../../app/format";
+import { isConnected, useUptime } from "../../../app/format";
 import { Sparkline } from "../../../components/neon/Sparkline";
 import css from "../full.module.css";
 
@@ -14,29 +14,23 @@ export function Overview() {
   const uptime = useUptime(snap.since);
   const status = String(snap.status);
   const servers = snap.servers ?? [];
-  const lastLatency = latency.length ? latency[latency.length - 1] : snap.latencyMs;
-  const pState = powerState(status);
-  const dotTone = pState === "on" ? "ok" : pState === "warn" ? "warn" : pState === "err" ? "err" : pState === "busy" ? "busy" : undefined;
 
   return (
     <div className={css.page}>
-      <div className={css.overviewScope}>
-        <div className={css.overviewStatus}>
-          <span className={css.statusDot} data-tone={dotTone} aria-hidden="true" />
+      <div className={css.panel}>
+        <div className={css.panelTitle}>
           <span>{t(`status.${status}`)}</span>
-          {isConnected(status) && <span className={css.count}>{uptime}</span>}
+          <span className={css.dim}>{isConnected(status) ? uptime : ""}</span>
         </div>
-        <div className={css.overviewRoute}>{t("overview.route", { servers: servers.length ? servers.join(", ") : "—" })}</div>
+        <div className={css.dim}>{t("overview.route", { servers: servers.length ? servers.join(", ") : "—" })}</div>
       </div>
-
       <div className={css.panel}>
         <div className={css.panelTitle}>
           <span>{t("overview.latency60")}</span>
-          <span className={css.big}>{t("common.ms", { value: lastLatency })}</span>
+          <span className={css.big}>{t("common.ms", { value: latency.length ? latency[latency.length - 1] : snap.latencyMs })}</span>
         </div>
-        <Sparkline points={latency} width={680} height={84} />
+        <Sparkline points={latency} width={600} height={70} />
       </div>
-
       <div className={css.grid2}>
         <div className={css.panel}>
           <div className={css.panelTitle}>{t("overview.queries")}</div>
@@ -76,24 +70,16 @@ export function Overview() {
             <span className={css.dim}>{t("common.off")}</span>
           )}
         </div>
-        <div className={css.panel} style={{ gridColumn: "1 / -1" }}>
-          <div className={css.panelTitle}>
-            <span>{t("overview.inUse")}</span>
-            <span className={snap.dpi?.running ? css.ok : css.dim}>
-              {t("simple.dpi")}: {snap.dpi?.running ? (snap.dpi.preset || t("common.on")) : t("common.off")}
-            </span>
-          </div>
+        <div className={css.panel}>
+          <div className={css.panelTitle}>{t("overview.inUse")}</div>
           {servers.length === 0 ? (
             <span className={css.dim}>—</span>
           ) : (
-            <div className={css.serverList}>
-              {servers.map((s, i) => (
-                <div key={s + i} className={css.serverRow}>
-                  <span className={css.statusDot} data-tone={i === 0 ? "ok" : undefined} aria-hidden="true" />
-                  <span className={i === 0 ? css.ok : undefined}>{s}</span>
-                </div>
-              ))}
-            </div>
+            servers.map((s, i) => (
+              <div key={s + i} className={css.ok}>
+                {s}
+              </div>
+            ))
           )}
         </div>
       </div>

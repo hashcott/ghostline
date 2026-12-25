@@ -9,29 +9,28 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  padding-top: 4px;
 }
 
 .page {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 20px 24px 24px;
+  padding: 10px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  white-space: nowrap;
+  gap: 10px;
+  white-space: nowrap; /* one line, whatever is typed in the search box */
   color: var(--text-strong);
-  font-size: 15.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .head .tools {
@@ -40,17 +39,14 @@
   justify-content: flex-end;
   flex: 1;
   min-width: 0;
-  gap: 8px;
-  font-size: 13px;
+  gap: 6px;
   font-weight: 400;
+  letter-spacing: 0;
 }
 
 .count {
   color: var(--dim);
-  font-size: 12.5px;
   font-weight: 400;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .chips {
@@ -62,114 +58,32 @@
 }
 
 .panel {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border: 1px solid rgba(0, 255, 163, 0.22);
   background: var(--panel);
-  box-shadow: var(--rim-top);
-  padding: 14px 16px;
-  line-height: 1.65;
+  padding: 10px 12px;
+  line-height: 1.7;
 }
 
 .panelTitle {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  color: var(--dim);
-  font-size: 12px;
-  font-weight: 500;
-  margin-bottom: 8px;
-}
-
-/* Linear / Tailscale Overview Scope Header */
-.overviewScope {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--panel);
-  box-shadow: var(--rim-top);
-}
-
-.overviewStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
   color: var(--text-strong);
-}
-
-.statusDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--dim);
-  flex-shrink: 0;
-}
-
-.statusDot[data-tone="ok"] {
-  background: var(--green);
-}
-
-.statusDot[data-tone="warn"] {
-  background: var(--amber);
-}
-
-.statusDot[data-tone="err"] {
-  background: var(--red);
-}
-
-.statusDot[data-tone="busy"] {
-  background: var(--cyan);
-}
-
-.overviewRoute {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--dim);
-  overflow-wrap: anywhere;
-}
-
-.serverList {
-  display: flex;
-  flex-direction: column;
-}
-
-.serverRow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
-  font-family: var(--font-mono);
-  color: var(--text);
-}
-
-.serverRow:last-child {
-  border-bottom: 0;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
 }
 
 .grid2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
 .big {
-  font-size: 22px;
-  font-weight: 600;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  font-size: 24px;
+  font-weight: 700;
   color: var(--text-strong);
-  line-height: 1.2;
 }
 
 .foot {
@@ -178,17 +92,15 @@
   align-items: center;
   color: var(--dim);
   border-top: 1px solid var(--line);
-  padding-top: 10px;
+  padding-top: 8px;
 }
 
 .ok {
   color: var(--green);
 }
-
 .bad {
   color: var(--red);
 }
-
 .dim {
   color: var(--dim);
 }
@@ -196,13 +108,12 @@
 .pin {
   color: var(--dim);
 }
-
 .pin[aria-pressed="true"] {
   color: var(--amber);
 }
 
 .sideStatus {
-  line-height: 1.65;
+  line-height: 1.7;
   display: grid;
   gap: 8px;
   justify-items: start;
@@ -211,29 +122,25 @@
 .dialog {
   position: fixed;
   inset: 0;
-  background: rgba(5, 6, 8, 0.72);
+  background: rgba(0, 0, 0, 0.7);
   display: grid;
   place-items: center;
-  z-index: 20;
+  z-index: 10;
 }
 
 .dialogBox {
   width: min(560px, 92vw);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
-  background: #16171c;
-  padding: 18px 20px;
+  background: var(--bg);
+  padding: 14px;
   display: grid;
-  gap: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), var(--rim-top);
+  gap: 10px;
 }
 
 .dialogBox textarea {
   width: 100%;
   min-height: 160px;
   resize: vertical;
-  font-family: var(--font-mono);
-  font-size: 12px;
 }
 
 .row {
@@ -248,12 +155,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.setting:last-of-type {
-  border-bottom: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(0, 255, 163, 0.08);
 }
 
 .setting > span:first-child {
@@ -261,13 +164,11 @@
 }
 
 .code {
-  background: var(--surface-inset);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  padding: 8px 11px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  background: #000;
+  border: 1px dashed rgba(0, 208, 255, 0.35);
+  color: var(--cyan);
+  padding: 6px 8px;
+  font-size: 11px;
   word-break: break-all;
   user-select: text;
 }
@@ -276,25 +177,18 @@
   flex: 1;
   min-height: 160px;
   overflow: auto;
+  /* Long tokens (sdns:// stamps, URLs) wrap instead of widening the page. */
   overflow-wrap: anywhere;
-  font-family: var(--font-mono);
   font-size: 11.5px;
   line-height: 1.75;
   user-select: text;
 }
 
 .danger {
-  border: 1px solid color-mix(in srgb, var(--red) 45%, var(--line));
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--red) 10%, var(--surface-inset));
-  color: #fda4af;
-  padding: 5px 12px;
-  font-weight: 500;
-  transition: background-color 0.14s ease;
-}
-
-.danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--red) 18%, var(--surface-inset));
+  border: 1px solid var(--red);
+  color: var(--red);
+  padding: 4px 10px;
+  letter-spacing: 0.06em;
 }
 
 .nameCell {
@@ -303,28 +197,21 @@
   line-height: 1.35;
   min-width: 0;
 }
-
 .nameCell > span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .detail {
   color: var(--dim);
-  font-size: 11px;
-  font-family: var(--font-mono);
+  font-size: 10.5px;
 }
-
 .badge {
   border: 1px solid var(--line-strong);
-  border-radius: 5px;
-  background: var(--surface-inset);
-  color: var(--text);
-  padding: 1px 6px;
-  font-size: 11px;
-  font-family: var(--font-mono);
+  color: var(--cyan);
+  padding: 0 5px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
 }
-
 .warn {
   color: var(--amber);
 }
@@ -333,115 +220,94 @@
 .sideCard {
   display: grid;
   gap: 6px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--panel);
-  box-shadow: var(--rim-top);
+  padding-bottom: 12px;
 }
-
 .sideState {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
-
 .sideState::before {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: currentColor;
-  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
 }
-
 .sideBtn {
   margin-top: 4px;
   width: 100%;
-  border: 1px solid color-mix(in srgb, currentColor 45%, var(--line));
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, currentColor 10%, var(--surface-inset));
-  padding: 6px 0;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 500;
+  border: 1px solid currentColor;
+  padding: 7px 0;
+  white-space: nowrap; /* "⏻ NGẮT KẾT NỐI" fits the sidebar on one line */
+  letter-spacing: 0.02em;
+  font-weight: 700;
   text-align: center;
-  transition: background-color 0.14s ease;
 }
-
-.sideBtn:hover:not(:disabled) {
-  background: color-mix(in srgb, currentColor 18%, var(--surface-inset));
+.sideBtn:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .chipTab {
-  padding: 6px 12px;
-  border: 1px solid transparent;
-  border-bottom: 1.5px solid transparent;
-  color: var(--dim);
+  padding: 3px 10px;
+  border: 1px solid var(--line, rgba(0, 208, 255, 0.3));
+  color: var(--dim, #7a8a99);
   background: transparent;
   font: inherit;
-  font-size: 12.5px;
-  font-weight: 500;
   cursor: pointer;
 }
-
-.chipTab:hover {
-  color: var(--text-strong);
-}
-
 .chipTab[aria-selected="true"] {
-  color: var(--text-strong);
-  font-weight: 600;
-  border-bottom-color: var(--text-strong);
+  color: var(--cyan);
+  border-color: var(--cyan);
 }
 
+/* Search box sized like the chips next to it; no native clear button
+   (the page has its own ✕). */
 .searchBox {
   position: relative;
   flex: 0 1 260px;
-  min-width: 140px;
+  min-width: 120px;
   display: flex;
 }
-
 .search {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  padding: 5px 26px 5px 10px;
-  line-height: 1.4;
+  padding: 0 22px 0 6px; /* room for the ✕ inside */
+  line-height: 1.6;
 }
-
 .searchClear {
   position: absolute;
-  right: 8px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--dim);
 }
-
 .searchClear:hover {
   color: var(--text-strong);
 }
-
 .searchInfo {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-left: 12px;
 }
-
 .search::-webkit-search-cancel-button {
   display: none;
 }
 
+/* DPI blacklist editor, inline under the scope row */
 .blacklist {
   display: grid;
-  gap: 8px;
-  padding: 8px 0 10px;
-  border-bottom: 1px solid var(--line);
+  gap: 6px;
+  padding: 6px 0 8px;
+  border-bottom: 1px solid rgba(0, 255, 163, 0.08);
 }
 
+/* A page with sub-pages: a tab row, then the sub-page. */
 .tabbed {
   flex: 1;
   min-height: 0;
@@ -452,31 +318,27 @@
 .tabStrip {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
-  padding: 6px 24px 0;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-rail);
+  gap: 6px;
+  padding: 10px 16px 0;
 }
 
+/* A short explanation under a control. */
 .passRule {
   color: var(--dim);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.5;
 }
-
 .linkBtn {
   background: none;
   border: 0;
   padding: 0;
-  color: var(--text-strong);
+  color: var(--green);
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: 2px;
 }
-
 .passRuleWarn {
   color: var(--amber);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.5;
 }

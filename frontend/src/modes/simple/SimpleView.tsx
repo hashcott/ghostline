@@ -24,6 +24,8 @@ import css from "./SimpleView.module.css";
 function useSmoothHeight<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [height, setHeight] = useState<number>();
+  // Measured after every render, before paint (state changes here), and on
+  // resize (parts that update by themselves, like the error banners).
   useLayoutEffect(() => {
     const h = ref.current?.offsetHeight;
     if (h !== undefined && h !== height) setHeight(h);
@@ -58,14 +60,14 @@ export function SimpleView({
   const dismissBanner = useGhost((s) => s.dismissBanner);
   const uptime = useUptime(snap.since);
   const status = String(snap.status);
-  const pState = powerState(status);
   // The first LAN (non-loopback) DNS server address, without its port.
   const lanDNS = (snap.dnsServer?.running ? snap.dnsServer.addrs ?? [] : [])
     .map((x) => x.replace(/:\d+$/, "").replace(/^\[|\]$/g, ""))
     .find((h) => h !== "127.0.0.1" && h !== "::1");
-  const label = t(`status.${status}`);
+  const label = `[ ${t(`status.${status}`)} ]`;
   const firstRun = useFirstRunTune(status);
   const [bottomRef, bottomHeight] = useSmoothHeight<HTMLDivElement>();
+  // The first-run tune shows as one more connect step, not as banners.
   const tuneBanners = !firstRun;
 
   const onPower = () => {
@@ -74,9 +76,11 @@ export function SimpleView({
     else if (status !== "disconnecting") void Service.Connect();
   };
 
+
   const lastLatency = latency.length ? latency[latency.length - 1] : snap.latencyMs;
   const blocked = snap.blockedSites ?? [];
 
+  // The slow steps say why, in one dim line under them.
   const hintLine = (text: string) => (
     <span key="hint" data-testid="step-hint" className={css.stepHint}>
       {text}
@@ -155,13 +159,15 @@ export function SimpleView({
     );
   }
 
+
   return (
     <section className={css.view}>
       <Warnings />
       <div className={css.hero}>
-        <PowerButton state={pState} size={114} label={label} onClick={onPower} disabled={status === "disconnecting"} />
+        <PowerButton state={powerState(status)} label={label} onClick={onPower} disabled={status === "disconnecting"} />
         <div className={css.status} data-status={status}>
           {label}
+          {(status === "connecting" || isConnected(status)) && <span className={css.cursor}>_</span>}
         </div>
         <div className={css.sub}>
           {status === "disconnected" && t("simple.tapToConnect")}
@@ -171,6 +177,7 @@ export function SimpleView({
         </div>
         <ProtectionLevels onOpenFull={onOpenFull} disabled={status === "connecting" || status === "disconnecting"} />
       </div>
+      {/* The wrapper animates to the panel's height (see useSmoothHeight). */}
       <div className={css.bottomWrap} style={bottomHeight === undefined ? undefined : { height: bottomHeight }}>
         <div ref={bottomRef} className={css.bottom}>
           <ConnectError onOpenServers={onOpenServers} onOpenLogs={onOpenLogs} />

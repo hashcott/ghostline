@@ -14,13 +14,14 @@ body,
 
 body {
   background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
   color: var(--text);
   font-family: var(--font);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 12px;
   user-select: none;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 button {
@@ -37,26 +38,10 @@ select,
 textarea {
   font: inherit;
   color: var(--text-strong);
-  background: var(--surface-inset);
+  background: rgba(0, 0, 0, 0.6);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  padding: 6px 9px;
+  padding: 4px 6px;
   user-select: text;
-  transition: border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-input:hover,
-select:hover,
-textarea:hover {
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--cyan);
-  box-shadow: 0 0 0 2px rgba(110, 123, 242, 0.22);
 }
 
 :focus-visible {
@@ -65,21 +50,11 @@ textarea:focus {
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: var(--line-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
