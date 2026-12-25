@@ -359,7 +359,7 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
   func New(self string) Service // per OS; Linux: Installer{Root: "/", Self: self, Sys: NewSystem()}
 
   type Launchctl interface {
-      Loaded() bool                 // `launchctl print system/<label>` exits 0
+      Loaded() (bool, error)        // `launchctl print system/<label>`: exit 0 is loaded, 113 is not, anything else an error
       Bootstrap(plist string) error // `launchctl enable`, then `bootstrap system <plist>`
       Bootout() error
   }
@@ -368,20 +368,26 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
       Ctl        Launchctl
       Sleep      func(time.Duration)
   }
+  var ErrNotRunning error // Install stopped the old service, or had none, and could not start the new one
   ```
+  `launchd.go` and its test are tagged `!windows`: the owner check needs `syscall.Stat_t`.
 
 - [ ] **Step 1: Write the failing tests** (temporary `Root`, a fake `Launchctl` recording calls):
-  - `TestLaunchd_Install`: the daemon is copied byte for byte with mode 0755; `data` is 0700, logs 0750, the plist 0644. The plist holds the label, `ProgramArguments` = the installed daemon and `--daemon`, `RunAtLoad`, `KeepAlive`, and `StandardErrorPath` in the log directory. The only launchctl call is `bootstrap`.
+  - `TestLaunchd_Install`: the daemon is copied byte for byte with mode 0755; `data` is 0700, logs 0750, the plist 0644. The plist holds the label, `ProgramArguments` = the installed daemon and `--daemon`, `RunAtLoad`, `KeepAlive`, `ExitTimeOut` 20, `ProcessType` `Interactive`, and `StandardErrorPath` in the log directory. The only launchctl call is `bootstrap`.
   - `TestLaunchd_PlistNeverPointsAtSelf`: the plist does not contain `Self`.
   - `TestLaunchd_UpdateWaitsForTheOldDaemon`: loaded; after `Bootout`, `Loaded` stays true for three polls. `Bootstrap` comes only after it is false.
-  - `TestLaunchd_UpdateGivesUp`: `Loaded` never turns false → an error after 30 s of fake sleep, without `Bootstrap`.
+  - `TestLaunchd_UpdateGivesUp`: `Loaded` never turns false → an error after 30 s of fake sleep, and one `Bootstrap` attempt, in case the daemon went away at the last moment.
   - `TestLaunchd_Uninstall`: order is bootout, `removeAll`, then the plist and `bin` are gone; `data` stays. With purge, the support, log and run directories are gone too.
   - `TestLaunchd_UninstallKeepsEverythingWhenRestoreFails`: `removeAll` fails → that error, the plist and daemon are still there, and the service is bootstrapped again so that it goes on restoring (Review Focus 5).
   - `TestLaunchd_UninstallWaitsForTheDaemon`: `removeAll` runs only once `Loaded` is false; if it never is, an error after 30 s, and nothing is removed.
   - `TestLaunchd_RefusesSymlinks`: a support, log or run directory that is a symlink makes Install fail before anything is written.
+  - `TestLaunchd_RefusesForeignDirectories`: a directory owned by another user makes Install fail before anything is written.
+  - `TestLaunchd_StaleNewFile`: a `ghostlined.new` left as a symlink or a hard link is replaced, never written through.
+  - `TestLaunchd_UnknownIsNotGone`: an error from `Loaded` never counts as stopped, neither before `Bootout` nor while waiting.
+  - `TestLaunchd_StartFails`: every `Bootstrap` fails → `ErrNotRunning`; if one failed but the service is loaded, no error.
   - `TestLaunchd_UninstallTwice`: nothing installed → no error.
 - [ ] **Step 2: Run them.** `go test ./internal/sysinstall` → FAIL.
-- [ ] **Step 3: Implement.** Reuse `writeVerified`. Poll every 500 ms: launchd allows a stopping daemon 20 s before killing it. `Bootstrap` is retried up to 5 times, 1 s apart, because launchd can still be releasing the label.
+- [ ] **Step 3: Implement.** Reuse `writeVerified`. Poll every 500 ms: `ExitTimeOut` gives a stopping daemon 20 s before launchd kills it. It must be set: the default was 5 s on macOS 27, too short to restore DNS. `Bootstrap` is retried up to 5 times, 1 s apart, because launchd can still be releasing the label.
 - [ ] **Step 4: Run them again** on macOS, plus `GOOS=linux go vet ./internal/sysinstall` → PASS, no output.
 - [ ] **Step 5: Commit.** `feat(sysinstall): install ghostlined as a launchd service`
 
@@ -397,7 +403,7 @@ Checked on macOS 27.2.1 with read-only commands and a throwaway copy of the repo
 - Produces: the commands `--daemon`, `--restore`, `--export`, `--install-system`, `--uninstall-system [--purge]`, `status`, `connect`, `disconnect` on macOS.
 
 - [ ] **Step 1: See it fail.** `CGO_ENABLED=0 go build ./cmd/ghostlined` on macOS → `build constraints exclude all Go files`.
-- [ ] **Step 2: Change the tags**, use `sysinstall.New(self)` in `runSystemInstall`, and add `agent_darwin.go`: `runSessionAgent` prints that session agents are Linux only and returns 2. Correct the comments that say the daemon is Linux's.
+- [ ] **Step 2: Change the tags**, use `sysinstall.New(self)` in `runSystemInstall`, and add `agent_darwin.go`: `runSessionAgent` prints that session agents are Linux only and returns 2. When `Install` returns `ErrNotRunning`, run the same restore as `--restore` before returning the error, or DNS could stay on 127.0.0.1 until a reboot; any other install error must not restore, because the old daemon still runs. When an install or uninstall fails, print `sudo ghostlined --restore` as the way back. Correct the comments that say the daemon is Linux's.
 - [ ] **Step 3: Move the tests' sockets** to `testutil.SockPath(t)`.
 - [ ] **Step 4: Run them.** `go test ./cmd/ghostlined` as a normal user → PASS, with `TestDaemon_EndToEnd` not skipped. `CGO_ENABLED=0 go build -o /dev/null ./cmd/ghostlined` → no output.
 - [ ] **Step 5: Guard it.** A depcheck rule for darwin `./cmd/ghostlined`: forbid Wails, `internal/winutil`, `golang.org/x/sys/windows`, `assets/goodbyedpi`, `assets/zapret2`, `internal/session`, `github.com/google/nftables`, `github.com/godbus/dbus`. In CI, add `./cmd/ghostlined` to the lint list and `CGO_ENABLED=0 go build -o /dev/null ./cmd/ghostlined` to the `macos` job, and the same build with `GOOS=darwin GOARCH=arm64` to the `linux` job.
