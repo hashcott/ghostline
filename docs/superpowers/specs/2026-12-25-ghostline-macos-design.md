@@ -24,6 +24,7 @@ Ký hiệu **[đề xuất]** là quyết định do người viết tự chọn
 ### Không làm trong bản đầu
 
 - **Fake SNI trên macOS [đề xuất].** Mỗi phiên tạo một chứng chỉ mới, mà macOS thường đòi người dùng xác nhận khi thêm chứng chỉ gốc, nên mỗi lần Connect có thể hiện một hộp thoại. Dùng `certstore.Unsupported`, ẩn trang Fake SNI.
+- **DNS server cho LAN (điện thoại, TV, máy chơi game) [đã chốt].** Tính năng này bắt buộc cài CA vào máy (`internal/app/dnsphase.go:92`), mà bản đầu không có kho chứng chỉ. Ẩn trang DNS server. Settings hoặc backup từ máy khác có bật nó thì macOS bỏ qua, không báo lỗi và không ghi đè giá trị.
 - **Máy Intel và macOS cũ hơn 26 [đề xuất]**, xem mục 3.
 - Tự phát hiện trang bị chặn trong lúc duyệt web (auto-hostlist). SpoofDPI không có; Ghostline chỉ kiểm tra danh sách trang thử.
 - Phạm vi DPI "mọi trang". Nó sẽ kéo cả máy chủ game vào TUN.
@@ -38,12 +39,12 @@ Ký hiệu **[đề xuất]** là quyết định do người viết tự chọn
 
 ### Tiêu chí thành công
 
-1. Khi đã kết nối, `scutil --dns` cho thấy resolver chính là `127.0.0.1` và phần kiểm tra rò rỉ báo sạch.
+1. Khi đã kết nối và không có VPN giữ DNS, kiểm tra rò rỉ xác nhận truy vấn của hệ thống đi qua Ghostline.
 2. Bật DPI: `route -n get <IP trang bị chặn>` trả về `utunN` của SpoofDPI; `route -n get <IP bất kỳ khác>` trả về card mạng thật.
 3. Gửi UDP tới một máy chủ ngoài danh sách khi DPI bật: `tcpdump` trên `utunN` không thấy gói nào của luồng đó.
 4. `kill -9 ghostlined` khi đang kết nối và đã chạy hơn 10 giây: trong ≤ 5 giây DNS về như cũ, không còn tiến trình SpoofDPI và không còn route của Ghostline.
 5. `kill -9 spoofdpi`: trang ngoài danh sách không bị gián đoạn; trang trong danh sách trở về đường thường trong ≤ 5 giây.
-6. Rút điện khi đang kết nối: sau khi khởi động lại, DNS về như cũ hoặc tự Connect lại nếu bật "khởi động cùng hệ thống".
+6. Rút điện khi đang kết nối: sau khi khởi động lại, DNS về như cũ hoặc tự Connect lại nếu bật cả "khởi động cùng hệ thống" và "tự kết nối".
 7. Gỡ Ghostline: DNS, proxy, tường lửa, route, LaunchDaemon đều trở về như trước khi cài.
 8. Trên một mạng gia đình có chặn SNI, ít nhất một chiến lược mở được trang bị chặn.
 
@@ -61,7 +62,10 @@ Ký hiệu **[đề xuất]** là quyết định do người viết tự chọn
 
 zapret2 không hỗ trợ macOS (README của dự án ghi rõ). SpoofDPI được chọn vì có gói giả, xử lý QUIC, có bản cho macOS và còn được phát triển.
 
-**Đường lui:** nếu bước thử M0 cho thấy TUN chọn lọc không chạy được, dùng SpoofDPI chế độ proxy. Khi đó phải sửa tài liệu này và xin duyệt lại.
+**Đường lui sau M0:**
+
+- **Định tuyến chọn lọc không chạy được:** dùng SpoofDPI chế độ proxy. Sửa tài liệu này và xin duyệt lại.
+- **Định tuyến chạy nhưng không chiến lược nào mở được trang bị chặn [đã chốt]:** hoãn M2, phát hành bản DNS mã hoá (M1, M3, M4) và ẩn trang DPI. Chế độ proxy không cứu được trường hợp này vì dùng cùng engine.
 
 ### Mô hình tiến trình
 
@@ -88,7 +92,7 @@ Giữ daemon root + GUI user như Linux. Chạy cả GUI bằng root bị loại
 ```
 Ghostline.app (user)  ──/var/run/ghostline/ctl.sock──▶  ghostlined (root, launchd)
                                                           ├─ DNS 127.0.0.1:53
-                                                          ├─ proxy cục bộ, DNS cho LAN
+                                                          ├─ proxy cục bộ
                                                           └─ spoofdpi (tiến trình con) ── utunN
 ```
 
@@ -119,12 +123,12 @@ Socket đọc danh tính bằng `LOCAL_PEERCRED`. Cho phép root và thành viê
 | Theo dõi mạng | Socket định tuyến `AF_ROUTE`, cộng đọc lại DNS hiệu lực định kỳ |
 | Thức dậy sau khi ngủ | So đồng hồ thực với đồng hồ đơn điệu; lệch quá ngưỡng thì gọi `onResume` |
 | Proxy hệ thống | `networksetup` (web, secure web, SOCKS, danh sách bỏ qua). Chạy bằng root, không cần session-agent |
-| Tường lửa | Application Firewall: chỉ khi nó đang bật, cho phép `ghostlined` nhận kết nối; gỡ khi tắt chia sẻ LAN. `IsPublicNetwork` trả `false` |
+| Tường lửa | Application Firewall: chỉ khi nó đang bật, cho phép `ghostlined` nhận kết nối; gỡ khi tắt chia sẻ proxy cho LAN. `IsPublicNetwork` trả `false` |
 | Định danh mạng | Gateway từ bảng route, MAC từ bảng ARP |
 | Tên Wi-Fi | Danh sách mạng đã lưu qua `networksetup`. Tên mạng hiện tại bị macOS che nếu không có quyền vị trí: trả lỗi, giao diện để người dùng tự chọn |
 | Tiến trình, ai giữ cổng | `sysctl` cho tiến trình, `lsof` cho cổng. `StopService` không hỗ trợ: chỉ nêu tên tiến trình |
 | Bí mật | Dùng lại `secrets.NewFileKey` |
-| Khởi động cùng hệ thống | `startup.ServiceManaged`: LaunchDaemon luôn chạy; tuỳ chọn này quyết định có tự Connect không |
+| Khởi động cùng hệ thống | `startup.ServiceManaged`: LaunchDaemon luôn chạy. Tự Connect lúc boot cần cả "khởi động cùng hệ thống" và "tự kết nối", giống Linux |
 
 ## 5. DNS và khôi phục
 
@@ -136,13 +140,30 @@ Socket đọc danh tính bằng `LOCAL_PEERCRED`. Cho phép root và thành viê
 - **StillOurs / Restore:** chỉ khôi phục service vẫn đang trỏ về loopback.
 - **RestoreDefault:** không có snapshot thì đưa mọi service đang trỏ loopback về "không đặt".
 - **Flush:** `dscacheutil -flushcache` và báo `mDNSResponder` nạp lại.
-- **Service của VPN bị bỏ qua:** không ghi DNS vào service do VPN tạo. VPN đang giữ DNS chính thì kiểm tra rò rỉ hiện có sẽ báo; UI giải thích là do VPN.
+- **Service của VPN bị bỏ qua:** không ghi DNS vào service do VPN tạo. Xem mục 5.1.
 
 `networksetup` ghi xuống đĩa và còn sau khi khởi động lại, nên việc khôi phục lúc boot là bắt buộc. Đổi lại, nó ổn định qua DHCP và người dùng thấy được trong Cài đặt hệ thống.
 
 Những thứ bỏ qua DNS của Ghostline: iCloud Private Relay, trình duyệt tự bật DoH, profile DNS mã hoá đã cài. Ghi vào phần hạn chế; không tự tắt giúp.
 
-### Các tầng khôi phục
+### 5.1 Khi VPN giữ DNS [đã chốt]
+
+Hiện nay kiểm tra rò rỉ chỉ chạy một lần, là bước cuối của Connect; thất bại thì hoàn tác tất cả. Sau đó không gì kiểm tra lại, nên VPN bật giữa chừng thì giao diện vẫn báo "Đã bảo vệ".
+
+- **Lúc Connect:** kiểm tra rò rỉ thất bại và có VPN giữ DNS thì hoàn tác như cũ, nhưng trả mã riêng `VPN_OWNS_DNS` thay cho lỗi rò rỉ chung.
+- **Giữa phiên:** chạy lại kiểm tra rò rỉ khi mạng đổi và theo nhịp kiểm tra sức khoẻ. Thất bại (hai lần liên tiếp **[đề xuất]**, để bỏ qua lúc mạng chập chờn) thì chuyển sang trạng thái suy giảm kèm cảnh báo, **không tự ngắt**. Đạt lại thì tự hết cảnh báo.
+- **Căn cứ là truy vấn thử, không phải cấu hình đọc được [đề xuất].** VPN có thể giữ DNS bằng resolver bổ sung trong khi resolver chính vẫn là `127.0.0.1`. `scutil --dns` chỉ dùng để biết nguyên nhân có phải VPN không; không phải VPN thì vẫn suy giảm, với thông báo chung.
+- Phần giữa phiên bật bằng một cờ trong `platform.Deps`, chỉ macOS đặt. Windows và Linux giữ nguyên hành vi, có test.
+
+Hai tình huống VPN độc lập với nhau:
+
+| VPN | Kết quả |
+|---|---|
+| Giữ DNS | `VPN_OWNS_DNS`: không Connect được, hoặc suy giảm nếu bật giữa phiên |
+| Giữ đường mặc định, không giữ DNS | Vẫn "Đã bảo vệ", vượt DPI tạm nghỉ (`DPI_VPN_ACTIVE`, mục 6.4) |
+| Chỉ định tuyến một phần, không giữ DNS | Bình thường |
+
+### 5.2 Các tầng khôi phục
 
 | Tình huống | Cơ chế |
 |---|---|
@@ -208,7 +229,7 @@ Một thành phần dùng chung (logic) cộng một file `_darwin.go` (thao tá
   - AAAA: trả rỗng (`NOERROR`), vì TUN từ chối IPv6.
   - HTTPS/SVCB: bỏ `ipv6hint`, thêm route cho `ipv4hint`.
 - SpoofDPI không chạy thì hook không sửa gì.
-- Chỉ áp cho truy vấn của máy này. DNS cho LAN không bị ảnh hưởng.
+- Chỉ gắn vào `engine.handle` (truy vấn của máy này), không gắn vào đường phục vụ LAN.
 - Thêm route lỗi thì vẫn trả lời bình thường và ghi log. Không bao giờ làm hỏng DNS vì DPI.
 
 **Không bao giờ thêm route cho:** loopback, dải riêng, link-local, multicast, gateway, địa chỉ của máy, máy chủ DNS mà Ghostline đang dùng. Một câu trả lời DNS giả không được phép kéo mạng nội bộ vào TUN.
@@ -235,25 +256,25 @@ Một thành phần dùng chung (logic) cộng một file `_darwin.go` (thao tá
 
 ### 6.6 Tự dò
 
-Dùng lại `Autotune`. Hai điểm khác:
+Dùng lại vòng lặp của `Autotune`. Bốn điểm khác:
 
 - Trang thử bị chặn phải nằm trong danh sách trước khi thử, nếu không phép thử không đi qua TUN. Thêm nhóm của trang đó, hoặc chính tên miền nếu không thuộc nhóm nào. Không dò được chiến lược thì trả danh sách về như cũ.
 - Không có engine dự phòng. Hết chiến lược thì báo `AUTOTUNE_NO_PRESET`, và nói rõ trang có thể bị chặn theo IP.
-
-`Prober` phân giải qua listener của Ghostline nên đã đi qua hook.
+- `Prober` hiện dùng resolver của hệ thống (`internal/core/core.go:154`), nên câu trả lời từ cache hệ thống không qua hook và không có route. Trên macOS nó dùng `Engine.Resolve`, chỉ lấy IPv4.
+- `Autotune` hiện chỉ coi lỗi ở bước TLS là thất bại (`internal/app/autotune.go:93`). TUN hỏng gây lỗi ở bước DNS hoặc TCP sẽ bị lưu thành chiến lược tốt. Trên macOS, chiến lược chỉ đạt khi mọi trang thử qua được bước TLS.
 
 ### 6.7 Thay đổi code dùng chung
 
 - `store`: thêm `EngineSpoofDPI` và phần settings riêng (chiến lược, tham số tự gõ). Không tăng phiên bản settings.
 - `MigrateSettings` giữ giá trị `spoofdpi`.
-- `startDPI`, `planFor`, `Autotune` đang ghi cứng zapret2 và đường lui GoodbyeDPI. Đổi: engine trong settings không có trên OS này thì dùng engine đầu tiên của OS; chỉ lui về GoodbyeDPI khi OS có nó. Windows và Linux giữ nguyên kết quả, có test chứng minh.
+- `startDPI`, `planFor`, `Autotune` đang ghi cứng zapret2 và đường lui GoodbyeDPI. Đổi: engine trong settings không có trên OS này thì dùng engine mặc định do `platform.Deps` khai báo (Windows và Linux: zapret2; macOS: SpoofDPI), không lấy engine đầu danh sách vì trên Windows đó là GoodbyeDPI; chỉ lui về GoodbyeDPI khi OS có nó. Windows và Linux giữ nguyên kết quả, có test chứng minh.
 - Backup nhập từ OS khác vẫn hợp lệ.
 
 ## 7. Giao diện
 
 - Dùng lại toàn bộ giao diện. Khác biệt chữ nằm trong `vi.darwin.json` và `en.darwin.json`; component không rẽ nhánh theo OS.
 - **Trang DPI:** ẩn chọn engine, phạm vi, loại trừ antivirus, auto-hostlist. Hiện nhóm trang, danh sách, chiến lược, trạng thái TUN và số route.
-- **Ẩn trang Fake SNI**, theo khả năng do backend báo.
+- **Ẩn trang Fake SNI và DNS server**, theo khả năng do backend báo, không theo tên OS.
 - **Cửa sổ:** dùng nút đóng/thu nhỏ gốc của macOS thay thanh tiêu đề tự vẽ.
 - **Khay:** biểu tượng trên thanh menu, dạng template để hợp nền sáng/tối. Đóng cửa sổ thì ở lại thanh menu nếu bật *close to tray*.
 - **Dịch vụ:** trang `DAEMON_UNREACHABLE` có nút cài/khởi động; bấm thì macOS hỏi mật khẩu quản trị. Cài đặt có nút "Gỡ dịch vụ".
@@ -262,6 +283,7 @@ Mã lỗi mới, có đủ tiếng Việt và tiếng Anh:
 
 | Mã | Khi nào | Người dùng thấy |
 |---|---|---|
+| `VPN_OWNS_DNS` | VPN giữ DNS lúc Connect hoặc giữa phiên | DNS đang do VPN quản lý; tắt VPN hoặc tắt DNS của VPN để dùng Ghostline |
 | `DPI_VPN_ACTIVE` | VPN giữ đường mặc định | Traffic đã qua VPN, vượt DPI tạm nghỉ |
 | `DPI_ROUTE_FAILED` | Không đặt được địa chỉ hoặc route cho TUN | Không bật được; DNS mã hoá vẫn chạy |
 | `DPI_ENGINE_CRASHED` | Quá số lần chạy lại | DPI đã tắt cho phiên này, kèm nút thử lại |
@@ -271,7 +293,7 @@ Mã lỗi mới, có đủ tiếng Việt và tiếng Anh:
 - **Cách cài chính [đã chốt]:** một dòng lệnh, theo kiểu script của `manta-db/manta`:
 
   ```sh
-  curl -fsSL https://github.com/hashcott/ghostline/releases/latest/download/install.sh | sh
+  curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
   ```
 
   Chi tiết ở mục 8.1.
@@ -279,25 +301,23 @@ Mã lỗi mới, có đủ tiếng Việt và tiếng Anh:
 - **Cài dịch vụ:** GUI xin quyền quản trị rồi chạy `ghostlined --install-system`. Lệnh sao chép `ghostlined` vào thư mục root sở hữu, kiểm hash, ghi `/Library/LaunchDaemons/io.github.hashcott.ghostline.plist` (`RunAtLoad`, `KeepAlive`) và nạp nó. LaunchDaemon không bao giờ trỏ vào file user ghi được. Chạy lại với bản mới là cập nhật.
 - **Gỡ:** `ghostlined --uninstall-system [--purge]`, có nút trong Cài đặt. Kéo app vào Thùng rác **không** gỡ dịch vụ; tài liệu phải nói rõ.
 - **Ký [đề xuất]:** quy trình hỗ trợ cả hai. Có secret Apple Developer ID thì ký và notarize. Không có thì ký ad-hoc. File tải bằng `curl` không bị gắn cờ cách ly, nên cài bằng script dự kiến không gặp cảnh báo lần mở đầu (kiểm chứng ở M0). Người tải DMG bằng trình duyệt vẫn gặp, và trang tải hướng dẫn mở trong *Quyền riêng tư & Bảo mật*. Bản beta có thể ra khi chưa có tài khoản.
-- Thêm file DMG và `install.sh` vào `SHA256SUMS` đã ký. Trang tải bỏ dòng "chưa có bản cho macOS" và hiện lệnh cài kèm nút sao chép.
+- Thêm file DMG vào `SHA256SUMS` đã ký. Trang tải bỏ dòng "chưa có bản cho macOS" và hiện lệnh cài kèm nút sao chép.
 - Tài liệu: README, hai bản hướng dẫn, `docs/platforms.md` (thêm cột macOS), checklist phát hành, NOTICE.
 - Bản phát hành dự kiến: **v0.9.0**, ra beta trước **[đề xuất]**.
 
-### 8.1 `install.sh`
+### 8.1 Nhánh macOS của `install.sh`
 
-Viết riêng cho Ghostline (`build/darwin/install.sh`), theo cách làm của manta, không chép mã của họ. Chỉ hỗ trợ macOS trong bản đầu **[đề xuất]**; Linux đã có gói deb, rpm, AppImage.
+Nhánh `feat/one-line-install` đang làm `site/install.sh` cho Linux và `site/install.ps1` cho Windows (spec `2026-12-25-ghostline-one-line-install-design.md` trên nhánh đó), và để macOS lại cho bản này. **macOS thêm một nhánh vào chính `site/install.sh`, không có script riêng**, nên mọi người dùng Mac và Linux dán cùng một lệnh. Theo các quy ước của spec đó: lấy phiên bản từ chuyển hướng `/releases/latest`, đối chiếu `SHA256SUMS`, tin nhắn tiếng Anh, `sudo` chỉ cho bước cài, toàn bộ nằm trong một hàm gọi ở dòng cuối, biến `GHOSTLINE_RELEASES_URL` và `GHOSTLINE_VERSION`.
+
+Riêng cho macOS:
 
 1. Kiểm tra trước khi tải: macOS 26+, Apple Silicon (kể cả khi shell chạy qua Rosetta). Không đạt thì nói rõ lý do và dừng.
-2. Lấy phiên bản mới nhất từ chuyển hướng của `/releases/latest`. `GHOSTLINE_VERSION=0.9.0-beta.1` để chọn bản cụ thể; bắt buộc với bản beta, vì `latest` bỏ qua chúng.
-3. Tải DMG và `SHA256SUMS` vào thư mục tạm, đối chiếu SHA-256. Release không có file cho Mac thì báo đúng như vậy.
-4. Chép app ra khỏi DMG xong mới thay bản cũ trong `/Applications`, để lỗi giữa chừng không làm mất app đang có.
-5. Gọi `sudo` **một lần**, chỉ cho `ghostlined --install-system`, và nói trước vì sao cần mật khẩu. Phần còn lại chạy bằng user thường. Người dùng từ chối thì app vẫn được cài, và cửa sổ có nút cài dịch vụ.
-6. Chạy lại là cập nhật. Đang kết nối thì dịch vụ ngắt sạch, trả DNS, rồi khởi động bản mới.
-7. `--uninstall` gỡ dịch vụ và app; thêm `--purge` để xoá cả dữ liệu.
+2. Release không có file cho Mac thì báo đúng như vậy. Người thử bản beta phải đặt `GHOSTLINE_VERSION`, vì `latest` bỏ qua bản beta.
+3. Chép app ra khỏi DMG xong mới thay bản cũ trong `/Applications`, để lỗi giữa chừng không làm mất app đang có.
+4. Gọi `sudo` một lần, chỉ cho `ghostlined --install-system`, và nói trước vì sao cần mật khẩu. Người dùng từ chối thì app vẫn được cài, và cửa sổ có nút cài dịch vụ.
+5. Chạy lại là cập nhật. Đang kết nối thì dịch vụ ngắt sạch, trả DNS, rồi khởi động bản mới.
 
-Thân script nằm trong một hàm được gọi ở dòng cuối, để tải dở dang thì không chạy nửa chừng.
-
-Giới hạn: SHA-256 lấy cùng nơi với file nên chỉ phát hiện file hỏng, không chống được trường hợp release bị chiếm. Độ tin cậy ở đây là HTTPS của GitHub, như manta. Tài liệu có link xem script trước khi chạy và cách cài bằng DMG.
+Gỡ bằng nút trong Cài đặt hoặc `ghostlined --uninstall-system`, không qua script, giống spec kia. Nếu nhánh đó chưa vào `main` khi làm M4 thì chờ hoặc gộp nó trước.
 
 ## 9. Kiểm thử
 
@@ -305,9 +325,11 @@ Giới hạn: SHA-256 lấy cùng nơi với file nên chỉ phát hiện file h
 
 **CI, job `macos` (runner macOS 26, arm64):** lint, test, build app và `ghostlined`, `go vet` chéo, `depcheck` thêm luật cho darwin (không lẫn code Windows/Linux). Job Windows và Linux thêm type-check `GOOS=darwin` cho phần không cần cgo.
 
-**Integration bằng root trên runner:** áp và trả DNS thật; `kill -9` daemon; SpoofDPI + route chọn lọc theo tiêu chí 2, 3, 5; chạy `install.sh` với DMG vừa build (cài, cài đè, gỡ, sai checksum). Runner không bị chặn DPI, nên chỉ chứng minh định tuyến và khôi phục.
+**Integration bằng root trên runner:** áp và trả DNS thật; `kill -9` daemon; SpoofDPI + route chọn lọc theo tiêu chí 2, 3, 5; chạy `site/install.sh` với DMG vừa build (cài, cài đè, sai checksum), rồi gỡ. Runner không bị chặn DPI, nên chỉ chứng minh định tuyến và khôi phục.
 
 **Thủ công, trên máy Mac cá nhân và mạng gia đình, tắt VPN:** tiêu chí 6 và 8; đổi Wi-Fi, ngủ/thức; bật/tắt VPN; Steam, Discord, một game online có đo ping trước và sau; Application Firewall bật; mở app chưa notarize.
+
+**Người và máy thử: chưa có.** Cần một máy Mac cá nhân Apple Silicon ở mạng nhà có chặn SNI. Thiếu nó thì M2 không thể coi là xong. Phần định tuyến và khôi phục phải thử trên cả macOS 26 và 27.
 
 **Không thử trên máy do công ty quản lý.** Phần mềm bảo mật và VPN trên đó làm sai kết quả, và đổi route bằng root có thể gây cảnh báo.
 
@@ -318,12 +340,12 @@ Mỗi chặng có plan riêng. Sau mỗi chặng, bản Windows và Linux vẫn 
 | Chặng | Nội dung | Xong khi |
 |---|---|---|
 | **M0. Thử** | Code bỏ đi. Trên runner macOS: SpoofDPI không tự cấu hình + route tự thêm; có cần scoped route không; `kill -9`; app ký ad-hoc tải bằng `curl` có mở được không. Trên máy thật: `spoofdpi probe` và từng chiến lược với trang bị chặn | Có câu trả lời cho từng điểm; chốt tham số chiến lược hoặc chuyển sang đường lui |
-| **M1. Daemon, DNS, khôi phục** | `platform_darwin`, launchd, RPC, backend DNS, theo dõi mạng, ngủ/thức. Điều khiển bằng CLI | Tiêu chí 1, 4 (phần DNS), 6 |
+| **M1. Daemon, DNS, khôi phục** | `platform_darwin`, launchd, RPC, backend DNS, xử lý VPN giữ DNS (5.1), theo dõi mạng, ngủ/thức. Điều khiển bằng CLI | Tiêu chí 1, 4 (phần DNS), 6 |
 | **M2. Vượt DPI** | Engine, định tuyến chọn lọc, hook DNS, tự dò, nhóm trang | Tiêu chí 2, 3, 4, 5, 8 |
 | **M3. GUI và tích hợp** | App, thanh menu, chữ, nút dịch vụ, proxy hệ thống, tường lửa, định danh mạng | Dùng được đầy đủ không cần Terminal |
-| **M4. Đóng gói** | DMG, `install.sh`, ký, CI phát hành, trang tải, tài liệu | Tiêu chí 7; phát hành beta |
+| **M4. Đóng gói** | DMG, nhánh macOS của `site/install.sh`, ký, CI phát hành, trang tải, tài liệu | Tiêu chí 7; phát hành beta |
 
-M0 đi trước M2 bắt buộc. M1 không phụ thuộc M0 và có thể làm song song.
+M0 đi trước M2 bắt buộc. M1 không phụ thuộc M0 nên làm được ngay cả khi chưa có người thử. Nếu M2 bị hoãn, M3 và M4 vẫn đi tiếp.
 
 ## 11. Rủi ro
 
@@ -350,17 +372,13 @@ M0 đi trước M2 bắt buộc. M1 không phụ thuộc M0 và có thể làm s
 
 Xoá mục này khi thiết kế được duyệt.
 
-**Đã xong:** khảo sát, chọn cách tiếp cận, bản nháp thiết kế này. Chưa viết dòng code nào, chưa chạy SpoofDPI.
+**Đã xong:** khảo sát, chọn cách tiếp cận, một lượt phản biện độc lập đã đưa vào tài liệu. Chưa viết dòng code nào, chưa chạy SpoofDPI. Mục 5.1 và 8.1 viết sau lượt phản biện.
 
-**Chủ dự án đã chốt:** đối tượng là người chơi game; engine SpoofDPI; TUN chọn lọc; cài bằng một dòng lệnh kiểu `manta-db/manta`.
+**Chủ dự án đã chốt:** đối tượng là người chơi game; engine SpoofDPI; TUN chọn lọc; cài bằng một dòng lệnh; ẩn DNS server cho LAN ở bản đầu; cách xử lý khi VPN giữ DNS; không vượt được DPI thì phát hành bản DNS mã hoá trước.
 
-**Chưa duyệt:** toàn bộ tài liệu, nhất là các mục **[đề xuất]**: chỉ macOS 26+ và Apple Silicon, bỏ Fake SNI ở bản đầu, nhóm trang có sẵn, `install.sh` chỉ cho macOS, beta v0.9.0.
+**Chưa duyệt:** toàn văn tài liệu, gồm các mục **[đề xuất]**.
 
-**Bước tiếp theo, theo thứ tự**
-
-1. Một lượt phản biện độc lập đang chạy khi ghi mục này, chưa có kết quả. Xử lý kết quả, hoặc chạy lại: giao cho người đọc mới câu hỏi "còn thiếu gì để lập kế hoạch".
-2. Chủ dự án duyệt tài liệu.
-3. Viết plan cho M0 (thử), rồi M1. Không viết code sản phẩm trước khi duyệt.
+**Bước tiếp theo:** chủ dự án duyệt tài liệu, rồi viết plan cho M1 và M0. Không viết code sản phẩm trước khi duyệt.
 
 **Số liệu để khỏi tra lại (SpoofDPI v1.8.2, commit `67caeaa`)**
 
