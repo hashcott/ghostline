@@ -244,8 +244,19 @@ func (u *ui) initDPIItem(menu *application.Menu, label string, s store.Settings)
 	})
 }
 
+func isDaemonErrorSnapshot(s app.Snapshot) bool {
+	if s.Status != app.StatusError || s.Error == nil {
+		return false
+	}
+	switch s.Error.Code {
+	case app.CodeDaemonUnreachable, app.CodeDaemonProtocol, app.CodeNotAuthorized:
+		return true
+	}
+	return false
+}
+
 func (u *ui) checkDPI(s app.Snapshot) {
-	if s.Platform == "" || u.b == nil {
+	if s.Platform == "" || isDaemonErrorSnapshot(s) || u.b == nil {
 		return
 	}
 	u.mu.Lock()

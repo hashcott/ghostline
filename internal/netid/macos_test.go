@@ -182,3 +182,28 @@ func TestMacOSNetID_ARPFallbackAndEdgeCases(t *testing.T) {
 		require.Equal(t, []LiveAdapter{{Gateway: "192.168.2.1"}}, src.LiveAdapters())
 	})
 }
+
+func TestMacOSNetID_PreferredNetworksNonEnglishAndVerbatimSSID(t *testing.T) {
+	t.Run("localised empty-list message yields no SSIDs", func(t *testing.T) {
+		out := "Không có mạng không dây ưu tiên nào trên en0.\r\n"
+		require.Empty(t, parsePreferredNetworks(out))
+	})
+
+	t.Run("localised header skipped and tab-prefixed SSIDs preserved verbatim", func(t *testing.T) {
+		out := strings.Join([]string{
+			"Các mạng ưu tiên trên en0:",
+			"Không có mạng không dây ưu tiên nào trên en0.",
+			"\tPreferred networks on cafe",
+			"\tThere are no preferred wireless networks here",
+			"\t  Cà phê sữa 🍒  \r",
+			"\t",
+			"\t\r",
+			"Non-tab line should be ignored",
+		}, "\n")
+		require.Equal(t, []string{
+			"Preferred networks on cafe",
+			"There are no preferred wireless networks here",
+			"  Cà phê sữa 🍒  ",
+		}, parsePreferredNetworks(out))
+	})
+}

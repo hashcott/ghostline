@@ -200,6 +200,10 @@ func (s *Service) AppInfo() app.AppInfo {
 	var r app.AppInfo
 	err := s.call(context.Background(), "AppInfo", &r)
 	s.logErr("AppInfo", err)
+	if err != nil && !s.inst.nativeWindowControls() {
+		r.Certs = true
+		r.DPI = true
+	}
 	if r.Version == "" {
 		r.Version = brand.Version
 	}

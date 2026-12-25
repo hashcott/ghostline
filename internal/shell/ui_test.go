@@ -124,3 +124,45 @@ func TestUI_DPIItemStaysHiddenWhenDaemonReportsNoEngines(t *testing.T) {
 	u.onState(app.Snapshot{Platform: "darwin", Status: app.StatusProtected})
 	require.Equal(t, 2, b.callCount())
 }
+
+func TestUI_DPIItemSkipsDaemonErrorSnapshotsWithPlatform(t *testing.T) {
+	b := &dpiFakeTray{}
+	u := &ui{b: b}
+	u.initDPIItem(application.NewMenu(), "DPI", store.Settings{})
+	require.Equal(t, 1, b.callCount())
+	require.True(t, u.dpiItem.Hidden())
+
+	for _, code := range []string{app.CodeDaemonUnreachable, app.CodeDaemonProtocol, app.CodeNotAuthorized} {
+		u.onState(app.Snapshot{
+			Platform: "linux",
+			Status:   app.StatusError,
+			Error:    &app.AppError{Code: code},
+		})
+		require.Equal(t, 1, b.callCount(), code)
+		u.mu.Lock()
+		known := u.dpiKnown
+		hidden := u.dpiItem.Hidden()
+		u.mu.Unlock()
+		require.False(t, known, code)
+		require.True(t, hidden, code)
+	}
+
+	b.setInfo(app.DPIInfo{Engines: []app.DPIEngineInfo{{ID: "zapret2", Exe: "nfqws2"}}})
+	u.onState(app.Snapshot{
+		Platform: "linux",
+		Status:   app.StatusDisconnected,
+		DPI:      app.DPIStatus{Enabled: true},
+	})
+	require.Eventually(t, func() bool {
+		u.mu.Lock()
+		defer u.mu.Unlock()
+		return u.dpiKnown
+	}, time.Second, 5*time.Millisecond)
+	u.mu.Lock()
+	hidden := u.dpiItem.Hidden()
+	checked := u.dpiItem.Checked()
+	u.mu.Unlock()
+	require.Equal(t, 2, b.callCount())
+	require.False(t, hidden)
+	require.True(t, checked)
+}

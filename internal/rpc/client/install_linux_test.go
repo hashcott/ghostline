@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/hashcott/ghostline/internal/app"
+	"github.com/hashcott/ghostline/internal/brand"
 	"github.com/hashcott/ghostline/internal/issue"
 	"github.com/hashcott/ghostline/internal/sysinstall"
 	"github.com/stretchr/testify/require"
@@ -130,4 +131,20 @@ func TestInstaller_AppImageWithoutRuntimeDirUsesPrivateTemp(t *testing.T) {
 	got, err := os.ReadFile(dst)
 	require.NoError(t, err)
 	require.Equal(t, "daemon", string(got))
+}
+
+func TestLinuxClient_UnreachableCapabilities(t *testing.T) {
+	s, conn := New(filepath.Join(t.TempDir(), "missing.sock"), quiet(), nil)
+	defer conn.Close()
+
+	info := s.AppInfo()
+	require.False(t, info.NativeWindowControls)
+	require.True(t, info.Certs)
+	require.True(t, info.DPI)
+	require.Equal(t, brand.Version, info.Version)
+
+	sn := s.GetSnapshot()
+	require.Equal(t, app.StatusError, sn.Status)
+	require.Equal(t, app.CodeDaemonUnreachable, sn.Error.Code)
+	require.Equal(t, "linux", sn.Platform)
 }

@@ -3,14 +3,43 @@ import { Service } from "./api";
 import { useGhost } from "./store";
 import { applyPlatform, initI18n } from "../i18n";
 
+const DAEMON_ERROR_CODES = new Set(["DAEMON_UNREACHABLE", "DAEMON_PROTOCOL_MISMATCH", "NOT_AUTHORIZED"]);
+
+function isDaemonError(snap: any): boolean {
+  return snap?.status === "error" && DAEMON_ERROR_CODES.has(snap?.error?.code);
+}
+
 /** startBridge subscribes to Go events and loads the initial state. */
 export function startBridge(): () => void {
   const s = useGhost.getState();
+  let wasDaemonError = isDaemonError(s.snapshot);
+  let infoInFlight = false;
+  const refreshInfo = () => {
+    if (infoInFlight) return;
+    infoInFlight = true;
+    void Service.AppInfo().then(
+      (info) => {
+        infoInFlight = false;
+        if (info) useGhost.getState().setInfo(info);
+      },
+      () => {
+        infoInFlight = false;
+      },
+    );
+  };
+  const handleSnapshot = (snap: any) => {
+    applyPlatform(snap?.platform);
+    const prevErr = wasDaemonError || isDaemonError(useGhost.getState().snapshot);
+    useGhost.getState().setSnapshot(snap);
+    if (isDaemonError(snap)) {
+      wasDaemonError = true;
+    } else if (prevErr || !useGhost.getState().info?.repoUrl) {
+      wasDaemonError = false;
+      refreshInfo();
+    }
+  };
   const offs = [
-    Events.On("state", (ev: any) => {
-      applyPlatform(ev.data?.platform);
-      useGhost.getState().setSnapshot(ev.data);
-    }),
+    Events.On("state", (ev: any) => handleSnapshot(ev.data)),
     Events.On("stats", (ev: any) => useGhost.getState().pushStats(ev.data)),
     Events.On("log", (ev: any) => useGhost.getState().pushLog(ev.data)),
     Events.On("query", (ev: any) => useGhost.getState().pushQuery(ev.data)),
@@ -32,15 +61,12 @@ export function startBridge(): () => void {
     Events.On("tools:scan", (ev: any) => useGhost.getState().setAdvScan(ev.data)),
     Events.On("tools:cfscan", (ev: any) => useGhost.getState().setCfScan(ev.data)),
   ];
-  void Service.GetSnapshot().then((snap) => {
-    applyPlatform(snap?.platform);
-    s.setSnapshot(snap);
-  });
+  void Service.GetSnapshot().then(handleSnapshot);
   void Service.GetSettings().then((st) => {
     s.setSettings(st);
     void initI18n(st.language === "en" ? "en" : "vi");
   });
   void Service.GetLogs().then((l) => s.setLogs(l ?? []));
-  void Service.AppInfo().then(s.setInfo);
+  refreshInfo();
   return () => offs.forEach((off) => off());
 }

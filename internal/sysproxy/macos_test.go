@@ -508,3 +508,94 @@ func TestMacOSProxy_AutoProxyBreaksIsOursAndLeftover(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, oursWithPAC, snap.MacOS.Services["Wi-Fi"])
 }
+
+func TestMacOSProxy_ApplyRollsBackPartialWrite(t *testing.T) {
+	origEth := model.MacOSServiceProxy{
+		Web:    model.MacOSProxyEntry{Enabled: true, Server: "10.0.0.1", Port: 3128},
+		Bypass: []string{"*.corp"},
+	}
+	origWiFi := model.MacOSServiceProxy{
+		Web:       model.MacOSProxyEntry{Enabled: true, Server: "10.0.0.2", Port: 8081},
+		AutoProxy: model.MacOSAutoProxy{Enabled: true, URL: "http://pac.local/p.pac"},
+		Bypass:    []string{"localhost", "*.local"},
+	}
+
+	t.Run("partial failure on second service rolls back both services", func(t *testing.T) {
+		base := newFakeMacOSAPI([]string{"Ethernet", "Wi-Fi"}, map[string]model.MacOSServiceProxy{
+			"Ethernet": origEth,
+			"Wi-Fi":    origWiFi,
+		})
+		api := &partialSetMacOSAPI{
+			fakeMacOSAPI: base,
+			failService:  "Wi-Fi",
+			failErr:      errors.New("setsecurewebproxy failed"),
+		}
+		err := newMacOS(api, time.Second).Apply("127.0.0.1:8080")
+		require.ErrorContains(t, err, "setsecurewebproxy failed")
+		require.Equal(t, origEth, api.state["Ethernet"])
+		require.Equal(t, origWiFi, api.state["Wi-Fi"])
+		require.Equal(t, origEth, api.restores["Ethernet"])
+		require.Equal(t, origWiFi, api.restores["Wi-Fi"])
+	})
+
+	t.Run("networksetup partial Set triggers restore commands", func(t *testing.T) {
+		out := map[string]string{
+			"/usr/sbin/networksetup -listnetworkserviceorder":                       "(1) Wi-Fi\n(Hardware Port: Wi-Fi, Device: en0)\n",
+			"/usr/sbin/scutil < list Setup:/Network/Service/[^/]+/Interface":        "  subKey [0] = Setup:/Network/Service/ID1/Interface\n",
+			"/usr/sbin/scutil < show Setup:/Network/Service/ID1/Interface":          "<dictionary> {\n  DeviceName : en0\n  Type : Ethernet\n}\n",
+			"/usr/sbin/scutil < show Setup:/Network/Service/ID1":                    "<dictionary> {\n  UserDefinedName : Wi-Fi\n}\n",
+			"/usr/sbin/networksetup -setwebproxy Wi-Fi 127.0.0.1 8080":              "",
+			"/usr/sbin/networksetup -setwebproxy Wi-Fi 10.0.0.2 8081":               "",
+			"/usr/sbin/networksetup -setsecurewebproxystate Wi-Fi off":              "",
+			"/usr/sbin/networksetup -setsocksfirewallproxystate Wi-Fi off":          "",
+			"/usr/sbin/networksetup -setautoproxyurl Wi-Fi http://pac.local/p.pac":  "",
+			"/usr/sbin/networksetup -setproxybypassdomains Wi-Fi localhost *.local": "",
+		}
+		setFakeServiceProxyOutputs(out, "Wi-Fi", origWiFi)
+		runner := &fakeCmdRun{
+			out: out,
+			err: map[string]error{
+				"/usr/sbin/networksetup -setsecurewebproxy Wi-Fi 127.0.0.1 8080": errors.New("exit status 4"),
+			},
+		}
+		err := newMacOS(&networkSetupProxy{run: runner.run}, time.Second).Apply("127.0.0.1:8080")
+		require.ErrorContains(t, err, "-setsecurewebproxy")
+		require.Contains(t, runner.calls, "/usr/sbin/networksetup -setwebproxy Wi-Fi 10.0.0.2 8081")
+		require.Contains(t, runner.calls, "/usr/sbin/networksetup -setsecurewebproxystate Wi-Fi off")
+		require.Contains(t, runner.calls, "/usr/sbin/networksetup -setsocksfirewallproxystate Wi-Fi off")
+		require.Contains(t, runner.calls, "/usr/sbin/networksetup -setautoproxyurl Wi-Fi http://pac.local/p.pac")
+		require.Contains(t, runner.calls, "/usr/sbin/networksetup -setproxybypassdomains Wi-Fi localhost *.local")
+	})
+
+	t.Run("read-back failure rolls back all applied services", func(t *testing.T) {
+		api := newFakeMacOSAPI([]string{"Ethernet", "Wi-Fi"}, map[string]model.MacOSServiceProxy{
+			"Ethernet": origEth,
+			"Wi-Fi":    origWiFi,
+		})
+		api.swallow = true
+		err := newMacOS(api, time.Second).Apply("127.0.0.1:8080")
+		require.ErrorIs(t, err, ErrNotApplied)
+		require.Equal(t, origEth, api.restores["Ethernet"])
+		require.Equal(t, origWiFi, api.restores["Wi-Fi"])
+	})
+}
+
+type partialSetMacOSAPI struct {
+	*fakeMacOSAPI
+	failService string
+	failErr     error
+}
+
+func (p *partialSetMacOSAPI) Set(service, host string, port int, bypass []string) error {
+	if service == p.failService {
+		p.mu.Lock()
+		p.setCalls = append(p.setCalls, fmt.Sprintf("%s=%s:%d(partial)", service, host, port))
+		s := p.state[service]
+		// Simulate -setwebproxy succeeding before -setsecurewebproxy fails.
+		s.Web = model.MacOSProxyEntry{Enabled: true, Server: host, Port: port}
+		p.state[service] = s
+		p.mu.Unlock()
+		return p.failErr
+	}
+	return p.fakeMacOSAPI.Set(service, host, port, bypass)
+}

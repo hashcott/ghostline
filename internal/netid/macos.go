@@ -170,15 +170,11 @@ func parsePreferredNetworks(out string) []string {
 	var names []string
 	for _, line := range strings.Split(out, "\n") {
 		line = strings.TrimSuffix(line, "\r")
-		trimmed := strings.TrimSpace(line)
-		if trimmed == "" || strings.HasPrefix(trimmed, "Preferred networks on ") || strings.HasPrefix(trimmed, "There are no preferred wireless networks") {
+		name, ok := strings.CutPrefix(line, "\t")
+		if !ok || name == "" {
 			continue
 		}
-		name := trimmed
-		if strings.HasPrefix(line, "\t") {
-			name = strings.TrimPrefix(line, "\t")
-		}
-		if name != "" && !slices.Contains(names, name) {
+		if !slices.Contains(names, name) {
 			names = append(names, name)
 		}
 	}

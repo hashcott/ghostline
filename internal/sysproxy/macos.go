@@ -138,6 +138,8 @@ func (*macosBackend) Existing(snap Snapshot) (server, pac string, has bool) {
 }
 
 // Apply points every active non-VPN service at addr and verifies read-back.
+// On any Set or read-back failure, every service touched so far is rolled
+// back to its pre-Apply settings before returning the error.
 func (m *macosBackend) Apply(addr string) error {
 	host, port, err := parseHostPort(addr)
 	if err != nil {
@@ -150,18 +152,40 @@ func (m *macosBackend) Apply(addr string) error {
 	if len(services) == 0 {
 		return errors.New("sysproxy: no active network services")
 	}
+	type savedService struct {
+		name string
+		prev model.MacOSServiceProxy
+	}
+	var touched []savedService
+	rollback := func(cause error) error {
+		errs := []error{cause}
+		for i := len(touched) - 1; i >= 0; i-- {
+			sv := touched[i]
+			if rerr := m.api.Restore(sv.name, sv.prev); rerr != nil {
+				errs = append(errs, fmt.Errorf("rollback %s: %w", sv.name, rerr))
+			}
+		}
+		return errors.Join(errs...)
+	}
+
 	bypass := BypassMacOS()
 	for _, svc := range services {
+		prev, getErr := m.api.Get(svc)
+		if getErr == nil {
+			touched = append(touched, savedService{name: svc, prev: prev})
+		} else {
+			slog.Warn("sysproxy: read proxy before apply failed; rollback skipped for service", "err", getErr, "service", svc)
+		}
 		if err := m.api.Set(svc, host, port, bypass); err != nil {
-			return err
+			return rollback(err)
 		}
 	}
 	ours, err := m.IsOurs(addr)
 	if err != nil {
-		return err
+		return rollback(err)
 	}
 	if !ours {
-		return ErrNotApplied
+		return rollback(ErrNotApplied)
 	}
 	return nil
 }

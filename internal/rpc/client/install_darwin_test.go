@@ -144,6 +144,8 @@ func TestDarwinClient_UnreachableCapabilities(t *testing.T) {
 
 	info := s.AppInfo()
 	require.True(t, info.NativeWindowControls)
+	require.False(t, info.Certs)
+	require.False(t, info.DPI)
 	require.Equal(t, brand.Version, info.Version)
 
 	sn := s.GetSnapshot()
