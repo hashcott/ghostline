@@ -14,6 +14,8 @@ var AutoConnectDelays = []time.Duration{5 * time.Second, 10 * time.Second, 15 * 
 // the network is not up yet, so it tries again after each of delays while
 // Ghostline still shows that error. Cancel (or Disconnect) stops the wait.
 func (o *Orchestrator) AutoConnect(ctx context.Context, delays []time.Duration) error {
+	ctx, cancel := o.background(ctx)
+	defer cancel()
 	err := o.Connect(ctx)
 	for _, d := range delays {
 		var ae *AppError
