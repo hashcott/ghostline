@@ -29,8 +29,9 @@ var dialogMethods = map[string]bool{"ExportSettings": true, "PreviewImport": tru
 // again after the daemon restarts. Its handlers live here, not on Service,
 // so Service's methods are app.Service's and nothing else.
 type Conn struct {
-	socket string
-	log    *slog.Logger
+	socket   string
+	log      *slog.Logger
+	platform string
 
 	mu      sync.Mutex
 	c       *rpc.Client
@@ -49,8 +50,9 @@ type Service struct {
 // New returns the proxy and its connection. onMode runs after a successful
 // SetMode (the window resizes); nil for none.
 func New(socket string, log *slog.Logger, onMode func(mode string)) (*Service, *Conn) {
-	c := &Conn{socket: socket, log: log}
-	return &Service{conn: c, log: log, onMode: onMode, inst: newInstaller()}, c
+	inst := newInstaller()
+	c := &Conn{socket: socket, log: log, platform: inst.platform()}
+	return &Service{conn: c, log: log, onMode: onMode, inst: inst}, c
 }
 
 // OnEvent sets the handler for the daemon's events. When the connection
@@ -111,7 +113,7 @@ func (c *Conn) client() (*rpc.Client, error) {
 		current := c.c == cl
 		c.mu.Unlock()
 		if current {
-			c.emit(app.EventState, unreachable(rpc.CodeUnreachable))
+			c.emit(app.EventState, unreachable(rpc.CodeUnreachable, c.platform))
 		}
 	}()
 	return cl, nil
@@ -192,6 +194,19 @@ func (s *Service) SetMode(mode string) error {
 	return nil
 }
 
+// AppInfo returns the daemon's build info, preserving local window chrome
+// capabilities and version fallback when the daemon cannot be reached.
+func (s *Service) AppInfo() app.AppInfo {
+	var r app.AppInfo
+	err := s.call(context.Background(), "AppInfo", &r)
+	s.logErr("AppInfo", err)
+	if r.Version == "" {
+		r.Version = brand.Version
+	}
+	r.NativeWindowControls = s.inst.nativeWindowControls()
+	return r
+}
+
 // GetSnapshot returns the daemon's state; when the daemon cannot be
 // reached, a snapshot whose error says why, so the UI shows it.
 func (s *Service) GetSnapshot() app.Snapshot {
@@ -204,13 +219,13 @@ func (s *Service) GetSnapshot() app.Snapshot {
 			}
 		}
 		s.log.Warn("daemon", "err", err)
-		return unreachable(code)
+		return unreachable(code, s.conn.platform)
 	}
 	return sn
 }
 
 // unreachable is the snapshot shown while the daemon cannot be used.
-func unreachable(code string) app.Snapshot {
-	return app.Snapshot{Status: app.StatusError, Error: &app.AppError{Code: code},
+func unreachable(code, platform string) app.Snapshot {
+	return app.Snapshot{Status: app.StatusError, Platform: platform, Error: &app.AppError{Code: code},
 		Warnings: []app.AppError{}, Servers: []string{}, BlockedSites: []string{}}
 }

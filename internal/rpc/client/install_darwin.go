@@ -56,6 +56,9 @@ func (in *installer) info() app.InstallInfo {
 	return app.InstallInfo{Kind: kind, Unit: unit, CanUninstall: unit}
 }
 
+func (*installer) platform() string           { return "darwin" }
+func (*installer) nativeWindowControls() bool { return true }
+
 // issueFields is this install as the bug form names it.
 func (in *installer) issueFields() issue.Fields {
 	return issue.Fields{

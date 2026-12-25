@@ -38,6 +38,9 @@ func (in *installer) info() app.InstallInfo {
 	return app.InstallInfo{Kind: d.Kind, Unit: d.Unit, SteamOS: d.SteamOS, Packaged: d.Packaged}
 }
 
+func (*installer) platform() string           { return "linux" }
+func (*installer) nativeWindowControls() bool { return false }
+
 // issueFields is this install as the bug form names it.
 func (in *installer) issueFields() issue.Fields {
 	osr := in.osRelease()

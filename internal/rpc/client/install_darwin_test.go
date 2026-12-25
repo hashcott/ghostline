@@ -3,11 +3,13 @@ package client
 import (
 	"errors"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/hashcott/ghostline/internal/app"
+	"github.com/hashcott/ghostline/internal/brand"
 	"github.com/hashcott/ghostline/internal/issue"
 	"github.com/stretchr/testify/require"
 )
@@ -134,4 +136,18 @@ func TestDarwinInstaller_IssueFields(t *testing.T) {
 	f := in.issueFields()
 	require.Equal(t, "macOS 27.2.1 (26B131)", f.OSVersion)
 	require.Equal(t, issue.PkgMacOSDMG, f.Package)
+}
+
+func TestDarwinClient_UnreachableCapabilities(t *testing.T) {
+	s, conn := New(filepath.Join(t.TempDir(), "missing.sock"), quiet(), nil)
+	defer conn.Close()
+
+	info := s.AppInfo()
+	require.True(t, info.NativeWindowControls)
+	require.Equal(t, brand.Version, info.Version)
+
+	sn := s.GetSnapshot()
+	require.Equal(t, app.StatusError, sn.Status)
+	require.Equal(t, app.CodeDaemonUnreachable, sn.Error.Code)
+	require.Equal(t, "darwin", sn.Platform)
 }

@@ -177,13 +177,6 @@ func (s *Service) AnswerSysProxyOverride(a0 bool) {
 	s.logErr("AnswerSysProxyOverride", s.call(context.Background(), "AnswerSysProxyOverride", nil, a0))
 }
 
-func (s *Service) AppInfo() app.AppInfo {
-	var r app.AppInfo
-	err := s.call(context.Background(), "AppInfo", &r)
-	s.logErr("AppInfo", err)
-	return r
-}
-
 func (s *Service) ApplyImport(a0 string, a1 backup.Choices) error {
 	return s.call(context.Background(), "ApplyImport", nil, a0, a1)
 }
