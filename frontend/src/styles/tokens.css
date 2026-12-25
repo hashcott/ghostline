@@ -21,7 +21,7 @@
   --violet: #b388ff;
   --text: #b8ffe4;
   --text-strong: #e6fff6;
-  --dim: rgba(184, 255, 228, 0.45);
+  --dim: rgba(184, 255, 228, 0.6); /* over 4.5:1 on --bg */
   --line: rgba(0, 255, 163, 0.18);
   --line-strong: rgba(0, 255, 163, 0.35);
   --grid: rgba(0, 255, 163, 0.05);

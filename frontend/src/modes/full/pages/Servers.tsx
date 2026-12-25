@@ -169,26 +169,29 @@ export function Servers() {
             {p}
           </Chip>
         ))}
-        ·
         {TAGS.map((p) => (
           <Chip key={p} active={tags.includes(p)} onClick={() => toggle(tags, p, setTags)}>
             {p}
           </Chip>
         ))}
-        ·
         <Chip active={onlyOk} onClick={() => setOnlyOk(!onlyOk)}>
           {t("servers.onlyOk")}
         </Chip>
-        ·
         <span title={pinnedIds.length > 0 && !settings?.pinnedOnly ? t("servers.pinnedPreferred") : undefined}>
           <Chip active={showPinned} onClick={() => setShowPinned(!showPinned)}>{t("servers.pinnedChip", { count: pinnedIds.length })}</Chip>
         </span>
         {showPinned && pinnedIds.length > 0 && <Chip onClick={() => void pinMany(pinnedIds, false)}>{t("servers.unpinAll")}</Chip>}
       </div>
       <div className={css.row} data-row="pin">
-        <span title={pinnedIds.length === 0 ? t("servers.pinnedOnlyNeedsPin") : undefined}>
+        <span className={css.row} title={pinnedIds.length === 0 ? t("servers.pinnedOnlyNeedsPin") : undefined}>
           <Toggle showLabel label={t("servers.pinnedOnly")} checked={!!settings?.pinnedOnly} onChange={setPinnedOnly} disabled={pinnedIds.length === 0} />
         </span>
+        {/* What "pass" means, and what it cannot catch. */}
+        <details className={css.passRule} data-testid="pass-rule">
+          <summary>{t("servers.passRuleTitle")}</summary>
+          {t("servers.passRule", { domain: (settings?.testDomain || "www.google.com").split(/[\s,]+/).filter(Boolean).join(", ") })}{" "}
+          <button className={css.linkBtn} onClick={() => useGhost.getState().setPage("settings")}>{t("servers.changeDomain")}</button>
+        </details>
         {query && (
           <span className={css.searchInfo}>
             <span className={css.count}>{t("servers.matched", { count: visible.length })}</span>
@@ -197,11 +200,6 @@ export function Servers() {
             )}
           </span>
         )}
-      </div>
-      {/* What "pass" means, and what it cannot catch. */}
-      <div className={css.passRule} data-testid="pass-rule">
-        {t("servers.passRule", { domain: (settings?.testDomain || "www.google.com").split(/[\s,]+/).filter(Boolean).join(", ") })}{" "}
-        <button className={css.linkBtn} onClick={() => useGhost.getState().setPage("settings")}>{t("servers.changeDomain")}</button>
       </div>
       {pinsChanged && connected && (
         <div className={css.row}>

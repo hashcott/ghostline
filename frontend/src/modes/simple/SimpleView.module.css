@@ -4,16 +4,17 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0; /* a long line inside must wrap, not widen the window */
-  padding-top: 4px;
+  overflow-y: auto; /* several warnings at once must not push rows out of reach */
 }
 
 .hero {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 16px;
+  padding: 22px 0 8px; /* the ring keeps clear of the tabs */
 }
 
 .status {
@@ -51,7 +52,7 @@
 }
 
 .sub {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--dim);
   margin-top: -8px;
   text-align: center;
@@ -84,7 +85,7 @@
 .stepHint {
   display: block;
   padding-left: 2ch;
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--dim);
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -141,10 +142,9 @@
 }
 
 .level {
-  padding: 4px 10px;
-  font-size: 11px;
+  padding: 4px 8px;
+  font-size: 11.5px;
   color: var(--text);
-  letter-spacing: 0.04em;
 }
 
 .level + .level {
@@ -167,7 +167,7 @@
 }
 
 .levelNote {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--dim);
   text-align: center;
   max-width: 380px;
@@ -175,7 +175,7 @@
 }
 
 .levelError {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--red);
   text-align: center;
 }

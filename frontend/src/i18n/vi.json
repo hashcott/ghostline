@@ -129,12 +129,12 @@
     "latency60": "độ trễ · 60 giây",
     "queries": "truy vấn",
     "inUse": "máy chủ đang dùng",
-    "route": "127.0.0.1 → {{servers}}",
     "proxy": "proxy",
     "dnsserver": "DNS server",
     "dnsDevices": "{{count}} thiết bị LAN",
     "fakesni": "Fake SNI",
-    "fakesniDomains": "{{count}} tên miền"
+    "fakesniDomains": "{{count}} tên miền",
+    "services": "dịch vụ"
   },
   "servers": {
     "title": "MÁY CHỦ",
@@ -186,7 +186,8 @@
     "notAuto": "không tự chọn",
     "notAutoHint": "Máy chủ có lọc (chặn quảng cáo hoặc nội dung): app không tự chọn. Ghim nếu muốn dùng.",
     "passRule": "Đạt = trả lời đúng {{domain}} (tên miền đầu 2 lần) trong vài giây, bằng IP công cộng. Chưa phát hiện được: máy chủ chặn riêng vài trang, nhà mạng trả IP công cộng giả, DNSSEC. Muốn kiểm tra kỹ hơn, dùng Công cụ › Scanner.",
-    "changeDomain": "đổi tên miền thử ›"
+    "changeDomain": "đổi tên miền thử ›",
+    "passRuleTitle": "“Đạt” nghĩa là gì?"
   },
   "dpi": {
     "title": "VƯỢT DPI",
@@ -380,7 +381,12 @@
       "sniDrop": "nhập nhưng bỏ các rule này"
     },
     "testDomainHint": "Mỗi dòng một tên miền. Máy chủ đạt khi trả lời đúng mọi tên miền này, 2 lần với tên miền đầu, trong 3 giây (thêm 1 giây cho mỗi tên miền sau), bằng IP công cộng. Chọn trang luôn mở được. Áp dụng từ lần quét sau.",
-    "testDomainMany": "Không nên dùng nhiều tên miền: {{count}} tên miền làm mỗi lượt quét lâu hơn và dễ loại nhầm máy chủ tốt. Nên dùng 1–2 (tối đa 5)."
+    "testDomainMany": "Không nên dùng nhiều tên miền: {{count}} tên miền làm mỗi lượt quét lâu hơn và dễ loại nhầm máy chủ tốt. Nên dùng 1–2 (tối đa 5).",
+    "group": {
+      "general": "chung",
+      "network": "mạng",
+      "updates": "cập nhật"
+    }
   },
   "errors": {
     "PORT53_NOT_OWNER": {

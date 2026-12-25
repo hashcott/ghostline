@@ -74,6 +74,10 @@
   margin-bottom: 6px;
 }
 
+.panelTitle:last-child {
+  margin-bottom: 0;
+}
+
 .grid2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -159,8 +163,14 @@
   border-bottom: 1px solid rgba(0, 255, 163, 0.08);
 }
 
+/* No rule after the last row, or between a control and its explanation. */
+.setting:last-child,
+.setting:has(+ .passRule, + .dim) {
+  border-bottom: 0;
+}
+
 .setting > span:first-child {
-  color: var(--dim);
+  color: var(--text);
 }
 
 .code {
@@ -168,7 +178,7 @@
   border: 1px dashed rgba(0, 208, 255, 0.35);
   color: var(--cyan);
   padding: 6px 8px;
-  font-size: 11px;
+  font-size: 11.5px;
   word-break: break-all;
   user-select: text;
 }
@@ -203,13 +213,13 @@
 }
 .detail {
   color: var(--dim);
-  font-size: 10.5px;
+  font-size: 11.5px;
 }
 .badge {
   border: 1px solid var(--line-strong);
   color: var(--cyan);
   padding: 0 5px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.06em;
 }
 .warn {
@@ -276,7 +286,7 @@
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  padding: 0 22px 0 6px; /* room for the ✕ inside */
+  padding: 2px 22px 2px 8px; /* room for the ✕ inside */
   line-height: 1.6;
 }
 .searchClear {
@@ -322,10 +332,22 @@
   padding: 10px 16px 0;
 }
 
+/* Opened, the explanation takes a line of its own. */
+.passRule[open] {
+  flex-basis: 100%;
+}
+.passRule summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.passRule summary:hover {
+  color: var(--text-strong);
+}
+
 /* A short explanation under a control. */
 .passRule {
   color: var(--dim);
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.5;
 }
 .linkBtn {
@@ -339,6 +361,12 @@
 }
 .passRuleWarn {
   color: var(--amber);
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.5;
+}
+
+/* Overview: the right-hand side of a service row. */
+.serviceState {
+  text-align: right;
+  overflow-wrap: anywhere;
 }

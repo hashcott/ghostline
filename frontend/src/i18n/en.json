@@ -129,12 +129,12 @@
     "latency60": "latency · 60 seconds",
     "queries": "queries",
     "inUse": "servers in use",
-    "route": "127.0.0.1 → {{servers}}",
     "proxy": "proxy",
     "dnsserver": "DNS server",
     "dnsDevices": "{{count}} LAN devices",
     "fakesni": "Fake SNI",
-    "fakesniDomains": "{{count}} domains"
+    "fakesniDomains": "{{count}} domains",
+    "services": "services"
   },
   "servers": {
     "title": "SERVERS",
@@ -186,7 +186,8 @@
     "notAuto": "not picked",
     "notAutoHint": "A filtering server (blocks ads or content): never picked automatically. Pin it to use it.",
     "passRule": "Pass = answers {{domain}} correctly (the first one twice) within a few seconds, with a public IP. Not detected: a server that blocks only some sites, an ISP that returns fake public IPs, DNSSEC. For a closer look, use Tools › Scanner.",
-    "changeDomain": "change the test domain ›"
+    "changeDomain": "change the test domain ›",
+    "passRuleTitle": "What does “pass” mean?"
   },
   "dpi": {
     "title": "DPI BYPASS",
@@ -380,7 +381,12 @@
       "sniDrop": "import but drop these rules"
     },
     "testDomainHint": "One domain per line. A server passes when it answers every one correctly, the first one twice, within 3 seconds (1 more second for each other domain), with a public IP. Pick sites that always work. Applies from the next scan.",
-    "testDomainMany": "Many domains are not recommended: {{count}} domains make every scan slower and can drop good servers. Use 1–2 (at most 5)."
+    "testDomainMany": "Many domains are not recommended: {{count}} domains make every scan slower and can drop good servers. Use 1–2 (at most 5).",
+    "group": {
+      "general": "general",
+      "network": "network",
+      "updates": "updates"
+    }
   },
   "errors": {
     "PORT53_NOT_OWNER": {

@@ -23,7 +23,6 @@
   inset: -13px;
   border-radius: 50%;
   border: 1px dashed color-mix(in srgb, var(--cyan) 65%, transparent);
-  animation: spin 18s linear infinite;
 }
 .power[data-state="off"] {
   --c: rgba(0, 255, 163, 0.45);
@@ -31,21 +30,19 @@
 }
 .power[data-state="off"]::before {
   border-color: rgba(0, 208, 255, 0.2);
-  animation: none;
 }
 .power[data-state="busy"] {
   --c: var(--cyan);
 }
 .power[data-state="busy"]::before {
   border: 2px dotted var(--cyan);
-  animation-duration: 2s;
+  animation: spin 2s linear infinite; /* turns only while there is work */
 }
 .power[data-state="err"] {
   --c: var(--red);
 }
 .power[data-state="err"]::before {
   border-color: rgba(255, 77, 109, 0.35);
-  animation: none;
 }
 .power[data-state="warn"] {
   --c: var(--amber);
@@ -178,8 +175,11 @@
   white-space: nowrap; /* a chip never breaks into two lines */
   border: 1px solid rgba(0, 255, 163, 0.3);
   color: var(--text);
-  padding: 0 6px;
+  padding: 1px 7px;
   line-height: 1.6;
+}
+.chip:hover:not(:disabled) {
+  border-color: var(--green);
 }
 .chip:disabled {
   opacity: 0.45;
@@ -248,9 +248,7 @@
   padding-top: 8px;
   border-top: 1px solid var(--line);
   color: var(--dim);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 11.5px;
 }
 .sideHeader:first-child {
   margin-top: 0;

@@ -99,7 +99,10 @@ export function Settings() {
           </button>
         </span>
       </div>
+      {error && <div className={css.bad} role="alert">{error}</div>}
+      {note && !error && <div className={css.ok} role="status">{note}</div>}
       <div className={css.panel}>
+        <div className={css.panelTitle}>{t("settings.group.general")}</div>
         <div className={css.setting}>
           <span>{t("settings.language")}</span>
           <span className={css.row}>
@@ -113,6 +116,10 @@ export function Settings() {
         {toggleRow(t("settings.startWithWindows"), settings.startWithWindows, (v) => (s) => ({ ...s, startWithWindows: v }))}
         {toggleRow(t("settings.autoConnect"), settings.autoConnect, (v) => (s) => ({ ...s, autoConnect: v }))}
         {toggleRow(t("settings.closeToTray"), settings.closeToTray, (v) => (s) => ({ ...s, closeToTray: v }))}
+      </div>
+
+      <div className={css.panel}>
+        <div className={css.panelTitle}>{t("settings.group.network")}</div>
         {dnsInfo && !dnsInfo.adapterPick && (
           <div className={css.setting}>
             <span>{t("settings.dnsBackend")}</span>
@@ -174,13 +181,15 @@ export function Settings() {
           <input type="number" min={1} max={10} style={{ width: 70 }} value={settings.maxUpstreams}
             onChange={(e) => void save((s) => ({ ...s, maxUpstreams: Number(e.target.value) }))} />
         </div>
+      </div>
+
+      <div className={css.panel}>
+        <div className={css.panelTitle}>{t("settings.group.updates")}</div>
         {toggleRow(t("settings.updateServerList"), settings.updates.updateServerList, (v) => (s) => ({ ...s, updates: { ...s.updates, updateServerList: v } }))}
         {toggleRow(t("settings.checkApp"), settings.updates.checkApp, (v) => (s) => ({ ...s, updates: { ...s.updates, checkApp: v } }))}
         {/* A beta build always gets betas (core betaChannel); the switch shows it. */}
         {toggleRow(t("settings.beta"), runningBeta || !!settings.updates.beta, (v) => (s) => ({ ...s, updates: { ...s.updates, beta: v } }),
           runningBeta ? t("settings.betaRunning") : undefined)}
-        {error && <div className={css.bad}>{error}</div>}
-        {note && !error && <div className={css.ok}>{note}</div>}
       </div>
 
       <div className={css.row}>

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useGhost } from "../../../app/store";
 import { isConnected, useUptime } from "../../../app/format";
@@ -22,7 +23,6 @@ export function Overview() {
           <span>{t(`status.${status}`)}</span>
           <span className={css.dim}>{isConnected(status) ? uptime : ""}</span>
         </div>
-        <div className={css.dim}>{t("overview.route", { servers: servers.length ? servers.join(", ") : "—" })}</div>
       </div>
       <div className={css.panel}>
         <div className={css.panelTitle}>
@@ -33,56 +33,54 @@ export function Overview() {
       </div>
       <div className={css.grid2}>
         <div className={css.panel}>
-          <div className={css.panelTitle}>{t("overview.queries")}</div>
-          <div className={css.big}>{(queries || snap.queries || 0).toLocaleString()}</div>
-        </div>
-        <div className={css.panel}>
-          <div className={css.panelTitle}>{t("overview.proxy")}</div>
-          {snap.proxy?.running ? (
-            <>
-              <div className={css.ok}>{snap.proxy.addr}</div>
-              <div className={css.dim}>
-                {t("proxy.stats.open", { count: proxyStats?.open ?? 0 })} · {t("proxy.stats.lan", { count: proxyStats?.lanClients ?? 0 })}
-              </div>
-            </>
-          ) : (
-            <span className={css.dim}>{t("common.off")}</span>
-          )}
-        </div>
-        <div className={css.panel}>
-          <div className={css.panelTitle}>{t("overview.dnsserver")}</div>
-          {snap.dnsServer?.running ? (
-            <>
-              {(snap.dnsServer.addrs ?? []).map((a) => (
-                <div key={a} className={css.ok}>{a}</div>
-              ))}
-              <div className={css.dim}>{t("overview.dnsDevices", { count: dnsStats?.clients10m ?? 0 })}</div>
-            </>
-          ) : (
-            <span className={css.dim}>{t("common.off")}</span>
-          )}
-        </div>
-        <div className={css.panel}>
-          <div className={css.panelTitle}>{t("overview.fakesni")}</div>
-          {snap.fakeSni?.active ? (
-            <div className={css.ok}>{t("overview.fakesniDomains", { count: snap.fakeSni.domains })}</div>
-          ) : (
-            <span className={css.dim}>{t("common.off")}</span>
-          )}
-        </div>
-        <div className={css.panel}>
           <div className={css.panelTitle}>{t("overview.inUse")}</div>
-          {servers.length === 0 ? (
-            <span className={css.dim}>—</span>
-          ) : (
-            servers.map((s, i) => (
-              <div key={s + i} className={css.ok}>
-                {s}
-              </div>
-            ))
-          )}
+          {servers.length === 0 && <div className={css.dim}>—</div>}
+          {servers.map((s, i) => (
+            <div key={s + i} className={css.ok}>{s}</div>
+          ))}
+          <div className={css.setting}>
+            <span>{t("overview.queries")}</span>
+            <span>{(queries || snap.queries || 0).toLocaleString()}</span>
+          </div>
+        </div>
+        <div className={css.panel}>
+          <div className={css.panelTitle}>{t("overview.services")}</div>
+          <Service label={t("overview.proxy")}>
+            {snap.proxy?.running && (
+              <>
+                <div className={css.ok}>{snap.proxy.addr}</div>
+                <div className={css.dim}>
+                  {t("proxy.stats.open", { count: proxyStats?.open ?? 0 })} · {t("proxy.stats.lan", { count: proxyStats?.lanClients ?? 0 })}
+                </div>
+              </>
+            )}
+          </Service>
+          <Service label={t("overview.dnsserver")}>
+            {snap.dnsServer?.running && (
+              <>
+                {(snap.dnsServer.addrs ?? []).map((a) => (
+                  <div key={a} className={css.ok}>{a}</div>
+                ))}
+                <div className={css.dim}>{t("overview.dnsDevices", { count: dnsStats?.clients10m ?? 0 })}</div>
+              </>
+            )}
+          </Service>
+          <Service label={t("overview.fakesni")}>
+            {snap.fakeSni?.active && <div className={css.ok}>{t("overview.fakesniDomains", { count: snap.fakeSni.domains })}</div>}
+          </Service>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Service is one optional service: what it is doing, or "off". */
+function Service({ label, children }: { label: string; children: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <div className={css.setting}>
+      <span>{label}</span>
+      <div className={css.serviceState}>{children || <span className={css.dim}>{t("common.off")}</span>}</div>
     </div>
   );
 }
