@@ -163,9 +163,9 @@ export function SimpleView({
   return (
     <section className={css.view}>
       <Warnings />
-      <div className={css.hero}>
+      <div className={css.hero} data-status={status}>
         <PowerButton size={120} state={powerState(status)} label={label} onClick={onPower} disabled={status === "disconnecting"} />
-        <div className={css.status} data-status={status}>
+        <div key={status} className={css.status} data-status={status}>
           {label}
           {(status === "connecting" || isConnected(status)) && <span className={css.cursor}>_</span>}
         </div>

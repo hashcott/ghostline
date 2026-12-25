@@ -13,7 +13,9 @@
 
 /* The grid stays behind the big button only, never behind tables and forms. */
 .main[data-mode="simple"] {
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+  /* The grid fades out away from the button. */
+  background-image: radial-gradient(circle at 50% 30%, transparent 25%, var(--bg) 75%),
+    linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-size: auto, 22px 22px, 22px 22px;
 }

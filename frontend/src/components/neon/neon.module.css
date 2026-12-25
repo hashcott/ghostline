@@ -20,32 +20,65 @@
 .power::before {
   content: "";
   position: absolute;
-  inset: -13px;
+  inset: -14px;
   border-radius: 50%;
-  border: 1px dashed color-mix(in srgb, var(--cyan) 65%, transparent);
+  /* A dial: one tick every 6 degrees. */
+  background: repeating-conic-gradient(from -0.6deg, var(--tick, var(--cyan)) 0 1.2deg, transparent 0 6deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  opacity: 0.6;
+}
+/* Connected: a slow ripple leaves the button, a quiet sign that it is working. */
+.power[data-state="on"]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1px solid var(--c);
+  opacity: 0;
+  pointer-events: none;
+  animation: ripple 4s ease-out infinite;
+}
+@keyframes ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  60%,
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
 }
 .power[data-state="off"] {
   --c: rgba(0, 255, 163, 0.45);
   box-shadow: none;
 }
 .power[data-state="off"]::before {
-  border-color: rgba(0, 208, 255, 0.2);
+  opacity: 0.25;
 }
 .power[data-state="busy"] {
   --c: var(--cyan);
 }
 .power[data-state="busy"]::before {
-  border: 2px dotted var(--cyan);
-  animation: spin 2s linear infinite; /* turns only while there is work */
+  /* A turning arc, only while there is work. */
+  background: conic-gradient(transparent 25%, var(--cyan));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  opacity: 1;
+  animation: spin 1.6s linear infinite;
 }
 .power[data-state="err"] {
   --c: var(--red);
 }
 .power[data-state="err"]::before {
-  border-color: rgba(255, 77, 109, 0.35);
+  --tick: var(--red);
 }
 .power[data-state="warn"] {
   --c: var(--amber);
+}
+.power[data-state="warn"]::before {
+  --tick: var(--amber);
 }
 .power:hover {
   box-shadow: 0 0 40px color-mix(in srgb, var(--c) 55%, transparent), inset 0 0 30px color-mix(in srgb, var(--c) 20%, transparent);
@@ -58,11 +91,21 @@
 
 /* ---------- TerminalPanel ---------- */
 .term {
+  position: relative;
   border: 1px solid rgba(0, 255, 163, 0.2);
   background: var(--panel);
   padding: 10px 12px;
   line-height: 1.95;
   font-size: 12px;
+}
+.term::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--cyan);
+  -webkit-mask: var(--corners);
+  mask: var(--corners);
+  pointer-events: none;
 }
 .term .row {
   display: flex;

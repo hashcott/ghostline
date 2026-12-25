@@ -25,6 +25,8 @@
   --line: rgba(0, 255, 163, 0.18);
   --line-strong: rgba(0, 255, 163, 0.35);
   --grid: rgba(0, 255, 163, 0.05);
+  /* Keeps only the four 9px corners of a box: tiles one square from corner to corner. */
+  --corners: conic-gradient(at 9px 9px, transparent 75%, #000 0) 0 0 / calc(100% - 9px) calc(100% - 9px);
   --font: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
   --glow-green: 0 0 10px rgba(0, 255, 163, 0.6);
   --glow-cyan: 0 0 10px rgba(0, 208, 255, 0.5);

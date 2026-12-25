@@ -8,6 +8,8 @@
 }
 
 .hero {
+  position: relative;
+  overflow: clip; /* the scan line stays inside */
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
@@ -17,7 +19,33 @@
   padding: 22px 0 8px; /* the ring keeps clear of the tabs */
 }
 
+/* Connecting: one line scans down over the grid. */
+.hero[data-status="connecting"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-top: 1px solid var(--cyan);
+  background: linear-gradient(rgba(0, 208, 255, 0.12), transparent 60px);
+  pointer-events: none;
+  animation: scan 2.4s ease-in-out infinite;
+}
+@keyframes scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
 .status {
+  animation: type 0.4s steps(14); /* a new state types itself out */
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -44,6 +72,14 @@
 
 .cursor {
   animation: blink 1s steps(1) infinite;
+}
+@keyframes type {
+  from {
+    clip-path: inset(-12px 100% -12px 0);
+  }
+  to {
+    clip-path: inset(-12px 0 -12px 0);
+  }
 }
 @keyframes blink {
   50% {
