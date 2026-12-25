@@ -448,7 +448,7 @@ With them: Connect looks a second time before it reports a leak on macOS, where 
   - [ ] Sleep for 5 minutes and wake: names resolve within 10 s.
   - [ ] Switch Wi-Fi, and plug in a USB-C network adapter: `ghostlined status` stays `protected`.
   - [ ] Connect, make a service inactive in System Settings, disconnect: `ghostlined disconnect` exits 0, and the service has its own DNS when it is active again.
-  - [ ] Connect, switch to another network location, disconnect: `ghostlined status` names the location that still needs its DNS; after switching back it is restored within 15 s.
+  - [ ] Connect, switch to another network location, disconnect: `ghostlined status` names the location that still needs its DNS, and names still resolve. After switching back, disconnecting again restores it and exits 0. (The connection stays up on purpose until everything is restored, so 127.0.0.1 is still answered.)
   - [ ] Turn on a VPN that manages DNS while connected: `degraded` within 45 s. Turn it off: `protected` again. Connect with it on: `VPN_OWNS_DNS`.
 
 **Not in M1:** the GUI and its warnings (M3), system proxy, firewall and network identity (M3; until then every network shares one server ranking), DPI (M2; turning it on only logs an error), DMG and `install.sh` (M4).
