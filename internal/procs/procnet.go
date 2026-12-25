@@ -37,7 +37,7 @@ func parseProcNet(data []byte, port uint16, tcp bool) []uint64 {
 		if tcp && f[3] != "0A" {
 			continue
 		}
-		if a, ok := procNetAddr(hexAddr); !ok || (a.IsLoopback() && a != netip.MustParseAddr("127.0.0.1") && a != netip.IPv6Loopback()) {
+		if a, ok := procNetAddr(hexAddr); !ok || otherLoopback(a) {
 			continue
 		}
 		inode, err := strconv.ParseUint(f[9], 10, 64)
@@ -47,6 +47,11 @@ func parseProcNet(data []byte, port uint16, tcp bool) []uint64 {
 		out = append(out, inode)
 	}
 	return out
+}
+
+// otherLoopback reports a loopback address Ghostline does not listen on.
+func otherLoopback(a netip.Addr) bool {
+	return a.IsLoopback() && a != netip.MustParseAddr("127.0.0.1") && a != netip.IPv6Loopback()
 }
 
 // procNetAddr decodes a /proc/net address: the bytes of each 32-bit word
