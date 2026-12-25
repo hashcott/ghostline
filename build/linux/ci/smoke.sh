@@ -1,9 +1,9 @@
 #!/bin/bash
 # Installs, connects (best effort: needs the internet), removes and purges
 # Ghostline on a CI runner, then checks the machine is as before.
-# Usage: smoke.sh deb|tarball   (from the repo root, after linux:package)
+# Usage: smoke.sh deb|tarball|script   (from the repo root, after linux:package)
 set -euo pipefail
-kind=${1:?usage: smoke.sh deb|tarball}
+kind=${1:?usage: smoke.sh deb|tarball|script}
 step() { echo "::group::$*"; }
 end() { echo "::endgroup::"; }
 die() { echo "FAIL: $*" >&2; exit 1; }
@@ -67,13 +67,34 @@ tarball)
 	systemctl is-active --quiet ghostline || die "service not active after install.sh"
 	wait_socket
 	sudo /var/lib/ghostline/bin/ghostlined status
+	[ -x /usr/local/lib/ghostline/uninstall.sh ] || die "no installed uninstall.sh"
 	end
 	step "connect"; connect /var/lib/ghostline/bin/ghostlined; end
 	step "uninstall.sh --purge"
-	sudo "$dir/uninstall.sh" --purge
+	sudo /usr/local/lib/ghostline/uninstall.sh --purge
+	[ ! -e /usr/local/lib/ghostline ] || die "/usr/local/lib/ghostline left"
 	clean
 	[ ! -e /etc/systemd/system/ghostline.service ] || die "unit left"
 	[ ! -e /usr/local/bin/ghostline ] || die "/usr/local/bin/ghostline left"
+	purged
+	end
+	rm -rf "$tmp"
+	;;
+script)
+	# site/install.sh, piped as people run it, with a release made of bin/.
+	tmp=$(mktemp -d)
+	rel=$tmp/rel/download/v0.0.0-ci
+	mkdir -p "$rel"
+	cp bin/*.deb bin/*.rpm bin/*.tar.gz "$rel/"
+	(cd "$rel" && sha256sum -- * > "$tmp/SHA256SUMS" && mv "$tmp/SHA256SUMS" .)
+	step "install.sh | sh"
+	cat site/install.sh | GHOSTLINE_RELEASES_URL="file://$tmp/rel" GHOSTLINE_VERSION=0.0.0-ci sh
+	systemctl is-active --quiet ghostline || die "service not active after install.sh | sh"
+	wait_socket
+	end
+	step "purge"
+	sudo apt-get purge -y ghostline
+	clean
 	purged
 	end
 	rm -rf "$tmp"

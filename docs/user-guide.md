@@ -39,6 +39,20 @@ Most importantly, **Ghostline always gives your original DNS back** when you dis
 
 ## 2. Installing
 
+Paste one line. On Windows 10 or 11, in PowerShell:
+
+```powershell
+irm https://hashcott.github.io/ghostline/install.ps1 | iex
+```
+
+Windows asks for administrator rights once, then Ghostline opens. On Linux, in a terminal:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+It picks the `.deb`, `.rpm` or `tar.gz` for your distribution and asks for your password; run it again to update. If `curl` is missing, as on a new Ubuntu, run `sudo apt install curl` first. Both check the download against its SHA-256. To read them first: [install.ps1](../site/install.ps1), [install.sh](../site/install.sh).
+
 Download from the [download page](https://hashcott.github.io/ghostline/) (it picks the file for your computer) or from [Releases](https://github.com/hashcott/ghostline/releases).
 
 ### Windows
@@ -74,7 +88,7 @@ Pick the file for your distribution on the Releases page (see the table in the R
 - **Who may control it.** Members of `wheel`, `sudo`, `admin` or `ghostline`. For another account: `sudo usermod -aG ghostline <user>`, then log in again. Others see "your account may not control Ghostline".
 - **The service is not running.** The window says so and offers **start the service** (deb, rpm, Arch) or **install the service** (AppImage, tar.gz); both ask for your password through the system's dialog. In a terminal: `sudo systemctl enable --now ghostline`.
 - **Start with the system.** In Settings, *start with the system* connects at boot (with *connect automatically*) and opens Ghostline in the tray when you log in.
-- **Updating.** Install the new `.deb` or `.rpm`, or rebuild `ghostline-bin` from the new `PKGBUILD`. If you installed the service from the AppImage, open the new AppImage: it finds the older service and updates it once you enter your password, and reconnects if you were protected. If you cancel, the banner at the top keeps an **update the service** button. From the tar.gz, unpack the new one and run `sudo ./install.sh` once: it replaces the service and restarts it.
+- **Updating.** Run the install line again, or install the new `.deb` or `.rpm` yourself. If you built `ghostline-bin`, rebuild it from the new `PKGBUILD`. If you installed the service from the AppImage, open the new AppImage: it finds the older service and updates it once you enter your password, and reconnects if you were protected. If you cancel, the banner at the top keeps an **update the service** button. From the tar.gz, unpack the new one and run `sudo ./install.sh` once: it replaces the service and restarts it.
 
 ### Steam Deck (SteamOS) — not verified yet
 
@@ -551,7 +565,7 @@ On Linux: open Ghostline → **Settings → ⚠ RESTORE DNS NOW**, or run `sudo 
 
 - **Installer build:** Settings → Apps → Ghostline → Uninstall. The uninstaller restores your DNS and removes the startup tasks, the WinDivert driver and every Ghostline certificate.
 - **Portable build:** in the app click **Disconnect**, turn off **start with windows**, quit from the tray, then delete the folder.
-- **Linux:** `sudo apt remove ghostline` (`apt purge` also deletes the settings), `sudo dnf remove ghostline`, `sudo pacman -R ghostline-bin`; tar.gz: `sudo ./uninstall.sh [--purge]` from the unpacked folder; AppImage: `sudo /var/lib/ghostline/bin/ghostlined --uninstall-system [--purge]`, then delete the AppImage file. DNS, the system proxy, certificates (also in Firefox profiles), firewall rules and the nftables table come back first. rpm and Arch keep `/var/lib/ghostline` and `/var/log/ghostline`; delete them to remove everything.
+- **Linux:** `sudo apt remove ghostline` (`apt purge` also deletes the settings), `sudo dnf remove ghostline`, `sudo pacman -R ghostline-bin`; tar.gz, or the install line on Arch: `sudo /usr/local/lib/ghostline/uninstall.sh [--purge]` (0.8.1 and older: `sudo ./uninstall.sh [--purge]` from the unpacked `tar.gz`); AppImage: `sudo /var/lib/ghostline/bin/ghostlined --uninstall-system [--purge]`, then delete the AppImage file. DNS, the system proxy, certificates (also in Firefox profiles), firewall rules and the nftables table come back first. rpm and Arch keep `/var/lib/ghostline` and `/var/log/ghostline`; delete them to remove everything.
 
 ## 9. FAQ
 
