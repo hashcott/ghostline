@@ -1,7 +1,9 @@
 package sysdns
 
 import (
+	"bytes"
 	"errors"
+	"log/slog"
 	"slices"
 	"strings"
 	"testing"
@@ -26,6 +28,17 @@ type fakeServices struct {
 	flushes  int
 	sleeps   []time.Duration
 	vpn      bool
+	// Run once inside the call, before it does anything: the user acting
+	// in the middle of an operation.
+	onServices, onDNS, onSet func()
+	afterSet                 func() // the same, after a successful write
+}
+
+func once(hook *func()) {
+	if h := *hook; h != nil {
+		*hook = nil
+		h()
+	}
 }
 
 // newFakeServices has one location, "Home": Wi-Fi with two servers,
@@ -54,6 +67,7 @@ func (f *fakeServices) addOffice() {
 }
 
 func (f *fakeServices) Services() ([]service, error) {
+	once(&f.onServices)
 	return slices.Clone(f.services[f.current]), f.listErr
 }
 
@@ -66,6 +80,7 @@ func (f *fakeServices) Locations() (string, []string, error) {
 }
 
 func (f *fakeServices) DNS(name string) ([]string, error) {
+	once(&f.onDNS)
 	if slices.Contains(f.failRead, name) {
 		return nil, errors.New("read failed")
 	}
@@ -73,11 +88,13 @@ func (f *fakeServices) DNS(name string) ([]string, error) {
 }
 
 func (f *fakeServices) SetDNS(name string, servers []string) error {
+	once(&f.onSet)
 	f.writes = append(f.writes, name+"="+strings.Join(servers, ","))
 	if slices.Contains(f.failSet, name) {
 		return errors.New("set failed")
 	}
 	f.dns[f.current][name] = slices.Clone(servers)
+	once(&f.afterSet)
 	return nil
 }
 
@@ -362,7 +379,7 @@ func TestServices_RestoreKeepsUnreadableSaved(t *testing.T) {
 	f, b, s := bothLocations(t)
 	b.Restore(s)
 	f.current, f.savedErr, f.writes = "Home", errors.New("no preferences"), nil
-	require.Equal(t, []string{"Wi-Fi (Office)"}, targets(b.Restore(s)))
+	require.Equal(t, []string{"Wi-Fi", "Ethernet", "Wi-Fi (Office)"}, targets(b.Restore(s)))
 	require.Len(t, b.StillOurs(s).Services, 1, "Home's are restored, Office's is unknown")
 }
 
@@ -396,11 +413,178 @@ func TestServices_RestoreWithoutIDByLocation(t *testing.T) {
 	f.current = "Office"
 	require.Equal(t, []string{"Wi-Fi (Home)"}, targets(b.Restore(s)))
 	require.Equal(t, s, b.StillOurs(s))
-
-	f.rename("Home", "House")
-	require.Empty(t, b.Restore(s))
-	require.Empty(t, b.StillOurs(s).Services)
 	require.Empty(t, f.writes)
+}
+
+// noIDs is a macOS that gives no service IDs.
+func noIDs(f *fakeServices) {
+	for _, svcs := range f.services {
+		for i := range svcs {
+			svcs[i].ID = ""
+		}
+	}
+}
+
+func TestServices_RenamedLocationWithoutIDIsRestored(t *testing.T) {
+	f := newFakeServices()
+	noIDs(f)
+	b, s := connect(t, f)
+	f.rename("Home", "House")
+
+	next, toApply, _, err := b.Reconcile(s, Selection{})
+	require.NoError(t, err)
+	require.Equal(t, s.Services, next.Services, "the same services")
+	require.True(t, toApply.Empty())
+	require.Equal(t, s, b.StillOurs(s))
+	require.Empty(t, b.Restore(s))
+	require.Equal(t, []string{"Wi-Fi=2606:4700:4700::1111,1.1.1.1", "Ethernet="}, f.writes)
+
+	// The user's own setting stays.
+	f.writes, f.dns["House"]["Wi-Fi"] = nil, []string{"8.8.8.8"}
+	require.Empty(t, b.StillOurs(s).Services)
+	require.Empty(t, b.Restore(s))
+	require.Empty(t, f.writes)
+
+	// Not in the current location either: nothing can be done.
+	f.services["House"] = nil
+	require.Empty(t, b.StillOurs(s).Services)
+	require.Empty(t, b.Restore(s))
+	require.Empty(t, f.writes)
+}
+
+func TestServices_IDBeatsName(t *testing.T) {
+	for _, newFirst := range []bool{true, false} {
+		f := newFakeServices()
+		b, s := connect(t, f)
+		s.Services = s.Services[:1]
+		main := service{ID: "1", Name: "Main", Enabled: true}
+		taken := service{Name: "Wi-Fi", Enabled: true}
+		f.services["Home"] = []service{main, taken}
+		if newFirst {
+			f.services["Home"] = []service{taken, main}
+		}
+		f.dns["Home"]["Main"] = f.dns["Home"]["Wi-Fi"]
+		f.dns["Home"]["Wi-Fi"] = []string{"4.4.4.4"}
+
+		_, toApply, changes, err := b.Reconcile(s, Selection{})
+		require.NoError(t, err)
+		require.Equal(t, []Change{{Target: "Wi-Fi", Added: true}}, changes, "newFirst=%v", newFirst)
+		require.Equal(t, []model.ServiceDNS{{Name: "Wi-Fi", Location: "Home", Servers: []string{"4.4.4.4"}}}, toApply.Services)
+
+		require.Empty(t, b.Restore(s))
+		require.Equal(t, []string{"Main=2606:4700:4700::1111,1.1.1.1"}, f.writes, "newFirst=%v", newFirst)
+	}
+}
+
+// switchOffice adds an Office whose services have the names of Home's.
+func switchOffice(f *fakeServices) func() {
+	f.services["Office"] = []service{{ID: "9", Name: "Wi-Fi", Enabled: true}, {ID: "10", Name: "Ethernet", Enabled: true}}
+	f.dns["Office"] = map[string][]string{"Wi-Fi": {"4.4.4.4"}}
+	return func() { f.current = "Office" }
+}
+
+func TestServices_ApplyStopsWhenLocationSwitches(t *testing.T) {
+	for _, ids := range []bool{true, false} {
+		f := newFakeServices()
+		if !ids {
+			noIDs(f)
+		}
+		b := newTestServices(f)
+		s, err := b.Snapshot(Selection{})
+		require.NoError(t, err)
+		move := switchOffice(f)
+		f.onSet = func() { f.onSet = move } // before the second write
+		var ae *ApplyError
+		require.ErrorAs(t, b.Apply(s, false), &ae)
+		require.Equal(t, []string{"Ethernet"}, ae.Failed, "ids=%v", ids)
+
+		// Switched during the first write: it failed too, and nothing more
+		// is written.
+		f.current, f.writes = "Home", nil
+		f.onSet = move
+		require.ErrorAs(t, b.Apply(s, false), &ae)
+		require.Equal(t, []string{"Wi-Fi=127.0.0.1"}, f.writes, "ids=%v", ids)
+		require.Equal(t, []string{"Wi-Fi", "Ethernet"}, ae.Failed)
+	}
+}
+
+func TestServices_RestoreReportsLocationSwitch(t *testing.T) {
+	for _, ids := range []bool{true, false} {
+		// While reading the first service: Office's list is not Home's.
+		f := newFakeServices()
+		if !ids {
+			noIDs(f)
+		}
+		b, s := connect(t, f)
+		f.onDNS = switchOffice(f)
+		require.Equal(t, []string{"Wi-Fi", "Ethernet"}, targets(b.Restore(s)), "ids=%v", ids)
+		require.Empty(t, f.writes)
+
+		// While listing.
+		f.current = "Home"
+		f.onServices = switchOffice(f)
+		require.Equal(t, []string{"Wi-Fi", "Ethernet"}, targets(b.Restore(s)), "ids=%v", ids)
+		require.Empty(t, f.writes)
+	}
+
+	// After the read and the check: the write lands in Office.
+	for _, ids := range []bool{true, false} {
+		f := newFakeServices()
+		if !ids {
+			noIDs(f)
+		}
+		b, s := connect(t, f)
+		f.onSet = switchOffice(f)
+		require.Equal(t, []string{"Wi-Fi", "Ethernet"}, targets(b.Restore(s)), "ids=%v", ids)
+		require.Len(t, f.writes, 1)
+		require.Equal(t, []string{"127.0.0.1", "::1"}, f.dns["Home"]["Wi-Fi"])
+	}
+
+	// There and back around the write: only what macOS has saved for the
+	// service shows that it was missed.
+	f := newFakeServices()
+	b, s := connect(t, f)
+	f.onSet = switchOffice(f)
+	f.afterSet = func() { f.current = "Home" }
+	require.Equal(t, []string{"Wi-Fi"}, targets(b.Restore(s)))
+	require.Equal(t, []string{"127.0.0.1", "::1"}, f.dns["Home"]["Wi-Fi"])
+	require.Empty(t, f.dns["Home"]["Ethernet"])
+}
+
+func TestServices_LocationSwitchIsNotRecordedOrTrusted(t *testing.T) {
+	f := newFakeServices()
+	f.onDNS = switchOffice(f)
+	_, err := newTestServices(f).Snapshot(Selection{})
+	require.Error(t, err, "that was Office's DNS")
+
+	f = newFakeServices()
+	b, s := connect(t, f)
+	f.onDNS = switchOffice(f)
+	require.Equal(t, s, b.StillOurs(s))
+
+	f = newFakeServices()
+	b, _ = connect(t, f)
+	f.onDNS = switchOffice(f)
+	require.Error(t, b.RestoreDefault())
+	require.Empty(t, f.writes)
+}
+
+func TestServices_RestoreDefaultSkipsVPNAndWarnsOfOtherLocations(t *testing.T) {
+	var log bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&log, nil)))
+	t.Cleanup(func() { slog.SetDefault(old) })
+
+	f := newFakeServices()
+	f.failRead = []string{"Corp VPN"}
+	require.NoError(t, newTestServices(f).RestoreDefault())
+	require.Empty(t, log.String())
+
+	f.failRead, f.dns["Home"]["Corp VPN"] = nil, []string{"127.0.0.1"}
+	f.addOffice()
+	require.NoError(t, newTestServices(f).RestoreDefault())
+	require.Empty(t, f.writes)
+	require.Contains(t, log.String(), "other network locations")
 }
 
 func TestServices_StillOurs(t *testing.T) {
