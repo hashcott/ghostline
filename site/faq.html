@@ -21,10 +21,10 @@
   .qa summary::-webkit-details-marker { display: none; }
   .qa summary::after {
     content: "+"; position: absolute; right: 4px; top: 14px;
-    font: 400 24px var(--mono); color: var(--green);
+    font: 400 24px var(--mono); color: var(--dim);
   }
   .qa[open] summary::after { content: "−"; }
-  .qa summary:hover { color: var(--green); }
+  .qa summary:hover::after { color: var(--text); }
   .qa .a { padding: 0 0 18px; }
   .qa .a > :last-child { margin-bottom: 0; }
   .more { margin-top: 32px; color: var(--dim); }
