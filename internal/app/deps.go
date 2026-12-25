@@ -214,7 +214,8 @@ type Deps struct {
 	// AfterFunc is time.AfterFunc (tests replace it); the result stops
 	// the timer.
 	AfterFunc func(d time.Duration, f func()) (stop func() bool)
-	// LeakWatch repeats Connect's leak check while connected (macOS).
+	// LeakWatch repeats Connect's leak check while connected, and once in
+	// Connect before a failure counts (macOS).
 	LeakWatch bool
 	// Online reports whether there is a network, so that a failed check
 	// without one is not called a leak; nil means always.

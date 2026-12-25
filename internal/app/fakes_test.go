@@ -382,7 +382,8 @@ type fResolver struct {
 	err error
 	mu  sync.Mutex // guards err and hold against background leak checks
 	// hold takes over the next lookup only.
-	hold func(context.Context) error
+	hold  func(context.Context) error
+	hosts []string // the names asked for
 }
 
 // setErr changes the outcome while a background check may be running.
@@ -392,11 +393,12 @@ func (f *fResolver) setErr(err error) {
 	f.mu.Unlock()
 }
 
-func (f *fResolver) LookupNetIP(ctx context.Context, _, _ string) ([]netip.Addr, error) {
+func (f *fResolver) LookupNetIP(ctx context.Context, _, host string) ([]netip.Addr, error) {
 	if err := f.r.add("resolve"); err != nil {
 		return nil, err
 	}
 	f.mu.Lock()
+	f.hosts = append(f.hosts, host)
 	hold := f.hold
 	f.hold = nil
 	f.mu.Unlock()

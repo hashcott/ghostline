@@ -13,6 +13,7 @@ const (
 	leakTimeout   = 5 * time.Second
 	leakFailures  = 2               // in a row, before saying anything
 	leakRecheck   = 3 * time.Second // second check after a network change
+	leakLookAgain = time.Second     // second check of a Connect
 )
 
 // leakState is guarded by opMu.
@@ -107,12 +108,20 @@ func (o *Orchestrator) checkLeakAfterChange(ctx context.Context) {
 	if !o.checkLeak(ctx) {
 		return
 	}
+	if o.wait(ctx, leakRecheck) == nil {
+		o.checkLeak(ctx)
+	}
+}
+
+// wait returns nil after d, or ctx's error as soon as ctx ends.
+func (o *Orchestrator) wait(ctx context.Context, d time.Duration) error {
 	due := make(chan struct{})
-	stop := o.d.AfterFunc(leakRecheck, func() { close(due) })
+	stop := o.d.AfterFunc(d, func() { close(due) })
 	defer stop()
 	select {
 	case <-ctx.Done():
+		return ctx.Err()
 	case <-due:
-		o.checkLeak(ctx)
+		return nil
 	}
 }

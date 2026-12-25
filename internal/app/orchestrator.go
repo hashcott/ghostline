@@ -477,6 +477,13 @@ func (o *Orchestrator) connectSteps() []step {
 		}},
 		{name: "verify", do: func(ctx context.Context) error {
 			ips, saw, err := o.verifyLookup(ctx)
+			if o.d.LeakWatch && (!verifyHit(ips, err) || !saw) {
+				// macOS publishes DNS changes asynchronously: look once more.
+				if werr := o.wait(ctx, leakLookAgain); werr != nil {
+					return werr
+				}
+				ips, saw, err = o.verifyLookup(ctx)
+			}
 			retried := false
 			if na, ok := o.d.DNS.(DNSNetshApplier); ok && !saw {
 				// Windows before 2004 can take SetInterfaceDnsSettings while

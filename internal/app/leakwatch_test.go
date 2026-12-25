@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/hashcott/ghostline/internal/store"
 	"github.com/stretchr/testify/require"
 )
 
@@ -94,6 +95,68 @@ func TestConnect_VPNOwnsDNS(t *testing.T) {
 			require.Contains(t, h.r.list(), "dns.restore")
 		})
 	}
+}
+
+// macOS publishes DNS changes asynchronously: the first check of a Connect
+// can come too early.
+func TestConnect_LooksTwiceForALeak(t *testing.T) {
+	// The first check fails; meanwhile runs during the wait, which ends if
+	// it returns true.
+	setup := func(t *testing.T, meanwhile func(h *harness) bool) (*harness, *[]time.Duration) {
+		h := newHarness(t)
+		h.o.d.LeakWatch = true
+		h.res.setErr(errNoLookup)
+		var waits []time.Duration
+		h.o.d.AfterFunc = func(d time.Duration, f func()) func() bool {
+			waits = append(waits, d)
+			if meanwhile(h) {
+				f()
+			}
+			return func() bool { return true }
+		}
+		return h, &waits
+	}
+	t.Run("second passes", func(t *testing.T) {
+		h, waits := setup(t, func(h *harness) bool { h.res.setErr(nil); return true })
+		require.NoError(t, h.o.Connect(context.Background()))
+		t.Cleanup(func() { _ = h.o.Disconnect(context.Background()) })
+		requireClean(t, h)
+		require.Equal(t, []time.Duration{time.Second}, *waits)
+		require.Len(t, h.res.hosts, 2)
+		require.NotEqual(t, h.res.hosts[0], h.res.hosts[1], "a new name: the first answer may be cached")
+		require.Zero(t, h.dns.vpnAsked)
+		require.NotContains(t, h.r.list(), "dns.restore")
+	})
+	for code, vpn := range map[string]bool{CodeVPNOwnsDNS: true, CodeVerifyLeak: false} {
+		t.Run("both fail: "+code, func(t *testing.T) {
+			h, _ := setup(t, func(*harness) bool { return true })
+			h.dns.vpn = vpn
+			require.Error(t, h.o.Connect(context.Background()))
+			require.Equal(t, code, h.o.Snapshot().Error.Code)
+			require.Len(t, h.res.hosts, 2)
+			require.Contains(t, h.r.list(), "dns.restore")
+		})
+	}
+	t.Run("cancelled while waiting", func(t *testing.T) {
+		h, waits := setup(t, func(h *harness) bool { h.o.Cancel(); return false })
+		require.ErrorIs(t, h.o.Connect(context.Background()), context.Canceled)
+		sn := h.o.Snapshot()
+		require.Equal(t, StatusDisconnected, sn.Status)
+		require.Nil(t, sn.Error)
+		require.Len(t, *waits, 1)
+		require.Len(t, h.res.hosts, 1)
+		require.Contains(t, h.r.list(), "dns.restore")
+		st, err := h.states.Load()
+		require.NoError(t, err)
+		require.Equal(t, store.PhaseClean, st.Phase)
+	})
+	t.Run("leak watch off", func(t *testing.T) {
+		h, waits := setup(t, func(*harness) bool { return true })
+		h.o.d.LeakWatch = false
+		require.Error(t, h.o.Connect(context.Background()))
+		require.Len(t, h.res.hosts, 1)
+		require.Empty(t, *waits)
+	})
 }
 
 func TestConnect_VPNOwnsDNSNotAskedWhenCheckPasses(t *testing.T) {
