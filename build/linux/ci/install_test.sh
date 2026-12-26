@@ -117,8 +117,9 @@ setup pacman; run FAKE_PM_EXIT=1; expect "pacman fails" "$gtk" 1 "pacman -Syu"
 setup pacman; echo 'ID=steamos' > "$tmp/root/etc/os-release"; run; expect "steamos" "" 1 "SteamOS"
 setup dnf; : > "$tmp/root/run/ostree-booted"; run; expect "ostree" "" 1 "image-based"
 setup apt-get; rm -r "$tmp/root/run/systemd"; run; expect "no systemd" "" 1 "needs systemd"
-setup; run FAKE_OS=Darwin; expect "mac" "" 1 "no macOS version yet"
-setup apt-get; run FAKE_OS=FreeBSD; expect "freebsd" "" 1 "Linux only"
+setup; stub sw_vers 'echo "${FAKE_MACOS:-26.0}"'; stub sysctl 'echo "${FAKE_HW_ARM64:-0}"'
+run FAKE_OS=Darwin FAKE_ARCH=x86_64; expect "mac intel" "" 1 "Apple Silicon"
+setup apt-get; run FAKE_OS=FreeBSD; expect "freebsd" "" 1 "Linux and macOS only"
 setup apt-get; run FAKE_ARCH=aarch64; expect "arm" "" 1 "x86_64 only"
 setup; run; expect "no package manager" "" 1 "AppImage"
 exit $fail

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs Ghostline on Linux, or updates it when run again:
+# Installs Ghostline on Linux or macOS, or updates it when run again:
 #
 #   curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 #
@@ -8,6 +8,7 @@
 #   Debian, Ubuntu, Mint   the .deb, with apt
 #   Fedora                 the .rpm, with dnf
 #   Arch                   GTK and WebKitGTK with pacman, then the tar.gz
+#   macOS 26+ (arm64)      Ghostline.app from the .dmg, then ghostlined --install-system
 # An install made from the tar.gz stays one. Only the install step uses sudo.
 set -eu
 
@@ -19,8 +20,8 @@ fail() {
 	exit 1
 }
 
-# Everything is in a function called on the last line, so a download cut
-# halfway runs nothing. What installs reads /dev/null: stdin is this script.
+# Everything is in functions called from main on the last line, so a download
+# cut halfway runs nothing. What installs reads /dev/null: stdin is this script.
 main() {
 	umask 022
 	root=${GHOSTLINE_TEST_ROOT:-}
@@ -28,10 +29,13 @@ main() {
 	version=${GHOSTLINE_VERSION:-}
 
 	case $(uname -s) in
-	Linux) ;;
-	Darwin) fail "there is no macOS version yet. See $site" ;;
-	*) fail "this script is for Linux only. See $site" ;;
+	Linux) install_linux ;;
+	Darwin) install_macos ;;
+	*) fail "this script is for Linux and macOS only. See $site" ;;
 	esac
+}
+
+install_linux() {
 	[ "$(uname -m)" = x86_64 ] || fail "Ghostline for Linux is x86_64 only. See $site"
 	if grep -q '^ID="\{0,1\}steamos' "$root/etc/os-release" 2>/dev/null; then
 		fail "SteamOS keeps its system read-only, so Ghostline cannot be installed there. See $site"
@@ -77,13 +81,7 @@ main() {
 	tarball) suffix=-linux-amd64.tar.gz ;;
 	esac
 
-	if [ -z "$version" ]; then
-		url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$releases/latest") || fail "could not reach GitHub. Check the connection and run the line again."
-		case $url in
-		*/tag/v?*) version=${url##*/tag/v} ;;
-		*) fail "could not find the latest version. See $site" ;;
-		esac
-	fi
+	resolve_version
 
 	tmp=$(mktemp -d "${TMPDIR:-/tmp}/ghostline.XXXXXX")
 	trap 'rm -rf "$tmp"' EXIT
@@ -91,7 +89,7 @@ main() {
 	chmod 755 "$tmp" # apt reads the package as another user
 
 	get SHA256SUMS
-	line=$(awk -v s="$suffix" 'substr($2, length($2) - length(s) + 1) == s { print; exit }' "$tmp/SHA256SUMS")
+	line=$(awk -v s="$suffix" 'length($2) >= length(s) && substr($2, length($2) - length(s) + 1) == s { print; exit }' "$tmp/SHA256SUMS")
 	want=${line%% *}
 	name=${line##*[ *]}
 	case $name in
@@ -101,8 +99,8 @@ main() {
 	say "Ghostline $version: $name"
 	say "By installing you agree to ${site}disclaimer.html"
 	get "$name"
-	got=$(sha256sum "$tmp/$name")
-	[ "${got%% *}" = "$want" ] || fail "checksum mismatch: the download is damaged, and nothing was installed. Run the line again."
+	got=$(sha256_file "$tmp/$name")
+	[ "$got" = "$want" ] || fail "checksum mismatch: the download is damaged, and nothing was installed. Run the line again."
 
 	case $kind in
 	deb)
@@ -124,8 +122,136 @@ main() {
 	say "Ghostline $version is installed. Open it from your applications menu."
 }
 
+cleanup_macos() {
+	if [ -n "${mnt:-}" ]; then
+		hdiutil detach "$mnt" -quiet >/dev/null 2>&1 || hdiutil detach "$mnt" -force -quiet >/dev/null 2>&1 || true
+		mnt=
+	fi
+	if [ -n "${stage_app:-}" ]; then
+		rm -rf "$stage_app" || true
+		stage_app=
+	fi
+	if [ -n "${tmp:-}" ]; then
+		rm -rf "$tmp" || true
+	fi
+}
+
+install_macos() {
+	ver=$(sw_vers -productVersion 2>/dev/null) || ver=
+	major=${ver%%.*}
+	case $major in
+	"" | *[!0-9]*) fail "could not determine the macOS version. Ghostline requires macOS 26 or newer. See $site" ;;
+	esac
+	[ "$major" -ge 26 ] || fail "Ghostline requires macOS 26 or newer (this Mac is running macOS $ver). See $site"
+
+	arch=$(uname -m)
+	if [ "$arch" != arm64 ]; then
+		hw_arm64=$(sysctl -n hw.optional.arm64 2>/dev/null) || hw_arm64=0
+		[ "$hw_arm64" = 1 ] || fail "Ghostline for macOS requires Apple Silicon (arm64). Intel Macs are not supported. See $site"
+	fi
+
+	has curl || fail "curl is not installed. See $site"
+
+	apps=${GHOSTLINE_TEST_APPS:-/Applications}
+	[ -d "$apps" ] || fail "$apps does not exist."
+	[ -w "$apps" ] || fail "cannot write to $apps. Run this from an administrator account, or drag Ghostline.app from the DMG into $apps."
+
+	resolve_version
+
+	tmp=
+	mnt=
+	stage_app=
+	tmp=$(mktemp -d "${TMPDIR:-/tmp}/ghostline.XXXXXX")
+	trap 'cleanup_macos' EXIT
+	trap 'exit 1' HUP INT TERM
+
+	get SHA256SUMS
+	suffix=-macos-arm64.dmg
+	line=$(awk -v s="$suffix" 'length($2) >= length(s) && substr($2, length($2) - length(s) + 1) == s { print; exit }' "$tmp/SHA256SUMS")
+	want=${line%% *}
+	name=${line##*[ *]}
+	case $name in
+	"" | */*) fail "version $version has no macOS release yet. For beta builds, set GHOSTLINE_VERSION=<version> and run the line again. See $site" ;;
+	esac
+
+	say "Ghostline $version: $name"
+	say "By installing you agree to ${site}disclaimer.html"
+	get "$name"
+	got=$(sha256_file "$tmp/$name")
+	[ "$got" = "$want" ] || fail "checksum mismatch: the download is damaged, and nothing was installed. Run the line again."
+
+	mnt=$tmp/mnt
+	hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$tmp/$name" >/dev/null || fail "could not open $name. Run the line again."
+	[ -d "$mnt/Ghostline.app" ] || fail "the disk image $name does not contain Ghostline.app."
+
+	target_app=$apps/Ghostline.app
+	stage_app=$apps/.Ghostline.app.new.$$
+	backup_app=$apps/.Ghostline.app.old.$$
+	rm -rf "$stage_app" "$backup_app"
+	ditto "$mnt/Ghostline.app" "$stage_app" || fail "could not copy Ghostline.app into $apps. Any existing app was left untouched."
+	[ -d "$stage_app" ] || fail "could not copy Ghostline.app into $apps. Any existing app was left untouched."
+
+	if [ -e "$target_app" ] || [ -L "$target_app" ]; then
+		mv "$target_app" "$backup_app" || fail "could not replace the existing $target_app. It was left untouched."
+		if ! mv "$stage_app" "$target_app"; then
+			mv "$backup_app" "$target_app" || true
+			fail "could not move the new Ghostline.app into place. The previous app was restored."
+		fi
+		stage_app=
+		rm -rf "$backup_app" || true
+	else
+		mv "$stage_app" "$target_app" || fail "could not move Ghostline.app into $apps."
+		stage_app=
+	fi
+
+	if hdiutil detach "$mnt" -quiet >/dev/null 2>&1 || hdiutil detach "$mnt" -force -quiet >/dev/null 2>&1; then
+		mnt=
+	fi
+
+	if [ "$(id -u)" -eq 0 ]; then
+		sudo=
+		if as_root "$target_app/Contents/MacOS/ghostlined" --install-system; then
+			say "Ghostline $version is installed. Open it from Applications."
+		else
+			say "Ghostline.app is installed in $target_app, but the background service could not be installed."
+			say "Open Ghostline from Applications to install the background service from the window."
+		fi
+	else
+		say "Ghostline.app is installed in $target_app."
+		say "Installing the background service requires your administrator password (sudo)."
+		sudo=sudo
+		if has sudo && as_root "$target_app/Contents/MacOS/ghostlined" --install-system; then
+			say "Ghostline $version is installed. Open it from Applications."
+		else
+			say "Skipped installing the background service. Ghostline.app is still installed in $target_app."
+			say "Open Ghostline from Applications to install the background service from the window."
+		fi
+	fi
+}
+
 has() { command -v "$1" >/dev/null 2>&1; }
 as_root() { $sudo "$@" </dev/null; }
 get() { curl -fSL --proto-redir =https --retry 3 --progress-bar -o "$tmp/$1" "$releases/download/v$version/$1" || fail "could not download $1. Check the connection and run the line again."; }
+
+resolve_version() {
+	if [ -z "$version" ]; then
+		url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$releases/latest") || fail "could not reach GitHub. Check the connection and run the line again."
+		case $url in
+		*/tag/v?*) version=${url##*/tag/v} ;;
+		*) fail "could not find the latest version. See $site" ;;
+		esac
+	fi
+}
+
+sha256_file() {
+	if has sha256sum; then
+		out=$(sha256sum "$1") || fail "could not compute SHA-256 of $1."
+	elif has shasum; then
+		out=$(shasum -a 256 "$1") || fail "could not compute SHA-256 of $1."
+	else
+		fail "neither sha256sum nor shasum is installed to verify the download."
+	fi
+	printf '%s\n' "${out%% *}"
+}
 
 main "$@"

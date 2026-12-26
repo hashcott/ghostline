@@ -228,6 +228,10 @@ jobs:
           args: ./...
       - name: Packaging script tests
         run: bash build/darwin/package_test.sh
+      - name: One-line install script tests (macOS and Linux)
+        run: |
+          bash build/darwin/ci/install_test.sh
+          bash build/linux/ci/install_test.sh
       - name: Package macOS DMG
         run: wails3 task darwin:package VERSION=0.0.0-ci
       - name: Verify macOS DMG contents
