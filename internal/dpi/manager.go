@@ -24,7 +24,11 @@ var (
 	// ErrKernelUnsupported: the Linux kernel cannot queue packets to the
 	// engine (nfnetlink_queue / nft_queue missing).
 	ErrKernelUnsupported = errors.New("dpi: the kernel cannot queue packets (nfnetlink_queue/nft_queue)")
+	ErrVPNActive         = errors.New("dpi: VPN owns the default route")
+	ErrRouteFailed       = errors.New("dpi: failed to configure TUN or route")
 )
+
+const readyPollStep = 100 * time.Millisecond
 
 // List files are copied into the engine directory under these names: the
 // engines read argv as ANSI (GoodbyeDPI) or through Cygwin (winws2), so a
@@ -189,21 +193,72 @@ func (m *Manager) Start(ctx context.Context, engine string, p Plan) (int, error)
 		}
 		return 0, fmt.Errorf("%w: %v", ErrStartFailed, err)
 	}
-	m.sleep(2 * time.Second)
-	if proc.Exited() {
-		slog.Warn("dpi: engine exited during startup", "engine", engine, "pid", proc.PID(), "args", args)
-		if err := verifyWith(dir, pins); err != nil {
-			slog.Warn("dpi: engine files changed after start (quarantined?)", "engine", engine, "err", err)
-			return 0, ErrBlockedByAV // files vanished or changed: quarantined
+	if rw, ok := m.ic.(readyWaiter); ok && rw.ReadyTimeout() > 0 {
+		timeout := rw.ReadyTimeout()
+		ready := false
+		var readyErr error
+		for elapsed := time.Duration(0); ; {
+			if ctx.Err() != nil {
+				if err := proc.Kill(); err != nil {
+					slog.Warn("dpi: kill engine failed", "err", err, "engine", engine, "pid", proc.PID())
+				}
+				return 0, ctx.Err()
+			}
+			if proc.Exited() {
+				slog.Warn("dpi: engine exited during startup", "engine", engine, "pid", proc.PID(), "args", args)
+				if err := verifyWith(dir, pins); err != nil {
+					slog.Warn("dpi: engine files changed after start (quarantined?)", "engine", engine, "err", err)
+					return 0, ErrBlockedByAV
+				}
+				return 0, ErrStartFailed
+			}
+			if m.ic.Ready(proc.PID()) {
+				ready = true
+				break
+			}
+			if re, ok := m.ic.(readyErrorer); ok {
+				if rerr := re.ReadyErr(); rerr != nil {
+					readyErr = rerr
+					break
+				}
+			}
+			if elapsed >= timeout {
+				break
+			}
+			step := readyPollStep
+			if rem := timeout - elapsed; rem < step {
+				step = rem
+			}
+			m.sleep(step)
+			elapsed += step
 		}
-		return 0, ErrStartFailed
-	}
-	if !m.ic.Ready(proc.PID()) {
-		slog.Warn("dpi: capture not ready after start; killing engine", "engine", engine, "pid", proc.PID(), "mechanism", m.ic.Info().Mechanism)
-		if err := proc.Kill(); err != nil {
-			slog.Warn("dpi: kill engine failed", "err", err, "engine", engine, "pid", proc.PID())
+		if !ready {
+			slog.Warn("dpi: capture not ready after start; killing engine", "engine", engine, "pid", proc.PID(), "mechanism", m.ic.Info().Mechanism, "err", readyErr)
+			if err := proc.Kill(); err != nil {
+				slog.Warn("dpi: kill engine failed", "err", err, "engine", engine, "pid", proc.PID())
+			}
+			if readyErr != nil {
+				return 0, readyErr
+			}
+			return 0, fmt.Errorf("%w: %s not capturing", ErrStartFailed, m.ic.Info().Mechanism)
 		}
-		return 0, fmt.Errorf("%w: %s not capturing", ErrStartFailed, m.ic.Info().Mechanism)
+	} else {
+		m.sleep(2 * time.Second)
+		if proc.Exited() {
+			slog.Warn("dpi: engine exited during startup", "engine", engine, "pid", proc.PID(), "args", args)
+			if err := verifyWith(dir, pins); err != nil {
+				slog.Warn("dpi: engine files changed after start (quarantined?)", "engine", engine, "err", err)
+				return 0, ErrBlockedByAV // files vanished or changed: quarantined
+			}
+			return 0, ErrStartFailed
+		}
+		if !m.ic.Ready(proc.PID()) {
+			slog.Warn("dpi: capture not ready after start; killing engine", "engine", engine, "pid", proc.PID(), "mechanism", m.ic.Info().Mechanism)
+			if err := proc.Kill(); err != nil {
+				slog.Warn("dpi: kill engine failed", "err", err, "engine", engine, "pid", proc.PID())
+			}
+			return 0, fmt.Errorf("%w: %s not capturing", ErrStartFailed, m.ic.Info().Mechanism)
+		}
 	}
 	m.proc, m.running, m.plan = proc, engine, p
 	started = true
@@ -243,7 +298,8 @@ func copyLists(dir string, p Plan) (Plan, error) {
 }
 
 // RefreshLists copies the blacklist into the running engine's directory, for
-// engines that re-read it by themselves.
+// engines that re-read it by themselves, and notifies interceptors that
+// track the blacklist (such as macOS selective TUN routing).
 func (m *Manager) RefreshLists(p Plan) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -254,7 +310,13 @@ func (m *Manager) RefreshLists(p Plan) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(m.dir(m.running), blacklistName), b, 0o644)
+	if err := os.WriteFile(filepath.Join(m.dir(m.running), blacklistName), b, 0o644); err != nil {
+		return err
+	}
+	if lr, ok := m.ic.(listRefresher); ok {
+		return lr.RefreshBlacklist(p.Blacklist)
+	}
+	return nil
 }
 
 func isAppControlBlock(err error) bool {
@@ -309,3 +371,12 @@ func (m *Manager) Engine() string {
 
 // Info describes the packet capture for the UI.
 func (m *Manager) Info() InterceptorInfo { return m.ic.Info() }
+
+// Status returns live capture state (TUN interface and route count) if the
+// Interceptor reports it.
+func (m *Manager) Status() InterceptorStatus {
+	if sr, ok := m.ic.(statusReporter); ok {
+		return sr.Status()
+	}
+	return InterceptorStatus{}
+}
