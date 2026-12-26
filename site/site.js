@@ -5,7 +5,9 @@ window.Site = (() => {
   const REPO = "hashcott/ghostline";
   const GH = `https://github.com/${REPO}`;
 
-  const STR = {
+  const I18N = window.SiteI18n;
+  const LANGS = I18N ? I18N.LANGS : [{ code: "vi", label: "Tiếng Việt" }, { code: "en", label: "English" }];
+  const STR = I18N ? I18N.chrome : {
     vi: {
       pages: { index: "Tải về", guide: "Hướng dẫn", faq: "Hỏi đáp", changelog: "Thay đổi", report: "Báo lỗi", disclaimer: "Miễn trừ trách nhiệm" },
       source: "Mã nguồn", issues: "Báo lỗi", privacy: "Quyền riêng tư", privacyAnchor: "#quyền-riêng-tư",
@@ -16,6 +18,7 @@ window.Site = (() => {
       loading: "Đang tải…",
       failed: (url) => `Không tải được nội dung. Xem trên <a href="${url}">GitHub</a>.`,
       callout: { NOTE: "Lưu ý", TIP: "Mẹo", IMPORTANT: "Quan trọng", WARNING: "Cảnh báo", CAUTION: "Thận trọng" },
+      langLabel: "Ngôn ngữ",
     },
     en: {
       pages: { index: "Download", guide: "Guide", faq: "FAQ", changelog: "Changelog", report: "Report", disclaimer: "Disclaimer" },
@@ -27,25 +30,34 @@ window.Site = (() => {
       loading: "Loading…",
       failed: (url) => `The content could not be loaded. Read it on <a href="${url}">GitHub</a>.`,
       callout: { NOTE: "Note", TIP: "Tip", IMPORTANT: "Important", WARNING: "Warning", CAUTION: "Caution" },
+      langLabel: "Language",
     },
   };
 
   // The visitor's choice, else the browser's language.
-  let lang = (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en";
-  try {
-    const saved = localStorage.getItem("lang");
-    if (saved === "vi" || saved === "en") lang = saved;
-  } catch {}
+  let lang = I18N
+    ? I18N.detectLang()
+    : (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en";
+  if (!I18N) {
+    try {
+      const saved = localStorage.getItem("lang");
+      if (saved === "vi" || saved === "en") lang = saved;
+    } catch {}
+  }
+  const str = () => STR[lang] || STR.en;
+  const isRTL = (l = lang) => (I18N ? I18N.isRTL(l) : l === "ar");
   const subs = [];
   const ICON = {
     gh: '<svg viewBox="0 0 16 16" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
     star: '<svg viewBox="0 0 16 16" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>',
+    globe: '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75a9.5 9.5 0 0 1 0 12.5M8 1.75a9.5 9.5 0 0 0 0 12.5"/></svg>',
   };
   const page = document.body.dataset.page;
 
   function chrome() {
-    const s = STR[lang];
+    const s = str();
     document.documentElement.lang = lang;
+    document.documentElement.dir = isRTL(lang) ? "rtl" : "ltr";
     const bar = document.getElementById("bar");
     bar.innerHTML = `
       <a class="brand" href="./">Ghostline</a>
@@ -57,11 +69,13 @@ window.Site = (() => {
         <a href="${GH}" aria-label="${s.gh}">${ICON.gh}<span>GitHub</span></a>
         <a href="${GH}" id="star">${ICON.star}Star<b id="stars" hidden></b></a>
       </span>
-      <span class="lang" role="group" aria-label="Language">
-        <button type="button" data-lang="vi" aria-pressed="${lang === "vi"}">VI</button>
-        <button type="button" data-lang="en" aria-pressed="${lang === "en"}">EN</button>
-      </span>`;
-    bar.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+      <label class="lang-wrap">
+        <span class="lang-icon">${ICON.globe}</span>
+        <select class="lang-select" name="lang" aria-label="${s.langLabel || "Language"}">
+          ${LANGS.map((l) => `<option value="${l.code}"${l.code === lang ? " selected" : ""}>${l.label}</option>`).join("")}
+        </select>
+      </label>`;
+    bar.querySelector(".lang-select").addEventListener("change", (e) => setLang(e.target.value));
     document.getElementById("foot").innerHTML = `
       <p>${s.license} ${s.lawful}</p>
       <nav>
@@ -81,7 +95,7 @@ window.Site = (() => {
     const n = stars ? stars.toLocaleString(lang) : "";
     document.getElementById("stars").textContent = n;
     document.getElementById("stars").hidden = !n;
-    document.getElementById("star").setAttribute("aria-label", STR[lang].star(n));
+    document.getElementById("star").setAttribute("aria-label", str().star(n));
   }
   async function countStars() {
     try { stars = Number(sessionStorage.getItem("stars")) || 0; } catch {}
@@ -129,7 +143,7 @@ window.Site = (() => {
       if (href.startsWith("#") || /^[a-z]+:/i.test(href)) return;
       // The README's disclaimer and PRIVACY.md have their own page here.
       if (/README(\.vi)?\.md#(disclaimer|tuyên-bố)/.test(decodeURIComponent(href))) { a.href = "disclaimer.html"; return; }
-      if (/(?:^|\/)PRIVACY\.md(?:#.*)?$/.test(href)) { a.href = `disclaimer.html${STR[lang].privacyAnchor}`; return; }
+      if (/(?:^|\/)PRIVACY\.md(?:#.*)?$/.test(href)) { a.href = `disclaimer.html${str().privacyAnchor}`; return; }
       a.href = new URL(href, `${GH}/blob/main/${file}`).href;
     });
     el.querySelectorAll("table").forEach((t) => {
@@ -147,7 +161,7 @@ window.Site = (() => {
       if (m[1] === "WARNING" || m[1] === "CAUTION") q.classList.add("warn");
       const title = document.createElement("span");
       title.className = "callout-title";
-      title.textContent = STR[lang].callout[m[1]];
+      title.textContent = str().callout[m[1]];
       q.prepend(title);
     });
     return el;
@@ -177,7 +191,7 @@ window.Site = (() => {
 
   // Shows loading, then build()'s element, or a link to GitHub on failure.
   async function fill(target, build, fallback) {
-    const s = STR[lang];
+    const s = str();
     target.innerHTML = `<p class="loading">${s.loading}</p>`;
     try {
       const el = await build();
@@ -194,8 +208,11 @@ window.Site = (() => {
   chrome();
   countStars();
   return {
-    REPO, GH,
+    REPO, GH, LANGS,
     get lang() { return lang; },
+    get docLang() { return lang === "vi" ? "vi" : "en"; },
+    get isRTL() { return isRTL(lang); },
+    t(dict) { return dict[lang] || dict.en || dict.vi; },
     onLang(fn) { subs.push(fn); fn(lang); },
     render, section, fetchMd, fill, slug,
   };

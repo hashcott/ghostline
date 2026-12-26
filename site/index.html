@@ -46,14 +46,16 @@
   .run p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 0 0 10px; font-size: 16px; color: var(--dim); }
   .run p button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 0; font: 600 16px var(--sans); color: var(--dim); cursor: pointer; }
   .run p button[aria-pressed="true"] { color: var(--text); border-color: var(--text); }
-  .line { display: flex; background: #0d0d0f; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+  .line { display: flex; direction: ltr; text-align: left; background: #0d0d0f; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
   .line code { flex: 1; min-width: 0; padding: 14px 16px; font: 400 14.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; }
-  .line button { flex: none; width: 112px; border: 0; border-left: 1px solid var(--edge); background: none; color: var(--text); font: 600 15px var(--sans); cursor: pointer; }
+  .line button { flex: none; min-width: 112px; padding: 0 14px; border: 0; border-left: 1px solid var(--edge); background: none; color: var(--text); font: 600 15px var(--sans); cursor: pointer; }
   .line button:hover { background: var(--text); color: var(--bg); }
   .line button:focus-visible { outline-offset: -3px; }
   #pin { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
   #pin span { position: absolute; right: 14px; bottom: 12px; padding: 1px 8px; border-radius: 4px; background: rgba(5, 5, 6, 0.82); font-size: 16px; font-weight: 600; white-space: nowrap; }
   .cap { position: absolute; z-index: 3; right: var(--side); bottom: 22px; margin: 0; max-width: 25em; font-size: 15px; line-height: 1.5; text-align: right; text-shadow: 0 1px 8px var(--bg); }
+  [dir="rtl"] .cap { left: var(--side); right: auto; text-align: left; }
+  [dir="rtl"] #o-plain, [dir="rtl"] #o-safe, [dir="rtl"] #cut-0, [dir="rtl"] #cut-1, [dir="rtl"] #cut-2, [dir="rtl"] #site { direction: ltr; unicode-bidi: isolate; }
   #stop { background: none; border: 0; padding: 4px 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
   /* One button: live HTML replica of Ghostline — sharp at any DPI, same physics as the app. */
@@ -664,6 +666,7 @@
 
 <div class="wrap"><footer id="foot"></footer></div>
 
+<script src="i18n.js"></script>
 <script src="site.js"></script>
 <script src="lights.js" defer></script>
 <script src="globe.js" defer></script>
@@ -675,6 +678,7 @@
 
   const T = {
     vi: {
+      pageTitle: "Tải Ghostline",
       getWin: "Tải cho Windows", getMac: "Tải cho macOS", getLinux: "Xem các bản cho Linux", getOther: "Xem mọi bản tải",
       getPkg: { deb: "Tải cho Ubuntu, Mint, Debian", rpm: "Tải cho Fedora", tar: "Tải cho Arch Linux", appimage: "Tải cho Linux" },
       metaWin: "Windows 10 và 11, 64-bit. Miễn phí, mã nguồn mở.",
@@ -741,6 +745,7 @@
       readme: "xem hướng dẫn",
     },
     en: {
+      pageTitle: "Download Ghostline",
       title: "Encrypt all your computer’s DNS",
       lede: "Ghostline tries servers around the world, then picks the fastest one for you.",
       agree: "By downloading you agree to the <a href=\"disclaimer.html\">disclaimer</a> and the <a href=\"https://github.com/hashcott/ghostline/blob/main/LICENSE\">GPL-3.0 license</a>.",
@@ -839,6 +844,7 @@
       },
       readme: "see the guide",
     },
+    ...(window.SiteI18n ? window.SiteI18n.home : {}),
   };
 
   // Which file each row offers; matched against the release's assets.
@@ -913,10 +919,11 @@
     const out = await crypto.subtle.encrypt({ name: "AES-GCM", iv: crypto.getRandomValues(new Uint8Array(12)) }, key, q);
     if (mine === turn) $("o-safe").textContent = Array.from(new Uint8Array(out), (b) => b.toString(16).padStart(2, "0")).join("");
   }
+  const tNow = () => T[lang] || T.en;
   function take() {
     const h = hostOf($("site").value.trim());
     $("site").setAttribute("aria-invalid", String(!h));
-    $("site-err").textContent = h ? "" : T[lang].tryErr;
+    $("site-err").textContent = h ? "" : tNow().tryErr;
     if (h) { site = h; packets(); }
   }
   $("try").addEventListener("submit", (e) => { e.preventDefault(); take(); });
@@ -933,9 +940,10 @@
   $("run").hidden = !(os in RUN);
   function run() {
     clearTimeout(copyTimer);
-    $("how").textContent = T[lang].how[runOs];
+    const t = tNow();
+    $("how").textContent = t.how[runOs];
     $("cmd").textContent = RUN[runOs];
-    $("copy").textContent = T[lang].copy;
+    $("copy").textContent = t.copy;
     $("said").textContent = "";
     document.querySelectorAll("#run [data-os]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.os === runOs)));
   }
@@ -946,8 +954,9 @@
       done = false; // not allowed: select it, one key press is left
       getSelection().selectAllChildren($("cmd"));
     }
-    $("copy").textContent = done ? T[lang].copied : T[lang].press;
-    $("said").textContent = done ? T[lang].copiedSay : T[lang].pressSay;
+    const t = tNow();
+    $("copy").textContent = done ? t.copied : t.press;
+    $("said").textContent = done ? t.copiedSay : t.pressSay;
     clearTimeout(copyTimer);
     copyTimer = setTimeout(run, 2500);
   });
@@ -956,7 +965,7 @@
   let viewSeq = 0;
   const preloaded = new Set();
   function preloadShot(v) {
-    const src = `docs/screenshots/${v}-${lang}.png`;
+    const src = `docs/screenshots/${v}-${Site.docLang}.png`;
     if (preloaded.has(src)) return;
     preloaded.add(src);
     const img = new Image();
@@ -977,8 +986,8 @@
   function views(animate = false) {
     document.querySelectorAll("#views button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
     const img = $("view-img");
-    const src = `docs/screenshots/${view}-${lang}.png`;
-    const cap = T[lang].views[view];
+    const src = `docs/screenshots/${view}-${Site.docLang}.png`;
+    const cap = tNow().views[view];
     const apply = () => {
       if (img.getAttribute("src") !== src) img.src = src;
       img.alt = cap;
@@ -1008,17 +1017,18 @@
   // Native 2x screenshot inspection modal
   const shotModal = $("shot-modal");
   $("zoom-btn").addEventListener("click", () => {
-    $("shot-modal-img").src = `docs/screenshots/${view}-${lang}.png`;
-    $("shot-modal-img").alt = T[lang].views[view];
-    $("shot-modal-title").textContent = T[lang].views[view];
+    const cap = tNow().views[view];
+    $("shot-modal-img").src = `docs/screenshots/${view}-${Site.docLang}.png`;
+    $("shot-modal-img").alt = cap;
+    $("shot-modal-title").textContent = cap;
     shotModal.showModal();
   });
   $("shot-modal-close").addEventListener("click", () => shotModal.close());
   shotModal.addEventListener("click", (e) => { if (e.target === shotModal) shotModal.close(); });
 
   function render() {
-    const t = T[lang];
-    document.title = lang === "vi" ? "Tải Ghostline" : "Download Ghostline";
+    const t = tNow();
+    document.title = t.pageTitle || (lang === "vi" ? "Tải Ghostline" : "Download Ghostline");
     document.querySelectorAll("[data-t]").forEach((el) => {
       const v = t[el.dataset.t];
       if (typeof v === "string") el.innerHTML = v;

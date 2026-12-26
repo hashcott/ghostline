@@ -96,6 +96,7 @@
       liveHint: "Every DNS question from this computer is encrypted — click the power button to try",
       offHint: "Before you press it — click the power button to preview connecting",
     },
+    ...(window.SiteI18n ? window.SiteI18n.demo : {}),
   };
 
   const section = document.querySelector("section.button");

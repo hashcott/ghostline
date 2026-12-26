@@ -45,6 +45,7 @@
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="i18n.js"></script>
 <script src="site.js"></script>
 <script>
 (() => {
@@ -63,12 +64,12 @@
   const $ = (id) => document.getElementById(id);
 
   Site.onLang((lang) => {
-    const t = T[lang];
+    const t = (window.SiteI18n && SiteI18n.pages.faq[lang]) || T[Site.docLang] || T.en;
     document.title = t.page;
     $("title").textContent = t.title;
     $("lede").textContent = t.lede;
     $("more").innerHTML = t.more;
-    const file = FILES[lang];
+    const file = FILES[Site.docLang];
     Site.fill($("doc"), async () => {
       const md = Site.section(await Site.fetchMd(file), /^## \d+\. (Câu hỏi thường gặp|FAQ)/);
       if (!md) throw new Error("no FAQ section");

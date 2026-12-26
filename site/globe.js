@@ -297,7 +297,8 @@
     },
   };
   function label() {
-    const t = TEXT[Site.lang], city = from.city || t.hanoi;
+    const t = (window.SiteI18n && SiteI18n.globe[Site.lang]) || TEXT[Site.lang] || TEXT.en;
+    const city = from.city || t.hanoi;
     stop.textContent = t.stop[+playing];
     pin.firstElementChild.textContent = city;
     document.getElementById("story").textContent = t.cap(city, from.city);

@@ -47,6 +47,7 @@
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="i18n.js"></script>
 <script src="site.js"></script>
 <script>
 (() => {
@@ -64,12 +65,12 @@
   narrow.addEventListener("change", fold);
 
   Site.onLang((lang) => {
-    const t = T[lang];
+    const t = (window.SiteI18n && SiteI18n.pages.guide[lang]) || T[Site.docLang] || T.en;
     document.title = t.page;
     $("title").textContent = t.title;
     $("toc-label").textContent = t.toc;
     $("toc-list").textContent = "";
-    const file = FILES[lang];
+    const file = FILES[Site.docLang];
     Site.fill($("doc"), async () => {
       const md = await Site.fetchMd(file);
       // The page has its own title, contents and language switch.
@@ -78,7 +79,8 @@
         .replace(/^(?:\[←[^\]]*\]\([^)]*\)\s*·\s*)?\[(English|Tiếng Việt)\]\([^)]*\)\s*\n/m, "")
         .replace(/^## (Mục lục|Contents|Table of contents)\n[\s\S]*?(?=^## )/m, "");
       const cut = body.search(/^## /m);
-      $("lede").textContent = body.slice(0, cut).trim().replace(/[*_`]/g, "");
+      const lede = body.slice(0, cut).trim().replace(/[*_`]/g, "");
+      $("lede").textContent = t.noteEn ? `${t.noteEn} ${lede}` : lede;
       const el = Site.render(body.slice(cut), file);
       buildToc(el);
       return el;
