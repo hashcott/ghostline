@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Service } from "../../app/api";
 import { confirmDisconnect } from "../../app/disconnect";
@@ -43,6 +43,52 @@ function useSmoothHeight<T extends HTMLElement>() {
   return [ref, height] as const;
 }
 
+const POWER_SIZE = 120;
+const POWER_SIZE_COMPACT = 84;
+const TUNE_DONE_MS = 6000;
+
+/** px reads a computed length; "normal" and "" are 0. */
+const px = (v: string) => parseFloat(v) || 0;
+
+/**
+ * useFit keeps the view from scrolling: the window's height is fixed, while
+ * the text's depends on the language and on what there is to say. The latency
+ * graph goes first, then the power button shrinks. Both are decided from the
+ * height without a graph and with the full-size button, so that a decision
+ * never undoes itself; growing back takes 2px more, as heights are rounded.
+ */
+function useFit(bottom: RefObject<HTMLElement | null>) {
+  const view = useRef<HTMLElement>(null);
+  const hero = useRef<HTMLDivElement>(null);
+  const graph = useRef<HTMLDivElement>(null);
+  const graphHeight = useRef(0); // as last shown
+  const [fit, setFit] = useState({ graph: true, compact: false });
+  const measure = () => {
+    const last = hero.current?.lastElementChild as HTMLElement | null | undefined;
+    if (!view.current || !hero.current || !bottom.current || !last) return;
+    const shown = graph.current ? graph.current.offsetHeight + px(getComputedStyle(bottom.current).rowGap) : 0;
+    if (shown) graphHeight.current = shown;
+    // The hero stretches over free room: its content ends with its last child.
+    const heroTop = hero.current.getBoundingClientRect().top - view.current.getBoundingClientRect().top + view.current.scrollTop;
+    const heroHeight = last.offsetTop + last.offsetHeight + px(getComputedStyle(hero.current).paddingBottom);
+    const shrunk = fit.compact ? POWER_SIZE - POWER_SIZE_COMPACT : 0;
+    const free = view.current.clientHeight - (heroTop + heroHeight + shrunk + bottom.current.offsetHeight - shown);
+    const next = { graph: free >= graphHeight.current + (fit.graph ? 0 : 2), compact: free < (fit.compact ? 2 : 0) };
+    if (next.graph !== fit.graph || next.compact !== fit.compact) setFit(next);
+  };
+  // After every render, before paint, and when a part resizes by itself.
+  useLayoutEffect(measure);
+  const latest = useRef(measure);
+  latest.current = measure;
+  useLayoutEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => latest.current());
+    for (const el of [view.current, hero.current, bottom.current]) if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [bottom]);
+  return { view, hero, graph, fit };
+}
+
 export function SimpleView({
   onOpenLogs,
   onOpenServers = () => {},
@@ -71,8 +117,18 @@ export function SimpleView({
   const label = `[ ${t(`status.${status}`)} ]`;
   const firstRun = useFirstRunTune(status);
   const [bottomRef, bottomHeight] = useSmoothHeight<HTMLDivElement>();
+  const { view, hero, graph, fit } = useFit(bottomRef);
   // The first-run tune shows as one more connect step, not as banners.
   const tuneBanners = !firstRun;
+  // The result is news for a moment; the DPI row keeps showing the strategy.
+  const [tuneSeen, setTuneSeen] = useState<typeof autotune>(null);
+  const tuneDone =
+    tuneBanners && isConnected(status) && !!autotune && !autotune.running && !autotune.error && !!autotune.preset && autotune !== tuneSeen;
+  useEffect(() => {
+    if (!tuneDone) return;
+    const timer = setTimeout(() => setTuneSeen(autotune), TUNE_DONE_MS);
+    return () => clearTimeout(timer);
+  }, [tuneDone, autotune]);
 
   const onPower = () => {
     if (status === "connecting") void Service.CancelConnect();
@@ -171,10 +227,10 @@ export function SimpleView({
 
 
   return (
-    <section className={css.view}>
+    <section ref={view} className={css.view}>
       <Warnings />
-      <div className={css.hero} data-status={status}>
-        <PowerButton size={120} state={powerState(status)} label={label} onClick={onPower} disabled={status === "disconnecting"} />
+      <div ref={hero} className={css.hero} data-status={status}>
+        <PowerButton size={fit.compact ? POWER_SIZE_COMPACT : POWER_SIZE} state={powerState(status)} label={label} onClick={onPower} disabled={status === "disconnecting"} />
         <div key={status} className={css.status} data-status={status}>
           {label}
           {(status === "connecting" || isConnected(status)) && <span className={css.cursor}>_</span>}
@@ -194,7 +250,7 @@ export function SimpleView({
           {tuneBanners && isConnected(status) && autotune?.running && (
             <Banner tone="warn">{t("simple.autotuning", { preset: tuneName, index: autotune.index, total: autotune.total })}</Banner>
           )}
-          {tuneBanners && isConnected(status) && autotune && !autotune.running && !autotune.error && autotune.preset && (
+          {tuneDone && autotune && (
             <Banner tone="ok">{t("dpi.autotuneDone", { preset: tuneName, engine: ENGINE_NAME[autotune.engine] ?? autotune.engine })}</Banner>
           )}
           {isConnected(status) && autotune && !autotune.running && autotune.error && (
@@ -220,8 +276,10 @@ export function SimpleView({
             </Banner>
           )}
           {/* Only in room that is free: extra rows (proxy, LAN DNS) come first. */}
-          {status === "protected" && latency.length > 1 && !snap.proxy?.running && !lanDNS && (
-            <Sparkline points={latency} width={350} height={44} label={t("overview.latency60")} unit="ms" />
+          {fit.graph && status === "protected" && latency.length > 1 && !snap.proxy?.running && !lanDNS && (
+            <div ref={graph} className={css.graph}>
+              <Sparkline points={latency} width={350} height={44} label={t("overview.latency60")} unit="ms" />
+            </div>
           )}
           {below}
           <UpdateAction className={css.update} />

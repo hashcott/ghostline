@@ -114,6 +114,10 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.graph {
+  min-width: 0;
+}
+
 .steps {
   line-height: 1.55;
 }
