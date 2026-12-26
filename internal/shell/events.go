@@ -18,6 +18,7 @@ func init() {
 	application.RegisterEvent[app.ScanProgress](app.EventScan)
 	application.RegisterEvent[app.AutotuneProgress](app.EventAutotune)
 	application.RegisterEvent[app.UpdateInfo](app.EventUpdate)
+	application.RegisterEvent[app.UpdateProgress](app.EventUpdateProgress)
 	application.RegisterEvent[proxy.Stats](app.EventProxyStats)
 	application.RegisterEvent[proxy.ConnEvent](app.EventProxyConn)
 	application.RegisterEvent[app.RulesCompiled](app.EventRulesCompiled)

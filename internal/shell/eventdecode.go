@@ -26,6 +26,7 @@ var eventDecoders = map[string]func(json.RawMessage) (any, error){
 	app.EventScan:           dec[app.ScanProgress],
 	app.EventAutotune:       dec[app.AutotuneProgress],
 	app.EventUpdate:         dec[app.UpdateInfo],
+	app.EventUpdateProgress: dec[app.UpdateProgress],
 	app.EventProxyStats:     dec[proxy.Stats],
 	app.EventProxyConn:      dec[proxy.ConnEvent],
 	app.EventRulesCompiled:  dec[app.RulesCompiled],

@@ -17,7 +17,8 @@ func TestDecodeEvent_CoversEveryRegisteredEvent(t *testing.T) {
 	names := map[string]string{
 		"EventState": app.EventState, "EventStats": app.EventStats, "EventLog": app.EventLog, "EventQuery": app.EventQuery,
 		"EventScan": app.EventScan, "EventAutotune": app.EventAutotune, "EventUpdate": app.EventUpdate,
-		"EventProxyStats": app.EventProxyStats, "EventProxyConn": app.EventProxyConn, "EventRulesCompiled": app.EventRulesCompiled,
+		"EventUpdateProgress": app.EventUpdateProgress,
+		"EventProxyStats":     app.EventProxyStats, "EventProxyConn": app.EventProxyConn, "EventRulesCompiled": app.EventRulesCompiled,
 		"EventListsProgress": app.EventListsProgress, "EventDNSServerStats": app.EventDNSServerStats,
 		"EventCertsChanged": app.EventCertsChanged, "EventSetupCountdown": app.EventSetupCountdown,
 		"EventToolsScan": app.EventToolsScan, "EventToolsCFScan": app.EventToolsCFScan,
@@ -25,7 +26,7 @@ func TestDecodeEvent_CoversEveryRegisteredEvent(t *testing.T) {
 	src, err := os.ReadFile("events.go")
 	require.NoError(t, err)
 	regs := regexp.MustCompile(`RegisterEvent\[(.+?)\]\(app\.(\w+)\)`).FindAllStringSubmatch(string(src), -1)
-	require.Len(t, regs, 16)
+	require.Len(t, regs, 17)
 	for _, r := range regs {
 		name, ok := names[r[2]]
 		require.True(t, ok, r[2])
@@ -36,4 +37,8 @@ func TestDecodeEvent_CoversEveryRegisteredEvent(t *testing.T) {
 	require.Len(t, eventDecoders, len(regs), "no extra names")
 	_, ok := decodeEvent("settings", json.RawMessage("null"))
 	require.False(t, ok, "settings is for the tray, not the frontend")
+
+	v, ok := decodeEvent(app.EventUpdateProgress, json.RawMessage(`{"stage":"downloading","tag":"v0.2.0","downloaded":50,"total":100,"percent":50}`))
+	require.True(t, ok)
+	require.Equal(t, app.UpdateProgress{Stage: "downloading", Tag: "v0.2.0", Downloaded: 50, Total: 100, Percent: 50}, v)
 }

@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"sync/atomic"
+	"time"
 
 	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/brand"
@@ -34,6 +36,10 @@ func runClient(o Options) error {
 	defer conn.Close()
 	settings := newSettingsCache(svc)
 	ui.b = settings
+	info := svc.AppInfo()
+	ui.setSelfUpdate(info.SelfUpdate)
+	var needsInfoRefresh atomic.Bool
+	needsInfoRefresh.Store(info.RepoURL == "")
 	autostart := func(s store.Settings) {
 		if err := applyAutostart(s, os.Getenv, os.Executable); err != nil {
 			log.Warn("autostart entry", "err", err)
@@ -64,6 +70,21 @@ func runClient(o Options) error {
 			var u app.UpdateInfo
 			if json.Unmarshal(data, &u) == nil {
 				ui.onUpdate(u.Tag, u.URL)
+			}
+		case app.EventState:
+			var sn app.Snapshot
+			if json.Unmarshal(data, &sn) == nil {
+				if isDaemonErrorSnapshot(sn) {
+					needsInfoRefresh.Store(true)
+				} else if sn.Platform != "" && needsInfoRefresh.Swap(false) {
+					go func() {
+						if info := svc.AppInfo(); info.RepoURL != "" {
+							ui.setSelfUpdate(info.SelfUpdate)
+						} else {
+							needsInfoRefresh.Store(true)
+						}
+					}()
+				}
 			}
 		}
 		if v, ok := decodeEvent(name, data); ok {
@@ -100,6 +121,13 @@ func runClient(o Options) error {
 	wapp = application.New(opts)
 	em.app = wapp
 	ui.app = wapp
+	conn.SetQuit(func() {
+		time.AfterFunc(300*time.Millisecond, func() {
+			if wapp != nil {
+				wapp.Quit()
+			}
+		})
+	})
 	onAppReady(wapp, ui)
 	if o.Mode.Kind != cli.KindAutostart {
 		// Opened once the toolkit is up, through show(), which centres it:

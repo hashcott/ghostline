@@ -6,6 +6,7 @@ import (
 	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/store"
 	"github.com/stretchr/testify/require"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 type fakeTray struct {
@@ -49,4 +50,43 @@ func TestTrayToggle_DisconnectsWithoutAskingWhenNoClients(t *testing.T) {
 	require.NoError(t, trayToggle(f, func(int) bool { asked = true; return true }))
 	require.Equal(t, []string{"disconnect"}, f.calls)
 	require.False(t, asked)
+}
+
+func TestTray_UpdateClickTriggersShowUpdate(t *testing.T) {
+	type showCall struct {
+		url       string
+		forceFull bool
+		event     string
+		data      any
+	}
+	var calls []showCall
+	f := &fakeTray{status: app.StatusDisconnected}
+	u := &ui{
+		b:    f,
+		tray: &application.SystemTray{},
+		onShow: func(url string, forceFull bool, event string, data any) {
+			calls = append(calls, showCall{url: url, forceFull: forceFull, event: event, data: data})
+		},
+	}
+	click := u.initUpdateItem(application.NewMenu())
+	require.True(t, u.updItem.Hidden())
+
+	tt := trayText(f.GetSettings().Language)
+	u.onUpdate("v1.2.3", "https://example.com/releases/v1.2.3")
+	require.False(t, u.updItem.Hidden())
+	require.Equal(t, tt.updateLabel("v1.2.3"), u.updItem.Label())
+
+	click()
+	require.Len(t, calls, 1)
+	require.Equal(t, showCall{url: "/#update", forceFull: false, event: "ui:showUpdate", data: true}, calls[0])
+
+	u.setSelfUpdate(true)
+	require.Equal(t, tt.installLabel("v1.2.3"), u.updItem.Label())
+
+	click()
+	require.Len(t, calls, 2)
+	require.Equal(t, showCall{url: "/#update", forceFull: false, event: "ui:showUpdate", data: true}, calls[1])
+
+	u.onUpdate("", "")
+	require.True(t, u.updItem.Hidden())
 }

@@ -41,12 +41,13 @@ type ui struct {
 	// saveFullWindow remembers the full interface's size. It runs on the
 	// main thread, so it must not wait for the daemon.
 	saveFullWindow func(w, h int)
+	onShow         func(url string, forceFull bool, event string, data any) // test hook; nil in production
 
 	mu sync.Mutex
 	// win is the open window, nil while Ghostline sits in the tray. Only
 	// touched on the main thread (or before the app runs).
-	win         *application.WebviewWindow
-	showing     reentryGuard // main thread only, like win
+	win          *application.WebviewWindow
+	showing      reentryGuard // main thread only, like win
 	tray         *application.SystemTray
 	statusItem   *application.MenuItem
 	connItem     *application.MenuItem
@@ -57,17 +58,16 @@ type ui struct {
 	settingsItem *application.MenuItem
 	quitItem     *application.MenuItem
 	updItem      *application.MenuItem
-	lastState   app.Status
-	lastFakeSNI bool
-	lastDPI     bool
-	dpiKnown    bool // true once the daemon has answered with DPI capability
-	dpiChecking bool // prevents concurrent DPIInfo probes
-	updTag      string // newer release, "" if none
-	// selfUpdate: the window's update button installs the release (Windows
-	// installer builds), so the tray item opens the window instead of the
-	// release page.
+	lastState    app.Status
+	lastFakeSNI  bool
+	lastDPI      bool
+	dpiKnown     bool // true once the daemon has answered with DPI capability
+	dpiChecking  bool // prevents concurrent DPIInfo probes
+	updTag       string // newer release, "" if none
+	// selfUpdate: the window can install the release in-app (Windows
+	// installer builds and macOS /Applications installs), so the tray item
+	// uses the install label instead of the external-link label.
 	selfUpdate bool
-	updURL     string
 }
 
 // createWindow opens the main window. Closing it to the tray destroys it
@@ -110,42 +110,42 @@ func (u *ui) createWindowWithURL(url string, forceFull bool) {
 	})
 }
 
-// show brings the window up, creating it if it was closed to the tray.
-// Creating it pumps messages while WebView2 starts, so the second click of
-// a tray double-click lands here again before u.win is set; showing drops
-// it rather than opening a second window.
-func (u *ui) show() {
+// showWith brings the window up, creating it at url if it was closed to the
+// tray, or showing it and emitting event (when non-empty).
+func (u *ui) showWith(url string, forceFull bool, event string, data any) {
+	if u.onShow != nil {
+		u.onShow(url, forceFull, event, data)
+		return
+	}
 	application.InvokeSync(func() {
 		u.showing.run(func() {
 			if u.win == nil {
-				u.createWindow()
+				u.createWindowWithURL(url, forceFull)
 				u.win.Show()
 				centre(u.win)
 			} else {
 				u.win.Show()
+				if event != "" {
+					u.app.Event.Emit(event, data)
+				}
 			}
 			u.win.Focus()
 		})
 	})
 }
 
+// show brings the window up, creating it if it was closed to the tray.
+// Creating it pumps messages while WebView2 starts, so the second click of
+// a tray double-click lands here again before u.win is set; showing drops
+// it rather than opening a second window.
+func (u *ui) show() { u.showWith("/", false, "", nil) }
+
 // openSettings brings the window up and navigates straight to the Settings
 // page in Full mode.
-func (u *ui) openSettings() {
-	application.InvokeSync(func() {
-		u.showing.run(func() {
-			if u.win == nil {
-				u.createWindowWithURL("/#settings", true)
-				u.win.Show()
-				centre(u.win)
-			} else {
-				u.win.Show()
-				u.app.Event.Emit("ui:navigate", "settings")
-			}
-			u.win.Focus()
-		})
-	})
-}
+func (u *ui) openSettings() { u.showWith("/#settings", true, "ui:navigate", "settings") }
+
+// showUpdate brings the window up and opens the in-app update modal.
+func (u *ui) showUpdate() { u.showWith("/#update", false, "ui:showUpdate", true) }
 
 // reentryGuard drops a call made while an earlier one is still running on
 // the same thread.
@@ -219,26 +219,19 @@ func (u *ui) createTray() {
 		}()
 	})
 	menu.AddSeparator()
-	u.updItem = menu.Add("").SetHidden(true).OnClick(func(*application.Context) {
-		u.mu.Lock()
-		url := u.updURL
-		u.mu.Unlock()
-		if u.selfUpdate {
-			u.show() // the update button asks before it installs
-			return
-		}
-		if url != "" {
-			if err := u.app.Browser.OpenURL(url); err != nil {
-				u.log.Warn("tray: opening the release page failed", "err", err)
-			}
-		}
-	})
+	u.initUpdateItem(menu)
 	u.checkItem = menu.Add(tt.checkUpdate).OnClick(func(*application.Context) { go u.checkUpdate() })
 	menu.Add("Ghostline " + brand.Version).SetEnabled(false)
 	menu.AddSeparator()
 	u.quitItem = menu.Add(tt.quit).OnClick(func(*application.Context) { u.app.Quit() })
 	u.tray.SetMenu(menu)
 	bindTrayClicks(u.tray, u.show)
+}
+
+func (u *ui) initUpdateItem(menu *application.Menu) func() {
+	click := func() { u.showUpdate() }
+	u.updItem = menu.Add("").SetHidden(true).OnClick(func(*application.Context) { click() })
+	return click
 }
 
 func (u *ui) initDPIItem(menu *application.Menu, label string, s store.Settings) {
@@ -330,35 +323,64 @@ func (u *ui) relabel(status app.Status) {
 	u.mu.Lock()
 	tag := u.updTag
 	fakeSNI := u.lastFakeSNI
+	selfUpdate := u.selfUpdate
 	u.mu.Unlock()
-	if tag != "" {
-		label := tt.updateLabel(tag)
-		if u.selfUpdate {
-			label = tt.installLabel(tag)
+	if u.updItem != nil {
+		if tag != "" {
+			label := tt.updateLabel(tag)
+			if selfUpdate {
+				label = tt.installLabel(tag)
+			}
+			u.updItem.SetLabel(label).SetHidden(false)
+		} else {
+			u.updItem.SetHidden(true) // withdrawn (channel switched to stable)
 		}
-		u.updItem.SetLabel(label).SetHidden(false)
-	} else {
-		u.updItem.SetHidden(true) // withdrawn (channel switched to stable)
 	}
 	u.tray.SetTooltip(tt.tooltip(status, tag, fakeSNI))
 	if u.statusItem != nil {
 		u.statusItem.SetLabel(tt.statusLabel(status))
 	}
-	if status == app.StatusProtected || status == app.StatusDegraded {
-		u.connItem.SetLabel(tt.disconnect)
-	} else {
-		u.connItem.SetLabel(tt.connect)
+	if u.connItem != nil {
+		if status == app.StatusProtected || status == app.StatusDegraded {
+			u.connItem.SetLabel(tt.disconnect)
+		} else {
+			u.connItem.SetLabel(tt.connect)
+		}
 	}
 	if u.dpiItem != nil {
 		u.dpiItem.SetLabel(tt.dpi)
 	}
-	u.proxyItem.SetLabel(tt.proxyLabel(u.b.GetSettings().Proxy.Enabled))
-	u.checkItem.SetLabel(tt.checkUpdate)
-	u.openItem.SetLabel(tt.open)
+	if u.proxyItem != nil {
+		u.proxyItem.SetLabel(tt.proxyLabel(u.b.GetSettings().Proxy.Enabled))
+	}
+	if u.checkItem != nil {
+		u.checkItem.SetLabel(tt.checkUpdate)
+	}
+	if u.openItem != nil {
+		u.openItem.SetLabel(tt.open)
+	}
 	if u.settingsItem != nil {
 		u.settingsItem.SetLabel(tt.settings)
 	}
-	u.quitItem.SetLabel(tt.quit)
+	if u.quitItem != nil {
+		u.quitItem.SetLabel(tt.quit)
+	}
+}
+
+// setSelfUpdate records whether the UI supports in-app self-update and
+// refreshes the tray update item label if it changed.
+func (u *ui) setSelfUpdate(on bool) {
+	u.mu.Lock()
+	changed := u.selfUpdate != on
+	u.selfUpdate = on
+	st := u.lastState
+	u.mu.Unlock()
+	if changed {
+		if st == "" {
+			st = app.StatusDisconnected
+		}
+		u.relabel(st)
+	}
 }
 
 // onLanguage re-labels the tray after a language change.
@@ -373,9 +395,9 @@ func (u *ui) onLanguage() {
 }
 
 // onUpdate shows a newer release in the tray menu and tooltip.
-func (u *ui) onUpdate(tag, url string) {
+func (u *ui) onUpdate(tag, _ string) {
 	u.mu.Lock()
-	u.updTag, u.updURL = tag, url
+	u.updTag = tag
 	st := u.lastState
 	u.mu.Unlock()
 	if st == "" {
