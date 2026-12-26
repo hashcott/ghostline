@@ -1,7 +1,6 @@
 package shell
 
 import (
-	"image/color"
 	"log/slog"
 	"sync"
 	"time"
@@ -34,15 +33,6 @@ const (
 	simpleW, simpleH   = 380, 580
 	minFullW, minFullH = 900, 600
 )
-
-var statusColour = map[app.Status]color.RGBA{
-	app.StatusDisconnected:  {0x3a, 0x4a, 0x44, 0xff},
-	app.StatusConnecting:    {0x00, 0xd0, 0xff, 0xff},
-	app.StatusDisconnecting: {0x00, 0xd0, 0xff, 0xff},
-	app.StatusProtected:     {0x00, 0xff, 0xa3, 0xff},
-	app.StatusDegraded:      {0xff, 0xb0, 0x20, 0xff},
-	app.StatusError:         {0xff, 0x4d, 0x6d, 0xff},
-}
 
 type ui struct {
 	app *application.App
