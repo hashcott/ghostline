@@ -961,6 +961,7 @@
       "phishing-army": "نطاقات تصيّد من عدة مصادر.",
       "hagezi-nsfw": "محتوى للبالغين.",
       "stevenblack-porn": "محتوى للبالغين (بتنسيق hosts).",
+      "netapi-adult": "مواقع للبالغين يكتشفها زاحف NetAPI، تُحدَّث يوميًا.",
       "hagezi-gambling-mini": "مواقع مقامرة (مضغوطة).",
       "stevenblack-gambling": "مواقع مقامرة (بتنسيق hosts).",
       "stevenblack-social": "شبكات التواصل الاجتماعي (Facebook و Instagram و TikTok و X…)، مثلًا للرقابة الأبوية.",

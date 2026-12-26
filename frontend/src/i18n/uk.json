@@ -961,6 +961,7 @@
       "phishing-army": "Фішингові домени з кількох джерел.",
       "hagezi-nsfw": "Контент для дорослих.",
       "stevenblack-porn": "Контент для дорослих (формат hosts).",
+      "netapi-adult": "Сайти для дорослих, виявлені краулером NetAPI, оновлюються щодня.",
       "hagezi-gambling-mini": "Сайти азартних ігор (компактний).",
       "stevenblack-gambling": "Сайти азартних ігор (формат hosts).",
       "stevenblack-social": "Соціальні мережі (Facebook, Instagram, TikTok, X…), наприклад для батьківського контролю.",

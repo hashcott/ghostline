@@ -961,6 +961,7 @@
       "phishing-army": "複数フィード由来のフィッシングドメイン。",
       "hagezi-nsfw": "アダルトコンテンツ。",
       "stevenblack-porn": "アダルトコンテンツ（hosts形式）。",
+      "netapi-adult": "NetAPIのクローラーが検出したアダルトサイト（毎日更新）。",
       "hagezi-gambling-mini": "ギャンブルサイト（コンパクト版）。",
       "stevenblack-gambling": "ギャンブルサイト（hosts形式）。",
       "stevenblack-social": "SNS（Facebook、Instagram、TikTok、Xなど）。ペアレンタルコントロール等向け。",

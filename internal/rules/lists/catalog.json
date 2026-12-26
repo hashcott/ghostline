@@ -187,6 +187,17 @@
     "action": "block"
   },
   {
+    "id": "netapi-adult",
+    "name": "NetAPI Adult Websites",
+    "description": "Adult sites found by NetAPI's crawler, updated daily.",
+    "category": "adult",
+    "repo": "https://netapi.com/list-of-adult-websites/",
+    "license": "CC-BY-4.0",
+    "url": "https://netapi.com/api2/netapi-adult-strict.txt",
+    "format": "domains",
+    "action": "block"
+  },
+  {
     "id": "hagezi-gambling-mini",
     "name": "HaGeZi Gambling Mini",
     "description": "Gambling sites (compact).",
