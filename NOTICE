@@ -16,6 +16,10 @@ Ghostline includes or depends on the following third-party software:
   zapret-antidpi and zapret-auto Lua files are bundled unmodified; license in
   assets/zapret2/LICENSE-zapret2.txt
 
+- SpoofDPI 1.8.2 (github.com/xvzc/SpoofDPI) — Apache License 2.0
+  Copyright xvzc. Bundled unmodified for macOS (arm64); license in
+  assets/spoofdpi/LICENSE-spoofdpi.txt
+
 - Cygwin runtime (cygwin1.dll, cygwin.com), shipped with zapret2 — GNU LGPL v3
   Bundled unmodified; license in assets/zapret2/LICENSE-cygwin.txt
 

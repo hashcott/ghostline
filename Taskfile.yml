@@ -47,6 +47,12 @@ tasks:
     cmds:
       - go run ./tools/fetchdpi -what zapret2 -out assets/zapret2
 
+  fetch-spoofdpi:
+    aliases: [assets:spoofdpi]
+    summary: Downloads the pinned SpoofDPI release into assets/spoofdpi
+    cmds:
+      - go run ./tools/fetchdpi -what spoofdpi -out assets/spoofdpi
+
   install:msix:tools:
     summary: Installs tools required for Windows MSIX packaging
     cmds:

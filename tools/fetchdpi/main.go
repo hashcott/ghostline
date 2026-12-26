@@ -1,9 +1,10 @@
-// Command fetchdpi downloads the official GoodbyeDPI or zapret2 release and
-// writes the files Ghostline bundles into an assets directory, refusing any
-// file whose SHA-256 differs from the pins in internal/dpi.
+// Command fetchdpi downloads the official GoodbyeDPI, zapret2 or SpoofDPI
+// release and writes the files Ghostline bundles into an assets directory,
+// refusing any file whose SHA-256 differs from the pins in internal/dpi.
 //
 //	go run ./tools/fetchdpi -what zapret2 -out assets/zapret2
 //	go run ./tools/fetchdpi -what goodbyedpi -out assets/goodbyedpi
+//	go run ./tools/fetchdpi -what spoofdpi -out assets/spoofdpi
 package main
 
 import (
@@ -24,13 +25,14 @@ import (
 	"strings"
 
 	"github.com/hashcott/ghostline/internal/dpi/goodbyedpi"
+	"github.com/hashcott/ghostline/internal/dpi/spoofdpi"
 	"github.com/hashcott/ghostline/internal/dpi/zapret2"
 )
 
 const goodbyedpiZip = "https://github.com/ValdikSS/GoodbyeDPI/releases/download/0.2.3rc3/goodbyedpi-0.2.3rc3-2.zip"
 
 func main() {
-	what := flag.String("what", "", "zapret2 | goodbyedpi")
+	what := flag.String("what", "", "zapret2 | goodbyedpi | spoofdpi")
 	out := flag.String("out", "", "assets directory to write into")
 	flag.Parse()
 	if *out == "" {
@@ -43,8 +45,10 @@ func main() {
 		files, err = fetchZapret2()
 	case "goodbyedpi":
 		files, err = fetchGoodbyeDPI()
+	case "spoofdpi":
+		files, err = fetchSpoofDPI()
 	default:
-		log.Fatal("-what must be zapret2 or goodbyedpi")
+		log.Fatal("-what must be zapret2, goodbyedpi or spoofdpi")
 	}
 	if err != nil {
 		log.Fatal(err)
@@ -139,6 +143,61 @@ func fetchGoodbyeDPI() (map[string][]byte, error) {
 		all[path.Base(f.Name)] = data
 	}
 	return pick(all, goodbyedpi.Pinned)
+}
+
+func fetchSpoofDPI() (map[string][]byte, error) {
+	v := spoofdpi.Version
+	base := "https://github.com/xvzc/SpoofDPI/releases/download/v" + v + "/"
+	tarball := "spoofdpi_" + v + "_darwin_arm64.tar.gz"
+
+	sums, err := get(base + "checksums.txt")
+	if err != nil {
+		return nil, err
+	}
+	listed := parseSHA256Sums(string(sums))
+	listedSum, ok := listed[tarball]
+	if !ok {
+		return nil, fmt.Errorf("%s: missing from checksums.txt", tarball)
+	}
+	if listedSum != spoofdpi.TarballSHA256Arm64 {
+		return nil, fmt.Errorf("%s: checksums.txt says %s, pinned %s", tarball, listedSum, spoofdpi.TarballSHA256Arm64)
+	}
+
+	tgz, err := get(base + tarball)
+	if err != nil {
+		return nil, err
+	}
+	h := sha256.Sum256(tgz)
+	if got := hex.EncodeToString(h[:]); got != spoofdpi.TarballSHA256Arm64 {
+		return nil, fmt.Errorf("%s: sha256 %s, pinned %s", tarball, got, spoofdpi.TarballSHA256Arm64)
+	}
+
+	all, err := untar(tgz, func(name string) (string, bool) {
+		clean := strings.TrimPrefix(path.Clean(name), "./")
+		if strings.Count(clean, "/") > 1 {
+			return "", false
+		}
+		switch path.Base(clean) {
+		case "spoofdpi":
+			return "spoofdpi", true
+		case "LICENSE":
+			return "LICENSE-spoofdpi.txt", true
+		}
+		return "", false
+	})
+	if err != nil {
+		return nil, err
+	}
+	files, err := pick(all, spoofdpi.Arm64Pins)
+	if err != nil {
+		return nil, err
+	}
+	lic, ok := all["LICENSE-spoofdpi.txt"]
+	if !ok || len(lic) == 0 {
+		return nil, fmt.Errorf("LICENSE: missing from the release")
+	}
+	files["LICENSE-spoofdpi.txt"] = lic
+	return files, nil
 }
 
 func get(url string) ([]byte, error) {
