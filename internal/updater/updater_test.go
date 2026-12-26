@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/hashcott/ghostline/internal/brand"
 	"github.com/hashcott/ghostline/internal/servers"
 	"github.com/hashcott/ghostline/internal/testutil"
 	"github.com/hashcott/ghostline/internal/updater"
@@ -173,4 +174,57 @@ func TestFetchSigned(t *testing.T) {
 	require.ErrorIs(t, err, servers.ErrBadSignature)
 	_, _, err = updater.FetchSigned(context.Background(), srv.Client(), srv.URL+"/missing", srv.URL+"/missing.sig", pub)
 	require.Error(t, err)
+}
+
+func TestSummarizeNotes(t *testing.T) {
+	require.Equal(t, "", updater.SummarizeNotes(""))
+	require.Equal(t, "", updater.SummarizeNotes("   \n## Heading Only\n"))
+
+	body := "## What's Changed\n" +
+		"- Fix **DNS** leak with `dnscrypt`\n" +
+		"* Add [macOS](https://example.com/mac) installer\n" +
+		"• Support <b>HTML</b> & <script>alert(1)</script> stripping\n" +
+		"- Line 4\n" +
+		"- Line 5\n" +
+		"- Line 6\n" +
+		"- Line 7 should be dropped\n"
+	got := updater.SummarizeNotes(body)
+	lines := strings.Split(got, "\n")
+	require.Len(t, lines, 6)
+	require.Equal(t, "- Fix DNS leak with dnscrypt", lines[0])
+	require.Equal(t, "- Add macOS installer", lines[1])
+	require.Equal(t, "- Support HTML & alert(1) stripping", lines[2])
+	require.NotContains(t, got, "<b>")
+	require.NotContains(t, got, "<script>")
+	require.NotContains(t, got, "What's Changed")
+	require.NotContains(t, got, "Line 7")
+
+	long := "- " + strings.Repeat("a", 700)
+	truncated := updater.SummarizeNotes(long)
+	require.LessOrEqual(t, len([]rune(truncated)), 600)
+}
+
+func TestLatest_PopulatesNotes(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`[
+			{"tag_name":"v0.9.0","html_url":"https://x/r","body":"## What's Changed\n- Fix **DNS**\n- Add [macOS](https://x)\n"}
+		]`))
+	}))
+	defer srv.Close()
+	r, err := updater.Latest(context.Background(), srv.Client(), srv.URL, false)
+	require.NoError(t, err)
+	require.Equal(t, "- Fix DNS\n- Add macOS", r.Notes)
+}
+
+func TestInstallerAssetFor(t *testing.T) {
+	require.Equal(t, "ghostline-amd64-installer.exe", brand.InstallerAssetFor("windows", "amd64", "v0.9.0-beta.6"))
+	require.Equal(t, "Ghostline-0.9.0-beta.6-macos-arm64.dmg", brand.InstallerAssetFor("darwin", "arm64", "v0.9.0-beta.6"))
+	require.Equal(t, "", brand.InstallerAssetFor("linux", "amd64", "v0.9.0-beta.6"))
+	require.Equal(t, "", brand.InstallerAssetFor("darwin", "amd64", "v0.9.0-beta.6"))
+	require.Equal(t, "", brand.InstallerAssetFor("windows", "arm64", "v0.9.0-beta.6"))
+
+	require.Equal(t,
+		"https://github.com/hashcott/ghostline/releases/download/v0.9.0-beta.6/Ghostline-0.9.0-beta.6-macos-arm64.dmg",
+		brand.ReleaseDownloadURL("v0.9.0-beta.6", "Ghostline-0.9.0-beta.6-macos-arm64.dmg"),
+	)
 }

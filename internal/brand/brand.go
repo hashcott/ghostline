@@ -2,6 +2,11 @@
 // Renaming the app means editing this file (and frontend/src/brand.ts).
 package brand
 
+import (
+	"net/url"
+	"strings"
+)
+
 const (
 	AppName          = "Ghostline"
 	AppID            = "ghostline"
@@ -40,3 +45,28 @@ var Version = "dev"
 
 // ServerListPublicKeyHex is the ed25519 public key that signs lists/servers.json.
 var ServerListPublicKeyHex = "e32c272e2a6ab33facb7e2d58c948c37a0c394724c63fa96cc9d870044bdd45c"
+
+// InstallerAssetFor returns the release installer file name for goos/goarch at
+// tag, or "" when that platform has no in-app installer.
+func InstallerAssetFor(goos, goarch, tag string) string {
+	switch {
+	case goos == "windows" && goarch == "amd64":
+		return InstallerAsset
+	case goos == "darwin" && goarch == "arm64":
+		ver := strings.TrimPrefix(tag, "v")
+		if ver == "" {
+			return ""
+		}
+		return AppName + "-" + ver + "-macos-arm64.dmg"
+	default:
+		return ""
+	}
+}
+
+// ReleaseDownloadURL returns the GitHub release download URL for asset under tag.
+func ReleaseDownloadURL(tag, asset string) string {
+	if tag == "" || asset == "" {
+		return ""
+	}
+	return RepoURL + "/releases/download/" + url.PathEscape(tag) + "/" + url.PathEscape(asset)
+}

@@ -11,8 +11,10 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/hashcott/ghostline/internal/servers"
 	"golang.org/x/mod/semver"
@@ -24,6 +26,7 @@ type Release struct {
 	Tag        string            `json:"tag"`
 	URL        string            `json:"url"`
 	Prerelease bool              `json:"prerelease,omitempty"`
+	Notes      string            `json:"notes,omitempty"`
 	Assets     map[string]string `json:"assets,omitempty"`
 }
 
@@ -35,6 +38,7 @@ type apiRelease struct {
 	URL        string `json:"html_url"`
 	Draft      bool   `json:"draft"`
 	Prerelease bool   `json:"prerelease"`
+	Body       string `json:"body"`
 	Assets     []struct {
 		Name string `json:"name"`
 		URL  string `json:"browser_download_url"`
@@ -42,7 +46,12 @@ type apiRelease struct {
 }
 
 func (a apiRelease) release() Release {
-	r := Release{Tag: a.Tag, URL: a.URL, Prerelease: a.Prerelease}
+	r := Release{
+		Tag:        a.Tag,
+		URL:        a.URL,
+		Prerelease: a.Prerelease,
+		Notes:      SummarizeNotes(a.Body),
+	}
 	for _, as := range a.Assets {
 		if r.Assets == nil {
 			r.Assets = map[string]string{}
@@ -50,6 +59,78 @@ func (a apiRelease) release() Release {
 		r.Assets[as.Name] = as.URL
 	}
 	return r
+}
+
+var (
+	htmlCommentRe  = regexp.MustCompile(`<!--[\s\S]*?-->`)
+	htmlTagRe      = regexp.MustCompile(`<[^>]*>`)
+	mdLinkRe       = regexp.MustCompile(`!?\[([^\]]*)\]\([^)]*\)`)
+	mdUnderscoreRe = regexp.MustCompile(`(^|[\s(])_([^_\s][^_]*)_([\s).,!?:;]|$)`)
+	mdStripper     = strings.NewReplacer("**", "", "__", "", "~~", "", "`", "", "*", "")
+)
+
+const (
+	maxNotesLines = 6
+	maxNotesRunes = 600
+)
+
+// SummarizeNotes extracts a short plain-text summary (up to 6 non-empty lines
+// and <=600 runes) from a GitHub release markdown body.
+func SummarizeNotes(body string) string {
+	if strings.TrimSpace(body) == "" {
+		return ""
+	}
+	cleaned := htmlCommentRe.ReplaceAllString(body, "")
+	cleaned = htmlTagRe.ReplaceAllString(cleaned, "")
+	cleaned = strings.ReplaceAll(cleaned, "\r\n", "\n")
+
+	lines := make([]string, 0, maxNotesLines)
+	for _, raw := range strings.Split(cleaned, "\n") {
+		line := strings.TrimSpace(raw)
+		if line == "" || strings.HasPrefix(line, "#") || isRuleLine(line) {
+			continue
+		}
+		var isBullet bool
+		for _, p := range []string{"- ", "* ", "• ", "•"} {
+			if rest, ok := strings.CutPrefix(line, p); ok {
+				line = strings.TrimSpace(rest)
+				isBullet = true
+				break
+			}
+		}
+		line = mdLinkRe.ReplaceAllString(line, "$1")
+		line = mdStripper.Replace(line)
+		line = mdUnderscoreRe.ReplaceAllString(line, "$1$2$3")
+		line = mdUnderscoreRe.ReplaceAllString(line, "$1$2$3")
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		if isBullet {
+			line = "- " + line
+		}
+		lines = append(lines, line)
+		if len(lines) == maxNotesLines {
+			break
+		}
+	}
+	if len(lines) == 0 {
+		return ""
+	}
+	out := strings.Join(lines, "\n")
+	if utf8.RuneCountInString(out) > maxNotesRunes {
+		runes := []rune(out)
+		out = strings.TrimRight(string(runes[:maxNotesRunes-1]), " \t\n") + "…"
+	}
+	return out
+}
+
+func isRuleLine(s string) bool {
+	if len(s) < 3 {
+		return false
+	}
+	trimmed := strings.Trim(s, "-*_ ")
+	return trimmed == ""
 }
 
 // Latest reads the GitHub releases list (apiURL ends in /releases) and
