@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -446,4 +447,274 @@ func TestSaveSettings_SpoofDPICustomValidation(t *testing.T) {
 
 	st.DPI.SpoofDPI.CustomArgs = "--desync-tls-disorder"
 	require.NoError(t, sh.svc.SaveSettings(st))
+}
+
+func TestDPI_TransientRouteFailureOnResumeAndNetworkSwitchRecovers(t *testing.T) {
+	t.Run("wake before Wi-Fi associates recovers on network change", func(t *testing.T) {
+		h := macOSHarness(t)
+		var mu sync.Mutex
+		curIface, curGW, curVPN := "en0", "192.168.1.1", false
+		var curRouteErr error
+		h.o.d.DPIRouteCheck = func() (string, string, bool, error) {
+			mu.Lock()
+			defer mu.Unlock()
+			return curIface, curGW, curVPN, curRouteErr
+		}
+		var ckMu sync.Mutex
+		curTime := time.Unix(1000, 0)
+		h.o.d.Now = func() time.Time { ckMu.Lock(); defer ckMu.Unlock(); return curTime }
+		ticks := make(chan time.Time)
+		h.o.d.Ticker = func(time.Duration) (<-chan time.Time, func()) { return ticks, func() {} }
+
+		h.setSettings(func(s *store.Settings) { s.DPI.Enabled = true })
+		require.NoError(t, h.o.Connect(context.Background()))
+		require.True(t, h.dpi.Running())
+		require.Len(t, h.dpi.starts, 1)
+
+		// Wake fires before Wi-Fi has a default route: restart fails transiently with ErrRouteFailed.
+		mu.Lock()
+		curRouteErr = errors.New("no default route")
+		mu.Unlock()
+		h.dpi.mu.Lock()
+		h.dpi.failOn = map[string]error{store.EngineSpoofDPI: dpi.ErrRouteFailed}
+		h.dpi.mu.Unlock()
+
+		h.o.OnResume(context.Background())
+		require.False(t, h.dpi.Running())
+		sn := h.o.Snapshot()
+		require.NotNil(t, sn.DPI.Error)
+		require.Equal(t, CodeDPIRouteFailed, sn.DPI.Error.Code)
+		require.Len(t, h.dpi.starts, 2)
+
+		// Health ticks while still offline must not burn crash budget or set CodeDPICrashed.
+		for i := 0; i < 5; i++ {
+			ckMu.Lock()
+			curTime = curTime.Add(time.Minute)
+			ts := curTime
+			ckMu.Unlock()
+			ticks <- ts
+		}
+		require.Never(t, func() bool {
+			sn := h.o.Snapshot()
+			return sn.DPI.Error != nil && sn.DPI.Error.Code == CodeDPICrashed
+		}, 50*time.Millisecond, 5*time.Millisecond)
+
+		// Wi-Fi finishes associating -> OnNetworkChange recovers DPI automatically.
+		mu.Lock()
+		curRouteErr = nil
+		curIface, curGW, curVPN = "en0", "192.168.1.1", false
+		mu.Unlock()
+		h.dpi.mu.Lock()
+		h.dpi.failOn = nil
+		h.dpi.mu.Unlock()
+
+		h.o.OnNetworkChange(context.Background())
+		require.True(t, h.dpi.Running())
+		require.Len(t, h.dpi.starts, 3)
+		sn = h.o.Snapshot()
+		require.True(t, sn.DPI.Running)
+		require.Nil(t, sn.DPI.Error)
+
+		require.NoError(t, h.o.Disconnect(context.Background()))
+	})
+
+	t.Run("mid-roam route failure recovers on next network change", func(t *testing.T) {
+		h := macOSHarness(t)
+		var mu sync.Mutex
+		curIface, curGW, curVPN := "en0", "192.168.1.1", false
+		h.o.d.DPIRouteCheck = func() (string, string, bool, error) {
+			mu.Lock()
+			defer mu.Unlock()
+			return curIface, curGW, curVPN, nil
+		}
+		h.setSettings(func(s *store.Settings) { s.DPI.Enabled = true })
+		require.NoError(t, h.o.Connect(context.Background()))
+		require.Len(t, h.dpi.starts, 1)
+
+		// Gateway changes mid-roam and startDPI transiently fails with ErrRouteFailed.
+		mu.Lock()
+		curGW = "10.0.0.1"
+		mu.Unlock()
+		h.dpi.mu.Lock()
+		h.dpi.failOn = map[string]error{store.EngineSpoofDPI: dpi.ErrRouteFailed}
+		h.dpi.mu.Unlock()
+
+		h.o.OnNetworkChange(context.Background())
+		require.False(t, h.dpi.Running())
+		require.NotNil(t, h.o.Snapshot().DPI.Error)
+		require.Equal(t, CodeDPIRouteFailed, h.o.Snapshot().DPI.Error.Code)
+
+		// Route settles -> next network change automatically starts DPI and clears error.
+		h.dpi.mu.Lock()
+		h.dpi.failOn = nil
+		h.dpi.mu.Unlock()
+
+		h.o.OnNetworkChange(context.Background())
+		require.True(t, h.dpi.Running())
+		require.Len(t, h.dpi.starts, 3)
+		require.Nil(t, h.o.Snapshot().DPI.Error)
+	})
+
+	t.Run("resume reconciles dropped VPN and exited process", func(t *testing.T) {
+		h := macOSHarness(t)
+		var mu sync.Mutex
+		curIface, curGW, curVPN := "en0", "192.168.1.1", false
+		h.o.d.DPIRouteCheck = func() (string, string, bool, error) {
+			mu.Lock()
+			defer mu.Unlock()
+			return curIface, curGW, curVPN, nil
+		}
+		h.setSettings(func(s *store.Settings) { s.DPI.Enabled = true })
+		require.NoError(t, h.o.Connect(context.Background()))
+
+		// VPN comes up before sleep -> DPI paused.
+		mu.Lock()
+		curIface, curGW, curVPN = "utun4", "", true
+		mu.Unlock()
+		h.o.OnNetworkChange(context.Background())
+		require.False(t, h.dpi.Running())
+		require.Equal(t, CodeDPIVPNActive, h.o.Snapshot().DPI.Error.Code)
+
+		// VPN drops during sleep -> OnResume restarts DPI even though it was not running.
+		mu.Lock()
+		curIface, curGW, curVPN = "en0", "192.168.1.1", false
+		mu.Unlock()
+		h.o.OnResume(context.Background())
+		require.True(t, h.dpi.Running())
+		require.Nil(t, h.o.Snapshot().DPI.Error)
+
+		// Process dies during sleep -> OnResume restarts it.
+		h.dpi.setRunning("")
+		h.o.OnResume(context.Background())
+		require.True(t, h.dpi.Running())
+	})
+}
+
+func TestDPI_CrashRestartGatedAndSkipsFatalErrors(t *testing.T) {
+	t.Run("Windows/Linux health ticks do not auto-restart stopped DPI", func(t *testing.T) {
+		h := newHarness(t)
+		h.setSettings(func(s *store.Settings) {
+			s.DPI.Enabled = true
+			s.DPI.Engine = store.EngineZapret2
+		})
+		ticks := make(chan time.Time)
+		h.o.d.Ticker = func(time.Duration) (<-chan time.Time, func()) { return ticks, func() {} }
+
+		require.NoError(t, h.o.Connect(context.Background()))
+		require.True(t, h.dpi.Running())
+		require.Len(t, h.dpi.starts, 1)
+
+		// Simulate unexpected exit on Windows/Linux (DPIBlacklistOnly == false, DPIRouteCheck == nil).
+		h.dpi.setRunning("")
+		ticks <- time.Now().Add(time.Minute)
+		ticks <- time.Now().Add(2 * time.Minute)
+		require.Never(t, func() bool {
+			h.dpi.mu.Lock()
+			defer h.dpi.mu.Unlock()
+			return len(h.dpi.starts) > 1
+		}, 50*time.Millisecond, 5*time.Millisecond)
+		require.Nil(t, h.o.Snapshot().DPI.Error)
+		require.NoError(t, h.o.Disconnect(context.Background()))
+	})
+
+	t.Run("fatal error on crash restart stops retrying and preserves error code", func(t *testing.T) {
+		for _, tc := range []struct {
+			err  error
+			code string
+		}{
+			{dpi.ErrBlockedByAV, CodeDPIBlockedByAV},
+			{dpi.ErrHashMismatch, CodeDPIHashMismatch},
+			{dpi.ErrKernelUnsupported, CodeDPIKernelUnsupported},
+			{dpi.ErrDriverInUse, CodeDPIDriverBusy},
+		} {
+			t.Run(tc.code, func(t *testing.T) {
+				h := macOSHarness(t)
+				var ckMu sync.Mutex
+				curTime := time.Unix(1000, 0)
+				advance := func(d time.Duration) time.Time {
+					ckMu.Lock()
+					defer ckMu.Unlock()
+					curTime = curTime.Add(d)
+					return curTime
+				}
+				h.o.d.Now = func() time.Time { ckMu.Lock(); defer ckMu.Unlock(); return curTime }
+				ticks := make(chan time.Time)
+				h.o.d.Ticker = func(time.Duration) (<-chan time.Time, func()) { return ticks, func() {} }
+				h.setSettings(func(s *store.Settings) { s.DPI.Enabled = true })
+
+				require.NoError(t, h.o.Connect(context.Background()))
+				require.Len(t, h.dpi.starts, 1)
+
+				// Process exits and restart fails with a fatal non-transient error.
+				h.dpi.setRunning("")
+				h.dpi.mu.Lock()
+				h.dpi.failOn = map[string]error{store.EngineSpoofDPI: tc.err}
+				h.dpi.mu.Unlock()
+
+				ticks <- advance(time.Minute)
+				require.Eventually(t, func() bool {
+					sn := h.o.Snapshot()
+					return sn.DPI.Error != nil && sn.DPI.Error.Code == tc.code
+				}, time.Second, 5*time.Millisecond)
+				require.Len(t, h.dpi.starts, 2)
+
+				// Further ticks must not retry or overwrite the fatal error with CodeDPICrashed.
+				for i := 0; i < 4; i++ {
+					ticks <- advance(time.Minute)
+				}
+				require.Never(t, func() bool {
+					h.dpi.mu.Lock()
+					n := len(h.dpi.starts)
+					h.dpi.mu.Unlock()
+					sn := h.o.Snapshot()
+					return n > 2 || sn.DPI.Error == nil || sn.DPI.Error.Code != tc.code
+				}, 50*time.Millisecond, 5*time.Millisecond)
+
+				require.NoError(t, h.o.Disconnect(context.Background()))
+			})
+		}
+	})
+
+	t.Run("crash limit still applies when DPIRouteCheck is configured", func(t *testing.T) {
+		h := macOSHarness(t)
+		h.o.d.DPIRouteCheck = func() (string, string, bool, error) {
+			return "en0", "192.168.1.1", false, nil
+		}
+		var ckMu sync.Mutex
+		curTime := time.Unix(1000, 0)
+		advance := func(d time.Duration) time.Time {
+			ckMu.Lock()
+			defer ckMu.Unlock()
+			curTime = curTime.Add(d)
+			return curTime
+		}
+		h.o.d.Now = func() time.Time { ckMu.Lock(); defer ckMu.Unlock(); return curTime }
+		ticks := make(chan time.Time)
+		h.o.d.Ticker = func(time.Duration) (<-chan time.Time, func()) { return ticks, func() {} }
+		h.setSettings(func(s *store.Settings) { s.DPI.Enabled = true })
+
+		require.NoError(t, h.o.Connect(context.Background()))
+		require.Len(t, h.dpi.starts, 1)
+
+		for i := 1; i <= 3; i++ {
+			h.dpi.setRunning("")
+			ticks <- advance(2 * time.Minute)
+			want := 1 + i
+			require.Eventually(t, func() bool {
+				h.dpi.mu.Lock()
+				defer h.dpi.mu.Unlock()
+				return len(h.dpi.starts) == want && h.dpi.running == store.EngineSpoofDPI
+			}, time.Second, 5*time.Millisecond)
+		}
+
+		h.dpi.setRunning("")
+		ticks <- advance(2 * time.Minute)
+		require.Eventually(t, func() bool {
+			sn := h.o.Snapshot()
+			return sn.DPI.Error != nil && sn.DPI.Error.Code == CodeDPICrashed
+		}, time.Second, 5*time.Millisecond)
+		require.Len(t, h.dpi.starts, 4)
+
+		require.NoError(t, h.o.Disconnect(context.Background()))
+	})
 }

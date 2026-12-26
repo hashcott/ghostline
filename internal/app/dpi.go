@@ -26,9 +26,24 @@ type dpiState struct {
 	routeKnown    bool
 	routeIface    string
 	routeGW       string
+	routePending  bool
 	vpnPaused     bool
 	crashTimes    []time.Time
 	crashLocked   bool
+}
+
+// isFatalDPIErr reports errors that will not resolve on automatic retry
+// (antivirus quarantine, hash mismatch, unsupported kernel, driver busy).
+func isFatalDPIErr(err error) bool {
+	var ae *AppError
+	if !errors.As(err, &ae) {
+		return false
+	}
+	switch ae.Code {
+	case CodeDPIBlockedByAV, CodeDPIHashMismatch, CodeDPIKernelUnsupported, CodeDPIDriverBusy:
+		return true
+	}
+	return false
 }
 
 // dpiErr maps dpi errors to UI codes.
@@ -167,6 +182,7 @@ func (o *Orchestrator) startDPI(ctx context.Context, s store.Settings) error {
 	err := o.startEngine(ctx, engine, p)
 	if err == nil {
 		o.dpi.expectRunning = true
+		o.dpi.routePending = false
 		o.dpi.vpnPaused = false
 		o.dpi.crashLocked = false
 		o.recordCurrentRoute()
@@ -184,6 +200,7 @@ func (o *Orchestrator) startDPI(ctx context.Context, s store.Settings) error {
 			fb := o.planFor(s, store.EngineGoodbyeDPI)
 			if ferr := o.startEngine(ctx, store.EngineGoodbyeDPI, fb); ferr == nil {
 				o.dpi.expectRunning = true
+				o.dpi.routePending = false
 				o.dpi.vpnPaused = false
 				o.dpi.crashLocked = false
 				o.update(func(sn *Snapshot) {
@@ -199,6 +216,7 @@ func (o *Orchestrator) startDPI(ctx context.Context, s store.Settings) error {
 	}
 	if first.Code == CodeDPIVPNActive {
 		o.dpi.vpnPaused = true
+		o.dpi.routePending = false
 		o.dpi.routeKnown = false
 	}
 	o.update(func(sn *Snapshot) {
@@ -229,6 +247,7 @@ func (o *Orchestrator) handleDPIVPN(s store.Settings) {
 		o.stopDPI()
 	}
 	o.dpi.vpnPaused = true
+	o.dpi.routePending = false
 	o.dpi.routeKnown = false
 	engine := o.effectiveDPIEngine(s)
 	ae := appErr(CodeDPIVPNActive, dpi.ErrVPNActive, "engine", engine)
@@ -242,10 +261,61 @@ func (o *Orchestrator) handleDPIVPN(s store.Settings) {
 	}
 }
 
+func (o *Orchestrator) markDPIRetryPending(err error) {
+	if o.dpi.vpnPaused || isFatalDPIErr(err) {
+		return
+	}
+	o.dpi.expectRunning = true
+	if o.d.DPIRouteCheck != nil {
+		o.dpi.routePending = true
+	}
+}
+
+// resumeDPI refreshes selective TUN DPI after wake from sleep. If DPI was
+// running, it restarts so stale utun/routes are rebuilt; if DPI was stopped
+// due to a VPN, a transient route error, or an exit during sleep, it
+// reconciles against the current route.
+func (o *Orchestrator) resumeDPI(ctx context.Context) {
+	if !o.d.DPIBlacklistOnly && o.d.DPIRouteCheck == nil {
+		return
+	}
+	o.opMu.Lock()
+	defer o.opMu.Unlock()
+	if !o.connected() {
+		return
+	}
+	s := o.d.Settings()
+	if !s.DPI.Enabled || o.dpi.crashLocked {
+		return
+	}
+	if o.d.DPI.Running() {
+		o.stopDPI()
+		o.dpi.routeKnown = false
+		if err := o.startDPI(ctx, s); err != nil {
+			o.markDPIRetryPending(err)
+			o.logCodedErr("dpi", err)
+		}
+		return
+	}
+	if o.d.DPIRouteCheck != nil {
+		if o.dpi.expectRunning {
+			o.dpi.routePending = true
+		}
+		o.reconcileDPIRouteLocked(ctx, s)
+		return
+	}
+	if o.dpi.expectRunning || o.dpi.routePending {
+		if err := o.startDPI(ctx, s); err != nil {
+			o.markDPIRetryPending(err)
+			o.logCodedErr("dpi", err)
+		}
+	}
+}
+
 // reconcileDPIRoute checks the default IPv4 route on network changes (macOS
 // selective TUN): stops DPI if a VPN took the default route, resumes DPI when
-// the VPN disconnects, and restarts DPI only when the default interface or
-// gateway actually changed. Callers hold opMu.
+// the VPN disconnects or a transient route failure clears, and restarts DPI
+// only when the default interface or gateway actually changed. Callers hold opMu.
 func (o *Orchestrator) reconcileDPIRoute(ctx context.Context) {
 	s := o.d.Settings()
 	if !s.DPI.Enabled {
@@ -276,26 +346,41 @@ func (o *Orchestrator) reconcileDPIRouteLocked(ctx context.Context, s store.Sett
 			return true
 		}
 		if err := o.startDPI(ctx, s); err != nil {
+			o.markDPIRetryPending(err)
 			o.logCodedErr("dpi", err)
 		}
 		return true
 	}
 	if !o.d.DPI.Running() {
+		if o.dpi.routePending && !o.dpi.crashLocked {
+			if err := o.startDPI(ctx, s); err != nil {
+				o.markDPIRetryPending(err)
+				o.logCodedErr("dpi", err)
+			}
+			return true
+		}
 		return false
 	}
 	if o.dpi.routeKnown && o.dpi.routeIface == iface && o.dpi.routeGW == gw {
 		return false
 	}
 	o.stopDPI()
+	o.dpi.routeKnown = false
 	if err := o.startDPI(ctx, s); err != nil {
+		o.markDPIRetryPending(err)
 		o.logCodedErr("dpi", err)
 	}
 	return true
 }
 
 // checkDPIHealth monitors selective TUN routes/VPN transitions and restarts an
-// unexpectedly exited DPI engine up to 3 times within 10 minutes.
+// unexpectedly exited DPI engine up to 3 times within 10 minutes. It is a
+// no-op on platforms that do not opt into selective TUN lifecycle management
+// (Windows/Linux).
 func (o *Orchestrator) checkDPIHealth(ctx context.Context, now time.Time) {
+	if !o.d.DPIBlacklistOnly && o.d.DPIRouteCheck == nil {
+		return
+	}
 	ctx, cancel := o.background(ctx)
 	defer cancel()
 	o.opMu.Lock()
@@ -310,7 +395,7 @@ func (o *Orchestrator) checkDPIHealth(ctx context.Context, now time.Time) {
 	if o.reconcileDPIRouteLocked(ctx, s) {
 		return
 	}
-	if o.dpi.vpnPaused || o.dpi.crashLocked || !o.dpi.expectRunning || o.d.DPI.Running() {
+	if o.dpi.vpnPaused || o.dpi.crashLocked || o.dpi.routePending || !o.dpi.expectRunning || o.d.DPI.Running() {
 		return
 	}
 	recent := o.dpi.crashTimes[:0]
@@ -334,7 +419,7 @@ func (o *Orchestrator) checkDPIHealth(ctx context.Context, now time.Time) {
 	o.dpi.crashTimes = append(o.dpi.crashTimes, now)
 	o.stopDPI()
 	if err := o.startDPI(ctx, s); err != nil {
-		if !o.dpi.vpnPaused {
+		if !o.dpi.vpnPaused && !isFatalDPIErr(err) {
 			o.dpi.expectRunning = true
 		}
 		o.logCodedErr("dpi", err)
@@ -361,6 +446,7 @@ func (o *Orchestrator) RetryDPI(ctx context.Context) error {
 	o.dpi.crashTimes = nil
 	o.dpi.crashLocked = false
 	o.dpi.vpnPaused = false
+	o.dpi.routePending = false
 	if !o.connected() {
 		return nil
 	}
@@ -455,6 +541,7 @@ func (o *Orchestrator) SetDPIEnabled(ctx context.Context, on bool) error {
 		o.dpi.crashTimes = nil
 		o.dpi.crashLocked = false
 		o.dpi.vpnPaused = false
+		o.dpi.routePending = false
 		// Starting takes seconds; say "enabled" now so snapshots emitted
 		// meanwhile don't flip the UI switch back.
 		o.update(func(sn *Snapshot) { sn.DPI.Enabled = true })

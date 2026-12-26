@@ -134,6 +134,7 @@ func (o *Orchestrator) Autotune(ctx context.Context, onProgress func(engine, pre
 			return err
 		}
 		o.dpi.expectRunning = true
+		o.dpi.routePending = false
 		o.dpi.vpnPaused = false
 		o.dpi.crashLocked = false
 		o.recordCurrentRoute()

@@ -281,11 +281,7 @@ func (o *Orchestrator) OnResume(ctx context.Context) {
 	if o.d.Engine.SelfTest(ctx) != nil || o.upstreamsFailing(o.d.Engine.Stats()) {
 		o.heal(ctx)
 	}
-	if o.d.DPIBlacklistOnly && o.d.DPI.Running() {
-		if err := o.RestartDPI(ctx); err != nil {
-			o.logCodedErr("dpi", err)
-		}
-	}
+	o.resumeDPI(ctx)
 }
 
 // ProbeNow probes the configured sites once.
