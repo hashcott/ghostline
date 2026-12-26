@@ -7,7 +7,6 @@ import { isConnected, powerState, serverSummary, useUptime } from "../../app/for
 import { tCode } from "../../i18n";
 import { useStrategyName } from "../../app/strategies";
 import { PowerButton } from "../../components/neon/PowerButton";
-import { Sparkline } from "../../components/neon/Sparkline";
 import { TerminalPanel } from "../../components/neon/TerminalPanel";
 import { Banner } from "../../components/neon/Banner";
 import { UpdateAction } from "../../components/UpdateAction";
@@ -15,6 +14,9 @@ import { ConnectError } from "../../components/ConnectError";
 import { Warnings } from "../../components/Warnings";
 import { ProtectionLevels } from "./ProtectionLevels";
 import { useFirstRunTune } from "./useFirstRunTune";
+import { cannotOpen } from "../../app/sites";
+import { FixSite } from "./FixSite";
+import fixCss from "./FixSite.module.css";
 import css from "./SimpleView.module.css";
 
 const ENGINE_NAME: Record<string, string> = { zapret2: "zapret2", goodbyedpi: "GoodbyeDPI", spoofdpi: "SpoofDPI" };
@@ -43,8 +45,7 @@ function useSmoothHeight<T extends HTMLElement>() {
   return [ref, height] as const;
 }
 
-const POWER_SIZE = 120;
-const POWER_SIZE_COMPACT = 84;
+const POWER_SIZES = [120, 84, 60]; // the largest that fits is used
 const TUNE_DONE_MS = 6000;
 
 /** px reads a computed length; "normal" and "" are 0. */
@@ -52,29 +53,26 @@ const px = (v: string) => parseFloat(v) || 0;
 
 /**
  * useFit keeps the view from scrolling: the window's height is fixed, while
- * the text's depends on the language and on what there is to say. The latency
- * graph goes first, then the power button shrinks. Both are decided from the
- * height without a graph and with the full-size button, so that a decision
- * never undoes itself; growing back takes 2px more, as heights are rounded.
+ * the text's depends on the language and on what there is to say, so the
+ * power button shrinks. This is decided from the height with the full-size
+ * button, so that a decision never undoes itself; growing back takes 2px
+ * more, as heights are rounded.
  */
 function useFit(bottom: RefObject<HTMLElement | null>) {
   const view = useRef<HTMLElement>(null);
   const hero = useRef<HTMLDivElement>(null);
-  const graph = useRef<HTMLDivElement>(null);
-  const graphHeight = useRef(0); // as last shown
-  const [fit, setFit] = useState({ graph: true, compact: false });
+  const [size, setSize] = useState(POWER_SIZES[0]);
   const measure = () => {
     const last = hero.current?.lastElementChild as HTMLElement | null | undefined;
     if (!view.current || !hero.current || !bottom.current || !last) return;
-    const shown = graph.current ? graph.current.offsetHeight + px(getComputedStyle(bottom.current).rowGap) : 0;
-    if (shown) graphHeight.current = shown;
     // The hero stretches over free room: its content ends with its last child.
     const heroTop = hero.current.getBoundingClientRect().top - view.current.getBoundingClientRect().top + view.current.scrollTop;
     const heroHeight = last.offsetTop + last.offsetHeight + px(getComputedStyle(hero.current).paddingBottom);
-    const shrunk = fit.compact ? POWER_SIZE - POWER_SIZE_COMPACT : 0;
-    const free = view.current.clientHeight - (heroTop + heroHeight + shrunk + bottom.current.offsetHeight - shown);
-    const next = { graph: free >= graphHeight.current + (fit.graph ? 0 : 2), compact: free < (fit.compact ? 2 : 0) };
-    if (next.graph !== fit.graph || next.compact !== fit.compact) setFit(next);
+    const shrunk = POWER_SIZES[0] - size;
+    const free = view.current.clientHeight - (heroTop + heroHeight + shrunk + bottom.current.offsetHeight);
+    const fits = (s: number) => free + POWER_SIZES[0] - s >= (s > size ? 2 : 0);
+    const next = POWER_SIZES.find(fits) ?? POWER_SIZES[POWER_SIZES.length - 1];
+    if (next !== size) setSize(next);
   };
   // After every render, before paint, and when a part resizes by itself.
   useLayoutEffect(measure);
@@ -86,7 +84,7 @@ function useFit(bottom: RefObject<HTMLElement | null>) {
     for (const el of [view.current, hero.current, bottom.current]) if (el) ro.observe(el);
     return () => ro.disconnect();
   }, [bottom]);
-  return { view, hero, graph, fit };
+  return { view, hero, size };
 }
 
 export function SimpleView({
@@ -117,7 +115,7 @@ export function SimpleView({
   const label = `[ ${t(`status.${status}`)} ]`;
   const firstRun = useFirstRunTune(status);
   const [bottomRef, bottomHeight] = useSmoothHeight<HTMLDivElement>();
-  const { view, hero, graph, fit } = useFit(bottomRef);
+  const { view, hero, size } = useFit(bottomRef);
   // The first-run tune shows as one more connect step, not as banners.
   const tuneBanners = !firstRun;
   // The result is news for a moment; the DPI row keeps showing the strategy.
@@ -139,6 +137,13 @@ export function SimpleView({
 
   const lastLatency = latency.length ? latency[latency.length - 1] : snap.latencyMs;
   const blocked = snap.blockedSites ?? [];
+  const [adding, setAdding] = useState(false);
+  const canAdd = isConnected(status) && !firstRun;
+  useEffect(() => {
+    if (!canAdd) setAdding(false);
+  }, [canAdd]);
+  const fixing = canAdd && (adding || !!snap.fix?.site);
+  const showBlocked = canAdd && blocked.length > 0 && !bannerDismissed && !autotune?.running;
   const dpiError = (snap.dpi as any)?.error as { code?: string; params?: Record<string, unknown> } | null | undefined;
   const canRetryDpiError = dpiError?.code === "DPI_ENGINE_CRASHED" || dpiError?.code === "DPI_ROUTE_FAILED";
 
@@ -230,7 +235,7 @@ export function SimpleView({
     <section ref={view} className={css.view}>
       <Warnings />
       <div ref={hero} className={css.hero} data-status={status}>
-        <PowerButton size={fit.compact ? POWER_SIZE_COMPACT : POWER_SIZE} state={powerState(status)} label={label} onClick={onPower} disabled={status === "disconnecting"} />
+        <PowerButton size={size} state={powerState(status)} label={label} onClick={onPower} disabled={status === "disconnecting"} />
         <div key={status} className={css.status} data-status={status}>
           {label}
           {(status === "connecting" || isConnected(status)) && <span className={css.cursor}>_</span>}
@@ -264,24 +269,24 @@ export function SimpleView({
               {tCode(`errors.${dpiError.code}.message`, dpiError.params ?? undefined)}
             </Banner>
           )}
-          {dpiEnabled && tuneBanners && isConnected(status) && blocked.length > 0 && !bannerDismissed && !autotune?.running && (
+          {showBlocked && !fixing && (
             <Banner
               tone="warn"
               actions={[
-                { label: t("simple.autotune"), onClick: () => void Service.StartAutotune(), primary: true },
+                { label: t("fix.fix"), onClick: () => void Service.FixSite(blocked[0]).catch(() => {}), primary: true },
                 { label: t("common.dismiss"), onClick: () => dismissBanner(true) },
               ]}
             >
-              {t("simple.blocked", { count: blocked.length, total: settings?.probeSites?.length ?? blocked.length })}
+              {cannotOpen(t, blocked)}
             </Banner>
           )}
-          {/* Only in room that is free: extra rows (proxy, LAN DNS) come first. */}
-          {fit.graph && status === "protected" && latency.length > 1 && !snap.proxy?.running && !lanDNS && (
-            <div ref={graph} className={css.graph}>
-              <Sparkline points={latency} width={350} height={44} label={t("overview.latency60")} unit="ms" />
-            </div>
+          {fixing ? <FixSite asking={adding} onClose={() => setAdding(false)} /> : below}
+          {/* Banners need the room, and are the thing to act on first. */}
+          {canAdd && !fixing && !showBlocked && !tuneDone && !autotune?.running && !dpiError?.code && (
+            <button className={fixCss.add} onClick={() => setAdding(true)}>
+              + {t("fix.add")}
+            </button>
           )}
-          {below}
           <UpdateAction className={css.update} />
         </div>
       </div>

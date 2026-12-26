@@ -67,8 +67,6 @@
     "uptime": "Durée active",
     "lastScan": "Dernière analyse",
     "never": "Jamais",
-    "blocked": "{{count}}/{{total}} sites de test sont encore bloqués",
-    "autotune": "Réglage auto du contournement DPI",
     "autotuning": "Réglage : {{preset}} ({{index}}/{{total}})",
     "enableFragment": "Activer la fragmentation DNS",
     "proxy": "Proxy",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ Redondant lorsque le contournement DPI est actif",
     "waiting": "Activé — démarre à la connexion",
     "starting": "Démarrage…",
-    "probeSites": "Sites de test",
-    "probeEdit": "Modifier la liste des sites",
-    "probeNow": "Tester maintenant",
     "probing": "Test en cours…",
-    "probeBlocked": "Bloqué",
-    "probeNone": "Non testé",
-    "probeAgain": "Tester à nouveau",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "La fragmentation web (page Proxy) ne s'applique qu'aux applications utilisant le proxy ; le contournement DPI ici s'applique à toutes les applications.",
     "blacklistSuggested": "Suggéré à partir des sites d'exemple — modifiez puis enregistrez pour l'utiliser",
     "blacklistSaved": "Enregistré",
@@ -323,7 +308,8 @@
     "DNSSERVER_STARTED": "serveur DNS actif sur {{addrs}} adresses",
     "DNSSERVER_RESTART": "adresse LAN modifiée, redémarrage du serveur DNS",
     "FAKESNI_STARTED": "Fake SNI actif pour {{domains}} domaines",
-    "FAKESNI_ROTATED": "CA Fake SNI remplacé ({{domains}} domaines)"
+    "FAKESNI_ROTATED": "CA Fake SNI remplacé ({{domains}} domaines)",
+    "SITE_FIX": "un site vérifié ({{outcome}})"
   },
   "settings": {
     "restoreNote": "Utile si Internet ne fonctionne plus après un arrêt inattendu de Ghostline : remet le DNS de ce PC tel qu'il était avant la connexion.",
@@ -1266,6 +1252,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "Portable",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "Ajouter un site à ouvrir",
+    "sites": "Sites à ouvrir",
+    "placeholder": "Collez un lien ou un nom de site",
+    "submit": "Ajouter",
+    "note": "Les autres sites s’ouvrent comme avant. Ajoutez-en un ici : Ghostline le vérifie et le répare s’il ne s’ouvre pas.",
+    "invalid": "Ce n’est pas un nom de site. Exemple : discord.com",
+    "step": {
+      "1": "Vérification du site",
+      "2": "Recherche d’une autre adresse",
+      "3": "Essai de contournement du blocage"
+    },
+    "outcome": {
+      "fine": {
+        "title": "S’ouvre normalement",
+        "text": "Ghostline continuera à surveiller ce site."
+      },
+      "address": {
+        "title": "Le site s’ouvre",
+        "text": "Rechargez la page pour le voir."
+      },
+      "bypass": {
+        "title": "Le site s’ouvre",
+        "text": "Rechargez la page pour le voir."
+      },
+      "down": {
+        "title": "Ce site est en panne",
+        "text": "Le problème semble venir du site, ou le nom est faux. Réessayez plus tard."
+      },
+      "blocked": {
+        "title": "Ne s’ouvre toujours pas",
+        "text": "Votre réseau bloque peut-être ce site. Ghostline n’a pas encore trouvé de solution."
+      },
+      "off": {
+        "title": "Votre réseau bloque peut-être ce site",
+        "text": "Le contournement est désactivé. L’activer pour essayer ?"
+      },
+      "rule": {
+        "title": "Vous bloquez ce site",
+        "text": "Il est dans vos règles ou vos listes de blocage."
+      }
+    },
+    "done": "Terminé",
+    "enable": "Activer et réparer",
+    "fix": "Réparer",
+    "remove": "Retirer {{site}} de la liste",
+    "recheck": "Tout revérifier",
+    "cannotOpen": "{{site}} ne s’ouvre pas",
+    "cannotOpenMore": "{{site}} et {{more}} de plus ne s’ouvrent pas",
+    "state": {
+      "ok": "S’ouvre",
+      "moved": "S’ouvre, passé à {{addr}}",
+      "bad": "Ne s’ouvre pas",
+      "down": "Site en panne",
+      "blocked": "Peut-être bloqué, sans solution",
+      "off": "Peut-être bloqué, contournement DPI désactivé",
+      "rule": "Bloqué par vos listes",
+      "none": "Pas encore vérifié"
     }
   }
 }

@@ -67,8 +67,6 @@
     "uptime": "Laufzeit",
     "lastScan": "Letzter Scan",
     "never": "Nie",
-    "blocked": "{{count}}/{{total}} Test-Websites sind weiterhin gesperrt",
-    "autotune": "DPI-Bypass automatisch anpassen",
     "autotuning": "Anpassung: {{preset}} ({{index}}/{{total}})",
     "enableFragment": "DNS-Fragmentierung aktivieren",
     "proxy": "Proxy",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ Bei aktivem DPI-Bypass nicht erforderlich",
     "waiting": "Aktiviert – startet bei Verbindung",
     "starting": "Wird gestartet…",
-    "probeSites": "Test-Websites",
-    "probeEdit": "Website-Liste bearbeiten",
-    "probeNow": "Jetzt testen",
     "probing": "Wird getestet…",
-    "probeBlocked": "Gesperrt",
-    "probeNone": "Nicht getestet",
-    "probeAgain": "Erneut testen",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "Web-Fragmentierung (Seite „Proxy“) gilt nur für Apps, die den Proxy nutzen; der DPI-Bypass hier gilt für alle Apps.",
     "blacklistSuggested": "Aus den Beispiel-Websites vorgeschlagen – bearbeiten und zum Verwenden speichern",
     "blacklistSaved": "Gespeichert",
@@ -323,7 +308,8 @@
     "DNSSERVER_STARTED": "DNS-Server läuft auf {{addrs}} Adressen",
     "DNSSERVER_RESTART": "LAN-Adresse geändert, DNS-Server wird neu gestartet",
     "FAKESNI_STARTED": "Fake SNI aktiv für {{domains}} Domains",
-    "FAKESNI_ROTATED": "Fake SNI-CA ersetzt ({{domains}} Domains)"
+    "FAKESNI_ROTATED": "Fake SNI-CA ersetzt ({{domains}} Domains)",
+    "SITE_FIX": "eine Website geprüft ({{outcome}})"
   },
   "settings": {
     "restoreNote": "Falls nach einem unerwarteten Beenden von Ghostline kein Internet verfügbar ist: Setzt das DNS dieses PCs auf den Zustand vor der Verbindung zurück.",
@@ -1266,6 +1252,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "Portable",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "Gewünschte Website hinzufügen",
+    "sites": "Gewünschte Websites",
+    "placeholder": "Link oder Namen der Website einfügen",
+    "submit": "Hinzufügen",
+    "note": "Andere Websites öffnen sich wie gewohnt. Hier hinzugefügte prüft Ghostline und repariert sie, wenn sie nicht öffnen.",
+    "invalid": "Das ist kein Website-Name. Beispiel: discord.com",
+    "step": {
+      "1": "Website wird geprüft",
+      "2": "Andere Adresse wird gesucht",
+      "3": "Umgehung wird ausprobiert"
+    },
+    "outcome": {
+      "fine": {
+        "title": "Öffnet normal",
+        "text": "Ghostline behält diese Website für dich im Auge."
+      },
+      "address": {
+        "title": "Öffnet jetzt",
+        "text": "Lade die Seite neu."
+      },
+      "bypass": {
+        "title": "Öffnet jetzt",
+        "text": "Lade die Seite neu."
+      },
+      "down": {
+        "title": "Diese Website ist gestört",
+        "text": "Das Problem liegt wohl bei der Website, oder der Name stimmt nicht. Versuche es später."
+      },
+      "blocked": {
+        "title": "Öffnet noch nicht",
+        "text": "Vielleicht sperrt dein Netz diese Website. Ghostline hat noch keinen Weg gefunden."
+      },
+      "off": {
+        "title": "Vielleicht sperrt dein Netz diese Website",
+        "text": "Die Umgehung ist aus. Einschalten und versuchen?"
+      },
+      "rule": {
+        "title": "Du blockierst diese Website",
+        "text": "Sie steht in deinen Regeln oder Blocklisten."
+      }
+    },
+    "done": "Fertig",
+    "enable": "Einschalten und reparieren",
+    "fix": "Reparieren",
+    "remove": "{{site}} aus der Liste entfernen",
+    "recheck": "Alle erneut prüfen",
+    "cannotOpen": "{{site}} öffnet nicht",
+    "cannotOpenMore": "{{site}} und {{more}} weitere öffnen nicht",
+    "state": {
+      "ok": "Öffnet",
+      "moved": "Öffnet, umgestellt auf {{addr}}",
+      "bad": "Öffnet nicht",
+      "down": "Website gestört",
+      "blocked": "Vielleicht gesperrt, noch kein Weg",
+      "off": "Vielleicht gesperrt, DPI-Umgehung aus",
+      "rule": "Von deinen Listen blockiert",
+      "none": "Noch nicht geprüft"
     }
   }
 }

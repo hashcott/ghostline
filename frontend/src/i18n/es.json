@@ -67,8 +67,6 @@
     "uptime": "Tiempo activo",
     "lastScan": "Último escaneo",
     "never": "Nunca",
-    "blocked": "{{count}}/{{total}} sitios de prueba siguen bloqueados",
-    "autotune": "Ajustar evasión de DPI automáticamente",
     "autotuning": "Ajustando: {{preset}} ({{index}}/{{total}})",
     "enableFragment": "Activar fragmentación DNS",
     "proxy": "Proxy",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ Redundante mientras la evasión de DPI esté activada",
     "waiting": "Activado — se inicia al conectar",
     "starting": "Iniciando…",
-    "probeSites": "Sitios de prueba",
-    "probeEdit": "Editar la lista de sitios",
-    "probeNow": "Probar ahora",
     "probing": "Probando…",
-    "probeBlocked": "Bloqueado",
-    "probeNone": "Sin probar",
-    "probeAgain": "Probar de nuevo",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "La fragmentación web (página Proxy) solo se aplica a las aplicaciones que usan el proxy; la evasión de DPI de aquí se aplica a todas las aplicaciones.",
     "blacklistSuggested": "Sugerida a partir de los sitios de muestra — edítala y guárdala para usarla",
     "blacklistSaved": "Guardado",
@@ -323,7 +308,8 @@
     "DNSSERVER_STARTED": "servidor DNS en ejecución en {{addrs}} direcciones",
     "DNSSERVER_RESTART": "la dirección LAN cambió, reiniciando el servidor DNS",
     "FAKESNI_STARTED": "Fake SNI activado para {{domains}} dominios",
-    "FAKESNI_ROTATED": "CA de Fake SNI reemplazada ({{domains}} dominios)"
+    "FAKESNI_ROTATED": "CA de Fake SNI reemplazada ({{domains}} dominios)",
+    "SITE_FIX": "un sitio comprobado ({{outcome}})"
   },
   "settings": {
     "restoreNote": "Si te quedaste sin internet después de que Ghostline se detuviera inesperadamente: devuelve el DNS de este equipo al estado previo a la conexión.",
@@ -1266,6 +1252,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "Portable",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "Añadir un sitio que quieres abrir",
+    "sites": "Sitios que quieres abrir",
+    "placeholder": "Pega un enlace o el nombre del sitio",
+    "submit": "Añadir",
+    "note": "Los demás sitios se abren como siempre. Añade uno aquí para que Ghostline lo revise y lo arregle si no se abre.",
+    "invalid": "No es un nombre de sitio. Ejemplo: discord.com",
+    "step": {
+      "1": "Comprobando el sitio",
+      "2": "Buscando otra dirección",
+      "3": "Probando formas de evitar el bloqueo"
+    },
+    "outcome": {
+      "fine": {
+        "title": "Se abre con normalidad",
+        "text": "Ghostline seguirá vigilando este sitio."
+      },
+      "address": {
+        "title": "Ya se abre",
+        "text": "Recarga la página para verlo."
+      },
+      "bypass": {
+        "title": "Ya se abre",
+        "text": "Recarga la página para verlo."
+      },
+      "down": {
+        "title": "Este sitio está caído",
+        "text": "Parece un problema del propio sitio, o el nombre no es correcto. Inténtalo más tarde."
+      },
+      "blocked": {
+        "title": "Sigue sin abrirse",
+        "text": "Puede que tu red bloquee este sitio. Ghostline aún no ha encontrado cómo pasar."
+      },
+      "off": {
+        "title": "Puede que tu red bloquee este sitio",
+        "text": "La evasión está desactivada. ¿Activarla para intentar abrirlo?"
+      },
+      "rule": {
+        "title": "Tú bloqueas este sitio",
+        "text": "Está en tus reglas o listas de bloqueo."
+      }
+    },
+    "done": "Listo",
+    "enable": "Activar y arreglar",
+    "fix": "Arreglar",
+    "remove": "Quitar {{site}} de la lista",
+    "recheck": "Comprobar todos",
+    "cannotOpen": "{{site}} no se abre",
+    "cannotOpenMore": "{{site}} y {{more}} más no se abren",
+    "state": {
+      "ok": "Se abre",
+      "moved": "Se abre, cambiado a {{addr}}",
+      "bad": "No se abre",
+      "down": "Sitio caído",
+      "blocked": "Quizá bloqueado, aún sin solución",
+      "off": "Quizá bloqueado, evasión de DPI desactivada",
+      "rule": "Bloqueado por tus listas",
+      "none": "Sin comprobar"
     }
   }
 }

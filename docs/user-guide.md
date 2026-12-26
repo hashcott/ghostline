@@ -152,7 +152,9 @@ To cancel while connecting, click the power button again. To turn protection off
 
 *The preview plays sped up and silent; click it for the narrated video.*
 
-**First connect: auto-tune.** The first time you connect after installing, Ghostline adds one more step to the list: once DPI bypass (if on) is running, it checks the test sites and, if some are still blocked, auto-tunes DPI bypass on them, showing which strategy it is trying (for example *auto-tuning DPI bypass: trying 2/4*). When it finds a working strategy, DPI bypass turns on and the level becomes **DNS + DPI bypass**; if nothing is blocked, the level stays as it is. It runs once; if you disconnect before it finishes, it runs again on the next connect. The levels wait while auto-tune runs.
+**First connect: auto-tune.** The first time you connect after installing, Ghostline adds one more step to the list: once DPI bypass (if on) is running, it checks your watched sites and, if some are still blocked, auto-tunes DPI bypass on them, showing which strategy it is trying (for example *auto-tuning DPI bypass: trying 2/4*). When it finds a working strategy, DPI bypass turns on and the level becomes **DNS + DPI bypass**; if nothing is blocked, the level stays as it is. It runs once; if you disconnect before it finishes, it runs again on the next connect. The levels wait while auto-tune runs.
+
+**A site does not open?** While connected, click **+ Add a site you want to open** at the bottom, paste a link and click **Add**. Ghostline checks the site, looks for another address if its server hangs, then tries ways around blocking, and tells you how it went. Other sites are not affected and need no adding. Ghostline then keeps checking the site every few minutes; if it stops opening, a notice names it with a **Fix** button.
 
 **Protection level.** Under the status, pick how much Ghostline does. You can change it any time, also while connected:
 
@@ -248,8 +250,8 @@ Every encrypted DNS server Ghostline knows about (several hundred), refreshed da
 
 1. Click **Connect** first; the engine only runs while you are connected.
 2. On **DPI bypass**, turn the switch on. On Windows and Linux, keep the **zapret2** engine; on macOS, Ghostline automatically uses **SpoofDPI** in selective TUN mode (`utunN`) — pick a **Domain group** (such as **Steam**, **Discord**, **YouTube**, or **X**) or add domains to the list below.
-3. In **Test sites**, open **Edit the site list**, add the site (one per line) and click **Test now**.
-4. A **✕ TLS** result usually means DPI: click **Auto-tune** next to **Preset** and wait. Ghostline keeps the lightest strategy that opens every test site.
+3. In **Sites you want to open**, paste the link and click **Add**. Ghostline checks the site and fixes it if it can: another address first, then another strategy.
+4. To tune for all listed sites at once, click **Auto-tune** next to **Preset**. Ghostline keeps the lightest strategy that opens every site, or the one that opens the most.
 5. On Windows and Linux, if only a few sites are affected, set **Scope** to **Blacklist** and list just those sites. (On macOS, DPI bypass is always blacklist-only so games and all other traffic stay on your physical interface with unchanged ping.)
 
 Use this when DNS is encrypted but connections to a site are **still interfered with**: equipment on the path reads the site name inside your traffic (SNI) and resets the connection.
@@ -271,7 +273,7 @@ Use this when DNS is encrypted but connections to a site are **still interfered 
   - **Light → Medium → High → Extreme:** higher levels get past more blocks but may slow down or break some sites. Start with **Light**.
   - **Mode 1–6** (GoodbyeDPI only): GoodbyeDPI's built-in modes; try them when the levels above don't help.
   - **Custom:** enter your own arguments. zapret2 only accepts `--lua-desync=…` calls to the built-in functions; SpoofDPI only accepts safe `--desync-*` flags; Ghostline rejects dangerous flags.
-- **Auto-tune:** Ghostline tries each preset from lightest to strongest and keeps the lightest one that opens every *test site*. You must **connect first**. Click again to cancel. On macOS, if a blocked test site isn't in your blacklist yet, auto-tune temporarily adds its domain group (or domain) while probing and restores the previous blacklist if no strategy succeeds.
+- **Auto-tune:** Ghostline tries each preset from lightest to strongest and keeps the lightest one that opens all of *Sites you want to open*, or else the one that opens the most, if that beats the current one. A strategy that can break sites which are not blocked (`z-fake-ttl`) is left out; you can still pick it yourself. You must **connect first**. Click again to cancel. On macOS, if a blocked site isn't in your blacklist yet, auto-tune temporarily adds its domain group (or domain) while probing and restores the previous blacklist if no strategy succeeds.
 - **Scope:**
   - **All connections** *(Windows and Linux)*: applies to every site.
   - **Blacklist:** applies only to domains on the list. Enter one domain per line in the box that appears below, then click **Save**. This affects other sites the least. On macOS, **Scope** is locked to **Blacklist** and the scope selector is hidden.
@@ -294,19 +296,21 @@ Splits the packets sent to DoH servers into pieces so the ISP has a harder time 
 - **Chunks:** how many pieces (2–20).
 - **Delay (ms):** the pause between pieces.
 
-**Test sites**
+**Sites you want to open**
 
-The sites used to check connectivity (default: youtube.com, discord.com, x.com). Click **Test now** to check (after the first time the button reads **Test again**); each site shows:
+The sites Ghostline checks after connecting and every few minutes (default: youtube.com, discord.com, x.com, store.steampowered.com). Other sites open as usual without being here. Paste a link and click **Add** to check and fix a site, **Check all again** to test the list now, **×** to remove one.
 
 | Result | Meaning |
 | --- | --- |
-| ✓ | Opens fine |
-| ✕ DNS | The name could not be resolved |
-| ✕ TCP | Could not connect to the site's server |
-| ✕ TLS | Blocked during the encrypted handshake, usually DPI → turn on DPI bypass or auto-tune |
-| ✕ HTTP | Connected, but the site returned an error |
+| Opens | Nothing to do |
+| Opens, moved to … | The address DNS gave hangs, so Ghostline uses another one, until you disconnect |
+| Does not open | Click **Fix** |
+| Site is down | The name does not resolve or the server does not answer; try later |
+| Maybe blocked, no way through yet | No address or strategy worked. A block by IP address needs a VPN |
+| Maybe blocked, DPI bypass is off | Click **Turn on and fix** |
+| Blocked by your lists | A rule or block list of yours blocks it |
 
-Open **Edit the site list** to change the list, one site per line.
+With **Custom** arguments, Ghostline does not try other strategies.
 
 ### 4.4. Logs
 
@@ -570,7 +574,7 @@ This section is for lawful sites whose encrypted connections your network breaks
 1. **Connect Ghostline.** Often the problem is only tampered DNS answers, so connecting is enough.
 2. **Clear your browser cache**, or try a private window (the browser may still remember old DNS answers).
 3. Open **DPI bypass** and turn it on (on Windows and Linux with the **zapret2** engine and the **Light** preset; on macOS, turn on the matching **Domain group** or add the site to your blacklist with the **Light** preset).
-4. Click **Auto-tune** to let Ghostline find a preset that works. Add the site you need to **Test sites** first so auto-tune checks that exact site.
+4. Click **Auto-tune** to let Ghostline find a preset that works. For one particular site, add it to **Sites you want to open** instead: Ghostline also tries its other addresses.
 5. Still failing: try a stronger preset (on Windows with GoodbyeDPI, **Mode 1–6**). On macOS, if auto-tune reports no preset worked, the site may be blocked by IP address (which requires a VPN) or your browser may be bypassing system DNS.
 6. On Windows and Linux, if only a few sites are affected, switch **Scope** to **Blacklist** and add just those sites, so DPI bypass doesn't affect anything else.
 
@@ -591,7 +595,7 @@ This section is for lawful sites whose encrypted connections your network breaks
 | **Another program is using the WinDivert driver** | Windows: a GoodbyeDPI or zapret running outside Ghostline holds the driver. Close it (`goodbyedpi.exe`, `winws.exe`, `winws2.exe`), then try again |
 | **GoodbyeDPI was blocked by antivirus** | Add the Ghostline folder to your antivirus exclusions |
 | **GoodbyeDPI files were modified** | The GoodbyeDPI files no longer match their original hash (an antivirus may have changed them, or they were tampered with). Reinstall Ghostline |
-| **No working DPI bypass configuration found** | Auto-tune found no preset that opens every test site. Try Mode 1–6 or custom arguments |
+| **No working DPI bypass configuration found** | Auto-tune found no preset that opens more of your sites. Try Mode 1–6 or custom arguments |
 | **Connect first to auto-tune DPI bypass** | Click Connect, then run auto-tune again |
 | **Ghostline's background service is not running** | Linux: press **Start the service** (or **Install the service**) in the window, or run `sudo systemctl enable --now ghostline`. macOS: press **Install the service** or **Start the service** in the window, or run `sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist` |
 | **A VPN is managing DNS** | macOS (`VPN_OWNS_DNS`): a VPN owns the system's DNS (at Connect or mid-session). Turn off the VPN, or disable the VPN's DNS, then connect again |

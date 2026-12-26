@@ -67,8 +67,6 @@
     "uptime": "运行时间",
     "lastScan": "上次扫描",
     "never": "从未",
-    "blocked": "仍有 {{count}}/{{total}} 个测试站点被屏蔽",
-    "autotune": "自动调优 DPI 绕过",
     "autotuning": "正在调优：{{preset}}（{{index}}/{{total}}）",
     "enableFragment": "启用 DNS 分片",
     "proxy": "代理",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ 开启 DPI 绕过时此项多余",
     "waiting": "已启用 — 连接时启动",
     "starting": "正在启动…",
-    "probeSites": "测试站点",
-    "probeEdit": "编辑站点列表",
-    "probeNow": "立即测试",
     "probing": "正在测试…",
-    "probeBlocked": "已屏蔽",
-    "probeNone": "未测试",
-    "probeAgain": "重新测试",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "Web 分片（代理页面）仅作用于使用代理的应用；此处的 DPI 绕过作用于所有应用。",
     "blacklistSuggested": "已根据示例站点生成建议 — 编辑后保存即可生效",
     "blacklistSaved": "已保存",
@@ -323,7 +308,8 @@
     "DNSSERVER_STARTED": "DNS 服务器正在 {{addrs}} 个地址上运行",
     "DNSSERVER_RESTART": "LAN 地址已变更，正在重启 DNS 服务器",
     "FAKESNI_STARTED": "已对 {{domains}} 个域名启用 Fake SNI",
-    "FAKESNI_ROTATED": "已更换 Fake SNI CA（{{domains}} 个域名）"
+    "FAKESNI_ROTATED": "已更换 Fake SNI CA（{{domains}} 个域名）",
+    "SITE_FIX": "已检查一个网站（{{outcome}}）"
   },
   "settings": {
     "restoreNote": "如果 Ghostline 意外停止后无法上网：点击此项可将本机 DNS 恢复为连接前的状态。",
@@ -1266,6 +1252,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "便携版",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "添加想访问的网站",
+    "sites": "想访问的网站",
+    "placeholder": "粘贴链接或网站名称",
+    "submit": "添加",
+    "note": "其他网站仍可正常访问。在此添加网站，Ghostline 会检查它，并在打不开时自动修复。",
+    "invalid": "无法识别网站名称。例如：discord.com",
+    "step": {
+      "1": "正在检查网站",
+      "2": "正在寻找其他地址",
+      "3": "正在尝试绕过封锁"
+    },
+    "outcome": {
+      "fine": {
+        "title": "可以正常访问",
+        "text": "Ghostline 会继续为你关注这个网站。"
+      },
+      "address": {
+        "title": "现在可以访问了",
+        "text": "重新加载页面即可查看。"
+      },
+      "bypass": {
+        "title": "现在可以访问了",
+        "text": "重新加载页面即可查看。"
+      },
+      "down": {
+        "title": "该网站出现故障",
+        "text": "问题似乎出在网站本身，或名称有误。请稍后再试。"
+      },
+      "blocked": {
+        "title": "仍然无法访问",
+        "text": "你的网络可能封锁了该网站，Ghostline 还没找到绕过的方法。"
+      },
+      "off": {
+        "title": "你的网络可能封锁了该网站",
+        "text": "绕过功能已关闭。要开启并尝试访问吗？"
+      },
+      "rule": {
+        "title": "你屏蔽了该网站",
+        "text": "它在你的规则或屏蔽列表中。"
+      }
+    },
+    "done": "完成",
+    "enable": "开启并修复",
+    "fix": "修复",
+    "remove": "从列表中移除 {{site}}",
+    "recheck": "全部重新检查",
+    "cannotOpen": "无法访问 {{site}}",
+    "cannotOpenMore": "无法访问 {{site}} 和另外 {{more}} 个网站",
+    "state": {
+      "ok": "可访问",
+      "moved": "可访问，已切换到 {{addr}}",
+      "bad": "无法访问",
+      "down": "网站故障",
+      "blocked": "可能被封锁，尚未绕过",
+      "off": "可能被封锁，DPI 绕过已关闭",
+      "rule": "被你的列表屏蔽",
+      "none": "尚未检查"
     }
   }
 }

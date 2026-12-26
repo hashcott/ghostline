@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Service, type DPIInfo, type ProbeResult } from "../../../app/api";
+import { Service, type DPIInfo } from "../../../app/api";
 import { useGhost } from "../../../app/store";
 import { saveSettings } from "../../../app/settings";
 import { describeError, tCode } from "../../../i18n";
@@ -8,6 +8,7 @@ import { useStrategyName } from "../../../app/strategies";
 import { Toggle } from "../../../components/neon/Toggle";
 import { NumberField } from "../../../components/neon/NumberField";
 import { Chip } from "../../../components/neon/Chip";
+import { Sites } from "../Sites";
 import css from "../full.module.css";
 
 // entries counts domains in blacklist text the way Go does: one per line,
@@ -90,9 +91,6 @@ export function Dpi() {
   const tuneName = useStrategyName(autotune?.engine || engine, autotune?.preset);
   const [error, setError] = useState<string | null>(null);
   const [shown, setShown] = useState<{ engine: string; args: string[] }>({ engine: "", args: [] });
-  const [probe, setProbe] = useState<ProbeResult[]>([]);
-  const [probing, setProbing] = useState(false);
-  const [probeError, setProbeError] = useState<string | null>(null);
   // saved: the blacklist file as stored; draft: the editor text. newList is
   // true while a first list is being written: scope switches to blacklist
   // only once it is saved.
@@ -103,7 +101,6 @@ export function Dpi() {
   const savingListRef = useRef(false);
   const [newList, setNewList] = useState(false);
   const [listNote, setListNote] = useState<string | null>(null);
-  const [sites, setSites] = useState((settings?.probeSites ?? []).join("\n"));
 
   useEffect(() => {
     if (!dpi) return;
@@ -131,7 +128,6 @@ export function Dpi() {
       .catch(() => setInfo(null));
   }, [!!dpi]); // eslint-disable-line react-hooks/exhaustive-deps
   // A result only holds for the setup it was measured with.
-  useEffect(() => setProbe([]), [engine, strategy, customArgs, dpi?.enabled, dpi?.scope, snap.status]);
   const fallback = !!snap.dpi?.fallback;
   useEffect(() => {
     if (!fallback) return;
@@ -280,17 +276,6 @@ export function Dpi() {
     setListNote(null);
     setNewList(false);
     setDraft(scopeLocked ? saved : entries(saved) > 0 ? saved : suggested());
-  };
-  const runProbe = async () => {
-    setProbing(true);
-    setProbeError(null);
-    try {
-      setProbe((await Service.ProbeNow()) ?? []);
-    } catch (e) {
-      setProbeError(describeError(e));
-    } finally {
-      setProbing(false);
-    }
   };
   const toggleDPI = (on: boolean) => {
     setError(null);
@@ -454,38 +439,7 @@ export function Dpi() {
           )}
         </div>
 
-        <div className={css.panel}>
-          <div className={css.panelTitle}>
-            <span>{t("dpi.probeSites")}</span>
-            <Chip disabled={probing} onClick={() => void runProbe()}>
-              {t(probing ? "dpi.probing" : probe.length > 0 ? "dpi.probeAgain" : "dpi.probeNow")}
-            </Chip>
-          </div>
-          {(settings.probeSites ?? []).map((site) => {
-            const r = probe.find((p) => p.site === site);
-            // Not tested here yet, but the check after connecting found it blocked.
-            const blocked = !r && (snap.blockedSites ?? []).includes(site);
-            return (
-              <div key={site} className={css.setting}>
-                <span>{site}</span>
-                <span className={r ? (r.stage === "ok" ? css.ok : css.bad) : blocked ? css.warn : css.dim}>
-                  {r ? t(`dpi.stage.${r.stage}`) : t(blocked ? "dpi.probeBlocked" : "dpi.probeNone")}
-                </span>
-              </div>
-            );
-          })}
-          {probeError && <div className={css.bad}>{probeError}</div>}
-          <details className={css.passRule}>
-            <summary>{t("dpi.probeEdit")}</summary>
-            <textarea
-              aria-label={t("dpi.probeSites")}
-              style={{ width: "100%", minHeight: 60, marginTop: 6 }}
-              value={sites}
-              onChange={(e) => setSites(e.target.value)}
-              onBlur={() => void save((s) => ({ ...s, probeSites: sites.split(/\s+/).filter(Boolean) }))}
-            />
-          </details>
-        </div>
+        <Sites />
       </div>
 
       {/* Rarely changed: which engine runs, and DNS fragmenting. */}

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useGhost } from "../../../app/store";
 import { isConnected } from "../../../app/format";
 import { Sparkline } from "../../../components/neon/Sparkline";
+import { SiteBanner } from "../Sites";
 import css from "../full.module.css";
 
 export function Overview() {
@@ -18,6 +19,7 @@ export function Overview() {
 
   return (
     <div className={css.page}>
+      <SiteBanner />
       <div className={css.panel}>
         <div className={css.panelTitle}>
           <span>{t("overview.latency60")}</span>

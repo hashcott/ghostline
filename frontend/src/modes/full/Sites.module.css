@@ -1,0 +1,10 @@
+.add { display: flex; gap: 8px; margin-bottom: 8px; }
+.add input { flex: 1; min-width: 0; }
+.add input[aria-invalid="true"] { border-color: var(--red); }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); line-height: 1.5; }
+.what { flex: 1; min-width: 0; }
+.host { color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x { min-width: 26px; min-height: 26px; color: var(--dim); }
+.x:hover:not(:disabled) { color: var(--red); }
+.x:disabled { opacity: 0.4; }

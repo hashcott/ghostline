@@ -67,8 +67,6 @@
     "uptime": "稼働時間",
     "lastScan": "前回のスキャン",
     "never": "未実施",
-    "blocked": "テストサイト {{count}}/{{total}}件がまだブロックされています",
-    "autotune": "DPI回避を自動調整",
     "autotuning": "調整中: {{preset}} ({{index}}/{{total}})",
     "enableFragment": "DNSフラグメントを有効化",
     "proxy": "プロキシ",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ DPI回避がオンの間は不要です",
     "waiting": "有効 — 接続時に開始されます",
     "starting": "起動中…",
-    "probeSites": "テストサイト",
-    "probeEdit": "サイトリストを編集",
-    "probeNow": "今すぐテスト",
     "probing": "テスト中…",
-    "probeBlocked": "ブロック",
-    "probeNone": "未テスト",
-    "probeAgain": "再テスト",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "Webフラグメント（プロキシページ）はプロキシを使用するアプリにのみ適用されます。ここでのDPI回避はすべてのアプリに適用されます。",
     "blacklistSuggested": "サンプルサイトから提案されました — 編集して保存すると使用できます",
     "blacklistSaved": "保存しました",
@@ -323,7 +308,8 @@
     "DNSSERVER_STARTED": "DNSサーバーを {{addrs}} で実行中です",
     "DNSSERVER_RESTART": "LANアドレスが変更されたためDNSサーバーを再起動しています",
     "FAKESNI_STARTED": "{{domains}}ドメインでFake SNIを開始しました",
-    "FAKESNI_ROTATED": "Fake SNIのCAを更新しました（{{domains}}ドメイン）"
+    "FAKESNI_ROTATED": "Fake SNIのCAを更新しました（{{domains}}ドメイン）",
+    "SITE_FIX": "サイトを1件確認しました（{{outcome}}）"
   },
   "settings": {
     "restoreNote": "Ghostlineが予期せず終了してインターネットが使えなくなった場合に使用します。接続前のDNS設定に戻します。",
@@ -1266,6 +1252,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "ポータブル",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "開きたいサイトを追加",
+    "sites": "開きたいサイト",
+    "placeholder": "リンクかサイト名を貼り付け",
+    "submit": "追加",
+    "note": "他のサイトは普段どおり開けます。ここに追加すると、Ghostline が確認し、開けないときに直します。",
+    "invalid": "サイト名ではありません。例: discord.com",
+    "step": {
+      "1": "サイトを確認中",
+      "2": "別のアドレスを検索中",
+      "3": "ブロックの回避を試行中"
+    },
+    "outcome": {
+      "fine": {
+        "title": "正常に開けます",
+        "text": "Ghostline がこのサイトを引き続き見守ります。"
+      },
+      "address": {
+        "title": "開けるようになりました",
+        "text": "ページを再読み込みしてください。"
+      },
+      "bypass": {
+        "title": "開けるようになりました",
+        "text": "ページを再読み込みしてください。"
+      },
+      "down": {
+        "title": "このサイトは停止中です",
+        "text": "サイト側の問題か、名前の誤りのようです。後でもう一度お試しください。"
+      },
+      "blocked": {
+        "title": "まだ開けません",
+        "text": "ネットワークがブロックしている可能性があります。回避方法はまだ見つかっていません。"
+      },
+      "off": {
+        "title": "ネットワークがブロックしている可能性があります",
+        "text": "回避機能がオフです。オンにして試しますか？"
+      },
+      "rule": {
+        "title": "あなたがブロックしています",
+        "text": "ルールかブロックリストに入っています。"
+      }
+    },
+    "done": "完了",
+    "enable": "オンにして直す",
+    "fix": "直す",
+    "remove": "{{site}} をリストから削除",
+    "recheck": "すべて再確認",
+    "cannotOpen": "{{site}} を開けません",
+    "cannotOpenMore": "{{site}} と他 {{more}} 件を開けません",
+    "state": {
+      "ok": "開けます",
+      "moved": "開けます（{{addr}} に切替）",
+      "bad": "開けません",
+      "down": "サイト停止中",
+      "blocked": "ブロックの可能性、未回避",
+      "off": "ブロックの可能性、DPI 回避オフ",
+      "rule": "リストでブロック中",
+      "none": "未確認"
     }
   }
 }

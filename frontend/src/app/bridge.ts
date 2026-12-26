@@ -1,5 +1,6 @@
 import { Events } from "@wailsio/runtime";
 import { Service } from "./api";
+import { refreshSettings } from "./sites";
 import { useGhost, type Page } from "./store";
 import { applyPlatform, initI18n, normalizeLang } from "../i18n";
 
@@ -45,7 +46,10 @@ export function startBridge(): () => void {
   const handleSnapshot = (snap: any) => {
     applyPlatform(snap?.platform);
     const prevErr = wasDaemonError || isDaemonError(useGhost.getState().snapshot);
+    const fixed = !!snap?.fix?.outcome && useGhost.getState().snapshot.fix?.outcome !== snap.fix.outcome;
     useGhost.getState().setSnapshot(snap);
+    // The daemon saved the site, and maybe another strategy.
+    if (fixed) void refreshSettings().catch(() => {});
     if (isDaemonError(snap)) {
       wasDaemonError = true;
     } else if (prevErr || !useGhost.getState().info?.repoUrl) {

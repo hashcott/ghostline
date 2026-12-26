@@ -64,12 +64,10 @@ test("autotune progress renders preset steps", async () => {
   expect(await screen.findByText(/Đang dò: Vừa \(2\/4\)/)).toBeInTheDocument();
 });
 
-test("dpi toggle and probe", async () => {
+test("dpi toggle", async () => {
   render(<Dpi />);
   fireEvent.click(screen.getByRole("switch", { name: "Vượt DPI cho mọi ứng dụng" }));
   expect(svc.SetDPIEnabled).toHaveBeenCalledWith(true);
-  fireEvent.click(screen.getByRole("button", { name: "Thử ngay" }));
-  expect(await screen.findByText("✓")).toBeInTheDocument();
   expect(await screen.findByText(/goodbyedpi\.exe -p -r/)).toBeInTheDocument();
 });
 
