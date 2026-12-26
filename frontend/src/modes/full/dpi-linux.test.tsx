@@ -18,7 +18,7 @@ const svc = vi.hoisted(() => ({
   SaveDPIAutoHostlist: vi.fn(() => Promise.resolve()),
   RetryZapret2: vi.fn(() => Promise.resolve()),
   DPIEngineDir: vi.fn(() => Promise.resolve("/var/lib/ghostline/bin/zapret2")),
-  DPIInfo: vi.fn(() => Promise.resolve({ engines: [{ id: "zapret2", exe: "nfqws2" }], mechanism: "nftables inet ghostline, queue 200", avExclusions: false })),
+  DPIInfo: vi.fn(() => Promise.resolve({ engines: [{ id: "zapret2", exe: "nfqws2" }], mechanism: "nftables inet ghostline, queue 200", avExclusions: false, hasAutoHostlist: true })),
 }));
 vi.mock("../../app/api", () => ({ Service: svc }));
 const strategiesFor = (engine: string) =>

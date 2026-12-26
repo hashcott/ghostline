@@ -199,3 +199,36 @@ test("saves spoofdpi strategy and custom args to settings.dpi.spoofdpi", async (
   expect(lastSaved().dpi.customArgs).toBe("");
   expect(lastSaved().dpi.zapret2.customArgs).toBe("");
 });
+
+test("rapid domain group clicks while a save is pending do not overwrite each other", async () => {
+  let resolveFirst!: () => void;
+  svc.SaveDPIBlacklist.mockImplementationOnce(
+    () =>
+      new Promise<void>((r) => {
+        resolveFirst = r;
+      }),
+  );
+
+  render(<Dpi />);
+  const steamBtn = await screen.findByRole("button", { name: "Steam" });
+  const discordBtn = screen.getByRole("button", { name: "Discord" });
+
+  // Click Steam and immediately click Discord before the first save resolves.
+  fireEvent.click(steamBtn);
+  fireEvent.click(discordBtn);
+
+  expect(svc.SaveDPIBlacklist).toHaveBeenCalledTimes(1);
+  expect(steamBtn).toBeDisabled();
+  expect(discordBtn).toBeDisabled();
+
+  resolveFirst();
+  await waitFor(() => expect(steamBtn).toHaveAttribute("aria-pressed", "true"));
+  await waitFor(() => expect(discordBtn).toBeEnabled());
+
+  // Now clicking Discord preserves Steam's domains as well as adding Discord's.
+  fireEvent.click(discordBtn);
+  await waitFor(() => expect(svc.SaveDPIBlacklist).toHaveBeenCalledTimes(2));
+  const secondSaved = (svc.SaveDPIBlacklist.mock.calls[1] as any[])[0] as string;
+  expect(secondSaved).toContain("steampowered.com");
+  expect(secondSaved).toContain("discord.com");
+});

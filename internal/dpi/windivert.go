@@ -71,5 +71,5 @@ func (w winDivert) Cleanup() error {
 }
 
 func (winDivert) Info() InterceptorInfo {
-	return InterceptorInfo{Mechanism: "WinDivert", AVExclusions: true}
+	return InterceptorInfo{Mechanism: "WinDivert", AVExclusions: true, HasAutoHostlist: true}
 }

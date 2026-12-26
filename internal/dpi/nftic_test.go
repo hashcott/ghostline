@@ -35,7 +35,7 @@ func TestLinuxInterceptor_PrepareTwice(t *testing.T) {
 	require.Equal(t, []string{"dir:/e", "install", "dir:/e", "install"}, f.log)
 	require.True(t, ic.Ready(4242))
 	require.False(t, ic.Ready(1), "queue 200 is held by another process")
-	require.Equal(t, InterceptorInfo{Mechanism: "nftables inet ghostline, queue 200"}, ic.Info())
+	require.Equal(t, InterceptorInfo{Mechanism: "nftables inet ghostline, queue 200", HasAutoHostlist: true}, ic.Info())
 	require.NoError(t, ic.Cleanup())
 	require.Equal(t, "remove", f.log[len(f.log)-1])
 }

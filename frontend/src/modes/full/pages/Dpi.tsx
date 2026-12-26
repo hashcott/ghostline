@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Service, type DPIInfo, type ProbeResult } from "../../../app/api";
 import { useGhost } from "../../../app/store";
@@ -99,6 +99,8 @@ export function Dpi() {
   const [saved, setSaved] = useState("");
   const [draft, setDraft] = useState("");
   const [listLoaded, setListLoaded] = useState(false);
+  const [savingList, setSavingList] = useState(false);
+  const savingListRef = useRef(false);
   const [newList, setNewList] = useState(false);
   const [listNote, setListNote] = useState<string | null>(null);
   const [sites, setSites] = useState((settings?.probeSites ?? []).join("\n"));
@@ -214,18 +216,23 @@ export function Dpi() {
           ? t("dpi.blacklistSavedRestart", { engine: ENGINE_NAME[runningEngine] })
           : t("dpi.blacklistSaved");
   const toggleGroup = async (g: DomainGroup) => {
+    if (savingListRef.current) return;
+    savingListRef.current = true;
+    setSavingList(true);
     setListNote(null);
     const next = toggleGroupDomains(draft, g.domains, isGroupActive(g));
     try {
       await Service.SaveDPIBlacklist(next);
+      setError(null);
+      setDraft(next);
+      setSaved(next);
+      setListNote(savedListNote());
     } catch (e) {
       setError(describeError(e));
-      return;
+    } finally {
+      savingListRef.current = false;
+      setSavingList(false);
     }
-    setError(null);
-    setDraft(next);
-    setSaved(next);
-    setListNote(savedListNote());
   };
   const pickScope = (sc: "all" | "blacklist") => {
     setError(null);
@@ -244,24 +251,29 @@ export function Dpi() {
     setNewList(true);
   };
   const saveList = async () => {
+    if (savingListRef.current) return;
     setListNote(null);
     if (!scopeLocked && entries(draft) === 0) {
       setError(tCode("errors.DPI_BLACKLIST_EMPTY.message"));
       return;
     }
+    savingListRef.current = true;
+    setSavingList(true);
     try {
       await Service.SaveDPIBlacklist(draft);
+      setError(null);
+      setSaved(draft);
+      if (newList) {
+        setNewList(false);
+        await save((s) => ({ ...s, dpi: { ...s.dpi, scope: "blacklist" } }));
+      }
+      setListNote(savedListNote());
     } catch (e) {
       setError(describeError(e));
-      return;
+    } finally {
+      savingListRef.current = false;
+      setSavingList(false);
     }
-    setError(null);
-    setSaved(draft);
-    if (newList) {
-      setNewList(false);
-      await save((s) => ({ ...s, dpi: { ...s.dpi, scope: "blacklist" } }));
-    }
-    setListNote(savedListNote());
   };
   const cancelList = () => {
     setError(null);
@@ -375,7 +387,7 @@ export function Dpi() {
               <span>{t("dpi.groups.label")}</span>
               <span className={css.row}>
                 {groups.map((g) => (
-                  <Chip key={g.id} active={isGroupActive(g)} onClick={() => void toggleGroup(g)}>
+                  <Chip key={g.id} active={isGroupActive(g)} disabled={savingList} onClick={() => void toggleGroup(g)}>
                     {groupLabel(g)}
                   </Chip>
                 ))}
@@ -400,10 +412,10 @@ export function Dpi() {
                 spellCheck={false}
               />
               <div className={css.row}>
-                <Chip onClick={() => void saveList()} disabled={!newList && draft === saved}>
+                <Chip onClick={() => void saveList()} disabled={savingList || (!newList && draft === saved)}>
                   {t("common.save")}
                 </Chip>
-                <Chip onClick={cancelList} disabled={!newList && draft === saved}>
+                <Chip onClick={cancelList} disabled={savingList || (!newList && draft === saved)}>
                   {t("common.cancel")}
                 </Chip>
                 {newList && <span className={css.dim}>{t("dpi.blacklistSuggested")}</span>}

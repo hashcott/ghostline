@@ -82,3 +82,12 @@ func TestManager_EnginesInOrder(t *testing.T) {
 	}
 	require.Equal(t, []string{"goodbyedpi", "zapret2"}, ids)
 }
+
+func TestWinDivert_Info(t *testing.T) {
+	require.Equal(t, InterceptorInfo{
+		Mechanism:       "WinDivert",
+		AVExclusions:    true,
+		ScopeLocked:     false,
+		HasAutoHostlist: true,
+	}, NewWinDivert(nil).Info())
+}

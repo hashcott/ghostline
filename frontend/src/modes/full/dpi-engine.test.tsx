@@ -5,7 +5,7 @@ import { useGhost } from "../../app/store";
 import { initI18n } from "../../i18n";
 
 const svc = vi.hoisted(() => ({
-  DPIInfo: vi.fn(() => Promise.resolve({ engines: [{ id: "zapret2", exe: "winws2.exe" }, { id: "goodbyedpi", exe: "goodbyedpi.exe" }], mechanism: "WinDivert", avExclusions: true })),
+  DPIInfo: vi.fn(() => Promise.resolve({ engines: [{ id: "zapret2", exe: "winws2.exe" }, { id: "goodbyedpi", exe: "goodbyedpi.exe" }], mechanism: "WinDivert", avExclusions: true, hasAutoHostlist: true })),
   SaveSettings: vi.fn(() => Promise.resolve()),
   SetDPIEnabled: vi.fn(() => Promise.resolve()),
   StartAutotune: vi.fn(() => Promise.resolve()),

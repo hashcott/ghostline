@@ -13,8 +13,8 @@ import (
 
 func TestDPIInfo_FromEngines(t *testing.T) {
 	z := zapret2.New(func() strategies.List { return strategies.List{} })
-	got := dpiInfo([]dpi.Engine{z}, dpi.InterceptorInfo{Mechanism: "m", AVExclusions: true})
-	require.Equal(t, app.DPIInfo{Engines: []app.DPIEngineInfo{{ID: "zapret2", Exe: z.Exe()}}, Mechanism: "m", AVExclusions: true}, got)
+	got := dpiInfo([]dpi.Engine{z}, dpi.InterceptorInfo{Mechanism: "m", AVExclusions: true, HasAutoHostlist: true})
+	require.Equal(t, app.DPIInfo{Engines: []app.DPIEngineInfo{{ID: "zapret2", Exe: z.Exe()}}, Mechanism: "m", AVExclusions: true, HasAutoHostlist: true}, got)
 }
 
 func TestDPIInfo_SpoofDPIIncludesGroupsAndScopeLocked(t *testing.T) {

@@ -47,5 +47,5 @@ func (i *nftInterceptor) Ready(pid int) bool {
 func (i *nftInterceptor) Cleanup() error { return i.remove() }
 
 func (i *nftInterceptor) Info() InterceptorInfo {
-	return InterceptorInfo{Mechanism: fmt.Sprintf("nftables inet %s, queue %d", nftTable, QueueNum)}
+	return InterceptorInfo{Mechanism: fmt.Sprintf("nftables inet %s, queue %d", nftTable, QueueNum), HasAutoHostlist: true}
 }
