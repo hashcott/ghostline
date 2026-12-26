@@ -48,6 +48,49 @@ Ghostlineはローカルで暗号化DNSサーバー（`127.0.0.1` / `::1`）を�
   <img src="../docs/screenshots/overview-en.png" height="360" alt="Ghostline フル画面">
 </p>
 
+## 📦 インストールとアップデート
+
+### 1行コマンドでインストール
+
+**Windows 10 / 11 (x64)** — PowerShellで実行:
+
+```powershell
+irm https://hashcott.github.io/ghostline/install.ps1 | iex
+```
+
+**Linux (x86_64) ＆ macOS (Apple Silicon, macOS 26+)** — ターミナルで実行:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+LinuxまたはmacOSで特定のベータ版をインストールする場合:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+```
+
+どちらのスクリプトもインストール前に`SHA256SUMS`と照合してSHA-256ハッシュを検証します（[install.ps1](../site/install.ps1)、[install.sh](../site/install.sh)）。
+
+### 手動ダウンロード
+
+自動判定インストーラーは **[ダウンロードページ](https://hashcott.github.io/ghostline/)** から取得するか、**[GitHub Releases](https://github.com/hashcott/ghostline/releases)** からお選びください:
+
+| プラットフォーム | パッケージ | 備考 |
+| --- | --- | --- |
+| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | インストーラー版はアプリ内ワンクリック更新に対応。ポータブル版は`data\`にデータを保存 |
+| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | `/Applications`へドラッグするとパスワード不要のアプリ内ワンクリック更新が可能 |
+| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
+| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
+| **Arch / Manjaro / その他のLinux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | `sudo ./install.sh`、`makepkg -si`、または`chmod +x *.AppImage`を実行 |
+
+### アップデート方法
+
+- **macOS（`/Applications/Ghostline.app`）＆ Windows（インストーラー版）:** 新しいリリースが公開されるとアプリ内にアップデートポップアップが表示されます。**今すぐアップデート**をクリックすると、ダウンロード、`ed25519`＋SHA-256（macOSではさらに`codesign`）の検証、インストール、再起動、自動再接続までが一貫して行われます。
+- **Linux:** ポップアップにパッケージの直接ダウンロードボタンと、インストール形式（`.deb`、`.rpm`、`tar.gz`、`AppImage`、`PKGBUILD`）に合わせたコピー可能な1行のアップデートコマンドが表示されます。
+
+インストール、検証、トラブルシューティング、アンインストールの詳細な手順は **[インストールとアップデート](../docs/start/install-and-update.md)** をご覧ください。
+
 ## ⚡ Ghostlineが選ばれる理由
 
 | | Ghostline | OS標準のDNS | 従来のVPN |
@@ -101,49 +144,6 @@ Ghostlineはローカルで暗号化DNSサーバー（`127.0.0.1` / `::1`）を�
 <p align="center">
   <a href="../docs/videos/guide-en.mp4"><img src="../docs/videos/guide-en.webp" width="720" alt="Ghostline 動画ウォークスルー（クリックでフル動画を再生）"></a>
 </p>
-
-## 📦 インストールとアップデート
-
-### 1行コマンドでインストール
-
-**Windows 10 / 11 (x64)** — PowerShellで実行:
-
-```powershell
-irm https://hashcott.github.io/ghostline/install.ps1 | iex
-```
-
-**Linux (x86_64) ＆ macOS (Apple Silicon, macOS 26+)** — ターミナルで実行:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
-```
-
-LinuxまたはmacOSで特定のベータ版をインストールする場合:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
-```
-
-どちらのスクリプトもインストール前に`SHA256SUMS`と照合してSHA-256ハッシュを検証します（[install.ps1](../site/install.ps1)、[install.sh](../site/install.sh)）。
-
-### 手動ダウンロード
-
-自動判定インストーラーは **[ダウンロードページ](https://hashcott.github.io/ghostline/)** から取得するか、**[GitHub Releases](https://github.com/hashcott/ghostline/releases)** からお選びください:
-
-| プラットフォーム | パッケージ | 備考 |
-| --- | --- | --- |
-| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | インストーラー版はアプリ内ワンクリック更新に対応。ポータブル版は`data\`にデータを保存 |
-| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | `/Applications`へドラッグするとパスワード不要のアプリ内ワンクリック更新が可能 |
-| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
-| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
-| **Arch / Manjaro / その他のLinux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | `sudo ./install.sh`、`makepkg -si`、または`chmod +x *.AppImage`を実行 |
-
-### アップデート方法
-
-- **macOS（`/Applications/Ghostline.app`）＆ Windows（インストーラー版）:** 新しいリリースが公開されるとアプリ内にアップデートポップアップが表示されます。**今すぐアップデート**をクリックすると、ダウンロード、`ed25519`＋SHA-256（macOSではさらに`codesign`）の検証、インストール、再起動、自動再接続までが一貫して行われます。
-- **Linux:** ポップアップにパッケージの直接ダウンロードボタンと、インストール形式（`.deb`、`.rpm`、`tar.gz`、`AppImage`、`PKGBUILD`）に合わせたコピー可能な1行のアップデートコマンドが表示されます。
-
-インストール、検証、トラブルシューティング、アンインストールの詳細な手順は **[インストールとアップデート](../docs/start/install-and-update.md)** をご覧ください。
 
 ## 🔒 プライバシー
 

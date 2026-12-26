@@ -48,6 +48,49 @@ Ghostline 在本地运行一个加密 DNS 服务器（`127.0.0.1` / `::1`），�
   <img src="../docs/screenshots/overview-en.png" height="360" alt="Ghostline 完整界面">
 </p>
 
+## 📦 安装与更新
+
+### 一键命令行安装
+
+**Windows 10 / 11 (x64)** — 在 PowerShell 中运行：
+
+```powershell
+irm https://hashcott.github.io/ghostline/install.ps1 | iex
+```
+
+**Linux (x86_64) 与 macOS (Apple Silicon, macOS 26+)** — 在终端中运行：
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+如需在 Linux 或 macOS 上安装指定的 Beta 版本：
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+```
+
+两个脚本在安装前均会根据 `SHA256SUMS` 校验 SHA-256（[install.ps1](../site/install.ps1)、[install.sh](../site/install.sh)）。
+
+### 手动下载
+
+访问**[下载页面](https://hashcott.github.io/ghostline/)**自动匹配您的系统安装包，或前往 **[GitHub Releases](https://github.com/hashcott/ghostline/releases)** 自行选择：
+
+| 平台 | 安装包 | 说明 |
+| --- | --- | --- |
+| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | 安装版支持应用内一键更新；便携版将数据保存在 `data\` 目录 |
+| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | 拖入 `/Applications` 即可体验免密码应用内一键更新 |
+| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
+| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
+| **Arch / Manjaro / 其他 Linux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | 运行 `sudo ./install.sh`、`makepkg -si` 或 `chmod +x *.AppImage` |
+
+### 版本更新
+
+- **macOS（`/Applications/Ghostline.app`）与 Windows（安装版）：** 有新版本发布时，Ghostline 会弹出应用内更新提示——点击**立即更新**即可自动完成下载、校验 `ed25519` + SHA-256（macOS 还会验证 `codesign`）、安装、重启并自动重连。
+- **Linux：** 更新弹窗会提供直接下载安装包按钮，以及一条根据您安装方式（`.deb`、`.rpm`、`tar.gz`、`AppImage` 或 `PKGBUILD`）定制的可一键复制更新命令。
+
+完整的安装、校验、故障排查及卸载步骤请参阅 **[安装与更新](../docs/start/install-and-update.md)**。
+
 ## ⚡ 为什么选择 Ghostline
 
 | | Ghostline | 系统默认 DNS | 传统 VPN |
@@ -101,49 +144,6 @@ Ghostline 在本地运行一个加密 DNS 服务器（`127.0.0.1` / `::1`），�
 <p align="center">
   <a href="../docs/videos/guide-en.mp4"><img src="../docs/videos/guide-en.webp" width="720" alt="Ghostline 视频演示（点击观看完整视频）"></a>
 </p>
-
-## 📦 安装与更新
-
-### 一键命令行安装
-
-**Windows 10 / 11 (x64)** — 在 PowerShell 中运行：
-
-```powershell
-irm https://hashcott.github.io/ghostline/install.ps1 | iex
-```
-
-**Linux (x86_64) 与 macOS (Apple Silicon, macOS 26+)** — 在终端中运行：
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
-```
-
-如需在 Linux 或 macOS 上安装指定的 Beta 版本：
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
-```
-
-两个脚本在安装前均会根据 `SHA256SUMS` 校验 SHA-256（[install.ps1](../site/install.ps1)、[install.sh](../site/install.sh)）。
-
-### 手动下载
-
-访问**[下载页面](https://hashcott.github.io/ghostline/)**自动匹配您的系统安装包，或前往 **[GitHub Releases](https://github.com/hashcott/ghostline/releases)** 自行选择：
-
-| 平台 | 安装包 | 说明 |
-| --- | --- | --- |
-| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | 安装版支持应用内一键更新；便携版将数据保存在 `data\` 目录 |
-| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | 拖入 `/Applications` 即可体验免密码应用内一键更新 |
-| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
-| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
-| **Arch / Manjaro / 其他 Linux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | 运行 `sudo ./install.sh`、`makepkg -si` 或 `chmod +x *.AppImage` |
-
-### 版本更新
-
-- **macOS（`/Applications/Ghostline.app`）与 Windows（安装版）：** 有新版本发布时，Ghostline 会弹出应用内更新提示——点击**立即更新**即可自动完成下载、校验 `ed25519` + SHA-256（macOS 还会验证 `codesign`）、安装、重启并自动重连。
-- **Linux：** 更新弹窗会提供直接下载安装包按钮，以及一条根据您安装方式（`.deb`、`.rpm`、`tar.gz`、`AppImage` 或 `PKGBUILD`）定制的可一键复制更新命令。
-
-完整的安装、校验、故障排查及卸载步骤请参阅 **[安装与更新](../docs/start/install-and-update.md)**。
 
 ## 🔒 隐私保护
 

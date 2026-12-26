@@ -48,6 +48,49 @@ Ghostline chạy một máy chủ DNS mã hoá cục bộ (`127.0.0.1` / `::1`),
   <img src="docs/screenshots/overview-vi.png" height="360" alt="Giao diện Đầy đủ của Ghostline">
 </p>
 
+## 📦 Cài đặt & Cập nhật
+
+### Cài nhanh bằng một lệnh
+
+**Windows 10 / 11 (x64)** — dán vào PowerShell:
+
+```powershell
+irm https://hashcott.github.io/ghostline/install.ps1 | iex
+```
+
+**Linux (x86_64) & macOS (Apple Silicon, macOS 26+)** — dán vào Terminal:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+Để cài một bản beta cụ thể trên Linux hoặc macOS:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+```
+
+Cả hai script đều đối chiếu SHA-256 với `SHA256SUMS` trước khi cài ([install.ps1](site/install.ps1), [install.sh](site/install.sh)).
+
+### Tải thủ công
+
+Dùng **[Trang tải về](https://hashcott.github.io/ghostline/)** tự chọn đúng gói hoặc tải từ **[GitHub Releases](https://github.com/hashcott/ghostline/releases)**:
+
+| Nền tảng | Gói cài đặt | Ghi chú |
+| --- | --- | --- |
+| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | Bản installer hỗ trợ tự cập nhật 1-click; bản portable lưu dữ liệu ở `data\` |
+| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Kéo vào `/Applications` để bật cập nhật 1-click không hỏi mật khẩu |
+| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
+| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
+| **Arch / Manjaro / Linux khác** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | Chạy `sudo ./install.sh`, `makepkg -si`, hoặc `chmod +x *.AppImage` |
+
+### Cập nhật
+
+- **macOS (`/Applications/Ghostline.app`) & Windows (bản installer):** khi có bản mới, Ghostline hiện popup ngay trong app — bấm **Cập nhật ngay** để tự tải, xác thực chữ ký `ed25519` + SHA-256 (+ `codesign` trên macOS), cài đè, tự mở lại và tự kết nối lại.
+- **Linux:** popup hiện nút tải trực tiếp đúng gói cài đặt kèm ô lệnh 1 dòng để bấm **Copy** dán vào terminal (`.deb`, `.rpm`, `tar.gz`, `AppImage`, `PKGBUILD`).
+
+Xem chi tiết cài đặt, kiểm tra mã băm, khắc phục sự cố và gỡ bỏ sạch tại **[Cài đặt & Cập nhật](docs/vi/start/install-and-update.md)**.
+
 ## ⚡ So sánh nhanh
 
 | | Ghostline | DNS mặc định hệ thống | VPN truyền thống |
@@ -101,49 +144,6 @@ Video hơn 3 phút có lồng tiếng giới thiệu từ A–Z: kết nối 1 c
 <p align="center">
   <a href="docs/videos/guide-vi.mp4"><img src="docs/videos/guide-vi.webp" width="720" alt="Video hướng dẫn Ghostline (bấm để xem đầy đủ)"></a>
 </p>
-
-## 📦 Cài đặt & Cập nhật
-
-### Cài nhanh bằng một lệnh
-
-**Windows 10 / 11 (x64)** — dán vào PowerShell:
-
-```powershell
-irm https://hashcott.github.io/ghostline/install.ps1 | iex
-```
-
-**Linux (x86_64) & macOS (Apple Silicon, macOS 26+)** — dán vào Terminal:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
-```
-
-Để cài một bản beta cụ thể trên Linux hoặc macOS:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
-```
-
-Cả hai script đều đối chiếu SHA-256 với `SHA256SUMS` trước khi cài ([install.ps1](site/install.ps1), [install.sh](site/install.sh)).
-
-### Tải thủ công
-
-Dùng **[Trang tải về](https://hashcott.github.io/ghostline/)** tự chọn đúng gói hoặc tải từ **[GitHub Releases](https://github.com/hashcott/ghostline/releases)**:
-
-| Nền tảng | Gói cài đặt | Ghi chú |
-| --- | --- | --- |
-| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | Bản installer hỗ trợ tự cập nhật 1-click; bản portable lưu dữ liệu ở `data\` |
-| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Kéo vào `/Applications` để bật cập nhật 1-click không hỏi mật khẩu |
-| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
-| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
-| **Arch / Manjaro / Linux khác** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | Chạy `sudo ./install.sh`, `makepkg -si`, hoặc `chmod +x *.AppImage` |
-
-### Cập nhật
-
-- **macOS (`/Applications/Ghostline.app`) & Windows (bản installer):** khi có bản mới, Ghostline hiện popup ngay trong app — bấm **Cập nhật ngay** để tự tải, xác thực chữ ký `ed25519` + SHA-256 (+ `codesign` trên macOS), cài đè, tự mở lại và tự kết nối lại.
-- **Linux:** popup hiện nút tải trực tiếp đúng gói cài đặt kèm ô lệnh 1 dòng để bấm **Copy** dán vào terminal (`.deb`, `.rpm`, `tar.gz`, `AppImage`, `PKGBUILD`).
-
-Xem chi tiết cài đặt, kiểm tra mã băm, khắc phục sự cố và gỡ bỏ sạch tại **[Cài đặt & Cập nhật](docs/vi/start/install-and-update.md)**.
 
 ## 🔒 Quyền riêng tư
 

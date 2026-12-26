@@ -48,6 +48,49 @@ Ghostline, yerel bir şifreli DNS sunucusu (`127.0.0.1` / `::1`) çalıştırara
   <img src="../docs/screenshots/overview-en.png" height="360" alt="Ghostline Tam arayüz">
 </p>
 
+## 📦 Kurulum ve Güncelleme
+
+### Tek satırda kurulum
+
+**Windows 10 / 11 (x64)** — PowerShell'de:
+
+```powershell
+irm https://hashcott.github.io/ghostline/install.ps1 | iex
+```
+
+**Linux (x86_64) ve macOS (Apple Silicon, macOS 26+)** — Terminal'de:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+Linux veya macOS'ta belirli bir beta sürümünü kurmak için:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+```
+
+Her iki betik de kurulumdan önce SHA-256 doğrulamasını `SHA256SUMS` dosyasına göre yapar ([install.ps1](../site/install.ps1), [install.sh](../site/install.sh)).
+
+### Manuel indirmeler
+
+Otomatik algılanan yükleyiciyi **[İndirme sayfasından](https://hashcott.github.io/ghostline/)** edinin veya **[GitHub Releases](https://github.com/hashcott/ghostline/releases)** üzerinden seçin:
+
+| Platform | Paket | Notlar |
+| --- | --- | --- |
+| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | Yükleyici tek tıkla uygulama içi güncellemeleri destekler; taşınabilir sürüm verileri `data\` klasöründe tutar |
+| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Tek tıkla parolasız uygulama içi güncellemeler için `/Applications` klasörüne sürükleyin |
+| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
+| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
+| **Arch / Manjaro / Diğer Linux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | `sudo ./install.sh`, `makepkg -si` veya `chmod +x *.AppImage` çalıştırın |
+
+### Güncelleme
+
+- **macOS (`/Applications/Ghostline.app`) ve Windows (yükleyici):** yeni bir sürüm yayınlandığında Ghostline uygulama içi bir güncelleme penceresi gösterir — indirmek, `ed25519` + SHA-256 (macOS'ta ek olarak `codesign`) doğrulaması yapmak, kurmak, yeniden başlatmak ve otomatik olarak yeniden bağlanmak için **Şimdi Güncelle** düğmesine tıklayın.
+- **Linux:** pencere doğrudan paket indirme düğmesinin yanı sıra kurulum türünüze (`.deb`, `.rpm`, `tar.gz`, `AppImage` veya `PKGBUILD`) özel tek satırlık kopyalanabilir bir güncelleme komutu gösterir.
+
+Tüm kurulum, doğrulama, sorun giderme ve kaldırma adımları **[Kurulum ve Güncelleme](../docs/start/install-and-update.md)** belgesinde yer alır.
+
 ## ⚡ Neden Ghostline
 
 | | Ghostline | Varsayılan İS DNS'i | Geleneksel VPN |
@@ -101,49 +144,6 @@ Bağlanma, koruma düzeyleri, sunucular, DPI atlatma, proxy, kurallar, LAN DNS +
 <p align="center">
   <a href="../docs/videos/guide-en.mp4"><img src="../docs/videos/guide-en.webp" width="720" alt="Ghostline video tanıtımı (tam video için tıklayın)"></a>
 </p>
-
-## 📦 Kurulum ve Güncelleme
-
-### Tek satırda kurulum
-
-**Windows 10 / 11 (x64)** — PowerShell'de:
-
-```powershell
-irm https://hashcott.github.io/ghostline/install.ps1 | iex
-```
-
-**Linux (x86_64) ve macOS (Apple Silicon, macOS 26+)** — Terminal'de:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
-```
-
-Linux veya macOS'ta belirli bir beta sürümünü kurmak için:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
-```
-
-Her iki betik de kurulumdan önce SHA-256 doğrulamasını `SHA256SUMS` dosyasına göre yapar ([install.ps1](../site/install.ps1), [install.sh](../site/install.sh)).
-
-### Manuel indirmeler
-
-Otomatik algılanan yükleyiciyi **[İndirme sayfasından](https://hashcott.github.io/ghostline/)** edinin veya **[GitHub Releases](https://github.com/hashcott/ghostline/releases)** üzerinden seçin:
-
-| Platform | Paket | Notlar |
-| --- | --- | --- |
-| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | Yükleyici tek tıkla uygulama içi güncellemeleri destekler; taşınabilir sürüm verileri `data\` klasöründe tutar |
-| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Tek tıkla parolasız uygulama içi güncellemeler için `/Applications` klasörüne sürükleyin |
-| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
-| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
-| **Arch / Manjaro / Diğer Linux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | `sudo ./install.sh`, `makepkg -si` veya `chmod +x *.AppImage` çalıştırın |
-
-### Güncelleme
-
-- **macOS (`/Applications/Ghostline.app`) ve Windows (yükleyici):** yeni bir sürüm yayınlandığında Ghostline uygulama içi bir güncelleme penceresi gösterir — indirmek, `ed25519` + SHA-256 (macOS'ta ek olarak `codesign`) doğrulaması yapmak, kurmak, yeniden başlatmak ve otomatik olarak yeniden bağlanmak için **Şimdi Güncelle** düğmesine tıklayın.
-- **Linux:** pencere doğrudan paket indirme düğmesinin yanı sıra kurulum türünüze (`.deb`, `.rpm`, `tar.gz`, `AppImage` veya `PKGBUILD`) özel tek satırlık kopyalanabilir bir güncelleme komutu gösterir.
-
-Tüm kurulum, doğrulama, sorun giderme ve kaldırma adımları **[Kurulum ve Güncelleme](../docs/start/install-and-update.md)** belgesinde yer alır.
 
 ## 🔒 Gizlilik
 

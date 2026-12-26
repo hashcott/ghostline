@@ -48,6 +48,49 @@ Ghostline은 로컬에서 암호화 DNS 서버(`127.0.0.1` / `::1`)를 실행해
   <img src="../docs/screenshots/overview-en.png" height="360" alt="Ghostline 전체 화면">
 </p>
 
+## 📦 설치 및 업데이트
+
+### 한 줄 설치
+
+**Windows 10 / 11 (x64)** — PowerShell에서 실행:
+
+```powershell
+irm https://hashcott.github.io/ghostline/install.ps1 | iex
+```
+
+**Linux (x86_64) 및 macOS (Apple Silicon, macOS 26+)** — 터미널에서 실행:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+Linux 또는 macOS에서 특정 베타 릴리스를 설치하려면:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+```
+
+두 스크립트 모두 설치 전 `SHA256SUMS`와 대조해 SHA-256 해시를 검증합니다([install.ps1](../site/install.ps1), [install.sh](../site/install.sh)).
+
+### 수동 다운로드
+
+**[다운로드 페이지](https://hashcott.github.io/ghostline/)** 에서 자동 감지된 설치 파일을 받거나 **[GitHub Releases](https://github.com/hashcott/ghostline/releases)** 에서 직접 선택하세요:
+
+| 플랫폼 | 패키지 | 비고 |
+| --- | --- | --- |
+| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | 설치 프로그램은 앱 내 원클릭 업데이트 지원, 포터블 버전은 `data\`에 데이터 저장 |
+| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | `/Applications`로 드래그하면 암호 입력 없는 앱 내 원클릭 업데이트 지원 |
+| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
+| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
+| **Arch / Manjaro / 기타 Linux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | `sudo ./install.sh`, `makepkg -si` 또는 `chmod +x *.AppImage` 실행 |
+
+### 업데이트 방법
+
+- **macOS(`/Applications/Ghostline.app`) 및 Windows(설치 프로그램):** 새 버전이 출시되면 앱 내 업데이트 팝업이 표시됩니다. **지금 업데이트**를 클릭하면 다운로드, `ed25519` + SHA-256(macOS는 `codesign` 포함) 검증, 설치, 재시작, 자동 재연결까지 자동으로 진행됩니다.
+- **Linux:** 팝업에 패키지 직접 다운로드 버튼과 함께 설치 방식(`.deb`, `.rpm`, `tar.gz`, `AppImage` 또는 `PKGBUILD`)에 맞춘 복사 가능한 한 줄 업데이트 명령어가 표시됩니다.
+
+설치, 검증, 문제 해결 및 제거에 대한 전체 절차는 **[설치 및 업데이트](../docs/start/install-and-update.md)** 에서 확인할 수 있습니다.
+
 ## ⚡ Ghostline을 선택하는 이유
 
 | | Ghostline | 기본 OS DNS | 기존 VPN |
@@ -101,49 +144,6 @@ Ghostline은 로컬에서 암호화 DNS 서버(`127.0.0.1` / `::1`)를 실행해
 <p align="center">
   <a href="../docs/videos/guide-en.mp4"><img src="../docs/videos/guide-en.webp" width="720" alt="Ghostline 동영상 둘러보기 (클릭하여 전체 영상 보기)"></a>
 </p>
-
-## 📦 설치 및 업데이트
-
-### 한 줄 설치
-
-**Windows 10 / 11 (x64)** — PowerShell에서 실행:
-
-```powershell
-irm https://hashcott.github.io/ghostline/install.ps1 | iex
-```
-
-**Linux (x86_64) 및 macOS (Apple Silicon, macOS 26+)** — 터미널에서 실행:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
-```
-
-Linux 또는 macOS에서 특정 베타 릴리스를 설치하려면:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
-```
-
-두 스크립트 모두 설치 전 `SHA256SUMS`와 대조해 SHA-256 해시를 검증합니다([install.ps1](../site/install.ps1), [install.sh](../site/install.sh)).
-
-### 수동 다운로드
-
-**[다운로드 페이지](https://hashcott.github.io/ghostline/)** 에서 자동 감지된 설치 파일을 받거나 **[GitHub Releases](https://github.com/hashcott/ghostline/releases)** 에서 직접 선택하세요:
-
-| 플랫폼 | 패키지 | 비고 |
-| --- | --- | --- |
-| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | 설치 프로그램은 앱 내 원클릭 업데이트 지원, 포터블 버전은 `data\`에 데이터 저장 |
-| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | `/Applications`로 드래그하면 암호 입력 없는 앱 내 원클릭 업데이트 지원 |
-| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
-| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
-| **Arch / Manjaro / 기타 Linux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | `sudo ./install.sh`, `makepkg -si` 또는 `chmod +x *.AppImage` 실행 |
-
-### 업데이트 방법
-
-- **macOS(`/Applications/Ghostline.app`) 및 Windows(설치 프로그램):** 새 버전이 출시되면 앱 내 업데이트 팝업이 표시됩니다. **지금 업데이트**를 클릭하면 다운로드, `ed25519` + SHA-256(macOS는 `codesign` 포함) 검증, 설치, 재시작, 자동 재연결까지 자동으로 진행됩니다.
-- **Linux:** 팝업에 패키지 직접 다운로드 버튼과 함께 설치 방식(`.deb`, `.rpm`, `tar.gz`, `AppImage` 또는 `PKGBUILD`)에 맞춘 복사 가능한 한 줄 업데이트 명령어가 표시됩니다.
-
-설치, 검증, 문제 해결 및 제거에 대한 전체 절차는 **[설치 및 업데이트](../docs/start/install-and-update.md)** 에서 확인할 수 있습니다.
 
 ## 🔒 개인정보 보호
 

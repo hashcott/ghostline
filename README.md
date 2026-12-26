@@ -48,6 +48,49 @@ Ghostline runs a local encrypted DNS server (`127.0.0.1` / `::1`) forwarding que
   <img src="docs/screenshots/overview-en.png" height="360" alt="Ghostline Full interface">
 </p>
 
+## 📦 Install & Update
+
+### One-line install
+
+**Windows 10 / 11 (x64)** — in PowerShell:
+
+```powershell
+irm https://hashcott.github.io/ghostline/install.ps1 | iex
+```
+
+**Linux (x86_64) & macOS (Apple Silicon, macOS 26+)** — in Terminal:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+To install a specific beta release on Linux or macOS:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+```
+
+Both scripts verify SHA-256 against `SHA256SUMS` before installing ([install.ps1](site/install.ps1), [install.sh](site/install.sh)).
+
+### Manual downloads
+
+Get the auto-detected installer on the **[Download page](https://hashcott.github.io/ghostline/)** or pick from **[GitHub Releases](https://github.com/hashcott/ghostline/releases)**:
+
+| Platform | Package | Notes |
+| --- | --- | --- |
+| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | Installer supports 1-click in-app updates; portable keeps data in `data\` |
+| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Drag to `/Applications` for 1-click passwordless in-app updates |
+| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
+| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
+| **Arch / Manjaro / Other Linux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | Run `sudo ./install.sh`, `makepkg -si`, or `chmod +x *.AppImage` |
+
+### Updating
+
+- **macOS (`/Applications/Ghostline.app`) & Windows (installer):** when a new release arrives, Ghostline shows an in-app update popup — click **Update Now** to download, verify `ed25519` + SHA-256 (+ `codesign` on macOS), install, restart, and auto-reconnect automatically.
+- **Linux:** the popup shows a direct package download button plus a 1-line copyable update command tailored to your install type (`.deb`, `.rpm`, `tar.gz`, `AppImage`, or `PKGBUILD`).
+
+Full installation, verification, troubleshooting, and uninstall steps live in **[Install & Update](docs/start/install-and-update.md)**.
+
 ## ⚡ Why Ghostline
 
 | | Ghostline | Default OS DNS | Traditional VPN |
@@ -101,49 +144,6 @@ A 3-minute narrated tour covering connect, protection levels, servers, DPI bypas
 <p align="center">
   <a href="docs/videos/guide-en.mp4"><img src="docs/videos/guide-en.webp" width="720" alt="Ghostline video walkthrough (click for full video)"></a>
 </p>
-
-## 📦 Install & Update
-
-### One-line install
-
-**Windows 10 / 11 (x64)** — in PowerShell:
-
-```powershell
-irm https://hashcott.github.io/ghostline/install.ps1 | iex
-```
-
-**Linux (x86_64) & macOS (Apple Silicon, macOS 26+)** — in Terminal:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
-```
-
-To install a specific beta release on Linux or macOS:
-
-```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
-```
-
-Both scripts verify SHA-256 against `SHA256SUMS` before installing ([install.ps1](site/install.ps1), [install.sh](site/install.sh)).
-
-### Manual downloads
-
-Get the auto-detected installer on the **[Download page](https://hashcott.github.io/ghostline/)** or pick from **[GitHub Releases](https://github.com/hashcott/ghostline/releases)**:
-
-| Platform | Package | Notes |
-| --- | --- | --- |
-| **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | Installer supports 1-click in-app updates; portable keeps data in `data\` |
-| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Drag to `/Applications` for 1-click passwordless in-app updates |
-| **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
-| **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
-| **Arch / Manjaro / Other Linux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | Run `sudo ./install.sh`, `makepkg -si`, or `chmod +x *.AppImage` |
-
-### Updating
-
-- **macOS (`/Applications/Ghostline.app`) & Windows (installer):** when a new release arrives, Ghostline shows an in-app update popup — click **Update Now** to download, verify `ed25519` + SHA-256 (+ `codesign` on macOS), install, restart, and auto-reconnect automatically.
-- **Linux:** the popup shows a direct package download button plus a 1-line copyable update command tailored to your install type (`.deb`, `.rpm`, `tar.gz`, `AppImage`, or `PKGBUILD`).
-
-Full installation, verification, troubleshooting, and uninstall steps live in **[Install & Update](docs/start/install-and-update.md)**.
 
 ## 🔒 Privacy
 
