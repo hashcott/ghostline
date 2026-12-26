@@ -1,6 +1,6 @@
 # Danh sách kiểm tra trước khi phát hành
 
-Phần Windows chạy trên Windows 11 x64, terminal **admin**; phần Linux ở mục *Kiểm tra thủ công Linux* bên dưới. Đánh dấu từng mục; mục nào hỏng thì không phát hành.
+Phần Windows chạy trên Windows 11 x64, terminal **admin**; phần Linux ở mục *Kiểm tra thủ công Linux* và phần macOS ở mục *Kiểm tra thủ công macOS* bên dưới. Đánh dấu từng mục; mục nào hỏng thì không phát hành.
 
 ## Kênh phát hành
 
@@ -14,8 +14,9 @@ Phần Windows chạy trên Windows 11 x64, terminal **admin**; phần Linux ở
 
 - [ ] `go test ./...` và `cd frontend && npm test` xanh
 - [ ] `go test -tags integration ./internal/sysdns/... ./internal/startup/... ./internal/sysproxy/...` xanh (admin)
-- [ ] CI trên `main` xanh cả bốn job: `test` (Windows), `install-ps1` (cài bằng một lệnh trên Windows), `linux` (gồm test root, đóng gói, cài/gỡ deb, tar.gz và cài bằng một lệnh trên runner), `pkgbuild`
+- [ ] CI trên `main` xanh cả năm job: `test` (Windows), `install-ps1` (cài bằng một lệnh trên Windows), `linux` (gồm test root, đóng gói, cài/gỡ deb, tar.gz và cài bằng một lệnh trên runner), `pkgbuild`, `macos` (gồm build DMG, test root `sysdns`/`ghostlined`, `package_test.sh`, `install_test.sh` và `smoke.sh`)
 - [ ] Linux, bằng root: `sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/` xanh
+- [ ] macOS (Apple Silicon, macOS 26+), bằng root: `go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined && sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN="$PWD/ghostlined" /tmp/ghostlined.test -test.v -test.run TestRoot` xanh
 
 ## Kiểm tra thủ công (spec §11)
 
@@ -39,7 +40,7 @@ Phần Windows chạy trên Windows 11 x64, terminal **admin**; phần Linux ở
 - [ ] **File bị sửa:** trên một release thử, đổi một byte trong installer (hoặc xoá `SHA256SUMS.sig`) → nút báo lỗi và chuyển thành mở trang phát hành; không có gì được chạy.
 - [ ] **Bản portable:** chỉ có nút mở trang phát hành.
 - [ ] **Kênh beta:** bật *nhận bản beta* khi có pre-release mới hơn → được báo ngay; tắt → thông báo biến mất (cả trên khay).
-- [ ] **Trang tải** (https://hashcott.github.io/ghostline/): trên Windows nút tải đúng installer của bản chính thức mới nhất; trên Linux và điện thoại nút dẫn tới bảng; dòng beta hiện khi có pre-release mới hơn.
+- [ ] **Trang tải** (https://hashcott.github.io/ghostline/): trên Windows nút tải đúng installer của bản chính thức mới nhất; trên macOS nút tải đúng `.dmg` của bản chính thức mới nhất và hiện lệnh cài Terminal; trên Linux và điện thoại nút dẫn tới bảng; dòng beta hiện khi có pre-release mới hơn.
 
 ## Cài bằng một lệnh
 
@@ -51,6 +52,10 @@ Làm trước khi đưa trang lên, mỗi khi `site/install.sh` hoặc `site/ins
 - [ ] **Ubuntu 24.04:** cài, mở app, Connect; chạy lại lệnh để cập nhật → dịch vụ vẫn chạy.
 - [ ] **Fedora 41+:** cài, mở app, Connect.
 - [ ] **Arch:** cài trên máy mới; chạy lại để cập nhật; gỡ bằng `sudo /usr/local/lib/ghostline/uninstall.sh` (từ bản sau 0.8.1).
+- [ ] **macOS 26+ (Apple Silicon), cài mới:** chạy `curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh` → tải `.dmg`, kiểm tra SHA-256, cài `/Applications/Ghostline.app`, hỏi `sudo` cài dịch vụ nền → mở Ghostline và Connect thành công.
+- [ ] **macOS, chọn bản beta:** chạy `curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<ver> sh` → cài đúng pre-release.
+- [ ] **macOS, cập nhật:** chạy lại lệnh cài khi Ghostline đang cài/kết nối → ngắt kết nối sạch, trả DNS, cài bản mới và khởi động lại dịch vụ.
+- [ ] **macOS, từ chối/huỷ `sudo`:** `Ghostline.app` vẫn được cài vào `/Applications`, script báo bỏ qua bước cài dịch vụ, mở app hiện nút **Cài dịch vụ** hoạt động qua hộp thoại admin.
 
 ## Kiểm tra thủ công giai đoạn 2A (spec 2A §11)
 
@@ -118,6 +123,18 @@ CI đã cài, gỡ và purge gói deb và tar.gz trên runner, và chạy `makep
 - [ ] **Khởi động cùng hệ thống:** bật → có `~/.config/autostart/ghostline.desktop`; reboot → tự kết nối và app nằm ở khay; tắt → file biến mất.
 - [ ] **Rút điện khi đang kết nối** → boot lại → DNS về như cũ (hoặc tự kết nối lại nếu bật khởi động cùng hệ thống).
 - [ ] **Steam Deck (tuỳ chọn, khi có máy):** spike §16.4 spec tổng — có `webkitgtk-6.0` và glibc ≥ 2.39 không, kernel có NFQUEUE/`nft_queue` không, `/etc` và `/var` còn sau một lần cập nhật SteamOS không; rồi AppImage → `passwd` → cài dịch vụ → Connect + DPI → Game Mode → reboot. Ghi kết quả vào README (bỏ "chưa kiểm chứng" nếu chạy).
+
+## Kiểm tra thủ công macOS (spec macOS §9)
+
+CI đã chạy `package_test.sh`, `install_test.sh` (cho cả macOS và Linux), `smoke.sh` (cài, kết nối, `kill -9`, dừng, cập nhật, gỡ sạch) và kiểm tra cấu trúc DMG trên runner `macos-26`. Phần dưới cần máy Mac Apple Silicon cá nhân ở mạng nhà, tắt VPN:
+
+- [ ] **Yêu cầu phần cứng & hệ điều hành:** máy Apple Silicon (M1 trở lên) chạy macOS 26+; chạy thử `install.sh` trên máy Intel hoặc macOS cũ hơn bị từ chối với thông báo rõ ràng.
+- [ ] **Mở DMG tải từ trình duyệt (Gatekeeper):** khi release ký ad-hoc, tải `Ghostline-<ver>-macos-arm64.dmg` bằng trình duyệt, kéo `Ghostline.app` vào `Applications` → gặp cảnh báo Gatekeeper → vào *Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở* → mở được app; bấm **Cài dịch vụ**, nhập mật khẩu qua hộp thoại `osascript` → LaunchDaemon cài và chạy thành công.
+- [ ] **Connect / Disconnect & đổi mạng / ngủ thức:** Connect thành công (`scutil --dns` trỏ về `127.0.0.1` / `::1`, không rò rỉ); đổi Wi-Fi hoặc gập máy ngủ rồi mở lại → dịch vụ cập nhật/phục hồi DNS sạch; Disconnect → `networksetup -getdnsservers` trên mọi dịch vụ trả về đúng ban đầu.
+- [ ] **Phục hồi sau `kill -9` và khởi động lại máy:** khi đang kết nối, chạy `sudo kill -9 $(pgrep ghostlined)` → `launchd` khởi động lại daemon và DNS được khôi phục; khởi động lại / tắt nguồn đột ngột khi đang kết nối → sau khi khởi động DNS trở về như cũ (hoặc tự kết nối lại nếu bật *Khởi động khi đăng nhập* + *Tự kết nối khi mở*).
+- [ ] **Phát hiện VPN giữ DNS (`VPN_OWNS_DNS`):** bật VPN chiếm DNS trước khi Connect hoặc bật VPN giữa phiên đang kết nối → Ghostline báo `VPN_OWNS_DNS`, không giành DNS của VPN và không làm hỏng cài đặt DNS của VPN khi ngắt.
+- [ ] **Proxy hệ thống & Application Firewall:** bật proxy + *Dùng cho máy này* → `networksetup -getwebproxy` / `-getsecurewebproxy` / `-getsocksfirewallproxy` trỏ về Ghostline, vào được trang bị chặn SNI qua fragment web, và trở về như cũ sau Disconnect / `kill -9`; bật Application Firewall của macOS + *Chia sẻ LAN* → `socketfilterfw` cho phép Ghostline, thiết bị LAN dùng được proxy, và luật được dọn sạch khi tắt/gỡ.
+- [ ] **Gỡ cài đặt sạch sẽ:** xác nhận kéo `Ghostline.app` vào Thùng rác không gỡ LaunchDaemon; dùng **Cài đặt → Gỡ dịch vụ** hoặc chạy `sudo "/Library/Application Support/Ghostline/bin/ghostlined" --uninstall-system --purge` → `launchctl print system/io.github.hashcott.ghostline` báo không còn dịch vụ (exit 113), DNS/proxy/tường lửa về như cũ, các thư mục `/Library/Application Support/Ghostline`, `/Library/Logs/Ghostline`, `/var/run/ghostline` và `/Library/LaunchDaemons/io.github.hashcott.ghostline.plist` bị xoá sạch.
 
 ## Cần xác minh trên máy thật (reviewer không kiểm chứng được)
 

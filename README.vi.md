@@ -4,24 +4,25 @@
 
 # Ghostline
 
-**Mã hoá DNS và chống can thiệp DPI cho Windows và Linux, chỉ với một nút bấm.**
+**Mã hoá DNS và chống can thiệp DPI cho Windows, Linux và macOS, chỉ với một nút bấm.**
 
 [![CI](https://github.com/hashcott/ghostline/actions/workflows/ci.yml/badge.svg)](https://github.com/hashcott/ghostline/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/hashcott/ghostline?include_prereleases)](https://github.com/hashcott/ghostline/releases)
 [![Downloads](https://img.shields.io/github/downloads/hashcott/ghostline/total)](https://github.com/hashcott/ghostline/releases)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64%20%7C%20Linux%20x86__64-blue)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64%20%7C%20Linux%20x86__64%20%7C%20macOS%2026%2B%20arm64-blue)
 
 [English](README.md) · Tiếng Việt
 
 <a href="https://github.com/hashcott/ghostline/releases/latest/download/ghostline-amd64-installer.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20T%E1%BA%A3i%20v%E1%BB%81-Windows%2010%2F11%20x64-2ea44f?style=for-the-badge" alt="Tải Ghostline cho Windows"></a>
 <a href="#linux-x86_64"><img src="https://img.shields.io/badge/%E2%AC%87%20T%E1%BA%A3i%20v%E1%BB%81-Linux%20x86__64-2ea44f?style=for-the-badge" alt="Tải Ghostline cho Linux"></a>
+<a href="#macos-apple-silicon-macos-26"><img src="https://img.shields.io/badge/%E2%AC%87%20T%E1%BA%A3i%20v%E1%BB%81-macOS%2026%2B%20arm64-2ea44f?style=for-the-badge" alt="Tải Ghostline cho macOS"></a>
 
 </div>
 
 ---
 
-Ghostline chạy một DNS server cục bộ trên `127.0.0.1` / `::1`, trỏ DNS của hệ thống về đó (mọi card mạng trên Windows; NetworkManager, systemd-resolved hoặc `/etc/resolv.conf` trên Linux), rồi chuyển tiếp truy vấn qua **DoH, DoT, DoQ hoặc DNSCrypt** tới máy chủ nhanh nhất còn hoạt động. Khi kết nối mã hoá bị can thiệp bằng cách soi gói tin (DPI), Ghostline có thể chạy thêm một engine vượt DPI: **zapret2** (khuyên dùng), hoặc **GoodbyeDPI** trên Windows. Trên hết, Ghostline được thiết kế để **luôn trả lại DNS gốc của bạn**, kể cả khi app bị tắt đột ngột hay máy mất điện.
+Ghostline chạy một DNS server cục bộ trên `127.0.0.1` / `::1`, trỏ DNS của hệ thống về đó (mọi card mạng trên Windows; NetworkManager, systemd-resolved hoặc `/etc/resolv.conf` trên Linux; các dịch vụ mạng đang bật qua `networksetup` trên macOS), rồi chuyển tiếp truy vấn qua **DoH, DoT, DoQ hoặc DNSCrypt** tới máy chủ nhanh nhất còn hoạt động. Khi kết nối mã hoá bị can thiệp bằng cách soi gói tin (DPI), Ghostline có thể chạy thêm engine vượt DPI trên Windows và Linux (**zapret2** khuyên dùng, hoặc **GoodbyeDPI** trên Windows), hoặc tự động fragment web qua proxy cục bộ (Windows, Linux và macOS). Trên hết, Ghostline được thiết kế để **luôn trả lại DNS gốc của bạn**, kể cả khi app bị tắt đột ngột hay máy mất điện.
 
 > ⚖️ Khi tải hoặc dùng Ghostline, bạn đồng ý với [Tuyên bố miễn trừ trách nhiệm](#tuyên-bố-miễn-trừ-trách-nhiệm) và [giấy phép GPL-3.0](LICENSE). Ghostline dành cho quyền riêng tư, bảo mật và nghiên cứu; bạn tự chịu trách nhiệm dùng Ghostline đúng pháp luật nơi bạn sống và điều khoản của nhà mạng.
 
@@ -52,20 +53,20 @@ Ghostline chạy một DNS server cục bộ trên `127.0.0.1` / `::1`, trỏ DN
 
 - **Mã hoá DNS cho toàn hệ thống:** hỗ trợ DoH, DoT, DoQ, DNSCrypt, chạy trên [AdGuard dnsproxy](https://github.com/AdguardTeam/dnsproxy).
 - **Tự chọn máy chủ:** quét song song, loại máy chủ trả kết quả bị đầu độc, và nhớ máy chủ tốt nhất cho từng mạng.
-- **Không bao giờ mất mạng:** chụp lại DNS gốc trước khi đổi và luôn trả về. Trên Windows có 5 lớp khôi phục: ngắt kết nối sạch, tiến trình watchdog, khôi phục khi mở lại app, tác vụ chạy lúc đăng nhập, và lớp bảo vệ mạng vẫn chạy được khi antivirus cách ly `ghostline.exe`. Trên Linux, dịch vụ systemd khôi phục khi ngắt kết nối, khi dừng hoặc bị crash, và lúc khởi động máy.
-- **Xác minh không rò rỉ:** sau khi kết nối, Ghostline kiểm tra truy vấn thật sự đi qua nó.
-- **Vượt DPI:** đi kèm [zapret2](https://github.com/bol-van/zapret2) v1.0.5.2 (gói giả, nhiều kiểu cắt, hỗ trợ QUIC cho YouTube/Google), chạy qua WinDivert trên Windows và hàng đợi nftables trên Linux, cùng GoodbyeDPI 0.2.3rc3 trên Windows, đều được khoá mã băm. Chiến lược zapret2 lấy từ danh sách có chữ ký, cập nhật hằng ngày; có tự dò, danh sách đen, tự phát hiện trang bị chặn, và chia nhỏ (fragment) truy vấn DoH. Trên Windows, nếu antivirus chặn zapret2, Ghostline tạm chạy GoodbyeDPI và cho phép thử lại.
-- **Proxy cục bộ (HTTP / HTTPS / SOCKS4/5):** chạy cùng nút Connect, có thể đặt làm proxy hệ thống (Windows, GNOME, KDE), và chia sẻ cho điện thoại hay thiết bị khác cùng Wi-Fi (có mã QR). Tên miền luôn được phân giải qua DNS mã hoá của Ghostline.
+- **Không bao giờ mất mạng:** chụp lại DNS gốc trước khi đổi và luôn trả về. Trên Windows có 5 lớp khôi phục: ngắt kết nối sạch, tiến trình watchdog, khôi phục khi mở lại app, tác vụ chạy lúc đăng nhập, và lớp bảo vệ mạng vẫn chạy được khi antivirus cách ly `ghostline.exe`. Trên Linux (`systemd`) và macOS (`launchd`), dịch vụ nền khôi phục khi ngắt kết nối, khi dừng hoặc bị crash, và lúc khởi động máy.
+- **Xác minh không rò rỉ:** sau khi kết nối, Ghostline kiểm tra truy vấn thật sự đi qua nó (bao gồm phát hiện VPN chiếm DNS giữa phiên trên macOS).
+- **Vượt DPI (Windows và Linux):** đi kèm [zapret2](https://github.com/bol-van/zapret2) v1.0.5.2 (gói giả, nhiều kiểu cắt, hỗ trợ QUIC cho YouTube/Google), chạy qua WinDivert trên Windows và hàng đợi nftables trên Linux, cùng GoodbyeDPI 0.2.3rc3 trên Windows, đều được khoá mã băm. Chiến lược zapret2 lấy từ danh sách có chữ ký, cập nhật hằng ngày; có tự dò, danh sách đen, tự phát hiện trang bị chặn, và chia nhỏ (fragment) truy vấn DoH. Trên Windows, nếu antivirus chặn zapret2, Ghostline tạm chạy GoodbyeDPI và cho phép thử lại. (Vượt DPI cho macOS dự kiến ở chặng M2.)
+- **Proxy cục bộ (HTTP / HTTPS / SOCKS4/5):** chạy cùng nút Kết nối, có thể đặt làm proxy hệ thống (Windows, GNOME, KDE và macOS), và chia sẻ cho điện thoại hay thiết bị khác cùng Wi-Fi (có mã QR; tích hợp tường lửa ứng dụng Application Firewall trên macOS). Tên miền luôn được phân giải qua DNS mã hoá của Ghostline.
 - **Fragment web không cần driver:** lưu lượng qua proxy được tự động cắt nhỏ ClientHello khi nhà mạng soi SNI rồi cắt kết nối, và Ghostline ghi nhớ cách xử lý cho từng mạng.
 - **Rules và danh sách cộng đồng:** chặn, cho phép, DNS giả, fragment hoặc đi qua upstream proxy theo domain, keyword, regexp hay CIDR. Import danh sách hosts, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash, v2ray, sing-box hoặc CIDR thẳng từ link GitHub, tự cập nhật theo lịch.
-- **DNS server cho mạng nhà:** DNS mã hoá cho điện thoại, TV, máy chơi game và router trong Wi-Fi: DNS cổng 53 (không cần chứng chỉ) hoặc DNS-over-HTTPS, có trang cài đặt qua mã QR và profile cho iOS.
-- **Fake SNI (nâng cao, mặc định tắt):** với trang nằm sau CDN cho phép domain fronting, proxy gửi ra mạng một tên miền khác được phép. Chỉ giải mã HTTPS của những tên miền bạn chọn, bằng chứng chỉ chỉ ký được cho đúng các tên miền đó và bị gỡ khi ngắt kết nối.
+- **DNS server cho mạng nhà (Windows và Linux):** DNS mã hoá cho điện thoại, TV, máy chơi game và router trong Wi-Fi: DNS cổng 53 (không cần chứng chỉ) hoặc DNS-over-HTTPS, có trang cài đặt qua mã QR và profile cho iOS.
+- **Fake SNI (Windows và Linux; nâng cao, mặc định tắt):** với trang nằm sau CDN cho phép domain fronting, proxy gửi ra mạng một tên miền khác được phép. Chỉ giải mã HTTPS của những tên miền bạn chọn, bằng chứng chỉ chỉ ký được cho đúng các tên miền đó và bị gỡ khi ngắt kết nối.
 - **Công cụ chẩn đoán:** tra DNS so sánh nhiều nguồn và phát hiện DNS bị đầu độc, Scanner nâng cao chấm server theo độ trễ, mất gói, DNSSEC, lọc quảng cáo và đầu độc, công cụ tìm IP Cloudflare sạch rồi tạo rule `ip=`, và công cụ đọc/tạo stamp DNS.
 - **Sao lưu và khôi phục:** xuất cài đặt, rule, danh sách và server tự thêm ra một file rồi nhập trên máy khác. Thông tin riêng tư và gắn với máy không bao giờ được xuất, và khi nhập không bao giờ tự bật Fake SNI hay chia sẻ trong LAN.
 - **Danh sách máy chủ có chữ ký:** cập nhật mỗi ngày, xác minh bằng ed25519; danh sách DNSCrypt được kiểm tra bằng minisign.
-- **Giao diện Đơn giản và Đầy đủ**, icon khay, giao diện tiếng Việt và tiếng Anh, phong cách neon-terminal.
-- **Bản cài đặt, portable hoặc gói Linux:** trên Windows có bản cài đặt và bản portable (lưu mọi dữ liệu trong thư mục `data\` cạnh file exe); trên Linux có `.deb`, `.rpm`, AppImage, `tar.gz` và PKGBUILD.
-- **Cập nhật một nút, không bao giờ ngầm:** Ghostline báo khi có bản mới; với bản cài đặt, bấm **cập nhật** là app tự tải, kiểm tra chữ ký, cài và mở lại với nguyên cài đặt cũ. Mặc định chỉ nhận bản chính thức; bật *nhận bản beta* để dùng thử tính năng mới sớm hơn.
+- **Giao diện Đơn giản và Đầy đủ**, icon khay / thanh menu, giao diện tiếng Việt và tiếng Anh, phong cách neon-terminal.
+- **Bản cài đặt, portable, gói Linux hoặc DMG macOS:** trên Windows có bản cài đặt và bản portable (lưu mọi dữ liệu trong thư mục `data\` cạnh file exe); trên Linux có `.deb`, `.rpm`, AppImage, `tar.gz` và PKGBUILD; trên macOS có `Ghostline-<phiên bản>-macos-arm64.dmg`.
+- **Cập nhật một nút, không bao giờ ngầm:** Ghostline báo khi có bản mới; với bản cài đặt trên Windows, bấm **cập nhật** là app tự tải, kiểm tra chữ ký, cài và mở lại với nguyên cài đặt cũ. Mặc định chỉ nhận bản chính thức; bật *nhận bản beta* để dùng thử tính năng mới sớm hơn.
 
 ## Video hướng dẫn
 
@@ -101,13 +102,19 @@ Dán một dòng là xong. Trên Windows 10 hoặc 11, dán vào PowerShell:
 irm https://hashcott.github.io/ghostline/install.ps1 | iex
 ```
 
-Windows hỏi quyền quản trị một lần, rồi Ghostline tự mở. Trên Linux, dán vào terminal:
+Windows hỏi quyền quản trị một lần, rồi Ghostline tự mở. Trên Linux hoặc macOS, dán vào terminal:
 
 ```bash
 curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 ```
 
-Lệnh tự chọn `.deb`, `.rpm` hoặc `tar.gz` cho máy của bạn và hỏi mật khẩu; chạy lại để cập nhật. Máy chưa có `curl`, như Ubuntu mới cài, thì chạy `sudo apt install curl` trước. Cả hai đều kiểm tra mã SHA-256 của file tải về. Muốn đọc trước: [install.ps1](site/install.ps1), [install.sh](site/install.sh).
+Trên Linux, lệnh tự chọn `.deb`, `.rpm` hoặc `tar.gz` cho máy của bạn; trên macOS (Apple Silicon, macOS 26+), lệnh cài `Ghostline.app` vào `/Applications` và cài dịch vụ nền. Lệnh hỏi mật khẩu một lần; chạy lại để cập nhật. Để cài bản beta, truyền `GHOSTLINE_VERSION` cho `sh`:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.1 sh
+```
+
+Trên Linux, máy chưa có `curl`, như Ubuntu mới cài, thì chạy `sudo apt install curl` trước. Cả hai script đều kiểm tra mã SHA-256 của file tải về. Muốn đọc trước: [install.ps1](site/install.ps1), [install.sh](site/install.sh).
 
 **[⬇ Trang tải về](https://hashcott.github.io/ghostline/)** tự chọn đúng file cho máy của bạn. Hoặc chọn một file bên dưới; các phiên bản cũ và bản beta nằm ở trang [Releases](https://github.com/hashcott/ghostline/releases). Khi tải về, bạn đồng ý với [Tuyên bố miễn trừ trách nhiệm](#tuyên-bố-miễn-trừ-trách-nhiệm) và [giấy phép GPL-3.0](LICENSE).
 
@@ -154,12 +161,40 @@ Trên Linux, Ghostline gồm hai phần: dịch vụ nền (`ghostline.service`,
 
 **Gỡ cài đặt:** `sudo apt remove ghostline` (`apt purge` xoá luôn cài đặt), `sudo dnf remove ghostline`, `sudo pacman -R ghostline-bin`; tar.gz, hoặc cài bằng lệnh trên Arch: `sudo /usr/local/lib/ghostline/uninstall.sh [--purge]` (bản 0.8.1 trở về trước: `sudo ./uninstall.sh [--purge]` trong thư mục `tar.gz` đã giải nén); AppImage: `sudo /var/lib/ghostline/bin/ghostlined --uninstall-system [--purge]`, rồi xoá file AppImage. DNS, proxy hệ thống, chứng chỉ, luật firewall và bảng nftables được trả lại trước. rpm và Arch giữ lại cài đặt: `sudo rm -rf /var/lib/ghostline /var/log/ghostline` để xoá hẳn.
 
+### macOS (Apple Silicon, macOS 26+)
+
+**Yêu cầu:** macOS 26 trở lên trên Apple Silicon (M1 trở lên); máy Mac dùng chip Intel không được hỗ trợ. Cần quyền quản trị để cài và chạy dịch vụ nền (LaunchDaemon `io.github.hashcott.ghostline`).
+
+**Cài bằng một lệnh (khuyên dùng):**
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+Lệnh tải `Ghostline-<phiên bản>-macos-arm64.dmg`, kiểm tra SHA-256 với `SHA256SUMS`, chép `Ghostline.app` vào `/Applications`, và hỏi mật khẩu quản trị một lần (`sudo`) để cài dịch vụ nền. Với bản beta, truyền `GHOSTLINE_VERSION=<phiên bản>` cho `sh`:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.1 sh
+```
+
+**Cài bằng DMG:** tải `Ghostline-<phiên bản>-macos-arm64.dmg` từ trang [Releases](https://github.com/hashcott/ghostline/releases) (kiểm tra bằng `shasum -a 256 -c SHA256SUMS --ignore-missing`), mở ra rồi kéo `Ghostline.app` vào `Applications`. Trong thời gian bản phát hành còn ký ad-hoc, nếu tải DMG bằng trình duyệt và macOS chặn mở, hãy vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở**. Khi mở Ghostline, bấm **Cài dịch vụ** nếu được hỏi và nhập mật khẩu quản trị.
+
+**Cập nhật:** chạy lại lệnh cài ở trên, hoặc kéo bản DMG mới đè lên `/Applications/Ghostline.app` rồi bấm **Cập nhật dịch vụ** trong app.
+
+**Gỡ cài đặt:** **kéo `Ghostline.app` vào Thùng rác KHÔNG gỡ bỏ LaunchDaemon chạy nền.** Trước tiên bấm **Gỡ dịch vụ** trong **Cài đặt**, hoặc chạy trong Terminal:
+
+```bash
+sudo "/Library/Application Support/Ghostline/bin/ghostlined" --uninstall-system --purge
+```
+
+Sau đó mới chuyển `/Applications/Ghostline.app` vào Thùng rác. (`--uninstall-system` trả lại DNS, proxy hệ thống và luật Application Firewall trước và giữ lại cài đặt; `--purge` xoá luôn `/Library/Application Support/Ghostline`, `/Library/Logs/Ghostline` và `/var/run/ghostline`.)
+
 ## Sử dụng
 
 > 📖 Hướng dẫn chi tiết từng màn hình, cách xử lý khi không vào được trang và xử lý sự cố: **[docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md)**
 
 1. Mở Ghostline và bấm **Kết nối**. App tự chọn máy chủ, chuyển hướng DNS và kiểm tra rò rỉ.
-2. Nếu vẫn còn trang không vào được (kết nối bị reset hoặc treo), hoặc bật **proxy** (Đầy đủ → Proxy → bật proxy + dùng cho máy này) để trình duyệt được fragment tự động, hoặc vào **Đầy đủ → Vượt DPI**, chọn engine (khuyên dùng **zapret2**), bật lên rồi bấm **tự dò**.
+2. Nếu vẫn còn trang không vào được (kết nối bị reset hoặc treo), hoặc bật **proxy** (Đầy đủ → Proxy → bật proxy + dùng cho máy này) để trình duyệt được fragment tự động, hoặc trên Windows và Linux vào **Đầy đủ → Vượt DPI**, chọn engine (khuyên dùng **zapret2**), bật lên rồi bấm **tự dò**.
    Muốn chia sẻ cho thiết bị khác, bật **chia sẻ LAN** rồi quét mã QR bằng điện thoại (trên Windows, mạng phải là *Private*).
 3. Bấm **Ngắt kết nối** (hoặc thoát từ icon khay) để trả lại DNS gốc.
 
@@ -169,19 +204,20 @@ Nếu DNS có vẻ không đúng, vào **Cài đặt → Khôi phục DNS ngay**
 ghostline.exe --restore
 ```
 
-Trên Linux, dừng dịch vụ là DNS được trả về: `sudo systemctl stop ghostline` (rồi `sudo systemctl start ghostline`).
+Trên Linux, dừng dịch vụ là DNS được trả về: `sudo systemctl stop ghostline` (rồi `sudo systemctl start ghostline`). Trên macOS, chạy `sudo "/Library/Application Support/Ghostline/bin/ghostlined" --restore` (hoặc `sudo launchctl kickstart -k system/io.github.hashcott.ghostline` nếu daemon bị kẹt).
 
 ## Cách hoạt động
 
 ```
 ứng dụng ──► DNS hệ thống ──► 127.0.0.1:53 (Ghostline / dnsproxy) ──► DoH · DoT · DoQ · DNSCrypt
             (DNS client của Windows,      │
-             NetworkManager, resolved     │
-             hoặc resolv.conf)            │
-            zapret2 / GoodbyeDPI (tuỳ chọn) biến đổi gói TLS/HTTP/QUIC đi ra để né lọc SNI
+             NetworkManager, resolved,    │
+             resolv.conf, hoặc            │
+             networksetup trên macOS)     │
+            zapret2 / GoodbyeDPI (Windows & Linux) biến đổi gói TLS/HTTP/QUIC đi ra để né lọc SNI
 ```
 
-Trên Linux, Ghostline gồm một dịch vụ chạy bằng root (`ghostlined`, do systemd chạy) nắm DNS, DPI và proxy, và cửa sổ app chạy bằng tài khoản của bạn, nói chuyện với dịch vụ qua socket cục bộ. Đóng cửa sổ không làm dừng bảo vệ.
+Trên Linux và macOS, Ghostline gồm một dịch vụ chạy bằng root (`ghostlined`, do systemd chạy trên Linux và launchd chạy trên macOS) nắm DNS, proxy (và DPI trên Linux), và cửa sổ app chạy bằng tài khoản của bạn, nói chuyện với dịch vụ qua socket cục bộ. Đóng cửa sổ không làm dừng bảo vệ.
 
 **Lưới an toàn.** Trước khi đổi DNS, Ghostline ghi lại DNS hiện tại vào `state.json`. Trên Windows, năm lớp sau bảo đảm bản lưu này luôn được khôi phục:
 
@@ -191,9 +227,9 @@ Trên Linux, Ghostline gồm một dịch vụ chạy bằng root (`ghostlined`,
 4. **Tác vụ đăng nhập:** tác vụ `Ghostline Recovery` chạy `--restore` sau khi máy treo hoặc mất điện.
 5. **Bảo vệ mạng:** trong lúc kết nối, tác vụ `Ghostline Network Guard` chạy một script PowerShell bằng quyền SYSTEM mỗi phút, lúc khởi động máy và ngay sau khi Microsoft Defender xử lý một mối đe doạ. Nếu Ghostline đã tắt mà DNS vẫn trỏ về 127.0.0.1, script trả DNS và proxy hệ thống về như cũ theo `state.json`. Lớp này không cần `ghostline.exe`, nên vẫn hoạt động khi antivirus kill và cách ly app cùng các lớp ở trên.
 
-Trên Linux, systemd đóng vai watchdog: dịch vụ khôi phục khi ngắt kết nối, `ExecStopPost=--restore` chạy mỗi khi dịch vụ dừng hoặc bị crash (kể cả `kill -9`), và lúc khởi động máy dịch vụ khôi phục những gì lần mất điện để lại trước khi làm việc khác.
+Trên Linux và macOS, `systemd` và `launchd` đóng vai watchdog: dịch vụ khôi phục khi ngắt kết nối, khi dừng hoặc bị crash (`ExecStopPost=--restore` trên Linux; `KeepAlive` + `ExitTimeOut` + khôi phục khi nhận `SIGTERM` / lúc khởi động trên macOS, kể cả `kill -9`), và lúc khởi động máy dịch vụ khôi phục những gì lần mất điện để lại trước khi làm việc khác.
 
-Chi tiết thiết kế nằm trong [`docs/superpowers/specs`](docs/superpowers/specs), và [`docs/platforms.md`](docs/platforms.md) chỉ ra mỗi tính năng nằm ở code nào trên Windows và Linux.
+Chi tiết thiết kế nằm trong [`docs/superpowers/specs`](docs/superpowers/specs), và [`docs/platforms.md`](docs/platforms.md) chỉ ra mỗi tính năng nằm ở code nào trên Windows, Linux và macOS.
 
 ## Quyền riêng tư
 
@@ -224,6 +260,14 @@ Chi tiết thiết kế nằm trong [`docs/superpowers/specs`](docs/superpowers/
 - AppImage cần glibc 2.39 trở lên (Ubuntu 24.04, Debian 13, Fedora 40 trở về sau).
 - SteamOS (Steam Deck) chưa được kiểm chứng.
 
+### macOS
+
+- Yêu cầu **macOS 26 trở lên** trên **Apple Silicon (M1 trở lên)**; máy Mac dùng chip Intel không được hỗ trợ.
+- **Chưa có trong bản phát hành đầu tiên này:** vượt DPI (dự kiến ở M2), Fake SNI và DNS server cho thiết bị LAN. Với trang bị can thiệp qua kiểm tra SNI, hãy bật proxy cục bộ kèm **Dùng cho máy này** để trình duyệt tự fragment web.
+- **iCloud Private Relay** và trình duyệt có bật sẵn DoH (*DNS an toàn*) sẽ đi vòng qua DNS hệ thống; hãy tắt chúng (hoặc đặt trình duyệt dùng DNS của hệ thống) để truy vấn đi qua Ghostline.
+- Bản phát hành hiện còn ký ad-hoc: DMG tải qua trình duyệt cần mở **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở** ở lần chạy đầu; luôn đối chiếu mã với `SHA256SUMS`.
+- Kéo `Ghostline.app` vào Thùng rác không gỡ LaunchDaemon chạy nền — hãy gỡ từ **Cài đặt → Gỡ dịch vụ** hoặc chạy `sudo "/Library/Application Support/Ghostline/bin/ghostlined" --uninstall-system --purge` trước.
+
 ## Build từ mã nguồn
 
 **Cần có:** Go 1.27+, Node.js 24, [Wails v3](https://v3.wails.io) `v3.0.0-beta.27`, và [NSIS](https://nsis.sourceforge.io) để tạo bản cài đặt Windows.
@@ -244,6 +288,13 @@ wails3 task linux:build                     # bin/linux/ghostline và bin/linux/
 wails3 task linux:package VERSION=0.6.1     # deb, rpm, AppImage và tar.gz trong bin/
 ```
 
+Trên macOS (Apple Silicon, Xcode Command Line Tools):
+
+```bash
+wails3 task darwin:build                    # bin/darwin/Ghostline và bin/darwin/ghostlined
+wails3 task darwin:package VERSION=0.9.0    # bin/Ghostline-0.9.0-macos-arm64.dmg
+```
+
 **Test:**
 
 ```bash
@@ -257,10 +308,17 @@ Test tích hợp thay đổi cài đặt thật của hệ thống, nên trên W
 go test -tags integration ./internal/sysdns/... ./internal/startup/...
 ```
 
-và trên Linux cần chạy bằng root (DNS hệ thống, hàng đợi nftables với nfqws2, khôi phục sau `kill -9`):
+trên Linux cần chạy bằng root (DNS hệ thống, hàng đợi nftables với nfqws2, khôi phục sau `kill -9`):
 
 ```bash
 sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/
+```
+
+và trên macOS (DNS hệ thống và khôi phục daemon sau `kill -9`):
+
+```bash
+go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined
+sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN="$PWD/ghostlined" /tmp/ghostlined.test -test.v -test.run TestRoot
 ```
 
 Trước khi phát hành, đi qua [`docs/release-checklist.md`](docs/release-checklist.md). Đẩy một tag `v*` lên GitHub sẽ tự build và tạo trang Release qua GitHub Actions.

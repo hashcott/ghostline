@@ -2,7 +2,7 @@
 
 [English](user-guide.md)
 
-Hướng dẫn này dành cho người dùng Windows 10/11 và Linux, không cần biết về kỹ thuật. Bạn chỉ cần đọc phần 1–3 là dùng được ngay; các phần sau dành cho khi bạn muốn tinh chỉnh hoặc gặp sự cố.
+Hướng dẫn này dành cho người dùng Windows 10/11, Linux và macOS, không cần biết về kỹ thuật. Bạn chỉ cần đọc phần 1–3 là dùng được ngay; các phần sau dành cho khi bạn muốn tinh chỉnh hoặc gặp sự cố.
 
 ## Mục lục
 
@@ -33,7 +33,7 @@ Hướng dẫn này dành cho người dùng Windows 10/11 và Linux, không c�
 
 Mỗi khi bạn mở một trang web, máy tính phải hỏi **DNS** "trang này ở địa chỉ IP nào?". Bình thường câu hỏi đó được gửi đi **không mã hoá**, nên nhà mạng có thể đọc, ghi lại hoặc trả lời sai để chặn trang.
 
-Ghostline chạy một DNS nhỏ ngay trên máy bạn (`127.0.0.1`), trỏ DNS của hệ thống về đó (mọi card mạng trên Windows; NetworkManager, systemd-resolved hoặc `/etc/resolv.conf` trên Linux), rồi gửi câu hỏi DNS qua kênh **mã hoá** (DoH, DoT, DoQ, DNSCrypt) tới máy chủ nhanh nhất. Nếu nhà mạng còn chặn bằng cách soi gói tin (DPI), Ghostline có thể bật thêm engine vượt DPI (**zapret2**, hoặc **GoodbyeDPI** trên Windows) để vượt qua.
+Ghostline chạy một DNS nhỏ ngay trên máy bạn (`127.0.0.1`), trỏ DNS của hệ thống về đó (mọi card mạng trên Windows; NetworkManager, systemd-resolved hoặc `/etc/resolv.conf` trên Linux; các dịch vụ mạng đang bật qua `networksetup` trên macOS), rồi gửi câu hỏi DNS qua kênh **mã hoá** (DoH, DoT, DoQ, DNSCrypt) tới máy chủ nhanh nhất. Nếu nhà mạng còn chặn bằng cách soi gói tin (DPI), Ghostline có thể bật thêm engine vượt DPI trên Windows và Linux (**zapret2**, hoặc **GoodbyeDPI** trên Windows), hoặc tự động cắt nhỏ TLS ClientHello qua proxy cục bộ (Windows, Linux và macOS).
 
 Điều quan trọng nhất: **Ghostline luôn trả lại DNS gốc của bạn** khi ngắt kết nối, kể cả khi app bị tắt đột ngột hay máy mất điện.
 
@@ -45,13 +45,19 @@ Dán một dòng là xong. Trên Windows 10 hoặc 11, dán vào PowerShell:
 irm https://hashcott.github.io/ghostline/install.ps1 | iex
 ```
 
-Windows hỏi quyền quản trị một lần, rồi Ghostline tự mở. Trên Linux, dán vào terminal:
+Windows hỏi quyền quản trị một lần, rồi Ghostline tự mở. Trên Linux hoặc macOS, dán vào terminal:
 
 ```bash
 curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 ```
 
-Lệnh tự chọn `.deb`, `.rpm` hoặc `tar.gz` cho máy của bạn và hỏi mật khẩu; chạy lại để cập nhật. Máy chưa có `curl`, như Ubuntu mới cài, thì chạy `sudo apt install curl` trước. Cả hai đều kiểm tra mã SHA-256 của file tải về. Muốn đọc trước: [install.ps1](../site/install.ps1), [install.sh](../site/install.sh).
+Trên Linux, lệnh tự chọn `.deb`, `.rpm` hoặc `tar.gz` cho máy của bạn; trên macOS (Apple Silicon, macOS 26+), lệnh cài `Ghostline.app` vào `/Applications` và cài dịch vụ nền. Lệnh hỏi mật khẩu một lần; chạy lại để cập nhật. Để cài bản beta, truyền `GHOSTLINE_VERSION` cho `sh`:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.1 sh
+```
+
+Trên Linux, máy chưa có `curl`, như Ubuntu mới cài, thì chạy `sudo apt install curl` trước. Cả hai script đều kiểm tra mã SHA-256 của file tải về. Muốn đọc trước: [install.ps1](../site/install.ps1), [install.sh](../site/install.sh).
 
 Tải về từ [trang tải](https://hashcott.github.io/ghostline/) (tự chọn đúng file cho máy của bạn) hoặc trang [Releases](https://github.com/hashcott/ghostline/releases).
 
@@ -100,6 +106,30 @@ Ghostline chưa được thử trên Steam Deck. Cách dự kiến, trong Deskto
 4. Chuyển sang Game Mode: dịch vụ vẫn bảo vệ, không cần mở cửa sổ.
 
 Nếu AppImage báo thiếu WebKitGTK 6.0 thì bản SteamOS này chưa chạy được cửa sổ; hãy mở issue kèm phiên bản SteamOS.
+
+### macOS
+
+**Yêu cầu:** macOS 26 trở lên trên Apple Silicon (M1 trở lên). Máy Mac dùng chip Intel không được hỗ trợ.
+
+**Cài bằng một lệnh (khuyên dùng):** dán vào Terminal:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
+```
+
+Lệnh tải `Ghostline-<phiên bản>-macos-arm64.dmg`, kiểm tra SHA-256 với `SHA256SUMS`, chép `Ghostline.app` vào `/Applications`, và hỏi mật khẩu quản trị một lần (`sudo`) để cài dịch vụ nền (`io.github.hashcott.ghostline`). Với bản beta (`latest` bỏ qua bản thử nghiệm), truyền `GHOSTLINE_VERSION=<phiên bản>` cho `sh`:
+
+```bash
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.1 sh
+```
+
+**Cài bằng DMG:** tải `Ghostline-<phiên bản>-macos-arm64.dmg` từ trang [Releases](https://github.com/hashcott/ghostline/releases) (kiểm tra bằng `shasum -a 256 -c SHA256SUMS --ignore-missing`), mở ra rồi kéo `Ghostline.app` vào `Applications`. Trong thời gian bản phát hành còn ký ad-hoc, nếu tải DMG bằng trình duyệt và macOS chặn mở, hãy vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở**.
+
+- **Hai phần.** Giống Linux, Ghostline trên macOS gồm LaunchDaemon chạy nền (`io.github.hashcott.ghostline`, do `launchd` chạy bằng root) đổi DNS, quản lý proxy hệ thống và tường lửa Application Firewall, vẫn bảo vệ khi đã đóng cửa sổ hay sau khi khởi động lại máy; và cửa sổ app chạy bằng tài khoản của bạn (cần tài khoản quản trị).
+- **Dịch vụ chưa cài hoặc chưa chạy.** Nếu bạn kéo `Ghostline.app` từ DMG hoặc bỏ qua bước `sudo` khi cài, cửa sổ sẽ hiện nút **Cài dịch vụ** hoặc **Khởi động dịch vụ** và hỏi mật khẩu quản trị qua hộp thoại của macOS.
+- **Khởi động khi đăng nhập.** Trong Cài đặt, *Khởi động khi đăng nhập* giữ việc bảo vệ chạy lúc khởi động máy (khi bật *Tự kết nối khi mở*) và mở Ghostline trên thanh menu khi bạn đăng nhập (`~/Library/LaunchAgents/io.github.hashcott.ghostline.gui.plist`).
+- **Cập nhật.** Chạy lại lệnh cài một dòng ở trên, hoặc kéo bản DMG mới đè lên `/Applications/Ghostline.app` rồi bấm **Cập nhật dịch vụ** trong app. Cài đặt trong `/Library/Application Support/Ghostline/data` được giữ nguyên.
+- **Phạm vi bản macOS đầu tiên.** Hỗ trợ DNS mã hoá, xác minh rò rỉ (gồm phát hiện VPN chiếm DNS giữa phiên), proxy cục bộ và proxy hệ thống (kèm fragment web tự động), tường lửa Application Firewall, rules/danh sách, công cụ chẩn đoán và sao lưu/khôi phục. **Chưa có trên macOS:** vượt DPI (dự kiến ở chặng M2), Fake SNI và DNS server cho thiết bị LAN.
 
 ## 3. Bắt đầu nhanh: một nút bấm
 
@@ -208,6 +238,8 @@ Danh sách toàn bộ máy chủ DNS mã hoá mà Ghostline biết (vài trăm m
 
 ### 4.3. Vượt DPI
 
+> Trên macOS, engine vượt DPI chưa có trong bản phát hành đầu tiên (dự kiến ở chặng M2). Khi một trang bị can thiệp qua kiểm tra SNI, hãy bật **Proxy** kèm **Dùng cho máy này** để trình duyệt tự được fragment web.
+
 ![Vượt DPI](screenshots/dpi-vi.png)
 
 <a href="videos/clips/dpi-vi.mp4"><img src="videos/clips/dpi-vi.webp" width="640" alt="Trang Vượt DPI"></a>
@@ -291,20 +323,21 @@ Công tắc và lựa chọn được lưu ngay, ô nhập được lưu khi b�
 | Mục | Ý nghĩa |
 | --- | --- |
 | Ngôn ngữ | VI hoặc EN (cũng đổi được bằng nút VI/EN ở góc trên) |
-| Khởi động cùng Windows / cùng hệ thống | Windows: tự mở Ghostline khi đăng nhập, không hỏi UAC. Linux: tự kết nối lúc bật máy (khi bật *Tự kết nối khi mở*) và mở Ghostline ở khay khi đăng nhập |
+| Khởi động cùng Windows / cùng hệ thống / khi đăng nhập | Windows: tự mở Ghostline khi đăng nhập, không hỏi UAC. Linux & macOS: tự kết nối lúc bật máy (khi bật *Tự kết nối khi mở*) và mở Ghostline ở khay / thanh menu khi đăng nhập |
 | Tự kết nối khi mở | Bấm kết nối ngay khi app mở |
-| Đóng cửa sổ thì thu xuống khay | Bấm ✕ thì ẩn xuống khay thay vì thoát. Ghostline vẫn bảo vệ ở chế độ nền. Trên Linux không có khay (GNOME chưa cài extension), mở lại Ghostline từ menu ứng dụng để hiện cửa sổ |
+| Đóng cửa sổ thì thu xuống khay / ở lại thanh menu | Bấm ✕ thì ẩn xuống khay hoặc thanh menu thay vì thoát. Ghostline vẫn bảo vệ ở chế độ nền. Trên Linux không có khay (GNOME chưa cài extension), mở lại Ghostline từ menu ứng dụng để hiện cửa sổ; trên macOS, bấm icon trên Dock hoặc thanh menu |
 | Phiên bản · Kiểm tra cập nhật | Xem phiên bản đang dùng và kiểm tra ngay có bản mới không |
 | Cập nhật danh sách máy chủ | Tải danh sách máy chủ mới mỗi ngày (có kiểm tra chữ ký) |
 | Báo có bản mới | Hiện thông báo khi có phiên bản mới. Ghostline **không bao giờ tự cập nhật khi chưa hỏi**: phải do bạn bấm (xem *Cập nhật* ở mục 2) |
 | Nhận bản beta (thử nghiệm) | Báo cả bản thử nghiệm (ví dụ `v0.8.0-beta.1`): có tính năng mới sớm hơn nhưng chưa được thử kỹ. Mặc định tắt, và luôn bật khi đang dùng bản beta để bản beta được báo bản beta tiếp theo. Tắt đi thì thông báo bản beta biến mất |
-| Card mạng | Windows: **Tự động** bảo vệ mọi card mạng đang dùng (khuyến nghị), **Chọn tay** chỉ bảo vệ các card bạn chọn. Linux hiện hệ thống DNS mà Ghostline điều khiển (NetworkManager, systemd-resolved hoặc `/etc/resolv.conf`) |
+| Card mạng | Windows: **Tự động** bảo vệ mọi card mạng đang dùng (khuyến nghị), **Chọn tay** chỉ bảo vệ các card bạn chọn. Linux hiện hệ thống DNS mà Ghostline điều khiển (NetworkManager, systemd-resolved hoặc `/etc/resolv.conf`). macOS hiện `networksetup` (các dịch vụ mạng đang bật) |
 | Số máy chủ tối đa | Số máy chủ dùng song song (mặc định 5). Nhiều hơn thì ổn định hơn nhưng tốn băng thông hơn một chút |
 | Bootstrap | DNS thường dùng để tìm địa chỉ của các máy chủ DoH lúc khởi động (mặc định `1.1.1.1:53`, `8.8.8.8:53`). Đây là lưu lượng DNS không mã hoá duy nhất, và chỉ dùng để tra tên máy chủ DoH |
 | Tên miền thử | Các tên miền bộ quét máy chủ hỏi, mỗi dòng một tên (mặc định `www.google.com`); máy chủ phải trả lời đúng tất cả. Nên dùng 1–2 trang luôn mở được: mỗi tên miền thêm làm mọi lượt quét lâu hơn (tối đa 5). Tên miền mới được kiểm tra khi lưu: tên miền không có địa chỉ IPv4 (ví dụ `steam.com`; hãy dùng `store.steampowered.com`) sẽ bị từ chối. Nếu sau này một tên miền trượt ở hầu hết máy chủ, lượt quét bỏ qua nó và hiện cảnh báo nhờ bạn sửa. Áp dụng từ lần quét sau |
 | Mất mạng? › ⚠ Khôi phục DNS ngay | Đưa DNS của máy về như trước khi kết nối. Dùng khi mất mạng sau khi Ghostline dừng đột ngột, hoặc khi nghi ngờ DNS bị sai |
 | Chứng chỉ | Các chứng chỉ Ghostline đã cài và ngày hết hạn. **Gỡ tất cả chứng chỉ Ghostline** tắt luôn DNS server và Fake SNI |
 | Sao lưu và chuyển máy | Xuất và nhập cài đặt, xem [phần 4.11](#411-sao-lưu-và-chuyển-máy) |
+| Gỡ dịch vụ | macOS: gỡ LaunchDaemon chạy nền (`io.github.hashcott.ghostline`) sạch sẽ trước khi chuyển `Ghostline.app` vào Thùng rác |
 
 ### 4.6. Proxy
 
@@ -326,8 +359,8 @@ Ghostline có thể chạy một proxy cục bộ trên một cổng (mặc đ�
 | Cài đặt | Ý nghĩa |
 | --- | --- |
 | bật proxy | Chạy proxy khi đã kết nối |
-| dùng cho máy này | Đặt proxy hệ thống trỏ vào Ghostline (Windows; GNOME và KDE trên Linux, đặt trong phiên đăng nhập của bạn). Cài đặt cũ được lưu lại trước và trả về khi ngắt, khi app crash hay mất điện. Nếu app khác (VPN, proxy công ty) đã đặt proxy, Ghostline hỏi trước khi ghi đè, và không bao giờ giành lại khi app khác đổi nó sau đó |
-| chia sẻ LAN | Cho điện thoại và thiết bị khác cùng Wi-Fi dùng proxy. Chỉ nhận địa chỉ mạng riêng. Trên Windows, luật tường lửa `Ghostline Proxy` chỉ áp dụng cho mạng *Private*; trên Linux, Ghostline mở cổng trong firewalld hoặc ufw và đóng lại khi ngắt kết nối |
+| dùng cho máy này | Đặt proxy hệ thống trỏ vào Ghostline (Windows; GNOME và KDE trên Linux, đặt trong phiên đăng nhập của bạn; macOS qua `networksetup`). Cài đặt cũ được lưu lại trước và trả về khi ngắt, khi app crash hay mất điện. Nếu app khác (VPN, proxy công ty) đã đặt proxy, Ghostline hỏi trước khi ghi đè, và không bao giờ giành lại khi app khác đổi nó sau đó |
+| chia sẻ LAN | Cho điện thoại và thiết bị khác cùng Wi-Fi dùng proxy. Chỉ nhận địa chỉ mạng riêng. Trên Windows, luật tường lửa `Ghostline Proxy` chỉ áp dụng cho mạng *Private*; trên Linux, Ghostline mở cổng trong firewalld hoặc ufw và đóng lại khi ngắt kết nối; trên macOS, Ghostline cho phép app qua Application Firewall (`socketfilterfw`) nếu đang bật và dọn lại khi ngắt kết nối |
 | cổng | 1024–65535 |
 
 **Trên điện thoại:** bật *Chia sẻ LAN*, rồi trên điện thoại vào Wi-Fi → mạng này → Proxy → Thủ công, nhập địa chỉ hiện trên trang (hoặc quét mã QR). Trên Windows, nếu trang báo mạng đang là *Public*, đổi sang *Private* trong Cài đặt Windows → Mạng.
@@ -341,7 +374,7 @@ Ghostline có thể chạy một proxy cục bộ trên một cổng (mặc đ�
 
 Nếu thống kê có kết nối *bị chặn dù đã fragment*, mạng đó cần bật vượt DPI.
 
-**Upstream proxy** (SOCKS5 hoặc HTTP, có thể kèm user/mật khẩu) cho phép rules đẩy một số trang qua proxy khác, ví dụ Tor. Mật khẩu được mã hoá (DPAPI trên Windows; trên Linux bằng khoá chỉ root đọc được). Bấm **+ Thêm** để thêm, **Kiểm tra** để thử.
+**Upstream proxy** (SOCKS5 hoặc HTTP, có thể kèm user/mật khẩu) cho phép rules đẩy một số trang qua proxy khác, ví dụ Tor. Mật khẩu được mã hoá (DPAPI trên Windows; trên Linux và macOS bằng khoá chỉ root đọc được). Bấm **+ Thêm** để thêm, **Kiểm tra** để thử.
 
 ### 4.7. Rules và danh sách
 
@@ -387,6 +420,8 @@ Sửa rules ở tab **Bảng** hoặc chuyển sang **Text** (mỗi dòng một 
 
 ### 4.8. DNS server
 
+> Có trên Windows và Linux (chưa có trên macOS trong bản phát hành đầu tiên).
+
 ![DNS server](screenshots/dnsserver-vi.png)
 
 <a href="videos/clips/dnsserver-vi.mp4"><img src="videos/clips/dnsserver-vi.webp" width="640" alt="Chia sẻ DNS server và mở trang cài đặt cho điện thoại"></a>
@@ -426,6 +461,8 @@ DNS mã hoá chỉ dùng khi ở Wi-Fi nhà; khi dùng 4G/5G hay mạng khác, i
 **Chứng chỉ LAN (CA):** chứng chỉ mà thiết bị khác tin. Nó chỉ ký được cho IP nội bộ và `*.ghostline.lan`, nên không thể dùng để giả mạo trang web. **Tạo lại CA LAN** sinh CA mới (thiết bị phải cài lại); **Gỡ CA LAN** xoá CA và tắt DNS server.
 
 ### 4.9. Fake SNI
+
+> Có trên Windows và Linux (chưa có trên macOS trong bản phát hành đầu tiên).
 
 ![Fake SNI](screenshots/fakesni-vi.png)
 
@@ -504,17 +541,17 @@ Trong **Cài đặt › Sao lưu và chuyển máy**:
 - **Nhập cài đặt…** chỉ dùng được khi đã ngắt kết nối. Ghostline cho xem trước những gì sẽ thay đổi, và hỏi riêng trước khi nhập rule chuyển hướng lưu lượng đã giải mã (`sni=`, `connect=`). Khi nhập, Fake SNI, DNS server, chia sẻ trong LAN và khởi động cùng Windows (cùng hệ thống) luôn bị tắt, và danh sách từ nguồn khác không còn được tin cho Fake SNI: bật lại trên máy này nếu cần. Mật khẩu proxy phải nhập lại.
 - Nếu ghi lỗi giữa chừng, mọi file được trả về như cũ. File bị thay khi nhập được giữ lại bên cạnh với tên `*.bak-import`.
 
-`Ghostline.exe --export <file>` ghi cùng bản sao lưu đó từ dòng lệnh, để gửi cho người đang giúp bạn. Chạy trong Command Prompt hoặc PowerShell để thấy kết quả; giống như khi mở Ghostline, Windows sẽ hỏi quyền quản trị. Trên Linux: `sudo /usr/lib/ghostline/ghostlined --export <file>` (dùng `/var/lib/ghostline/bin/ghostlined` nếu dịch vụ được cài từ AppImage hoặc tar.gz).
+`Ghostline.exe --export <file>` ghi cùng bản sao lưu đó từ dòng lệnh, để gửi cho người đang giúp bạn. Chạy trong Command Prompt hoặc PowerShell để thấy kết quả; giống như khi mở Ghostline, Windows sẽ hỏi quyền quản trị. Trên Linux: `sudo /usr/lib/ghostline/ghostlined --export <file>` (dùng `/var/lib/ghostline/bin/ghostlined` nếu dịch vụ được cài từ AppImage hoặc tar.gz). Trên macOS: `sudo "/Library/Application Support/Ghostline/bin/ghostlined" --export <file>`.
 
 ## 5. Icon ở khay hệ thống
 
-Ghostline có icon hình vòng tròn ở khay (trên Windows ở góc dưới bên phải, cạnh đồng hồ; trên Linux ở khay của thanh panel: KDE có sẵn, GNOME cần extension cho khay). Màu icon cho biết trạng thái. **Bấm chuột phải** để mở menu:
+Ghostline có icon hình vòng tròn ở khay (trên Windows ở góc dưới bên phải, cạnh đồng hồ; trên Linux ở khay của thanh panel: KDE có sẵn, GNOME cần extension cho khay; trên macOS ở thanh menu góc trên bên phải dạng icon template). Màu icon cho biết trạng thái. **Bấm chuột phải** (hoặc bấm trực tiếp trên macOS) để mở menu:
 
 - **Kết nối / Ngắt kết nối** (hỏi lại khi có thiết bị trong mạng đang dùng DNS của máy)
-- **Vượt DPI:** bật/tắt vượt DPI nhanh
+- **Vượt DPI:** bật/tắt vượt DPI nhanh (Windows và Linux)
 - **Proxy: bật/tắt:** bật hoặc tắt proxy cục bộ
-- **Mở Ghostline:** hiện lại cửa sổ
-- **Thoát:** trên Windows, ngắt kết nối, trả DNS về như cũ, rồi tắt app. Trên Linux chỉ đóng cửa sổ: dịch vụ nền vẫn bảo vệ cho tới khi bạn bấm **Ngắt kết nối**
+- **Mở Ghostline:** hiện lại cửa sổ (trên macOS, bấm icon trên Dock cũng mở lại cửa sổ)
+- **Thoát:** trên Windows, ngắt kết nối, trả DNS về như cũ, rồi tắt app. Trên Linux và macOS chỉ đóng cửa sổ: dịch vụ nền vẫn bảo vệ cho tới khi bạn bấm **Ngắt kết nối**
 
 ## 6. Khi một trang web vẫn không vào được
 
@@ -529,7 +566,7 @@ Mục này dành cho các trang hợp pháp mà nhà mạng can thiệp làm h�
 5. Vẫn lỗi: thử preset mạnh hơn (trên Windows với GoodbyeDPI, thử **Mode 1–6**).
 6. Nếu chỉ vài trang bị ảnh hưởng, chuyển **Phạm vi** sang **Danh sách đen** và thêm các trang đó, để vượt DPI không ảnh hưởng tới phần còn lại.
 
-> **Lưu ý về trình duyệt:** Chrome, Edge và Firefox có tuỳ chọn *Secure DNS / DNS over HTTPS* riêng. Nếu bật, trình duyệt sẽ bỏ qua Ghostline. Hãy tắt tuỳ chọn đó, hoặc để ở chế độ "dùng DNS của hệ thống".
+> **Lưu ý về trình duyệt và macOS:** Chrome, Edge và Firefox có tuỳ chọn *Secure DNS / DNS over HTTPS* riêng, còn macOS có **iCloud Private Relay**. Nếu bật, chúng sẽ đi vòng qua Ghostline. Hãy tắt chúng, hoặc đặt trình duyệt dùng DNS của hệ thống.
 
 ## 7. Xử lý sự cố
 
@@ -548,7 +585,10 @@ Mục này dành cho các trang hợp pháp mà nhà mạng can thiệp làm h�
 | **File GoodbyeDPI đã bị thay đổi** | File GoodbyeDPI không còn khớp mã băm gốc (có thể bị antivirus sửa hoặc bị can thiệp). Cài lại Ghostline |
 | **Không tìm được cấu hình vượt DPI phù hợp** | Tự dò không tìm được preset mở được mọi trang mẫu. Thử Mode 1–6 hoặc tham số tự nhập |
 | **Cần kết nối trước khi tự dò vượt DPI** | Bấm Kết nối rồi tự dò lại |
-| **Dịch vụ nền của Ghostline chưa chạy** | Linux: bấm **Khởi động dịch vụ** (hoặc **Cài dịch vụ**) trong cửa sổ, hoặc chạy `sudo systemctl enable --now ghostline` |
+| **Dịch vụ nền của Ghostline chưa chạy** | Linux: bấm **Khởi động dịch vụ** (hoặc **Cài dịch vụ**) trong cửa sổ, hoặc chạy `sudo systemctl enable --now ghostline`. macOS: bấm **Cài dịch vụ** hoặc **Khởi động dịch vụ** trong cửa sổ, hoặc chạy `sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist` |
+| **DNS đang do VPN quản lý** | macOS: một VPN đang nắm DNS của hệ thống (lúc Kết nối hoặc giữa phiên). Tắt VPN hoặc tắt DNS của VPN, rồi kết nối lại |
+| **Không đặt / khôi phục được proxy hệ thống của macOS** | macOS: mở **Cài đặt hệ thống → Mạng → Proxy** và tắt proxy thủ công |
+| **macOS chặn mở Ghostline.app** | Bản phát hành hiện còn ký ad-hoc. Nếu tải DMG qua trình duyệt, mở **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở**, hoặc cài bằng lệnh `curl ... \| sh` |
 | **Tài khoản của bạn không có quyền điều khiển Ghostline** | Linux: chạy `sudo usermod -aG ghostline $USER`, rồi đăng xuất và đăng nhập lại |
 | **Kernel Linux này không chuyển được gói tin cho engine DPI** | Linux: kernel thiếu `nfnetlink_queue` / `nft_queue`. Từ 0.6.1 dịch vụ tự nạp chúng; với bản cũ hơn, chạy `sudo modprobe -a nfnetlink_queue nft_queue` hoặc cập nhật. Không có chúng thì fragment của proxy vẫn giúp được |
 | **Chrome và Chromium chưa tin chứng chỉ Fake SNI** | Linux (Ubuntu, Debian): cài `libnss3-tools`, rồi tắt và bật lại Fake SNI |
@@ -566,6 +606,8 @@ Mục này dành cho các trang hợp pháp mà nhà mạng can thiệp làm h�
 
 Trên Linux: mở Ghostline → **Cài đặt → Mất mạng? → ⚠ Khôi phục DNS ngay**, hoặc chạy `sudo systemctl stop ghostline` (dừng dịch vụ là DNS được trả về), rồi `sudo systemctl start ghostline`.
 
+Trên macOS: mở Ghostline → **Cài đặt → Mất mạng? → ⚠ Khôi phục DNS ngay**, hoặc chạy `sudo "/Library/Application Support/Ghostline/bin/ghostlined" --restore` trong Terminal. Cách cuối cùng: **Cài đặt hệ thống → Mạng → dịch vụ mạng của bạn → Chi tiết → DNS**, hoặc `sudo networksetup -setdnsservers "Wi-Fi" Empty`.
+
 **Báo lỗi:** vào **Công cụ → Nhật ký → Lưu file**, rồi mở issue tại [GitHub](https://github.com/hashcott/ghostline/issues) kèm file đó. Nhật ký không chứa tên các trang bạn đã truy cập.
 
 **Gỡ chứng chỉ Ghostline bằng tay:** trong app, vào **Cài đặt → Chứng chỉ → Gỡ tất cả chứng chỉ Ghostline**. Không có app thì trên Windows chạy `certlm.msc`, mở *Trusted Root Certification Authorities → Certificates* và xoá các mục bắt đầu bằng `Ghostline`. Trên Linux, `sudo /usr/lib/ghostline/ghostlined --remove-certs` gỡ chúng khỏi kho tin cậy của hệ thống và các trình duyệt (gỡ cài đặt cũng làm việc này).
@@ -575,6 +617,11 @@ Trên Linux: mở Ghostline → **Cài đặt → Mất mạng? → ⚠ Khôi ph
 - **Bản cài đặt:** Settings → Apps → Ghostline → Uninstall. Trình gỡ cài đặt tự trả DNS về như cũ, xoá các tác vụ khởi động, driver WinDivert và mọi chứng chỉ Ghostline.
 - **Bản portable:** trong app bấm **Ngắt kết nối**, tắt **Khởi động cùng Windows**, thoát từ khay, rồi xoá thư mục.
 - **Linux:** `sudo apt remove ghostline` (`apt purge` xoá luôn cài đặt), `sudo dnf remove ghostline`, `sudo pacman -R ghostline-bin`; tar.gz, hoặc cài bằng lệnh trên Arch: `sudo /usr/local/lib/ghostline/uninstall.sh [--purge]` (bản 0.8.1 trở về trước: `sudo ./uninstall.sh [--purge]` trong thư mục `tar.gz` đã giải nén); AppImage: `sudo /var/lib/ghostline/bin/ghostlined --uninstall-system [--purge]`, rồi xoá file AppImage. DNS, proxy hệ thống, chứng chỉ (cả trong profile Firefox), luật firewall và bảng nftables được trả lại trước. rpm và Arch giữ lại `/var/lib/ghostline` và `/var/log/ghostline`; xoá hai thư mục này để gỡ sạch.
+- **macOS:** **kéo `Ghostline.app` vào Thùng rác KHÔNG gỡ bỏ LaunchDaemon chạy nền.** Trước tiên mở Ghostline → **Cài đặt → Gỡ dịch vụ**, hoặc chạy trong Terminal:
+  ```bash
+  sudo "/Library/Application Support/Ghostline/bin/ghostlined" --uninstall-system --purge
+  ```
+  Sau đó mới chuyển `/Applications/Ghostline.app` vào Thùng rác. (`--uninstall-system` trả lại DNS, proxy hệ thống và luật Application Firewall trước và giữ lại cài đặt; `--purge` xoá luôn `/Library/Application Support/Ghostline`, `/Library/Logs/Ghostline` và `/var/run/ghostline`.)
 
 ## 9. Câu hỏi thường gặp
 
@@ -588,13 +635,16 @@ Thường là không. Ghostline gửi truy vấn tới nhiều máy chủ cùng 
 Không. Không telemetry, không tài khoản, không ghi tên trang bạn truy cập xuống đĩa. Mã nguồn mở, bạn có thể tự kiểm tra.
 
 **Tắt máy khi đang kết nối thì sao?**
-Không sao. Trên Windows, Ghostline trả DNS về trước khi Windows tắt; nếu máy mất điện đột ngột, lần đăng nhập sau tác vụ *Ghostline Recovery* sẽ tự khôi phục DNS, kể cả khi bạn không mở Ghostline. Trên Linux, dịch vụ trả DNS về khi dừng lúc tắt máy, và khôi phục lại lúc khởi động nếu máy mất điện (rồi tự kết nối nếu bật *Khởi động cùng hệ thống*).
+Không sao. Trên Windows, Ghostline trả DNS về trước khi Windows tắt; nếu máy mất điện đột ngột, lần đăng nhập sau tác vụ *Ghostline Recovery* sẽ tự khôi phục DNS, kể cả khi bạn không mở Ghostline. Trên Linux và macOS, dịch vụ nền trả DNS về khi dừng lúc tắt máy, và khôi phục lại lúc khởi động nếu máy mất điện (rồi tự kết nối nếu bật *Khởi động cùng hệ thống* / *Khởi động khi đăng nhập*).
 
 **Dùng chung với Mobile Hotspot được không?** (Windows)
 Được. Mobile Hotspot nghe cổng 53 trên mọi địa chỉ, nhưng Windows vẫn cho Ghostline dùng 127.0.0.1:53, nên bạn kết nối được ngay cả khi đang bật hotspot.
 
 **Cập nhật lên bản mới có phải gỡ ra cài lại không?**
-Không. Khi có bản mới, Ghostline hiện nút **Cập nhật lên vX**. Với bản cài đặt trên Windows, bấm nút là app tự tải, kiểm tra chữ ký, cài và mở lại, cài đặt giữ nguyên. Bản portable và Linux thì cài bản mới đè lên bản cũ (xem *Cập nhật* ở mục 2).
+Không. Khi có bản mới, Ghostline hiện nút **Cập nhật lên vX**. Với bản cài đặt trên Windows, bấm nút là app tự tải, kiểm tra chữ ký, cài và mở lại, cài đặt giữ nguyên. Bản portable, Linux và macOS thì cài bản mới đè lên bản cũ (xem *Cập nhật* ở mục 2).
+
+**Trên macOS có thể gỡ Ghostline bằng cách kéo vào Thùng rác không?** (macOS)
+Không. Kéo `Ghostline.app` vào Thùng rác vẫn để lại LaunchDaemon chạy nền (`io.github.hashcott.ghostline`). Trước tiên hãy bấm **Cài đặt → Gỡ dịch vụ** hoặc chạy `sudo "/Library/Application Support/Ghostline/bin/ghostlined" --uninstall-system --purge`, rồi mới kéo `Ghostline.app` vào Thùng rác.
 
 **Bản beta là gì, có nên dùng không?**
 Bản beta có tính năng mới sớm hơn nhưng chưa được thử kỹ bằng bản chính thức. Mặc định Ghostline chỉ báo bản chính thức; muốn dùng thử thì bật **Nhận bản beta (thử nghiệm)** trong Cài đặt. Khi có bản chính thức mới hơn, bản beta cũng được báo cập nhật lên đó.
