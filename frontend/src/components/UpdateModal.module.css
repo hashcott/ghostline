@@ -28,7 +28,9 @@
 .modal::after {
   content: "";
   position: absolute;
-  inset: -1px;
+  /* Not -1px: .modal scrolls, and at a fractional display scale the 1px
+     overhang toggled its scrollbars on progress updates, so it jumped. */
+  inset: 0;
   border: 1px solid var(--cyan);
   -webkit-mask: var(--corners);
   mask: var(--corners);
