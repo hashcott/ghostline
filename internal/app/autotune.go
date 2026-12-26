@@ -47,11 +47,23 @@ func (o *Orchestrator) tune(ctx context.Context, extra string, onProgress func(e
 	o.opMu.Lock()
 	defer o.opMu.Unlock()
 	before := o.d.Settings()
+	snap := o.Snapshot()
 	sites := slices.Clone(before.ProbeSites)
-	blocked := slices.DeleteFunc(o.Snapshot().BlockedSites, func(s string) bool { return !slices.Contains(sites, s) })
+	blocked := slices.DeleteFunc(snap.BlockedSites, func(s string) bool { return !slices.Contains(sites, s) })
 	if extra != "" {
 		blocked = append(without(blocked, extra), extra)
 		sites = append(without(sites, extra), extra)
+	}
+	baseline := slices.Clone(blocked)
+	if o.d.StrictAutotuneTLS {
+		// On macOS, tuneFails also counts DNS/TCP failures so a broken TUN
+		// strategy cannot look clean. Include sites that were already failing
+		// before tuning so one down site does not block finding a better strategy.
+		for _, st := range snap.Sites {
+			if st.State != "ok" && st.State != "moved" && slices.Contains(sites, st.Host) && !slices.Contains(baseline, st.Host) {
+				baseline = append(baseline, st.Host)
+			}
+		}
 	}
 	engine := o.effectiveDPIEngine(before)
 	e, ok := o.d.DPI.Get(engine)
@@ -102,7 +114,7 @@ func (o *Orchestrator) tune(ctx context.Context, extra string, onProgress func(e
 	}
 
 	steps, switched := tunable(e), false
-	best, bestFails, last := "", blocked, ""
+	best, bestFails, bestTLS, last := "", baseline, blocked, ""
 	for i := 0; i < len(steps); i++ {
 		p := steps[i].ID
 		if err := ctx.Err(); err != nil {
@@ -134,13 +146,13 @@ func (o *Orchestrator) tune(ctx context.Context, extra string, onProgress func(e
 			return ae // hash mismatch / AV: further presets will fail the same way
 		}
 		last = p
-		fails := o.tuneFails(o.d.Prober.ProbeAll(ctx, sites))
+		fails, tlsFails := o.tuneFails(o.d.Prober.ProbeAll(ctx, sites))
 		if err := ctx.Err(); err != nil {
 			giveUp()
 			return err
 		}
 		if len(fails) == 0 || len(fails) < len(bestFails) {
-			best, bestFails = p, fails
+			best, bestFails, bestTLS = p, fails, tlsFails
 		}
 		if len(fails) == 0 {
 			break
@@ -182,14 +194,18 @@ func (o *Orchestrator) tune(ctx context.Context, extra string, onProgress func(e
 	for i, x := range states {
 		switch failed := slices.Contains(bestFails, x.Host); {
 		case failed && (x.State == "ok" || x.State == "moved"):
-			states[i] = SiteStatus{Host: x.Host, State: "bad"}
+			if slices.Contains(bestTLS, x.Host) {
+				states[i] = SiteStatus{Host: x.Host, State: "bad"}
+			} else {
+				states[i] = SiteStatus{Host: x.Host, State: "down"}
+			}
 		case !failed && (x.State == "bad" || x.State == "blocked" || x.State == "off"):
 			states[i] = o.siteStatus(x.Host, "ok")
 		}
 	}
 	o.update(func(sn *Snapshot) {
 		sn.DPI = DPIStatus{Enabled: true, Running: true, Engine: engine, Preset: best, TUN: tun, Routes: routes}
-		sn.BlockedSites = without(bestFails, extra)
+		sn.BlockedSites = without(bestTLS, extra)
 		sn.Sites = states
 	})
 	o.clearReason(ReasonDPIFallback)
@@ -205,18 +221,22 @@ func tunable(e dpi.Engine) []dpi.Strategy {
 	return slices.DeleteFunc(slices.Clone(e.Strategies()), func(s dpi.Strategy) bool { return slices.Contains(skipTuning, s.ID) })
 }
 
-// tuneFails lists the sites a strategy did not get through.
-func (o *Orchestrator) tuneFails(rs []probe.Result) (out []string) {
+// tuneFails lists the sites a strategy did not get through, plus the subset
+// that failed specifically at TLS.
+func (o *Orchestrator) tuneFails(rs []probe.Result) (fails, tls []string) {
 	for _, r := range rs {
+		if r.Stage == probe.StageTLS {
+			tls = append(tls, r.Site)
+		}
 		failed := r.Stage == probe.StageTLS
 		if o.d.StrictAutotuneTLS {
 			failed = r.Stage != probe.StageOK && r.Stage != probe.StageHTTP
 		}
 		if failed {
-			out = append(out, r.Site)
+			fails = append(fails, r.Site)
 		}
 	}
-	return out
+	return fails, tls
 }
 
 // ensureAutotuneBlacklist appends domains for any probe site not currently

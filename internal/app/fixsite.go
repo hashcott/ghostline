@@ -120,7 +120,7 @@ func (o *Orchestrator) fixSite(ctx context.Context, host string, show func(step 
 	switch {
 	case !s.DPI.Enabled:
 		return "off"
-	case dpiStrategy(s) == "custom": // the user's own arguments are not replaced
+	case o.dpiStrategy(s) == "custom": // the user's own arguments are not replaced
 		return "blocked"
 	}
 	show(FixBypass)
@@ -131,9 +131,9 @@ func (o *Orchestrator) fixSite(ctx context.Context, host string, show func(step 
 	return "blocked"
 }
 
-// dpiStrategy is the chosen strategy of the chosen engine.
-func dpiStrategy(s store.Settings) string {
-	switch s.DPI.Engine {
+// dpiStrategy is the chosen strategy of the effective engine.
+func (o *Orchestrator) dpiStrategy(s store.Settings) string {
+	switch o.effectiveDPIEngine(s) {
 	case store.EngineZapret2:
 		return s.DPI.Zapret2.Strategy
 	case store.EngineSpoofDPI:

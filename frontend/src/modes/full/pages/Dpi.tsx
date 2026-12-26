@@ -95,6 +95,7 @@ export function Dpi() {
   // true while a first list is being written: scope switches to blacklist
   // only once it is saved.
   const [saved, setSaved] = useState("");
+  const savedRef = useRef("");
   const [draft, setDraft] = useState("");
   const [listLoaded, setListLoaded] = useState(false);
   const [savingList, setSavingList] = useState(false);
@@ -135,15 +136,28 @@ export function Dpi() {
       .then((d) => setEngineDir(d ?? ""))
       .catch(() => setEngineDir(""));
   }, [fallback]);
+  const fixBypass = snap.fix?.outcome === "bypass";
+  const fixSiteName = snap.fix?.site ?? "";
+  const tuneDonePreset = autotune && !autotune.running && !autotune.error ? autotune.preset : "";
   useEffect(() => {
+    let active = true;
     Service.GetDPIBlacklist()
       .then((b) => {
-        setSaved(b ?? "");
-        setDraft((d) => d || (b ?? "")); // keep what was typed meanwhile
+        if (!active) return;
+        const next = b ?? "";
+        const prev = savedRef.current;
+        savedRef.current = next;
+        setSaved(next);
+        setDraft((d) => (d === prev ? next : d)); // keep what was typed meanwhile
       })
       .catch(() => {})
-      .finally(() => setListLoaded(true));
-  }, []);
+      .finally(() => {
+        if (active) setListLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fixBypass, fixSiteName, tuneDonePreset]);
 
   if (!settings || !dpi) return null;
 
@@ -220,6 +234,7 @@ export function Dpi() {
     try {
       await Service.SaveDPIBlacklist(next);
       setError(null);
+      savedRef.current = next;
       setDraft(next);
       setSaved(next);
       setListNote(savedListNote());
@@ -258,6 +273,7 @@ export function Dpi() {
     try {
       await Service.SaveDPIBlacklist(draft);
       setError(null);
+      savedRef.current = draft;
       setSaved(draft);
       if (newList) {
         setNewList(false);

@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Dpi } from "./pages/Dpi";
 import { useGhost } from "../../app/store";
 import { initI18n } from "../../i18n";
@@ -231,4 +231,46 @@ test("rapid domain group clicks while a save is pending do not overwrite each ot
   const secondSaved = (svc.SaveDPIBlacklist.mock.calls[1] as any[])[0] as string;
   expect(secondSaved).toContain("steampowered.com");
   expect(secondSaved).toContain("discord.com");
+});
+
+test("reloads blacklist and group toggles after FixSite bypass adds domains", async () => {
+  const steamList = "steampowered.com\nsteamcommunity.com\nsteamstatic.com\nsteam-chat.com\ns.team\n";
+  svc.GetDPIBlacklist.mockResolvedValueOnce("").mockResolvedValueOnce(steamList);
+
+  render(<Dpi />);
+  const steamBtn = await screen.findByRole("button", { name: "Steam" });
+  expect(steamBtn).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByText(/Chọn ít nhất một nhóm trang/)).toBeInTheDocument();
+
+  act(() => {
+    useGhost.getState().setSnapshot({
+      ...useGhost.getState().snapshot,
+      fix: { site: "store.steampowered.com", step: 3, outcome: "bypass" },
+    } as any);
+  });
+
+  await waitFor(() => expect(steamBtn).toHaveAttribute("aria-pressed", "true"));
+  expect(screen.queryByText(/Chọn ít nhất một nhóm trang/)).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Danh sách đen (mỗi dòng một domain)" })).toHaveValue(steamList);
+});
+
+test("reloading blacklist after FixSite preserves unsaved editor edits", async () => {
+  const steamList = "steampowered.com\nsteamcommunity.com\nsteamstatic.com\nsteam-chat.com\ns.team\n";
+  svc.GetDPIBlacklist.mockResolvedValueOnce("youtube.com\n").mockResolvedValueOnce("youtube.com\n" + steamList);
+
+  render(<Dpi />);
+  const box = (await screen.findByRole("textbox", { name: "Danh sách đen (mỗi dòng một domain)" })) as HTMLTextAreaElement;
+  await waitFor(() => expect(box.value).toBe("youtube.com\n"));
+
+  fireEvent.change(box, { target: { value: "youtube.com\ncustom-draft.example\n" } });
+
+  act(() => {
+    useGhost.getState().setSnapshot({
+      ...useGhost.getState().snapshot,
+      fix: { site: "store.steampowered.com", step: 3, outcome: "bypass" },
+    } as any);
+  });
+
+  await waitFor(() => expect(svc.GetDPIBlacklist).toHaveBeenCalledTimes(2));
+  expect(box.value).toBe("youtube.com\ncustom-draft.example\n");
 });

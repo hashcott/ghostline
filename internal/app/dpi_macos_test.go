@@ -903,3 +903,126 @@ func TestDPI_HandleDPIVPNSkipsRedundantUpdates(t *testing.T) {
 	h.o.OnNetworkChange(context.Background())
 	require.Equal(t, beforeSnaps, len(h.sink.snapshots()))
 }
+
+func TestFixSite_MacOSSelectiveTUN_AddsGroupAndFixesWithDownSite(t *testing.T) {
+	t.Run("fixes blocked site even when another watched site is down", func(t *testing.T) {
+		h := macOSHarness(t)
+		prior := "youtube.com\n"
+		require.NoError(t, os.WriteFile(h.o.d.BlacklistPath, []byte(prior), 0o644))
+		h.setSettings(func(s *store.Settings) {
+			s.DPI.Enabled = true
+			s.ProbeSites = []string{"youtube.com", "down.example"}
+		})
+		h.prober.setStage(func(site string, _ int) probe.Stage {
+			switch site {
+			case "down.example":
+				return probe.StageDNS
+			case "store.steampowered.com":
+				b, _ := os.ReadFile(h.o.d.BlacklistPath)
+				if h.dpi.Running() && h.strategy() == "s-disorder" && strings.Contains(string(b), "steampowered.com") {
+					return probe.StageOK
+				}
+				return probe.StageTLS
+			default:
+				return probe.StageOK
+			}
+		})
+
+		require.NoError(t, h.o.Connect(context.Background()))
+		waitProbed(t, h)
+		require.Equal(t, "down", siteState(h, "down.example").State)
+		require.Empty(t, h.o.Snapshot().BlockedSites)
+
+		h.o.FixSite(context.Background(), "store.steampowered.com")
+		require.Equal(t, "bypass", h.o.Snapshot().Fix.Outcome)
+		require.Equal(t, "ok", siteState(h, "store.steampowered.com").State)
+		require.Equal(t, "down", siteState(h, "down.example").State)
+		require.Empty(t, h.o.Snapshot().BlockedSites, "a down site must not be reported as TLS-blocked")
+		require.Equal(t, "s-disorder", h.getSettings().DPI.SpoofDPI.Strategy)
+		require.Contains(t, h.getSettings().ProbeSites, "store.steampowered.com")
+
+		after, err := os.ReadFile(h.o.d.BlacklistPath)
+		require.NoError(t, err)
+		require.Contains(t, string(after), "steampowered.com")
+		require.Contains(t, string(after), "steamcommunity.com")
+	})
+
+	t.Run("restores exact prior blacklist when nothing works", func(t *testing.T) {
+		h := macOSHarness(t)
+		prior := "youtube.com\n# keep\n"
+		require.NoError(t, os.WriteFile(h.o.d.BlacklistPath, []byte(prior), 0o644))
+		h.setSettings(func(s *store.Settings) {
+			s.DPI.Enabled = true
+			s.ProbeSites = []string{"youtube.com"}
+		})
+		h.prober.setStage(func(site string, _ int) probe.Stage {
+			if site == wanted {
+				return probe.StageTLS
+			}
+			return probe.StageOK
+		})
+
+		require.NoError(t, h.o.Connect(context.Background()))
+		waitProbed(t, h)
+
+		h.o.FixSite(context.Background(), wanted)
+		require.Equal(t, "blocked", h.o.Snapshot().Fix.Outcome)
+
+		after, err := os.ReadFile(h.o.d.BlacklistPath)
+		require.NoError(t, err)
+		require.Equal(t, prior, string(after))
+	})
+}
+
+func TestFixSite_MacOSUsesEffectiveEngineForCustomCheck(t *testing.T) {
+	t.Run("imported zapret2 custom strategy does not block tuning spoofdpi", func(t *testing.T) {
+		h := macOSHarness(t)
+		h.setSettings(func(s *store.Settings) {
+			s.DPI.Enabled = true
+			s.DPI.Engine = store.EngineZapret2
+			s.DPI.Zapret2.Strategy = "custom"
+			s.DPI.Zapret2.CustomArgs = "--lua-desync=pass"
+			s.DPI.SpoofDPI.Strategy = "s-split"
+			s.ProbeSites = []string{"youtube.com"}
+		})
+		h.prober.setStage(func(site string, _ int) probe.Stage {
+			if site == wanted && h.strategy() != "s-disorder" {
+				return probe.StageTLS
+			}
+			return probe.StageOK
+		})
+
+		require.NoError(t, h.o.Connect(context.Background()))
+		waitProbed(t, h)
+
+		h.o.FixSite(context.Background(), wanted)
+		require.Equal(t, "bypass", h.o.Snapshot().Fix.Outcome)
+		require.Equal(t, store.EngineSpoofDPI, h.getSettings().DPI.Engine)
+		require.Equal(t, "s-disorder", h.getSettings().DPI.SpoofDPI.Strategy)
+	})
+
+	t.Run("spoofdpi custom strategy is preserved even when saved engine is zapret2", func(t *testing.T) {
+		h := macOSHarness(t)
+		h.setSettings(func(s *store.Settings) {
+			s.DPI.Enabled = true
+			s.DPI.Engine = store.EngineZapret2
+			s.DPI.SpoofDPI.Strategy = "custom"
+			s.DPI.SpoofDPI.CustomArgs = "--desync-tls-disorder"
+			s.ProbeSites = []string{"youtube.com"}
+		})
+		h.prober.setStage(func(site string, _ int) probe.Stage {
+			if site == wanted {
+				return probe.StageTLS
+			}
+			return probe.StageOK
+		})
+
+		require.NoError(t, h.o.Connect(context.Background()))
+		waitProbed(t, h)
+
+		startsBefore := len(h.dpi.starts)
+		h.o.FixSite(context.Background(), wanted)
+		require.Equal(t, "blocked", h.o.Snapshot().Fix.Outcome)
+		require.Len(t, h.dpi.starts, startsBefore, "custom spoofdpi arguments must not be replaced")
+	})
+}
