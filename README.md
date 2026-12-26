@@ -315,8 +315,8 @@ sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./int
 and on macOS (system DNS and `kill -9` daemon recovery):
 
 ```bash
-go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined
-sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN="$PWD/ghostlined" /tmp/ghostlined.test -test.v -test.run TestRoot
+CGO_ENABLED=0 go build -o /tmp/ghostlined ./cmd/ghostlined && go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined
+sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN=/tmp/ghostlined /tmp/ghostlined.test -test.v -test.run TestRoot
 ```
 
 Before a release, go through [`docs/release-checklist.md`](docs/release-checklist.md). Pushing a `v*` tag builds and publishes the release through GitHub Actions.

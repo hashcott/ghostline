@@ -317,8 +317,8 @@ sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./int
 và trên macOS (DNS hệ thống và khôi phục daemon sau `kill -9`):
 
 ```bash
-go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined
-sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN="$PWD/ghostlined" /tmp/ghostlined.test -test.v -test.run TestRoot
+CGO_ENABLED=0 go build -o /tmp/ghostlined ./cmd/ghostlined && go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined
+sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN=/tmp/ghostlined /tmp/ghostlined.test -test.v -test.run TestRoot
 ```
 
 Trước khi phát hành, đi qua [`docs/release-checklist.md`](docs/release-checklist.md). Đẩy một tag `v*` lên GitHub sẽ tự build và tạo trang Release qua GitHub Actions.
