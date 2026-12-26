@@ -1,6 +1,7 @@
 /* ---------- PowerButton ---------- */
 .power {
   --c: var(--green);
+  --orbit-accent: var(--cyan);
   position: relative;
   width: var(--size, 150px);
   height: var(--size, 150px);
@@ -9,26 +10,72 @@
   display: grid;
   place-items: center;
   color: var(--c);
-  box-shadow: 0 0 30px color-mix(in srgb, var(--c) 35%, transparent), inset 0 0 30px color-mix(in srgb, var(--c) 15%, transparent);
-  transition: box-shadow 0.3s, border-color 0.3s, color 0.3s;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 14%, transparent) 0%, rgba(5, 7, 10, 0.85) 72%);
+  box-shadow:
+    0 0 30px color-mix(in srgb, var(--c) 35%, transparent),
+    inset 0 0 28px color-mix(in srgb, var(--c) 16%, transparent);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.16s ease;
 }
 .power svg {
+  position: relative;
+  z-index: 2;
   width: 36%;
   height: 36%;
   filter: drop-shadow(0 0 8px var(--c));
+  transition: transform 0.25s ease, filter 0.3s ease;
 }
+/* Outer tick dial: 60 ticks every 6 degrees, gently rotating. */
 .power::before {
   content: "";
   position: absolute;
   inset: -14px;
   border-radius: 50%;
-  /* A dial: one tick every 6 degrees. */
   background: repeating-conic-gradient(from -0.6deg, var(--tick, var(--cyan)) 0 1.2deg, transparent 0 6deg);
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
   mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-  opacity: 0.6;
+  opacity: 0.55;
+  pointer-events: none;
+  animation: spin 36s linear infinite;
 }
-/* Connected: a slow ripple leaves the button, a quiet sign that it is working. */
+/* Orbiting neon comet sweep riding the outer dial. */
+.powerOrbit {
+  position: absolute;
+  inset: -15px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 235deg,
+    color-mix(in srgb, var(--orbit-accent) 45%, transparent) 305deg,
+    var(--c) 354deg,
+    #ffffff 360deg
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  filter: drop-shadow(0 0 6px var(--c));
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  animation: spin 4.2s linear infinite;
+}
+/* Inner counter-rotating segmented arc ring for gyroscopic depth. */
+.powerInner {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 12deg,
+    color-mix(in srgb, var(--c) 75%, transparent) 0 28deg,
+    transparent 28deg 90deg
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  animation: spinReverse 14s linear infinite;
+}
+/* Connected: a calm ripple leaves the button while the rings orbit. */
 .power[data-state="on"]::after {
   content: "";
   position: absolute;
@@ -37,55 +84,130 @@
   border: 1px solid var(--c);
   opacity: 0;
   pointer-events: none;
-  animation: ripple 4s ease-out infinite;
+  animation: ripple 3.6s ease-out infinite;
+}
+.power[data-state="on"]::before {
+  --tick: var(--green);
+  animation-duration: 24s;
 }
 @keyframes ripple {
   0% {
     transform: scale(1);
     opacity: 0.6;
   }
-  60%,
+  65%,
   100% {
-    transform: scale(1.25);
+    transform: scale(1.28);
     opacity: 0;
   }
 }
 .power[data-state="off"] {
-  --c: rgba(0, 255, 163, 0.45);
-  box-shadow: none;
+  --c: rgba(0, 255, 163, 0.55);
+  box-shadow: 0 0 18px rgba(0, 255, 163, 0.12), inset 0 0 18px rgba(0, 255, 163, 0.06);
 }
 .power[data-state="off"]::before {
-  opacity: 0.25;
+  opacity: 0.28;
+  animation-duration: 54s;
+}
+.power[data-state="off"] .powerOrbit {
+  opacity: 0.38;
+  animation-duration: 9s;
+}
+.power[data-state="off"] .powerInner {
+  opacity: 0.22;
+  animation-duration: 24s;
 }
 .power[data-state="busy"] {
   --c: var(--cyan);
+  --orbit-accent: var(--green);
+  box-shadow:
+    0 0 34px color-mix(in srgb, var(--cyan) 45%, transparent),
+    inset 0 0 28px color-mix(in srgb, var(--cyan) 22%, transparent);
 }
 .power[data-state="busy"]::before {
-  /* A turning arc, only while there is work. */
-  background: conic-gradient(transparent 25%, var(--cyan));
+  --tick: var(--cyan);
+  opacity: 0.7;
+  animation-duration: 6s;
+}
+.power[data-state="busy"] .powerOrbit {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 120deg,
+    color-mix(in srgb, var(--cyan) 50%, transparent) 240deg,
+    var(--cyan) 352deg,
+    #ffffff 360deg
+  );
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
   mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
   opacity: 1;
-  animation: spin 1.6s linear infinite;
+  animation-duration: 1.15s;
+}
+.power[data-state="busy"] .powerInner {
+  opacity: 0.85;
+  animation-duration: 2.1s;
 }
 .power[data-state="err"] {
   --c: var(--red);
+  --orbit-accent: var(--red);
 }
 .power[data-state="err"]::before {
   --tick: var(--red);
+  animation-duration: 40s;
+}
+.power[data-state="err"] .powerOrbit {
+  opacity: 0.65;
+  animation-duration: 5.5s;
+}
+.power[data-state="err"] .powerInner {
+  opacity: 0.4;
+  animation-duration: 16s;
 }
 .power[data-state="warn"] {
   --c: var(--amber);
+  --orbit-accent: var(--amber);
 }
 .power[data-state="warn"]::before {
   --tick: var(--amber);
+  animation-duration: 18s;
 }
-.power:hover {
-  box-shadow: 0 0 40px color-mix(in srgb, var(--c) 55%, transparent), inset 0 0 30px color-mix(in srgb, var(--c) 20%, transparent);
+.power[data-state="warn"] .powerOrbit {
+  opacity: 0.9;
+  animation-duration: 2.8s;
+}
+.power[data-state="warn"] .powerInner {
+  opacity: 0.65;
+  animation-duration: 8s;
+}
+.power:hover:not(:disabled) {
+  box-shadow:
+    0 0 44px color-mix(in srgb, var(--c) 60%, transparent),
+    inset 0 0 32px color-mix(in srgb, var(--c) 24%, transparent);
+}
+.power:hover:not(:disabled) svg {
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 12px var(--c));
+}
+.power:hover:not(:disabled) .powerOrbit {
+  opacity: 1;
+}
+.power:hover:not(:disabled) .powerInner {
+  opacity: 0.8;
+}
+.power:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.power:disabled {
+  cursor: wait;
 }
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+@keyframes spinReverse {
+  to {
+    transform: rotate(-360deg);
   }
 }
 

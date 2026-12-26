@@ -9,11 +9,12 @@ import { Chip } from "./Chip";
 import { TerminalPanel } from "./TerminalPanel";
 import { Sidebar } from "./Sidebar";
 
-test("PowerButton exposes state via data attribute and aria-label", () => {
+test("PowerButton exposes state via data attribute, orbital rings, and aria-label", () => {
   const onClick = vi.fn();
   render(<PowerButton state="busy" label="Đang kết nối" onClick={onClick} />);
   const b = screen.getByRole("button", { name: "Đang kết nối" });
   expect(b).toHaveAttribute("data-state", "busy");
+  expect(b.querySelectorAll("span[aria-hidden='true']")).toHaveLength(2);
   fireEvent.click(b);
   expect(onClick).toHaveBeenCalled();
 });
