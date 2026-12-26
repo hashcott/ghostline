@@ -194,6 +194,34 @@ test("ProtectionLevels hides DPI presets when dpi is false and never calls SetDP
   expect(saved.proxy).toMatchObject({ enabled: true, systemProxy: true });
 });
 
+test("macOS M2 capabilities (dpi=true, certs=false) show DPI bypass and hide max level, DNS server, and Fake SNI", async () => {
+  const macDpiInfo = { ...darwinInfo, dpi: true, certs: false };
+  useGhost.getState().setInfo(macDpiInfo);
+
+  const { unmount } = render(<FullView />);
+  const nav = screen.getByRole("navigation");
+  expect(within(nav).getByRole("button", { name: "DPI bypass" })).toBeInTheDocument();
+  expect(within(nav).queryByRole("button", { name: "DNS server" })).toBeNull();
+  fireEvent.click(within(nav).getByRole("button", { name: "Proxy" }));
+  expect(screen.queryByRole("tab", { name: "Fake SNI" })).toBeNull();
+  unmount();
+
+  const customSettings = structuredClone(baseSettings) as any;
+  customSettings.simple.custom = { dpi: true, proxy: true, systemProxy: true, fakeSni: true };
+  svc.GetSettings.mockResolvedValue(customSettings);
+  useGhost.getState().setSettings(structuredClone(baseSettings) as any);
+
+  render(<ProtectionLevels onOpenFull={() => {}} />);
+  expect(screen.getByRole("radio", { name: "DNS only" })).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: "DNS + DPI bypass" })).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: "Custom" })).toBeInTheDocument();
+  expect(screen.queryByRole("radio", { name: "Maximum" })).toBeNull();
+
+  fireEvent.click(screen.getByRole("radio", { name: "Custom" }));
+  await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalled());
+  expect(svc.SetFakeSNI).not.toHaveBeenCalledWith(true);
+});
+
 test("Windows/Linux capabilities (true or null info) render every page, tab, row, panel, and preset", async () => {
   for (const info of [fullInfo, null]) {
     cleanup();

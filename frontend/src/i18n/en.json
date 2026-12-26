@@ -245,9 +245,21 @@
       "label": "Engine",
       "zapret2": "zapret2 (recommended)",
       "goodbyedpi": "GoodbyeDPI",
+      "spoofdpi": "SpoofDPI",
       "zapret2Desc": "Stronger: fake packets, more split methods, QUIC support",
-      "goodbyedpiDesc": "The previous engine, simple"
+      "goodbyedpiDesc": "The previous engine, simple",
+      "spoofdpiDesc": "Selective TUN routing for macOS"
     },
+    "groups": {
+      "label": "Domain groups",
+      "steam": "Steam",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "x": "X (Twitter)"
+    },
+    "tunStatus": "TUN: {{tun}} · {{count}} routes",
+    "emptyListHint": "Pick at least one domain group or add domains to the list for DPI bypass to route traffic",
+    "retry": "Retry DPI bypass",
     "engineHint": {
       "text": "Try the new zapret2 engine: stronger, with QUIC support.",
       "try": "Use zapret2",
@@ -304,6 +316,9 @@
     "DPI_FALLBACK": "{{from}} could not start ({{cause}}); using {{to}}",
     "AUTOTUNE_ENGINE_SWITCHED": "auto-tune switched to {{to}} (preset {{preset}})",
     "DPI_STRATEGY_RESET": "strategy {{from}} is gone; using {{to}}",
+    "DPI_VPN_ACTIVE": "VPN holds the default route; DPI bypass paused",
+    "DPI_ROUTE_FAILED": "could not configure routes for DPI bypass",
+    "DPI_ENGINE_CRASHED": "DPI bypass stopped after repeated crashes",
     "DNSSERVER_STARTED": "DNS server running on {{addrs}} addresses",
     "DNSSERVER_RESTART": "LAN address changed, restarting the DNS server",
     "FAKESNI_STARTED": "Fake SNI on for {{domains}} domains",

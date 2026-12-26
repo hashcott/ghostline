@@ -245,9 +245,21 @@
       "label": "Engine",
       "zapret2": "zapret2 (khuyên dùng)",
       "goodbyedpi": "GoodbyeDPI",
+      "spoofdpi": "SpoofDPI",
       "zapret2Desc": "Mạnh hơn: gói giả, nhiều kiểu cắt, hỗ trợ QUIC",
-      "goodbyedpiDesc": "Engine cũ, đơn giản"
+      "goodbyedpiDesc": "Engine cũ, đơn giản",
+      "spoofdpiDesc": "Định tuyến chọn lọc qua TUN cho macOS"
     },
+    "groups": {
+      "label": "Nhóm trang",
+      "steam": "Steam",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "x": "X (Twitter)"
+    },
+    "tunStatus": "TUN: {{tun}} · {{count}} route",
+    "emptyListHint": "Chọn ít nhất một nhóm trang hoặc thêm domain vào danh sách để vượt DPI hoạt động",
+    "retry": "Thử lại vượt DPI",
     "engineHint": {
       "text": "Thử engine mới zapret2: mạnh hơn, hỗ trợ QUIC.",
       "try": "Dùng zapret2",
@@ -304,6 +316,9 @@
     "DPI_FALLBACK": "{{from}} không chạy được ({{cause}}), đang dùng {{to}}",
     "AUTOTUNE_ENGINE_SWITCHED": "tự dò đã chuyển sang {{to}} (preset {{preset}})",
     "DPI_STRATEGY_RESET": "chiến lược {{from}} không còn, dùng {{to}}",
+    "DPI_VPN_ACTIVE": "VPN đang giữ đường mặc định, tạm dừng vượt DPI",
+    "DPI_ROUTE_FAILED": "không đặt được route cho vượt DPI",
+    "DPI_ENGINE_CRASHED": "vượt DPI dừng sau nhiều lần lỗi",
     "DNSSERVER_STARTED": "DNS server đang chạy trên {{addrs}} địa chỉ",
     "DNSSERVER_RESTART": "IP LAN đổi, đang khởi động lại DNS server",
     "FAKESNI_STARTED": "Fake SNI đang bật cho {{domains}} tên miền",

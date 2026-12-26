@@ -16,6 +16,7 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
   const { t } = useTranslation();
   const settings = useGhost((s) => s.settings);
   const dpiEnabled = useGhost((s) => s.info?.dpi !== false);
+  const certsEnabled = useGhost((s) => s.info?.certs !== false);
   const scan = useGhost((s) => s.scan);
   const tuning = useGhost((s) => !!s.autotune?.running);
   const [busy, setBusy] = useState(false);
@@ -24,10 +25,17 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
   const [pending, setPending] = useState<Level | null>(null);
   const descId = useId();
   if (!settings) return null;
-  const visibleLevels = dpiEnabled ? LEVELS : LEVELS.filter((l) => l !== "dpi" && l !== "max");
+  const visibleLevels = LEVELS.filter(
+    (l) => (dpiEnabled || (l !== "dpi" && l !== "max")) && (certsEnabled || l !== "max"),
+  );
   const now = comboOf(settings);
   const rawLevel = pending ?? levelOf(settings);
-  const current = !dpiEnabled && (rawLevel === "dpi" || rawLevel === "max") ? (now.proxy ? "custom" : "dns") : rawLevel;
+  const current =
+    !dpiEnabled && (rawLevel === "dpi" || rawLevel === "max")
+      ? now.proxy ? "custom" : "dns"
+      : !certsEnabled && rawLevel === "max"
+        ? "custom"
+        : rawLevel;
 
   // A scan already running finds and applies the best servers too.
   const rescan = () => void Service.ScanAll().catch(() => {});
@@ -52,7 +60,7 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
         return;
       }
       next = withCombo(base, dpiEnabled ? c : { ...c, dpi: false });
-      if (c.fakeSni && c.proxy && !had.fakeSni) fakeSniAfter = true;
+      if (certsEnabled && c.fakeSni && c.proxy && !had.fakeSni) fakeSniAfter = true;
     } else {
       next = withCombo(base, presetCombo(level));
       if (current === "custom" || (had.fakeSni && !next.proxy?.enabled)) {
@@ -89,7 +97,7 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
   const summary = [
     dpiEnabled && now.dpi && t("simple.level.part.dpi"),
     now.proxy && (now.systemProxy ? t("simple.level.part.proxy") : t("simple.level.part.proxyNoSystem")),
-    now.fakeSni && "Fake SNI",
+    certsEnabled && now.fakeSni && "Fake SNI",
   ].filter(Boolean).join(" + ") || t("simple.level.part.none");
 
   return (

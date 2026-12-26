@@ -23,6 +23,10 @@
     },
     "DAEMON_UNREACHABLE": {
       "action": "Bấm Khởi động dịch vụ ở trên, hoặc chạy: sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "Không tìm được cấu hình vượt DPI phù hợp — trang này có thể đang bị chặn theo địa chỉ IP",
+      "action": "Thử tham số tự nhập hoặc bật Proxy ở giao diện Đầy đủ"
     }
   },
   "proxy": {

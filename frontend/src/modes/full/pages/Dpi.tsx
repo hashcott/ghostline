@@ -14,14 +14,41 @@ import css from "../full.module.css";
 // blank lines and # comments skipped.
 const entries = (text: string) => text.split("\n").filter((l) => l.trim() && !l.trim().startsWith("#")).length;
 
+const domainSet = (text: string) =>
+  new Set(
+    text
+      .split("\n")
+      .map((l) => l.trim().toLowerCase())
+      .filter((l) => l && !l.startsWith("#")),
+  );
+
+const toggleGroupDomains = (text: string, domains: string[], active: boolean): string => {
+  const rawLines = text.split("\n");
+  const target = new Set(domains.map((d) => d.toLowerCase()));
+  if (active) {
+    const kept = rawLines.filter((l) => {
+      const trimmed = l.trim();
+      return trimmed !== "" && !target.has(trimmed.toLowerCase());
+    });
+    return kept.length > 0 ? kept.join("\n") + "\n" : "";
+  }
+  const existing = domainSet(text);
+  const kept = rawLines.filter((l) => l.trim() !== "");
+  const toAdd = domains.filter((d) => !existing.has(d.toLowerCase()));
+  const combined = [...kept, ...toAdd];
+  return combined.length > 0 ? combined.join("\n") + "\n" : "";
+};
+
 // GoodbyeDPI's numbered modes are not autotune steps, so the engine does not
 // list them; they stay selectable here.
 const GOODBYE_MODES = ["mode1", "mode2", "mode3", "mode4", "mode5", "mode6"];
-const ENGINE_NAME: Record<string, string> = { zapret2: "zapret2", goodbyedpi: "GoodbyeDPI" };
-const ENGINE_EXE: Record<string, string> = { zapret2: "winws2.exe", goodbyedpi: "goodbyedpi.exe" };
+const ENGINE_NAME: Record<string, string> = { zapret2: "zapret2", goodbyedpi: "GoodbyeDPI", spoofdpi: "SpoofDPI" };
+const ENGINE_EXE: Record<string, string> = { zapret2: "winws2.exe", goodbyedpi: "goodbyedpi.exe", spoofdpi: "spoofdpi" };
 
 type Strategy = { id: string; name: Record<string, string> | null };
 type Zapret2 = { strategy: string; customArgs: string; autoHostlist: boolean };
+type SpoofDPI = { strategy: string; customArgs: string };
+type DomainGroup = { id: string; name: Record<string, string> | null; domains: string[] };
 
 export function Dpi() {
   const { t, i18n } = useTranslation();
@@ -39,10 +66,17 @@ export function Dpi() {
   const wanted: string = dpi?.engine || "goodbyedpi";
   const engine: string = info && available.length > 0 && !available.includes(wanted) ? available[0] : wanted;
   const z: Zapret2 = dpi?.zapret2 ?? { strategy: "", customArgs: "", autoHostlist: false };
+  const sp: SpoofDPI = (dpi as any)?.spoofdpi ?? { strategy: "", customArgs: "" };
   const isZ = engine === "zapret2";
-  const strategy = (isZ ? z.strategy : dpi?.preset) ?? "";
-  const customArgs = (isZ ? z.customArgs : dpi?.customArgs) ?? "";
-  const autoOn = isZ && dpi?.scope === "blacklist" && z.autoHostlist;
+  const isSpoof = engine === "spoofdpi";
+  const scopeLocked = !!(info as any)?.scopeLocked;
+  const hasAutoHostlist = (info as any)?.hasAutoHostlist !== false;
+  const groups = ((info as any)?.groups ?? []) as DomainGroup[];
+  const hideEnginePicker = scopeLocked && available.length <= 1;
+  const strategy = (isZ ? z.strategy : isSpoof ? sp.strategy : dpi?.preset) ?? "";
+  const customArgs = (isZ ? z.customArgs : isSpoof ? sp.customArgs : dpi?.customArgs) ?? "";
+  const effectiveScope = scopeLocked ? "blacklist" : (dpi?.scope ?? "all");
+  const autoOn = hasAutoHostlist && isZ && effectiveScope === "blacklist" && z.autoHostlist;
   const [custom, setCustom] = useState(customArgs);
   // Custom with no args yet is only picked here, not saved: saving restarts
   // a running engine, which would then have nothing to run. It is saved
@@ -64,16 +98,17 @@ export function Dpi() {
   // only once it is saved.
   const [saved, setSaved] = useState("");
   const [draft, setDraft] = useState("");
+  const [listLoaded, setListLoaded] = useState(false);
   const [newList, setNewList] = useState(false);
   const [listNote, setListNote] = useState<string | null>(null);
   const [sites, setSites] = useState((settings?.probeSites ?? []).join("\n"));
 
   useEffect(() => {
     if (!dpi) return;
-    Service.PreviewDPIArgs(engine, strategy, customArgs, dpi.scope, autoOn)
+    Service.PreviewDPIArgs(engine, strategy, customArgs, effectiveScope, autoOn)
       .then((a) => setShown({ engine, args: a ?? [] }))
       .catch(() => setShown({ engine, args: [] }));
-  }, [engine, strategy, customArgs, dpi?.scope, autoOn]);
+  }, [engine, strategy, customArgs, effectiveScope, autoOn]);
   useEffect(() => {
     setCustom(customArgs);
     Service.DPIStrategies(engine)
@@ -108,31 +143,40 @@ export function Dpi() {
         setSaved(b ?? "");
         setDraft((d) => d || (b ?? "")); // keep what was typed meanwhile
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setListLoaded(true));
   }, []);
 
   if (!settings || !dpi) return null;
 
   const save = async (patch: Parameters<typeof saveSettings>[0]) => setError(await saveSettings(patch));
   const running = snap.dpi?.running;
+  const tun = (snap.dpi as any)?.tun as string | undefined;
+  const routes = ((snap.dpi as any)?.routes as number | undefined) ?? 0;
+  const dpiError = (snap.dpi as any)?.error as { code?: string; params?: Record<string, unknown> } | null | undefined;
+  const canRetryDpiError = dpiError?.code === "DPI_ENGINE_CRASHED" || dpiError?.code === "DPI_ROUTE_FAILED";
   const setEnabled = (on: boolean) => {
     const s = useGhost.getState().settings;
     if (s) useGhost.getState().setSettings({ ...s, dpi: { ...s.dpi, enabled: on } });
   };
   const setZ = (patch: Partial<Zapret2>) => save((s) => ({ ...s, dpi: { ...s.dpi, zapret2: { ...z, ...patch } } }));
+  const setSp = (patch: Partial<SpoofDPI>) =>
+    save((s) => ({ ...s, dpi: { ...s.dpi, spoofdpi: { ...sp, ...patch } } } as any));
   const setStrategy = (v: string) => {
     setPickedCustom(v === "custom" && !customArgs.trim());
     if (v === "custom" && !customArgs.trim()) return;
-    isZ ? void setZ({ strategy: v }) : void save((s) => ({ ...s, dpi: { ...s.dpi, preset: v } }));
+    if (isZ) void setZ({ strategy: v });
+    else if (isSpoof) void setSp({ strategy: v });
+    else void save((s) => ({ ...s, dpi: { ...s.dpi, preset: v } }));
   };
   const saveCustom = () => {
     if (!custom.trim()) {
       setCustom(customArgs);
       return;
     }
-    isZ
-      ? void setZ({ strategy: "custom", customArgs: custom })
-      : void save((s) => ({ ...s, dpi: { ...s.dpi, preset: "custom", customArgs: custom } }));
+    if (isZ) void setZ({ strategy: "custom", customArgs: custom });
+    else if (isSpoof) void setSp({ strategy: "custom", customArgs: custom });
+    else void save((s) => ({ ...s, dpi: { ...s.dpi, preset: "custom", customArgs: custom } }));
   };
   const pickEngine = (e: string) => {
     setError(null);
@@ -150,14 +194,39 @@ export function Dpi() {
   const nameOf = (st: Strategy) => st.name?.[i18n.language] || st.name?.en || st.id;
   const options: { id: string; label: string }[] = [
     ...strategies.map((st) => ({ id: st.id, label: nameOf(st) })),
-    ...(isZ ? [] : GOODBYE_MODES.map((m) => ({ id: m, label: t(`dpi.presets.${m}`) }))),
+    ...(engine === "goodbyedpi" ? GOODBYE_MODES.map((m) => ({ id: m, label: t(`dpi.presets.${m}`) })) : []),
     { id: "custom", label: t("dpi.presets.custom") },
   ];
   if (strategy && !options.some((o) => o.id === strategy))
     options.unshift({ id: strategy, label: loaded.engine === engine ? t(`dpi.presets.${strategy}`, strategy) : "…" });
   const runningEngine = snap.dpi?.engine || engine;
   const suggested = () => (settings.probeSites ?? []).map((s) => s + "\n").join("");
-  const showList = dpi.scope === "blacklist" || newList;
+  const showList = scopeLocked || dpi.scope === "blacklist" || newList;
+  const currentDomains = domainSet(draft);
+  const isGroupActive = (g: DomainGroup) => g.domains.length > 0 && g.domains.every((d) => currentDomains.has(d.toLowerCase()));
+  const groupLabel = (g: DomainGroup) => g.name?.[i18n.language] || g.name?.en || t(`dpi.groups.${g.id}`, g.id);
+  const savedListNote = () =>
+    !running
+      ? t("dpi.blacklistSaved")
+      : runningEngine === "zapret2"
+        ? t("dpi.blacklistSavedReload")
+        : runningEngine === "goodbyedpi"
+          ? t("dpi.blacklistSavedRestart", { engine: ENGINE_NAME[runningEngine] })
+          : t("dpi.blacklistSaved");
+  const toggleGroup = async (g: DomainGroup) => {
+    setListNote(null);
+    const next = toggleGroupDomains(draft, g.domains, isGroupActive(g));
+    try {
+      await Service.SaveDPIBlacklist(next);
+    } catch (e) {
+      setError(describeError(e));
+      return;
+    }
+    setError(null);
+    setDraft(next);
+    setSaved(next);
+    setListNote(savedListNote());
+  };
   const pickScope = (sc: "all" | "blacklist") => {
     setError(null);
     setListNote(null);
@@ -176,7 +245,7 @@ export function Dpi() {
   };
   const saveList = async () => {
     setListNote(null);
-    if (entries(draft) === 0) {
+    if (!scopeLocked && entries(draft) === 0) {
       setError(tCode("errors.DPI_BLACKLIST_EMPTY.message"));
       return;
     }
@@ -192,19 +261,13 @@ export function Dpi() {
       setNewList(false);
       await save((s) => ({ ...s, dpi: { ...s.dpi, scope: "blacklist" } }));
     }
-    setListNote(
-      !running
-        ? t("dpi.blacklistSaved")
-        : runningEngine === "zapret2"
-          ? t("dpi.blacklistSavedReload")
-          : t("dpi.blacklistSavedRestart", { engine: ENGINE_NAME[runningEngine] }),
-    );
+    setListNote(savedListNote());
   };
   const cancelList = () => {
     setError(null);
     setListNote(null);
     setNewList(false);
-    setDraft(entries(saved) > 0 ? saved : suggested());
+    setDraft(scopeLocked ? saved : entries(saved) > 0 ? saved : suggested());
   };
   const runProbe = async () => {
     setProbing(true);
@@ -239,10 +302,26 @@ export function Dpi() {
             <Toggle label={t("dpi.engineTitle")} checked={dpi.enabled} onChange={toggleDPI} />
           </div>
           {running ? (
-            <div className={css.ok}>● {t("log.DPI_STARTED", { engine: ENGINE_NAME[runningEngine], preset: runningName })}</div>
-          ) : dpi.enabled ? (
+            <div className={css.ok}>● {t("log.DPI_STARTED", { engine: ENGINE_NAME[runningEngine] ?? runningEngine, preset: runningName })}</div>
+          ) : dpiError?.code ? null : dpi.enabled ? (
             <div className={css.dim}>○ {t(snap.status === "protected" || snap.status === "degraded" ? "dpi.starting" : "dpi.waiting")}</div>
           ) : null}
+          {running && tun && <div className={css.dim}>{t("dpi.tunStatus", { tun, count: routes })}</div>}
+          {dpiError?.code && (
+            <div className={dpiError.code === "DPI_VPN_ACTIVE" ? css.warn : css.bad}>
+              <div>⚠ {tCode(`errors.${dpiError.code}.message`, dpiError.params ?? undefined)}</div>
+              {canRetryDpiError && (
+                <Chip
+                  onClick={() => {
+                    setError(null);
+                    void Service.RetryDPI().catch((e) => setError(describeError(e)));
+                  }}
+                >
+                  {t("dpi.retry")}
+                </Chip>
+              )}
+            </div>
+          )}
           {fallback && info?.avExclusions !== false && (
             <div className={css.bad}>
               <div>⚠ {t("dpi.fallback.text", { dir: engineDir })}</div>
@@ -278,17 +357,34 @@ export function Dpi() {
               />
             </div>
           )}
-          <div className={css.setting}>
-            <span>{t("dpi.scope")}</span>
-            <span className={css.row}>
-              <Chip active={!showList} onClick={() => pickScope("all")}>
-                {t("dpi.scopeAll")}
-              </Chip>
-              <Chip active={showList} onClick={() => pickScope("blacklist")}>
-                {entries(saved) > 0 ? `${t("dpi.scopeBlacklist")} (${entries(saved)})` : t("dpi.scopeBlacklist")}
-              </Chip>
-            </span>
-          </div>
+          {!scopeLocked && (
+            <div className={css.setting}>
+              <span>{t("dpi.scope")}</span>
+              <span className={css.row}>
+                <Chip active={!showList} onClick={() => pickScope("all")}>
+                  {t("dpi.scopeAll")}
+                </Chip>
+                <Chip active={showList} onClick={() => pickScope("blacklist")}>
+                  {entries(saved) > 0 ? `${t("dpi.scopeBlacklist")} (${entries(saved)})` : t("dpi.scopeBlacklist")}
+                </Chip>
+              </span>
+            </div>
+          )}
+          {scopeLocked && groups.length > 0 && (
+            <div className={css.setting}>
+              <span>{t("dpi.groups.label")}</span>
+              <span className={css.row}>
+                {groups.map((g) => (
+                  <Chip key={g.id} active={isGroupActive(g)} onClick={() => void toggleGroup(g)}>
+                    {groupLabel(g)}
+                  </Chip>
+                ))}
+              </span>
+            </div>
+          )}
+          {scopeLocked && dpi.enabled && listLoaded && entries(saved) === 0 && (
+            <div className={css.warn}>ⓘ {t("dpi.emptyListHint")}</div>
+          )}
           {showList && (
             <div className={css.blacklist}>
               <textarea
@@ -315,7 +411,7 @@ export function Dpi() {
               </div>
             </div>
           )}
-          {isZ && showList && !newList && (
+          {hasAutoHostlist && isZ && showList && !newList && (
             <div className={css.blacklist}>
               <div className={css.setting}>
                 <span>{t("dpi.autoHostlist.label")}</span>
@@ -383,27 +479,35 @@ export function Dpi() {
       {/* Rarely changed: which engine runs, and DNS fragmenting. */}
       <div className={css.grid2}>
         <div className={css.panel}>
-          <div className={css.panelTitle}>
-            <span>{t("dpi.engine.label")}</span>
-          </div>
-          <span className={css.row}>
-            {available.map((e) => (
-              <Chip key={e} active={engine === e} onClick={() => pickEngine(e)} title={t(`dpi.engine.${e}Desc`)}>
-                {t(`dpi.engine.${e}`)}
-              </Chip>
-            ))}
-          </span>
+          {!hideEnginePicker ? (
+            <>
+              <div className={css.panelTitle}>
+                <span>{t("dpi.engine.label")}</span>
+              </div>
+              <span className={css.row}>
+                {available.map((e) => (
+                  <Chip key={e} active={engine === e} onClick={() => pickEngine(e)} title={t(`dpi.engine.${e}Desc`)}>
+                    {t(`dpi.engine.${e}`)}
+                  </Chip>
+                ))}
+              </span>
+            </>
+          ) : (
+            <div className={css.panelTitle}>
+              <span>{t("dpi.preview")}</span>
+            </div>
+          )}
           {info?.mechanism && <div className={css.dim}>{t("dpi.mechanism", { mechanism: info.mechanism })}</div>}
-        {!isZ && !dpi.hideEngineHint && (
-          <div className={css.row}>
-            <span className={css.dim}>ⓘ {t("dpi.engineHint.text")}</span>
-            <Chip onClick={() => pickEngine("zapret2")}>{t("dpi.engineHint.try")}</Chip>
-            <Chip onClick={() => void save((s) => ({ ...s, dpi: { ...s.dpi, hideEngineHint: true } }))}>{t("dpi.engineHint.dismiss")}</Chip>
+          {!hideEnginePicker && !isZ && !isSpoof && (!info || available.includes("zapret2")) && !dpi.hideEngineHint && (
+            <div className={css.row}>
+              <span className={css.dim}>ⓘ {t("dpi.engineHint.text")}</span>
+              <Chip onClick={() => pickEngine("zapret2")}>{t("dpi.engineHint.try")}</Chip>
+              <Chip onClick={() => void save((s) => ({ ...s, dpi: { ...s.dpi, hideEngineHint: true } }))}>{t("dpi.engineHint.dismiss")}</Chip>
+            </div>
+          )}
+          <div className={css.code} aria-label={t("dpi.preview")}>
+            {info?.engines?.find((e) => e.id === engine)?.exe ?? ENGINE_EXE[engine]} {preview.join(" ")}
           </div>
-        )}
-        <div className={css.code} aria-label={t("dpi.preview")}>
-          {info?.engines?.find((e) => e.id === engine)?.exe ?? ENGINE_EXE[engine]} {preview.join(" ")}
-        </div>
         </div>
 
         <div className={css.panel}>

@@ -13,6 +13,7 @@ const svc = vi.hoisted(() => ({
   DismissWarning: vi.fn(() => Promise.resolve()),
   SaveSettings: vi.fn(() => Promise.resolve()),
   DPIStrategies: vi.fn(() => Promise.resolve([{ id: "z-split", name: { vi: "Nhẹ", en: "Light" } }])),
+  RetryDPI: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("../../app/api", () => ({ Service: svc }));
 const browser = vi.hoisted(() => ({ OpenURL: vi.fn(() => Promise.resolve()) }));
@@ -243,4 +244,35 @@ test("hides DPI row and autotune banner when backend reports dpi=false", () => {
   rerender(<SimpleView onOpenLogs={() => {}} />);
   expect(screen.queryByText("Vượt DPI")).toBeNull();
   expect(screen.queryByRole("button", { name: "Tự dò vượt DPI" })).toBeNull();
+});
+
+test("a running spoofdpi strategy shows by name and autotune names SpoofDPI", async () => {
+  svc.DPIStrategies.mockImplementation(((engine: string) =>
+    Promise.resolve(engine === "spoofdpi" ? [{ id: "s-split", name: { vi: "Nhẹ", en: "Light" } }] : [])) as any);
+  useGhost.getState().setInfo({ version: "0.9.0", certs: false, dpi: true, nativeWindowControls: true } as any);
+  useGhost.getState().setSnapshot(snap({ status: "protected", dpi: { enabled: true, running: true, engine: "spoofdpi", preset: "s-split" } }));
+  useGhost.getState().setAutotune({ running: false, engine: "spoofdpi", preset: "s-split", index: 0, total: 0 } as any);
+  render(<SimpleView onOpenLogs={() => {}} />);
+  expect(await screen.findByText("Nhẹ ✓")).toBeInTheDocument();
+  expect(svc.DPIStrategies).toHaveBeenCalledWith("spoofdpi");
+  expect(await screen.findByText("✓ Tự dò đã chọn Nhẹ (SpoofDPI)")).toBeInTheDocument();
+});
+
+test("macOS M2 capabilities (dpi=true, certs=false) show dns, dpi and custom but hide max", () => {
+  useGhost.getState().setInfo({ version: "0.9.0", certs: false, dpi: true, nativeWindowControls: true } as any);
+  useGhost.getState().setSnapshot(snap({}));
+  render(<SimpleView onOpenLogs={() => {}} />);
+  expect(screen.getByRole("radio", { name: "Chỉ DNS" })).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: "DNS + vượt DPI" })).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: "Tuỳ chỉnh" })).toBeInTheDocument();
+  expect(screen.queryByRole("radio", { name: "Tối đa" })).toBeNull();
+});
+
+test("connected SimpleView surfaces snap.dpi.error with RetryDPI action when retryable", () => {
+  useGhost.getState().setInfo({ version: "0.9.0", certs: false, dpi: true, nativeWindowControls: true } as any);
+  useGhost.getState().setSnapshot(snap({ status: "protected", dpi: { enabled: true, running: false, error: { code: "DPI_ENGINE_CRASHED" } } }));
+  render(<SimpleView onOpenLogs={() => {}} />);
+  expect(screen.getByText(/Vượt DPI đã dừng sau nhiều lần lỗi/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Thử lại vượt DPI" }));
+  expect(svc.RetryDPI).toHaveBeenCalledTimes(1);
 });

@@ -17,6 +17,8 @@ import { ProtectionLevels } from "./ProtectionLevels";
 import { useFirstRunTune } from "./useFirstRunTune";
 import css from "./SimpleView.module.css";
 
+const ENGINE_NAME: Record<string, string> = { zapret2: "zapret2", goodbyedpi: "GoodbyeDPI", spoofdpi: "SpoofDPI" };
+
 /**
  * useSmoothHeight follows an element's height so its wrapper can animate to
  * it: when the panel under the levels grows (connect steps) or shrinks, the
@@ -81,6 +83,8 @@ export function SimpleView({
 
   const lastLatency = latency.length ? latency[latency.length - 1] : snap.latencyMs;
   const blocked = snap.blockedSites ?? [];
+  const dpiError = (snap.dpi as any)?.error as { code?: string; params?: Record<string, unknown> } | null | undefined;
+  const canRetryDpiError = dpiError?.code === "DPI_ENGINE_CRASHED" || dpiError?.code === "DPI_ROUTE_FAILED";
 
   // The slow steps say why, in one dim line under them.
   const hintLine = (text: string) => (
@@ -191,10 +195,18 @@ export function SimpleView({
             <Banner tone="warn">{t("simple.autotuning", { preset: tuneName, index: autotune.index, total: autotune.total })}</Banner>
           )}
           {tuneBanners && isConnected(status) && autotune && !autotune.running && !autotune.error && autotune.preset && (
-            <Banner tone="ok">{t("dpi.autotuneDone", { preset: tuneName, engine: autotune.engine === "goodbyedpi" ? "GoodbyeDPI" : autotune.engine })}</Banner>
+            <Banner tone="ok">{t("dpi.autotuneDone", { preset: tuneName, engine: ENGINE_NAME[autotune.engine] ?? autotune.engine })}</Banner>
           )}
           {isConnected(status) && autotune && !autotune.running && autotune.error && (
             <Banner tone="err">{tCode(`errors.${autotune.error.code}.message`)}</Banner>
+          )}
+          {dpiEnabled && isConnected(status) && dpiError?.code && (
+            <Banner
+              tone={dpiError.code === "DPI_VPN_ACTIVE" ? "warn" : "err"}
+              actions={canRetryDpiError ? [{ label: t("dpi.retry"), onClick: () => void Service.RetryDPI(), primary: true }] : undefined}
+            >
+              {tCode(`errors.${dpiError.code}.message`, dpiError.params ?? undefined)}
+            </Banner>
           )}
           {dpiEnabled && tuneBanners && isConnected(status) && blocked.length > 0 && !bannerDismissed && !autotune?.running && (
             <Banner

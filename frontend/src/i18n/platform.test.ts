@@ -51,9 +51,11 @@ test("darwin overrides replace Windows wording", async () => {
   applyPlatform("darwin");
   expect(i18n.t("errors.SYSPROXY_FAILED.message")).not.toMatch(/Windows/);
   expect(i18n.t("settings.closeToTray")).toMatch(/menu bar/i);
+  expect(i18n.t("errors.AUTOTUNE_NO_PRESET.message")).toMatch(/IP/i);
   await i18n.changeLanguage("vi");
   expect(i18n.t("errors.SYSPROXY_FAILED.message")).not.toMatch(/Windows/);
   expect(i18n.t("settings.closeToTray")).toMatch(/thanh menu/i);
+  expect(i18n.t("errors.AUTOTUNE_NO_PRESET.message")).toMatch(/IP/i);
   await i18n.changeLanguage("en");
 });
 

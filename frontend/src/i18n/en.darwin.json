@@ -23,6 +23,10 @@
     },
     "DAEMON_UNREACHABLE": {
       "action": "Click Start the service above, or run: sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "No working DPI bypass configuration found — this site may be blocked by IP address",
+      "action": "Try custom arguments or enable the Proxy in the Full interface"
     }
   },
   "proxy": {
