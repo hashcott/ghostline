@@ -33,7 +33,7 @@ Hướng dẫn này dành cho người dùng Windows 10/11, Linux và macOS, kh�
 
 Mỗi khi bạn mở một trang web, máy tính phải hỏi **DNS** "trang này ở địa chỉ IP nào?". Bình thường câu hỏi đó được gửi đi **không mã hoá**, nên nhà mạng có thể đọc, ghi lại hoặc trả lời sai để chặn trang.
 
-Ghostline chạy một DNS nhỏ ngay trên máy bạn (`127.0.0.1`), trỏ DNS của hệ thống về đó (mọi card mạng trên Windows; NetworkManager, systemd-resolved hoặc `/etc/resolv.conf` trên Linux; các dịch vụ mạng đang bật qua `networksetup` trên macOS), rồi gửi câu hỏi DNS qua kênh **mã hoá** (DoH, DoT, DoQ, DNSCrypt) tới máy chủ nhanh nhất. Nếu nhà mạng còn chặn bằng cách soi gói tin (DPI), Ghostline có thể bật thêm engine vượt DPI trên Windows và Linux (**zapret2**, hoặc **GoodbyeDPI** trên Windows), hoặc tự động cắt nhỏ TLS ClientHello qua proxy cục bộ (Windows, Linux và macOS).
+Ghostline chạy một DNS nhỏ ngay trên máy bạn (`127.0.0.1`), trỏ DNS của hệ thống về đó (mọi card mạng trên Windows; NetworkManager, systemd-resolved hoặc `/etc/resolv.conf` trên Linux; các dịch vụ mạng đang bật qua `networksetup` trên macOS), rồi gửi câu hỏi DNS qua kênh **mã hoá** (DoH, DoT, DoQ, DNSCrypt) tới máy chủ nhanh nhất. Nếu nhà mạng còn chặn bằng cách soi gói tin (DPI), Ghostline có thể bật thêm engine vượt DPI (**zapret2** trên Windows và Linux, **GoodbyeDPI** trên Windows, hoặc **SpoofDPI** ở chế độ TUN chọn lọc trên macOS), hoặc tự động cắt nhỏ TLS ClientHello qua proxy cục bộ (Windows, Linux và macOS).
 
 Điều quan trọng nhất: **Ghostline luôn trả lại DNS gốc của bạn** khi ngắt kết nối, kể cả khi app bị tắt đột ngột hay máy mất điện.
 
@@ -129,7 +129,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0
 - **Dịch vụ chưa cài hoặc chưa chạy.** Nếu bạn kéo `Ghostline.app` từ DMG hoặc bỏ qua bước `sudo` khi cài, cửa sổ sẽ hiện nút **Cài dịch vụ** hoặc **Khởi động dịch vụ** và hỏi mật khẩu quản trị qua hộp thoại của macOS.
 - **Khởi động khi đăng nhập.** Trong Cài đặt, *Khởi động khi đăng nhập* giữ việc bảo vệ chạy lúc khởi động máy (khi bật *Tự kết nối khi mở*) và mở Ghostline trên thanh menu khi bạn đăng nhập (`~/Library/LaunchAgents/io.github.hashcott.ghostline.gui.plist`).
 - **Cập nhật.** Chạy lại lệnh cài một dòng ở trên, hoặc kéo bản DMG mới đè lên `/Applications/Ghostline.app` rồi bấm **Cập nhật dịch vụ** trong app. Cài đặt trong `/Library/Application Support/Ghostline/data` được giữ nguyên.
-- **Phạm vi bản macOS đầu tiên.** Hỗ trợ DNS mã hoá, xác minh rò rỉ (gồm phát hiện VPN chiếm DNS giữa phiên), proxy cục bộ và proxy hệ thống (kèm fragment web tự động), tường lửa Application Firewall, rules/danh sách, công cụ chẩn đoán và sao lưu/khôi phục. **Chưa có trên macOS:** vượt DPI (dự kiến ở chặng M2), Fake SNI và DNS server cho thiết bị LAN.
+- **Phạm vi bản macOS (v1).** Hỗ trợ DNS mã hoá, xác minh rò rỉ (gồm phát hiện VPN chiếm DNS giữa phiên), **vượt DPI bằng SpoofDPI v1.8.2 ở chế độ TUN chọn lọc (`utunN`)** kèm các nhóm trang có sẵn (Steam, Discord, YouTube, X), proxy cục bộ và proxy hệ thống (kèm fragment web tự động), tường lửa Application Firewall, rules/danh sách, công cụ chẩn đoán và sao lưu/khôi phục. **Chưa có ở bản v1 trên macOS:** Fake SNI và DNS server cho thiết bị LAN (do chưa có kho chứng chỉ Keychain cho macOS), tự phát hiện trang bị chặn (auto-hostlist), và phạm vi DPI "mọi trang" (vượt DPI chỉ dùng danh sách đen để lưu lượng game không đi qua TUN).
 
 ## 3. Bắt đầu nhanh: một nút bấm
 
@@ -160,7 +160,7 @@ Muốn huỷ khi đang kết nối: bấm nút nguồn lần nữa. Muốn tắt
 | --- | --- | --- |
 | **Chỉ DNS** | DNS mã hoá | Nhà mạng chỉ can thiệp vào DNS; nhẹ nhất |
 | **DNS + vượt DPI** *(khuyên dùng)* | Thêm vượt DPI cho mọi ứng dụng | Đổi DNS rồi mà kết nối mã hoá vẫn bị reset |
-| **Tối đa** | Thêm proxy cho máy này (đặt proxy hệ thống); trình duyệt tự được fragment khi kết nối bị can thiệp | Vượt DPI vẫn chưa đủ với vài trang |
+| **Tối đa** | Thêm proxy cho máy này (đặt proxy hệ thống); trình duyệt tự được fragment khi kết nối bị can thiệp *(ẩn trên macOS vì Fake SNI chưa có ở v1)* | Vượt DPI vẫn chưa đủ với vài trang |
 | **Tuỳ chỉnh** | Tổ hợp bạn tự chỉnh ở giao diện Đầy đủ | Sáng lên khi cài đặt ở đó không khớp mức nào |
 
 Chọn một mức cũng là tìm máy chủ tốt nhất: app quét lại toàn bộ danh sách (dòng dưới các mức hiện *Đang tìm máy chủ tốt nhất 120/906…*) và, khi đang kết nối, chuyển sang những máy chủ nhanh nhất mà không ngắt kết nối. Bấm lại mức đang chọn để tìm lại.
@@ -238,8 +238,6 @@ Danh sách toàn bộ máy chủ DNS mã hoá mà Ghostline biết (vài trăm m
 
 ### 4.3. Vượt DPI
 
-> Trên macOS, engine vượt DPI chưa có trong bản phát hành đầu tiên (dự kiến ở chặng M2). Khi một trang bị can thiệp qua kiểm tra SNI, hãy bật **Proxy** kèm **Dùng cho máy này** để trình duyệt tự được fragment web.
-
 ![Vượt DPI](screenshots/dpi-vi.png)
 
 <a href="videos/clips/dpi-vi.mp4"><img src="videos/clips/dpi-vi.webp" width="640" alt="Trang Vượt DPI"></a>
@@ -249,10 +247,10 @@ Danh sách toàn bộ máy chủ DNS mã hoá mà Ghostline biết (vài trăm m
 **Từng bước: khi nhà mạng can thiệp làm hỏng kết nối mã hoá tới một trang hợp pháp**
 
 1. Bấm **Kết nối** trước; engine chỉ chạy khi đang kết nối.
-2. Ở **Vượt DPI**, bật công tắc và giữ engine **zapret2**.
+2. Ở **Vượt DPI**, bật công tắc. Trên Windows và Linux, giữ engine **zapret2**; trên macOS, Ghostline tự dùng **SpoofDPI** ở chế độ TUN chọn lọc (`utunN`) — chọn một **Nhóm trang** (như **Steam**, **Discord**, **YouTube**, **X**) hoặc thêm tên miền vào danh sách bên dưới.
 3. Trong khung **Trang mẫu**, mở **Sửa danh sách trang**, thêm trang đó (mỗi dòng một trang) rồi bấm **Thử ngay**.
 4. Kết quả **✕ TLS** thường là do DPI: bấm **Tự dò** cạnh ô **Preset** và chờ. Ghostline giữ chiến lược nhẹ nhất mở được mọi trang mẫu.
-5. Nếu chỉ vài trang bị ảnh hưởng, đặt **Phạm vi** là **Danh sách đen** và chỉ liệt kê các trang đó.
+5. Trên Windows và Linux, nếu chỉ vài trang bị ảnh hưởng, đặt **Phạm vi** là **Danh sách đen** và chỉ liệt kê các trang đó. (Trên macOS, vượt DPI luôn chỉ dùng danh sách đen để game và mọi lưu lượng khác đi thẳng qua card mạng thật với ping không đổi.)
 
 Dùng khi DNS đã được mã hoá nhưng kết nối tới một trang **vẫn bị can thiệp**: thiết bị trên đường truyền soi tên trang trong gói tin (SNI) rồi ngắt kết nối.
 
@@ -261,22 +259,32 @@ Dùng khi DNS đã được mã hoá nhưng kết nối tới một trang **vẫ
 **Vượt DPI cho mọi ứng dụng**
 
 - **Công tắc:** bật/tắt. Engine chỉ chạy khi Ghostline **đang kết nối**:
-  - `zapret2 đã chạy (preset …)`: đang hoạt động.
-  - `Đang khởi động…`: chờ vài giây để phần bắt gói tin sẵn sàng (driver WinDivert trên Windows, hàng đợi nftables trên Linux).
+  - `zapret2 đã chạy (preset …)` / `spoofdpi đã chạy (preset …)`: đang hoạt động.
+  - `Đang khởi động…`: chờ vài giây để phần bắt gói tin / TUN sẵn sàng (driver WinDivert trên Windows, hàng đợi nftables trên Linux, hoặc `utunN` của SpoofDPI trên macOS).
   - `Đã bật — sẽ chạy khi kết nối`: bạn đã bật nhưng chưa kết nối.
 - **Engine:**
-  - **zapret2 (khuyên dùng):** mạnh hơn, có gói giả, nhiều kiểu cắt và hỗ trợ QUIC (YouTube, Google). Danh sách chiến lược được Ghostline cập nhật hằng ngày (có chữ ký), không cần cài bản mới.
+  - **zapret2 (khuyên dùng, Windows và Linux):** mạnh hơn, có gói giả, nhiều kiểu cắt và hỗ trợ QUIC (YouTube, Google). Danh sách chiến lược được Ghostline cập nhật hằng ngày (có chữ ký), không cần cài bản mới.
   - **GoodbyeDPI** (Windows): engine cũ. Bản cài từ trước khi có zapret2 vẫn dùng GoodbyeDPI cho tới khi bạn tự đổi.
+  - **SpoofDPI** (macOS): đi kèm **SpoofDPI v1.8.2** đã khoá mã băm, chạy ở **chế độ TUN chọn lọc (`utunN`)**. Chỉ các tên miền trong danh sách đen mới đi qua `utunN` (tối đa 4096 route host đang hoạt động) qua hook phản hồi DNS của Ghostline; game và mọi lưu lượng khác vẫn đi qua card mạng thật với ping không đổi. Vì macOS chỉ dùng một engine nên bộ chọn engine được ẩn.
   - Trên Windows, nếu zapret2 bị antivirus chặn, Ghostline tạm chạy GoodbyeDPI, báo *Suy giảm* và hiện nút **Thử lại zapret2**.
 - **Preset:** mức độ can thiệp vào gói tin.
   - **Nhẹ → Vừa → Mạnh → Cực mạnh:** mức càng cao càng chống can thiệp mạnh nhưng có thể làm vài trang chậm hoặc lỗi. Nên bắt đầu từ **Nhẹ**.
   - **Mode 1–6** (chỉ GoodbyeDPI): các cấu hình có sẵn của GoodbyeDPI, thử khi các mức trên không hiệu quả.
-  - **Tự nhập:** nhập tham số của riêng bạn. Với zapret2 chỉ nhận `--lua-desync=…` gọi các hàm có sẵn; Ghostline từ chối các tham số nguy hiểm.
-- **Tự dò:** Ghostline tự thử từng preset từ nhẹ đến mạnh và giữ preset nhẹ nhất mở được tất cả *Trang mẫu*. Cần **kết nối trước** khi tự dò. Bấm lần nữa để huỷ.
+  - **Tự nhập:** nhập tham số của riêng bạn. Với zapret2 chỉ nhận `--lua-desync=…` gọi các hàm có sẵn; với SpoofDPI chỉ nhận các cờ `--desync-*` an toàn; Ghostline từ chối các tham số nguy hiểm.
+- **Tự dò:** Ghostline tự thử từng preset từ nhẹ đến mạnh và giữ preset nhẹ nhất mở được tất cả *Trang mẫu*. Cần **kết nối trước** khi tự dò. Bấm lần nữa để huỷ. Trên macOS, nếu trang mẫu bị chặn chưa có trong danh sách đen, Tự dò tạm thêm nhóm trang (hoặc tên miền) của nó lúc thử và trả lại danh sách đen cũ nếu không có chiến lược nào mở được.
 - **Phạm vi:**
-  - **Mọi kết nối:** áp dụng cho mọi trang web.
-  - **Danh sách đen:** chỉ áp dụng cho các domain trong danh sách. Nhập vào ô hiện ra bên dưới, mỗi dòng một domain, rồi bấm **Lưu**. Cách này ít ảnh hưởng tới các trang khác nhất.
-- **Tự phát hiện trang bị can thiệp** (zapret2, phạm vi danh sách đen): zapret2 tự nhận ra trang có kết nối bị can thiệp và thêm vào một danh sách riêng hiện ngay bên dưới; bạn xoá được từng trang.
+  - **Mọi kết nối** *(Windows và Linux)*: áp dụng cho mọi trang web.
+  - **Danh sách đen:** chỉ áp dụng cho các domain trong danh sách. Nhập vào ô hiện ra bên dưới, mỗi dòng một domain, rồi bấm **Lưu**. Cách này ít ảnh hưởng tới các trang khác nhất. Trên macOS, **Phạm vi** được khoá ở **Danh sách đen** và bộ chọn phạm vi được ẩn.
+- **Nhóm trang** *(macOS)*: các nút chọn nhanh cho **Steam**, **Discord**, **YouTube** và **X (Twitter)**. Bấm một nhóm sẽ thêm hoặc gỡ các tên miền của nhóm đó trong danh sách đen và lưu lại. Nhóm **Steam** cố ý loại trừ máy chủ tải game (`steamcontent.com`) để việc tải game nặng đi thẳng ngoài TUN với toàn bộ tốc độ đường truyền. Khi đang chạy, trang hiển thị giao diện và số route (`TUN: utunN · N route`).
+- **Tự phát hiện trang bị can thiệp** *(zapret2 trên Windows và Linux, phạm vi danh sách đen)*: zapret2 tự nhận ra trang có kết nối bị can thiệp và thêm vào một danh sách riêng hiện ngay bên dưới; bạn xoá được từng trang.
+- **Tương tác với VPN** *(macOS)*:
+  - Khi VPN toàn tuyến (full-tunnel) giữ đường mặc định, vượt DPI tự tạm dừng (`DPI_VPN_ACTIVE` — *"VPN đang giữ đường mặc định nên vượt DPI tạm nghỉ"*) và tự chạy lại ngay khi VPN ngắt.
+  - VPN chia tách tuyến (như Tailscale không dùng exit node) vẫn hoạt động bình thường cùng TUN chọn lọc.
+  - Khi VPN giữ DNS hệ thống, Ghostline báo `VPN_OWNS_DNS`.
+- **Hạn chế trên macOS:**
+  - **Chặn theo địa chỉ IP** không vượt được bằng SpoofDPI (cần dùng VPN).
+  - **Mạng chỉ có IPv6** chưa hỗ trợ vượt DPI (TUN từ chối IPv6 và bỏ bản ghi `AAAA` / `ipv6hint` của các tên miền khớp danh sách; DNS mã hoá vẫn chạy).
+  - **Trình duyệt bật sẵn DoH** (*DNS an toàn*), **iCloud Private Relay** và **profile DNS mã hoá** sẽ đi vòng qua DNS và định tuyến TUN chọn lọc của Ghostline trừ khi tắt chúng (hoặc đặt trình duyệt dùng DNS hệ thống).
 - **Dòng lệnh** trong khung **Engine** cho xem chính xác lệnh engine sẽ chạy.
 
 **Fragment DNS**
@@ -420,7 +428,7 @@ Sửa rules ở tab **Bảng** hoặc chuyển sang **Text** (mỗi dòng một 
 
 ### 4.8. DNS server
 
-> Có trên Windows và Linux (chưa có trên macOS trong bản phát hành đầu tiên).
+> Có trên Windows và Linux (chưa có ở bản v1 trên macOS).
 
 ![DNS server](screenshots/dnsserver-vi.png)
 
@@ -462,7 +470,7 @@ DNS mã hoá chỉ dùng khi ở Wi-Fi nhà; khi dùng 4G/5G hay mạng khác, i
 
 ### 4.9. Fake SNI
 
-> Có trên Windows và Linux (chưa có trên macOS trong bản phát hành đầu tiên).
+> Có trên Windows và Linux (chưa có ở bản v1 trên macOS).
 
 ![Fake SNI](screenshots/fakesni-vi.png)
 
@@ -548,7 +556,7 @@ Trong **Cài đặt › Sao lưu và chuyển máy**:
 Ghostline có icon hình vòng tròn ở khay (trên Windows ở góc dưới bên phải, cạnh đồng hồ; trên Linux ở khay của thanh panel: KDE có sẵn, GNOME cần extension cho khay; trên macOS ở thanh menu góc trên bên phải dạng icon template). Màu icon cho biết trạng thái. **Bấm chuột phải** (hoặc bấm trực tiếp trên macOS) để mở menu:
 
 - **Kết nối / Ngắt kết nối** (hỏi lại khi có thiết bị trong mạng đang dùng DNS của máy)
-- **Vượt DPI:** bật/tắt vượt DPI nhanh (Windows và Linux)
+- **Vượt DPI:** bật/tắt vượt DPI nhanh (Windows, Linux và macOS)
 - **Proxy: bật/tắt:** bật hoặc tắt proxy cục bộ
 - **Mở Ghostline:** hiện lại cửa sổ (trên macOS, bấm icon trên Dock cũng mở lại cửa sổ)
 - **Thoát:** trên Windows, ngắt kết nối, trả DNS về như cũ, rồi tắt app. Trên Linux và macOS chỉ đóng cửa sổ: dịch vụ nền vẫn bảo vệ cho tới khi bạn bấm **Ngắt kết nối**
@@ -561,12 +569,12 @@ Mục này dành cho các trang hợp pháp mà nhà mạng can thiệp làm h�
 
 1. **Kết nối Ghostline.** Nhiều khi chỉ là kết quả DNS bị giả mạo, nên kết nối là đủ.
 2. **Xoá cache trình duyệt** hoặc mở thử bằng cửa sổ ẩn danh (trình duyệt có thể còn nhớ kết quả DNS cũ).
-3. Vào **Vượt DPI**, bật với engine **zapret2** và preset **Nhẹ**.
+3. Vào **Vượt DPI** và bật lên (trên Windows và Linux chọn engine **zapret2** với preset **Nhẹ**; trên macOS chọn **Nhóm trang** tương ứng hoặc thêm trang vào danh sách đen với preset **Nhẹ**).
 4. Bấm **Tự dò** để Ghostline tự tìm preset phù hợp. Thêm trang bạn cần vào **Trang mẫu** trước để tự dò kiểm tra đúng trang đó.
-5. Vẫn lỗi: thử preset mạnh hơn (trên Windows với GoodbyeDPI, thử **Mode 1–6**).
-6. Nếu chỉ vài trang bị ảnh hưởng, chuyển **Phạm vi** sang **Danh sách đen** và thêm các trang đó, để vượt DPI không ảnh hưởng tới phần còn lại.
+5. Vẫn lỗi: thử preset mạnh hơn (trên Windows với GoodbyeDPI, thử **Mode 1–6**). Trên macOS, nếu Tự dò không tìm được preset nào, có thể trang bị chặn theo địa chỉ IP (cần dùng VPN) hoặc trình duyệt đang đi vòng qua DNS hệ thống.
+6. Trên Windows và Linux, nếu chỉ vài trang bị ảnh hưởng, chuyển **Phạm vi** sang **Danh sách đen** và thêm các trang đó, để vượt DPI không ảnh hưởng tới phần còn lại.
 
-> **Lưu ý về trình duyệt và macOS:** Chrome, Edge và Firefox có tuỳ chọn *Secure DNS / DNS over HTTPS* riêng, còn macOS có **iCloud Private Relay**. Nếu bật, chúng sẽ đi vòng qua Ghostline. Hãy tắt chúng, hoặc đặt trình duyệt dùng DNS của hệ thống.
+> **Lưu ý về trình duyệt và macOS:** Chrome, Edge và Firefox có tuỳ chọn *Secure DNS / DNS over HTTPS* riêng, còn macOS có **iCloud Private Relay** và profile DNS mã hoá. Nếu bật, chúng sẽ đi vòng qua DNS và định tuyến TUN chọn lọc của Ghostline. Hãy tắt chúng, hoặc đặt trình duyệt dùng DNS của hệ thống.
 
 ## 7. Xử lý sự cố
 
@@ -586,7 +594,10 @@ Mục này dành cho các trang hợp pháp mà nhà mạng can thiệp làm h�
 | **Không tìm được cấu hình vượt DPI phù hợp** | Tự dò không tìm được preset mở được mọi trang mẫu. Thử Mode 1–6 hoặc tham số tự nhập |
 | **Cần kết nối trước khi tự dò vượt DPI** | Bấm Kết nối rồi tự dò lại |
 | **Dịch vụ nền của Ghostline chưa chạy** | Linux: bấm **Khởi động dịch vụ** (hoặc **Cài dịch vụ**) trong cửa sổ, hoặc chạy `sudo systemctl enable --now ghostline`. macOS: bấm **Cài dịch vụ** hoặc **Khởi động dịch vụ** trong cửa sổ, hoặc chạy `sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist` |
-| **DNS đang do VPN quản lý** | macOS: một VPN đang nắm DNS của hệ thống (lúc Kết nối hoặc giữa phiên). Tắt VPN hoặc tắt DNS của VPN, rồi kết nối lại |
+| **DNS đang do VPN quản lý** | macOS (`VPN_OWNS_DNS`): một VPN đang nắm DNS của hệ thống (lúc Kết nối hoặc giữa phiên). Tắt VPN hoặc tắt DNS của VPN, rồi kết nối lại |
+| **VPN đang giữ đường mặc định nên vượt DPI tạm nghỉ** | macOS (`DPI_VPN_ACTIVE`): một VPN toàn tuyến (full-tunnel) đang giữ đường mặc định, nên vượt DPI qua TUN chọn lọc tự tạm nghỉ trong khi DNS mã hoá vẫn chạy. Tắt VPN (hoặc dùng VPN chia tách tuyến không bật exit node) để tiếp tục vượt DPI |
+| **Không đặt được route cho vượt DPI; DNS mã hoá vẫn đang chạy** | macOS (`DPI_ROUTE_FAILED`): không cấu hình được `utunN` hoặc route host; DNS mã hoá vẫn chạy bình thường. Bấm **Thử lại vượt DPI** hoặc xem nhật ký |
+| **Vượt DPI đã dừng sau nhiều lần lỗi và bị tắt cho phiên này** | macOS (`DPI_ENGINE_CRASHED`): SpoofDPI thoát bất thường liên tiếp (quá 3 lần trong 10 phút) nên tạm tắt cho phiên này. Bấm **Thử lại vượt DPI** hoặc xem nhật ký |
 | **Không đặt / khôi phục được proxy hệ thống của macOS** | macOS: mở **Cài đặt hệ thống → Mạng → Proxy** và tắt proxy thủ công |
 | **macOS chặn mở Ghostline.app** | Bản phát hành hiện còn ký ad-hoc. Nếu tải DMG qua trình duyệt, mở **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở**, hoặc cài bằng lệnh `curl ... \| sh` |
 | **Tài khoản của bạn không có quyền điều khiển Ghostline** | Linux: chạy `sudo usermod -aG ghostline $USER`, rồi đăng xuất và đăng nhập lại |

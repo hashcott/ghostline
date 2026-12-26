@@ -22,7 +22,7 @@
 
 ---
 
-Ghostline chạy một DNS server cục bộ trên `127.0.0.1` / `::1`, trỏ DNS của hệ thống về đó (mọi card mạng trên Windows; NetworkManager, systemd-resolved hoặc `/etc/resolv.conf` trên Linux; các dịch vụ mạng đang bật qua `networksetup` trên macOS), rồi chuyển tiếp truy vấn qua **DoH, DoT, DoQ hoặc DNSCrypt** tới máy chủ nhanh nhất còn hoạt động. Khi kết nối mã hoá bị can thiệp bằng cách soi gói tin (DPI), Ghostline có thể chạy thêm engine vượt DPI trên Windows và Linux (**zapret2** khuyên dùng, hoặc **GoodbyeDPI** trên Windows), hoặc tự động fragment web qua proxy cục bộ (Windows, Linux và macOS). Trên hết, Ghostline được thiết kế để **luôn trả lại DNS gốc của bạn**, kể cả khi app bị tắt đột ngột hay máy mất điện.
+Ghostline chạy một DNS server cục bộ trên `127.0.0.1` / `::1`, trỏ DNS của hệ thống về đó (mọi card mạng trên Windows; NetworkManager, systemd-resolved hoặc `/etc/resolv.conf` trên Linux; các dịch vụ mạng đang bật qua `networksetup` trên macOS), rồi chuyển tiếp truy vấn qua **DoH, DoT, DoQ hoặc DNSCrypt** tới máy chủ nhanh nhất còn hoạt động. Khi kết nối mã hoá bị can thiệp bằng cách soi gói tin (DPI), Ghostline có thể chạy thêm engine vượt DPI (**zapret2** khuyên dùng trên Windows/Linux, **GoodbyeDPI** trên Windows, hoặc **SpoofDPI** ở chế độ TUN chọn lọc trên macOS để game không đi qua TUN), hoặc tự động fragment web qua proxy cục bộ (Windows, Linux và macOS). Trên hết, Ghostline được thiết kế để **luôn trả lại DNS gốc của bạn**, kể cả khi app bị tắt đột ngột hay máy mất điện.
 
 > ⚖️ Khi tải hoặc dùng Ghostline, bạn đồng ý với [Tuyên bố miễn trừ trách nhiệm](#tuyên-bố-miễn-trừ-trách-nhiệm) và [giấy phép GPL-3.0](LICENSE). Ghostline dành cho quyền riêng tư, bảo mật và nghiên cứu; bạn tự chịu trách nhiệm dùng Ghostline đúng pháp luật nơi bạn sống và điều khoản của nhà mạng.
 
@@ -55,7 +55,9 @@ Ghostline chạy một DNS server cục bộ trên `127.0.0.1` / `::1`, trỏ DN
 - **Tự chọn máy chủ:** quét song song, loại máy chủ trả kết quả bị đầu độc, và nhớ máy chủ tốt nhất cho từng mạng.
 - **Không bao giờ mất mạng:** chụp lại DNS gốc trước khi đổi và luôn trả về. Trên Windows có 5 lớp khôi phục: ngắt kết nối sạch, tiến trình watchdog, khôi phục khi mở lại app, tác vụ chạy lúc đăng nhập, và lớp bảo vệ mạng vẫn chạy được khi antivirus cách ly `ghostline.exe`. Trên Linux (`systemd`) và macOS (`launchd`), dịch vụ nền khôi phục khi ngắt kết nối, khi dừng hoặc bị crash, và lúc khởi động máy.
 - **Xác minh không rò rỉ:** sau khi kết nối, Ghostline kiểm tra truy vấn thật sự đi qua nó (bao gồm phát hiện VPN chiếm DNS giữa phiên trên macOS).
-- **Vượt DPI (Windows và Linux):** đi kèm [zapret2](https://github.com/bol-van/zapret2) v1.0.5.2 (gói giả, nhiều kiểu cắt, hỗ trợ QUIC cho YouTube/Google), chạy qua WinDivert trên Windows và hàng đợi nftables trên Linux, cùng GoodbyeDPI 0.2.3rc3 trên Windows, đều được khoá mã băm. Chiến lược zapret2 lấy từ danh sách có chữ ký, cập nhật hằng ngày; có tự dò, danh sách đen, tự phát hiện trang bị chặn, và chia nhỏ (fragment) truy vấn DoH. Trên Windows, nếu antivirus chặn zapret2, Ghostline tạm chạy GoodbyeDPI và cho phép thử lại. (Vượt DPI cho macOS dự kiến ở chặng M2.)
+- **Vượt DPI:**
+  - **Windows và Linux:** đi kèm [zapret2](https://github.com/bol-van/zapret2) v1.0.5.2 (gói giả, nhiều kiểu cắt, hỗ trợ QUIC cho YouTube/Google), chạy qua WinDivert trên Windows và hàng đợi nftables trên Linux, cùng GoodbyeDPI 0.2.3rc3 trên Windows, đều được khoá mã băm. Chiến lược zapret2 lấy từ danh sách có chữ ký, cập nhật hằng ngày; có tự dò, danh sách đen, tự phát hiện trang bị chặn, và chia nhỏ (fragment) truy vấn DoH. Trên Windows, nếu antivirus chặn zapret2, Ghostline tạm chạy GoodbyeDPI và cho phép thử lại.
+  - **macOS (Apple Silicon, macOS 26+):** đi kèm [SpoofDPI](https://github.com/xvzc/SpoofDPI) v1.8.2 đã khoá mã băm, chạy ở **chế độ TUN chọn lọc (`utunN`)** qua hook phản hồi DNS của Ghostline. Chỉ các tên miền trong danh sách đen — hoặc các nhóm có sẵn (**Steam**, không gồm máy chủ tải game `steamcontent.com`; **Discord**; **YouTube**; **X**) — mới đi qua `utunN`; game và mọi lưu lượng khác vẫn đi thẳng qua card mạng thật với ping không đổi. Tự động tạm dừng khi có VPN chiếm đường mặc định (`DPI_VPN_ACTIVE`) và chạy lại khi VPN tắt.
 - **Proxy cục bộ (HTTP / HTTPS / SOCKS4/5):** chạy cùng nút Kết nối, có thể đặt làm proxy hệ thống (Windows, GNOME, KDE và macOS), và chia sẻ cho điện thoại hay thiết bị khác cùng Wi-Fi (có mã QR; tích hợp tường lửa ứng dụng Application Firewall trên macOS). Tên miền luôn được phân giải qua DNS mã hoá của Ghostline.
 - **Fragment web không cần driver:** lưu lượng qua proxy được tự động cắt nhỏ ClientHello khi nhà mạng soi SNI rồi cắt kết nối, và Ghostline ghi nhớ cách xử lý cho từng mạng.
 - **Rules và danh sách cộng đồng:** chặn, cho phép, DNS giả, fragment hoặc đi qua upstream proxy theo domain, keyword, regexp hay CIDR. Import danh sách hosts, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash, v2ray, sing-box hoặc CIDR thẳng từ link GitHub, tự cập nhật theo lịch.
@@ -194,7 +196,7 @@ Sau đó mới chuyển `/Applications/Ghostline.app` vào Thùng rác. (`--unin
 > 📖 Hướng dẫn chi tiết từng màn hình, cách xử lý khi không vào được trang và xử lý sự cố: **[docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md)**
 
 1. Mở Ghostline và bấm **Kết nối**. App tự chọn máy chủ, chuyển hướng DNS và kiểm tra rò rỉ.
-2. Nếu vẫn còn trang không vào được (kết nối bị reset hoặc treo), hoặc bật **proxy** (Đầy đủ → Proxy → bật proxy + dùng cho máy này) để trình duyệt được fragment tự động, hoặc trên Windows và Linux vào **Đầy đủ → Vượt DPI**, chọn engine (khuyên dùng **zapret2**), bật lên rồi bấm **tự dò**.
+2. Nếu vẫn còn trang không vào được (kết nối bị reset hoặc treo), hoặc bật **proxy** (Đầy đủ → Proxy → bật proxy + dùng cho máy này) để trình duyệt được fragment tự động, hoặc vào **Đầy đủ → Vượt DPI**, bật lên rồi bấm **tự dò** (trên Windows và Linux chọn engine — khuyên dùng **zapret2**; trên macOS chọn các nhóm trang có sẵn như Steam, Discord, YouTube hoặc X, hoặc tự thêm tên miền để game không bị kéo vào TUN).
    Muốn chia sẻ cho thiết bị khác, bật **chia sẻ LAN** rồi quét mã QR bằng điện thoại (trên Windows, mạng phải là *Private*).
 3. Bấm **Ngắt kết nối** (hoặc thoát từ icon khay) để trả lại DNS gốc.
 
@@ -214,10 +216,10 @@ Trên Linux, dừng dịch vụ là DNS được trả về: `sudo systemctl sto
              NetworkManager, resolved,    │
              resolv.conf, hoặc            │
              networksetup trên macOS)     │
-            zapret2 / GoodbyeDPI (Windows & Linux) biến đổi gói TLS/HTTP/QUIC đi ra để né lọc SNI
+            zapret2 / GoodbyeDPI (Windows & Linux) hoặc SpoofDPI TUN chọn lọc (macOS) né lọc SNI
 ```
 
-Trên Linux và macOS, Ghostline gồm một dịch vụ chạy bằng root (`ghostlined`, do systemd chạy trên Linux và launchd chạy trên macOS) nắm DNS, proxy (và DPI trên Linux), và cửa sổ app chạy bằng tài khoản của bạn, nói chuyện với dịch vụ qua socket cục bộ. Đóng cửa sổ không làm dừng bảo vệ.
+Trên Linux và macOS, Ghostline gồm một dịch vụ chạy bằng root (`ghostlined`, do systemd chạy trên Linux và launchd chạy trên macOS) nắm DNS, proxy và vượt DPI (`zapret2` trên Linux; `SpoofDPI` TUN chọn lọc trên macOS), và cửa sổ app chạy bằng tài khoản của bạn, nói chuyện với dịch vụ qua socket cục bộ. Đóng cửa sổ không làm dừng bảo vệ.
 
 **Lưới an toàn.** Trước khi đổi DNS, Ghostline ghi lại DNS hiện tại vào `state.json`. Trên Windows, năm lớp sau bảo đảm bản lưu này luôn được khôi phục:
 
@@ -263,8 +265,9 @@ Chi tiết thiết kế nằm trong [`docs/superpowers/specs`](docs/superpowers/
 ### macOS
 
 - Yêu cầu **macOS 26 trở lên** trên **Apple Silicon (M1 trở lên)**; máy Mac dùng chip Intel không được hỗ trợ.
-- **Chưa có trong bản phát hành đầu tiên này:** vượt DPI (dự kiến ở M2), Fake SNI và DNS server cho thiết bị LAN. Với trang bị can thiệp qua kiểm tra SNI, hãy bật proxy cục bộ kèm **Dùng cho máy này** để trình duyệt tự fragment web.
-- **iCloud Private Relay** và trình duyệt có bật sẵn DoH (*DNS an toàn*) sẽ đi vòng qua DNS hệ thống; hãy tắt chúng (hoặc đặt trình duyệt dùng DNS của hệ thống) để truy vấn đi qua Ghostline.
+- **Chưa có ở bản v1 trên macOS:** Fake SNI và DNS server cho thiết bị LAN (do chưa có kho chứng chỉ Keychain cho macOS), tự phát hiện trang bị chặn (auto-hostlist), và phạm vi DPI "mọi trang" (vượt DPI chỉ dùng danh sách đen để lưu lượng game không đi qua TUN).
+- **Hạn chế vượt DPI trên macOS:** SpoofDPI không vượt được chặn theo IP (cần VPN); mạng chỉ có IPv6 chưa hỗ trợ vượt DPI (TUN từ chối IPv6, còn DNS mã hoá vẫn chạy bình thường).
+- **iCloud Private Relay**, trình duyệt có bật sẵn DoH (*DNS an toàn*), và các profile DNS mã hoá sẽ đi vòng qua DNS và định tuyến TUN chọn lọc của Ghostline trừ khi bạn tắt chúng (hoặc đặt trình duyệt dùng DNS của hệ thống).
 - Bản phát hành hiện còn ký ad-hoc: DMG tải qua trình duyệt cần mở **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở** ở lần chạy đầu; luôn đối chiếu mã với `SHA256SUMS`.
 - Kéo `Ghostline.app` vào Thùng rác không gỡ LaunchDaemon chạy nền — hãy gỡ từ **Cài đặt → Gỡ dịch vụ** hoặc chạy `sudo "/Library/Application Support/Ghostline/bin/ghostlined" --uninstall-system --purge` trước.
 
@@ -314,11 +317,11 @@ trên Linux cần chạy bằng root (DNS hệ thống, hàng đợi nftables v�
 sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/
 ```
 
-và trên macOS (DNS hệ thống và khôi phục daemon sau `kill -9`):
+và trên macOS (DNS hệ thống, định tuyến TUN chọn lọc và khôi phục daemon sau `kill -9`):
 
 ```bash
-CGO_ENABLED=0 go build -o /tmp/ghostlined ./cmd/ghostlined && go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined
-sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN=/tmp/ghostlined /tmp/ghostlined.test -test.v -test.run TestRoot
+CGO_ENABLED=0 go build -o /tmp/ghostlined ./cmd/ghostlined && go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/dpi.test ./internal/dpi && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined
+sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo /tmp/dpi.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN=/tmp/ghostlined /tmp/ghostlined.test -test.v -test.run TestRoot
 ```
 
 Trước khi phát hành, đi qua [`docs/release-checklist.md`](docs/release-checklist.md). Đẩy một tag `v*` lên GitHub sẽ tự build và tạo trang Release qua GitHub Actions.
@@ -352,7 +355,7 @@ Phần mềm được cung cấp "nguyên trạng", không kèm bất kỳ bảo
 
 Ghostline là phần mềm tự do, phát hành theo [giấy phép GNU GPL v3.0 (chỉ phiên bản 3)](LICENSE). Bạn được dùng, nghiên cứu, chia sẻ và sửa đổi; nếu phân phối bản đã sửa, bạn phải công khai mã nguồn của bản đó theo cùng giấy phép. Hai bản v0.1.0 và v0.1.1 đã phát hành theo giấy phép MIT.
 
-Dự án được xây dựng trên [dnsproxy](https://github.com/AdguardTeam/dnsproxy), [zapret2](https://github.com/bol-van/zapret2), [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI), [WinDivert](https://github.com/basil00/WinDivert) và [Wails](https://wails.io), và lấy cảm hứng từ [DNSveil / SecureDNSClient](https://github.com/msasanmh/SecureDNSClient). Giấy phép của các thành phần bên thứ ba được liệt kê trong [NOTICE](NOTICE).
+Dự án được xây dựng trên [dnsproxy](https://github.com/AdguardTeam/dnsproxy), [zapret2](https://github.com/bol-van/zapret2), [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI), [SpoofDPI](https://github.com/xvzc/SpoofDPI), [WinDivert](https://github.com/basil00/WinDivert) và [Wails](https://wails.io), và lấy cảm hứng từ [DNSveil / SecureDNSClient](https://github.com/msasanmh/SecureDNSClient). Giấy phép của các thành phần bên thứ ba được liệt kê trong [NOTICE](NOTICE).
 
 ## Ủng hộ
 

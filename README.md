@@ -22,7 +22,7 @@ English · [Tiếng Việt](README.vi.md)
 
 ---
 
-Ghostline runs a local DNS server on `127.0.0.1` / `::1`, points the system's DNS at it (every network adapter on Windows; NetworkManager, systemd-resolved or `/etc/resolv.conf` on Linux; active network services via `networksetup` on macOS), and forwards your queries over **DoH, DoT, DoQ or DNSCrypt** to the fastest healthy resolver. When your network interferes with encrypted connections by inspecting packets (DPI), it can also run a DPI bypass engine on Windows and Linux (**zapret2** recommended, or **GoodbyeDPI** on Windows), or use the local proxy's automatic web fragmentation (Windows, Linux and macOS). Above all, it is built to **always give your original DNS back**, even if the app crashes or the machine loses power.
+Ghostline runs a local DNS server on `127.0.0.1` / `::1`, points the system's DNS at it (every network adapter on Windows; NetworkManager, systemd-resolved or `/etc/resolv.conf` on Linux; active network services via `networksetup` on macOS), and forwards your queries over **DoH, DoT, DoQ or DNSCrypt** to the fastest healthy resolver. When your network interferes with encrypted connections by inspecting packets (DPI), it can also run a DPI bypass engine (**zapret2** recommended on Windows/Linux, **GoodbyeDPI** on Windows, or **SpoofDPI** in selective TUN mode on macOS so games stay off the TUN), or use the local proxy's automatic web fragmentation (Windows, Linux and macOS). Above all, it is built to **always give your original DNS back**, even if the app crashes or the machine loses power.
 
 > ⚖️ By downloading or using Ghostline you agree to the [Disclaimer](#disclaimer) and the [GPL-3.0 license](LICENSE). Ghostline is for privacy, security and research; you are responsible for using it within the law of your country and your network provider's terms.
 
@@ -56,7 +56,9 @@ Ghostline runs a local DNS server on `127.0.0.1` / `::1`, points the system's DN
 - **Automatic server choice:** scans resolvers in parallel, rejects poisoned answers, and remembers the best servers per network.
 - **Never lose the internet:** the original DNS is snapshotted before any change and always comes back. On Windows there are five recovery layers: clean disconnect, a watchdog process, restore on next launch, a logon recovery task, and a network guard that works even if an antivirus quarantines `ghostline.exe`. On Linux (`systemd`) and macOS (`launchd`), the background service restores on disconnect, when it stops or crashes, and at boot.
 - **Leak verification:** after connecting, Ghostline checks that queries really go through it (including mid-session VPN detection on macOS).
-- **DPI bypass (Windows and Linux):** bundled, hash-pinned [zapret2](https://github.com/bol-van/zapret2) v1.0.5.2 (fake packets, more split methods, QUIC for YouTube/Google), through WinDivert on Windows and an nftables queue on Linux, plus GoodbyeDPI 0.2.3rc3 on Windows. zapret2 strategies come from a signed list refreshed daily, with auto-tune, a site blacklist, automatic detection of blocked sites, and DoH request fragmentation. On Windows, if antivirus blocks zapret2, Ghostline falls back to GoodbyeDPI and offers to retry. (macOS DPI bypass is planned for M2.)
+- **DPI bypass:**
+  - **Windows and Linux:** bundled, hash-pinned [zapret2](https://github.com/bol-van/zapret2) v1.0.5.2 (fake packets, more split methods, QUIC for YouTube/Google), through WinDivert on Windows and an nftables queue on Linux, plus GoodbyeDPI 0.2.3rc3 on Windows. zapret2 strategies come from a signed list refreshed daily, with auto-tune, a site blacklist, automatic detection of blocked sites, and DoH request fragmentation. On Windows, if antivirus blocks zapret2, Ghostline falls back to GoodbyeDPI and offers to retry.
+  - **macOS (Apple Silicon, macOS 26+):** bundled, hash-pinned [SpoofDPI](https://github.com/xvzc/SpoofDPI) v1.8.2 running in **selective TUN mode (`utunN`)** via Ghostline's DNS response hook. Only domains in your blacklist — or built-in preset groups (**Steam**, excluding `steamcontent.com` game downloads; **Discord**; **YouTube**; **X**) — route through `utunN`; games and all other traffic stay on the physical interface with unchanged ping. Automatically pauses when a full-tunnel VPN owns the default route (`DPI_VPN_ACTIVE`) and resumes when it disconnects.
 - **Local proxy (HTTP / HTTPS / SOCKS4/5):** runs with Connect, can become the system proxy (Windows, GNOME, KDE, and macOS), and can be shared with phones and other devices on your Wi-Fi (QR code included; integrates with the Application Firewall on macOS). Names are always resolved through Ghostline's encrypted DNS.
 - **Web fragmentation without a driver:** traffic through the proxy gets its TLS ClientHello split automatically when the network cuts a connection by inspecting its SNI, and the fix is remembered per network.
 - **Rules and community lists:** block, allow, fake DNS, fragment or route through an upstream proxy by domain, keyword, regexp or CIDR. Import hosts, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash, v2ray, sing-box or CIDR lists straight from a GitHub link, updated on a schedule.
@@ -193,7 +195,7 @@ Then move `/Applications/Ghostline.app` to Trash. (`--uninstall-system` restores
 > 📖 A detailed user guide covering every screen, sites that won't load and troubleshooting: **[docs/user-guide.md](docs/user-guide.md)** ([Tiếng Việt](docs/huong-dan-su-dung.md))
 
 1. Start Ghostline and press **Connect**. It picks a server, redirects DNS and verifies there is no leak.
-2. If some sites still won't load (the connection is reset or times out), either turn on the **proxy** (Full → Proxy → enable proxy + use for this PC) so browsers get automatic fragmentation, or on Windows and Linux open **Full → DPI bypass**, pick an engine (**zapret2** is recommended), turn it on and press **auto-tune**.
+2. If some sites still won't load (the connection is reset or times out), either turn on the **proxy** (Full → Proxy → enable proxy + use for this PC) so browsers get automatic fragmentation, or open **Full → DPI bypass**, turn it on and press **auto-tune** (on Windows/Linux pick an engine — **zapret2** is recommended; on macOS pick preset domain groups such as Steam, Discord, YouTube or X, or add your own domains so games stay off the TUN).
    To share with other devices, turn on **share on LAN** and scan the QR code on your phone (on Windows the network must be *Private*).
 3. Press **Disconnect** (or quit from the tray) to restore your original DNS.
 
@@ -212,10 +214,10 @@ apps ──► system DNS ──► 127.0.0.1:53 (Ghostline / dnsproxy) ──�
          (Windows DNS client, NetworkManager,     │
           systemd-resolved, resolv.conf,          │
           or macOS networksetup)                  │
-            zapret2 / GoodbyeDPI (Windows & Linux) rewrites outgoing TLS/HTTP/QUIC to dodge SNI filtering
+            zapret2 / GoodbyeDPI (Windows & Linux) or SpoofDPI selective TUN (macOS) dodges SNI filtering
 ```
 
-On Linux and macOS, Ghostline is a root service (`ghostlined`, run by systemd on Linux and launchd on macOS) that owns DNS, the proxy (and DPI on Linux), and a window that runs as your user and talks to it over a local socket. Closing the window does not stop protection.
+On Linux and macOS, Ghostline is a root service (`ghostlined`, run by systemd on Linux and launchd on macOS) that owns DNS, the proxy, and DPI (`zapret2` on Linux; `SpoofDPI` selective TUN on macOS), and a window that runs as your user and talks to it over a local socket. Closing the window does not stop protection.
 
 **Safety net.** Before changing DNS, Ghostline writes a snapshot (`state.json`) of it. On Windows, five layers make sure that snapshot gets restored:
 
@@ -261,8 +263,9 @@ Design details live in [`docs/superpowers/specs`](docs/superpowers/specs), and [
 ### macOS
 
 - Requires **macOS 26 or newer** on **Apple Silicon (M1 or newer)**; Intel Macs are not supported.
-- **Not included yet in this initial release:** DPI bypass (planned for M2), Fake SNI, and the DNS server for LAN devices. For sites interfered with by SNI inspection, turn on the local proxy with **Use for this PC** so browsers get automatic web fragmentation.
-- **iCloud Private Relay** and browsers with built-in DoH (*Secure DNS*) bypass system DNS; disable them (or set browser DoH to use the system's DNS) so queries go through Ghostline.
+- **Not included in v1 on macOS:** Fake SNI and the DNS server for LAN devices (no macOS Keychain certstore), auto-hostlist, and "all sites" DPI scope (DPI bypass is blacklist-only so game traffic stays off the TUN).
+- **DPI limitations on macOS:** IP-based blocks are not bypassed by SpoofDPI (require a VPN); IPv6-only networks are not supported for DPI bypass (the TUN rejects IPv6 while encrypted DNS still works).
+- **iCloud Private Relay**, browsers with built-in DoH (*Secure DNS*), and encrypted DNS profiles bypass Ghostline's DNS and selective TUN routing unless disabled (or set to use the system's DNS).
 - Releases are ad-hoc signed for now: DMGs downloaded through a browser require **System Settings → Privacy & Security → Open Anyway** on first launch; verify downloads against `SHA256SUMS`.
 - Dragging `Ghostline.app` to Trash does not remove the background LaunchDaemon — uninstall from **Settings → Uninstall service** or with `sudo "/Library/Application Support/Ghostline/bin/ghostlined" --uninstall-system --purge` first.
 
@@ -312,11 +315,11 @@ as root on Linux (system DNS, the nftables queue with nfqws2, recovery after `ki
 sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/
 ```
 
-and on macOS (system DNS and `kill -9` daemon recovery):
+and on macOS (system DNS, selective TUN DPI routing and `kill -9` daemon recovery):
 
 ```bash
-CGO_ENABLED=0 go build -o /tmp/ghostlined ./cmd/ghostlined && go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined
-sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN=/tmp/ghostlined /tmp/ghostlined.test -test.v -test.run TestRoot
+CGO_ENABLED=0 go build -o /tmp/ghostlined ./cmd/ghostlined && go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/dpi.test ./internal/dpi && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined
+sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo /tmp/dpi.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN=/tmp/ghostlined /tmp/ghostlined.test -test.v -test.run TestRoot
 ```
 
 Before a release, go through [`docs/release-checklist.md`](docs/release-checklist.md). Pushing a `v*` tag builds and publishes the release through GitHub Actions.
@@ -331,7 +334,7 @@ Before a release, go through [`docs/release-checklist.md`](docs/release-checklis
 | `internal/engine` | Local DNS server built on dnsproxy |
 | `internal/sysdns` | System DNS: Windows adapters (Win32 + netsh fallback); NetworkManager, systemd-resolved and resolv.conf on Linux; `networksetup` + `scutil --dns` on macOS |
 | `internal/watchdog`, `internal/startup` | Recovery, watchdog process and scheduled tasks (Windows) |
-| `internal/dpi` | DPI engines (zapret2, GoodbyeDPI), signed strategy list, packet capture (WinDivert, nftables) |
+| `internal/dpi` | DPI engines (zapret2, GoodbyeDPI, SpoofDPI), signed strategy list, packet capture and selective TUN routing (WinDivert, nftables, `utunN`) |
 | `internal/sysproxy`, `internal/certstore`, `internal/firewall` | System proxy, certificate stores and firewall per OS |
 | `cmd/ghostlined`, `internal/rpc`, `internal/session` | Linux and macOS daemon, its socket protocol, and Linux desktop session tasks |
 | `internal/sysinstall`, `build/linux`, `build/darwin` | systemd/launchd service install and packaging (deb/rpm/AppImage/tar.gz/PKGBUILD on Linux; `.dmg` on macOS) |
@@ -366,7 +369,7 @@ The software is provided "as is", without warranty of any kind. The authors are 
 
 Ghostline is free software, released under the [GNU General Public License v3.0 only](LICENSE). You may use, study, share and modify it; if you distribute a modified version, you must release its source code under the same license. Releases v0.1.0 and v0.1.1 were published under the MIT License.
 
-It stands on the shoulders of [dnsproxy](https://github.com/AdguardTeam/dnsproxy), [zapret2](https://github.com/bol-van/zapret2), [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI), [WinDivert](https://github.com/basil00/WinDivert) and [Wails](https://wails.io), and was inspired by [DNSveil / SecureDNSClient](https://github.com/msasanmh/SecureDNSClient). Third-party licenses are listed in [NOTICE](NOTICE).
+It stands on the shoulders of [dnsproxy](https://github.com/AdguardTeam/dnsproxy), [zapret2](https://github.com/bol-van/zapret2), [GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI), [SpoofDPI](https://github.com/xvzc/SpoofDPI), [WinDivert](https://github.com/basil00/WinDivert) and [Wails](https://wails.io), and was inspired by [DNSveil / SecureDNSClient](https://github.com/msasanmh/SecureDNSClient). Third-party licenses are listed in [NOTICE](NOTICE).
 
 ## Donate
 

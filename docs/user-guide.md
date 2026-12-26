@@ -33,7 +33,7 @@ This guide is for anyone running Windows 10/11, Linux or macOS; no technical bac
 
 Every time you open a website, your computer asks **DNS**: "what is the IP address of this site?" Normally that question travels **unencrypted**, so your ISP can read it, log it, or answer with a wrong address to block the site.
 
-Ghostline runs a small DNS server on your own machine (`127.0.0.1`), points the system's DNS at it (every network adapter on Windows; NetworkManager, systemd-resolved or `/etc/resolv.conf` on Linux; active network services via `networksetup` on macOS), and sends your DNS questions over an **encrypted** channel (DoH, DoT, DoQ or DNSCrypt) to the fastest server available. If your ISP also blocks sites by inspecting packets (DPI), Ghostline can run a DPI bypass engine on Windows and Linux (**zapret2**, or **GoodbyeDPI** on Windows), or split TLS ClientHello automatically through the local proxy (Windows, Linux and macOS).
+Ghostline runs a small DNS server on your own machine (`127.0.0.1`), points the system's DNS at it (every network adapter on Windows; NetworkManager, systemd-resolved or `/etc/resolv.conf` on Linux; active network services via `networksetup` on macOS), and sends your DNS questions over an **encrypted** channel (DoH, DoT, DoQ or DNSCrypt) to the fastest server available. If your ISP also blocks sites by inspecting packets (DPI), Ghostline can run a DPI bypass engine (**zapret2** on Windows and Linux, **GoodbyeDPI** on Windows, or **SpoofDPI** in selective TUN mode on macOS), or split TLS ClientHello automatically through the local proxy (Windows, Linux and macOS).
 
 Most importantly, **Ghostline always gives your original DNS back** when you disconnect, even if the app crashes or the machine loses power.
 
@@ -129,7 +129,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0
 - **The service is not installed or running.** If you dragged `Ghostline.app` from the DMG or skipped the `sudo` prompt during install, the window offers **Install the service** or **Start the service** and asks for your administrator password through the macOS prompt.
 - **Start at login.** In Settings, *Start at login* keeps protection running at boot (with *Connect on launch*) and opens Ghostline in the menu bar when you log in (`~/Library/LaunchAgents/io.github.hashcott.ghostline.gui.plist`).
 - **Updating.** Re-run the one-line install command, or drag the new DMG over `/Applications/Ghostline.app` and click **Update the service** in the app. Your settings in `/Library/Application Support/Ghostline/data` are kept.
-- **What is included in this initial macOS release.** Encrypted DNS, leak verification (including mid-session VPN detection), local & system proxy (with automatic web fragmentation), Application Firewall rules, rules/lists, diagnostic tools, and backup/restore work. **Not included yet on macOS:** DPI bypass (planned for M2), Fake SNI, and the DNS server for LAN devices.
+- **What is included on macOS (v1):** Encrypted DNS, leak verification (including mid-session VPN detection), **DPI bypass via SpoofDPI v1.8.2 in selective TUN mode (`utunN`)** with preset domain groups (Steam, Discord, YouTube, X), local & system proxy (with automatic web fragmentation), Application Firewall rules, rules/lists, diagnostic tools, and backup/restore work. **Not included in v1 on macOS:** Fake SNI and the DNS server for LAN devices (no macOS Keychain certificate store), auto-hostlist, and "all sites" DPI scope (macOS DPI is blacklist-only so game traffic stays off the TUN).
 
 ## 3. Quick start: one button
 
@@ -160,7 +160,7 @@ To cancel while connecting, click the power button again. To turn protection off
 | --- | --- | --- |
 | **DNS only** | Encrypted DNS | Your network only tampers with DNS; the lightest |
 | **DNS + DPI bypass** *(recommended)* | Adds DPI bypass for every app | Encrypted connections still get reset after the DNS change |
-| **Maximum** | Adds the proxy for this PC (it sets the system proxy); browsers get fragmented automatically when a connection is interfered with | DPI bypass is not enough for some sites |
+| **Maximum** | Adds the proxy for this PC (it sets the system proxy); browsers get fragmented automatically when a connection is interfered with *(hidden on macOS since Fake SNI is not in v1)* | DPI bypass is not enough for some sites |
 | **Custom** | Your own combination from the Full interface | Lit when what you set there matches no level |
 
 Choosing a level also looks for the best servers: Ghostline scans the whole list again (the line under the levels shows *Finding the best servers 120/906…*) and, when connected, switches to the fastest without disconnecting. Click the current level to look again.
@@ -238,8 +238,6 @@ Every encrypted DNS server Ghostline knows about (several hundred), refreshed da
 
 ### 4.3. DPI bypass
 
-> On macOS, the DPI bypass engine is not available yet (planned for M2). When a site is interfered with by SNI inspection, turn on the **Proxy** with **Use for this PC** so browsers get automatic web fragmentation.
-
 ![DPI bypass](screenshots/dpi-en.png)
 
 <a href="videos/clips/dpi-en.mp4"><img src="videos/clips/dpi-en.webp" width="640" alt="The DPI bypass page"></a>
@@ -249,10 +247,10 @@ Every encrypted DNS server Ghostline knows about (several hundred), refreshed da
 **Step by step: when the network breaks encrypted connections to a lawful site**
 
 1. Click **Connect** first; the engine only runs while you are connected.
-2. On **DPI bypass**, turn the switch on and keep the **zapret2** engine.
+2. On **DPI bypass**, turn the switch on. On Windows and Linux, keep the **zapret2** engine; on macOS, Ghostline automatically uses **SpoofDPI** in selective TUN mode (`utunN`) — pick a **Domain group** (such as **Steam**, **Discord**, **YouTube**, or **X**) or add domains to the list below.
 3. In **Test sites**, open **Edit the site list**, add the site (one per line) and click **Test now**.
 4. A **✕ TLS** result usually means DPI: click **Auto-tune** next to **Preset** and wait. Ghostline keeps the lightest strategy that opens every test site.
-5. If only a few sites are affected, set **Scope** to **Blacklist** and list just those sites.
+5. On Windows and Linux, if only a few sites are affected, set **Scope** to **Blacklist** and list just those sites. (On macOS, DPI bypass is always blacklist-only so games and all other traffic stay on your physical interface with unchanged ping.)
 
 Use this when DNS is encrypted but connections to a site are **still interfered with**: equipment on the path reads the site name inside your traffic (SNI) and resets the connection.
 
@@ -261,22 +259,32 @@ Use this when DNS is encrypted but connections to a site are **still interfered 
 **DPI bypass for every app**
 
 - **Switch:** turns it on or off. The engine only runs while Ghostline is **connected**:
-  - `zapret2 started (preset …)`: working.
-  - `Starting…`: waiting a few seconds for packet capture to start (the WinDivert driver on Windows, the nftables queue on Linux).
+  - `zapret2 started (preset …)` / `spoofdpi started (preset …)`: working.
+  - `Starting…`: waiting a few seconds for packet capture / TUN setup to start (the WinDivert driver on Windows, the nftables queue on Linux, or SpoofDPI `utunN` on macOS).
   - `Enabled — starts when connected`: switched on, but you're not connected yet.
 - **Engine:**
-  - **zapret2 (recommended):** stronger, with fake packets, more split methods and QUIC support (YouTube, Google). Ghostline refreshes its signed strategy list daily, no new release needed.
+  - **zapret2 (recommended, Windows and Linux):** stronger, with fake packets, more split methods and QUIC support (YouTube, Google). Ghostline refreshes its signed strategy list daily, no new release needed.
   - **GoodbyeDPI** (Windows): the previous engine. Installs from before zapret2 keep GoodbyeDPI until you switch.
+  - **SpoofDPI** (macOS): bundled, hash-pinned **SpoofDPI v1.8.2** running in **selective TUN mode (`utunN`)**. Only domains in your blacklist are routed through `utunN` (up to 4096 active host routes) via Ghostline's DNS response hook; games and all other traffic stay on the physical interface with unchanged ping. Because only one engine is used on macOS, the engine picker is hidden.
   - On Windows, if antivirus blocks zapret2, Ghostline runs GoodbyeDPI instead, shows *Degraded* and offers **Retry zapret2**.
 - **Preset:** how aggressively packets are modified.
   - **Light → Medium → High → Extreme:** higher levels get past more blocks but may slow down or break some sites. Start with **Light**.
   - **Mode 1–6** (GoodbyeDPI only): GoodbyeDPI's built-in modes; try them when the levels above don't help.
-  - **Custom:** enter your own arguments. zapret2 only accepts `--lua-desync=…` calls to the built-in functions; Ghostline rejects dangerous flags.
-- **Auto-tune:** Ghostline tries each preset from lightest to strongest and keeps the lightest one that opens every *test site*. You must **connect first**. Click again to cancel.
+  - **Custom:** enter your own arguments. zapret2 only accepts `--lua-desync=…` calls to the built-in functions; SpoofDPI only accepts safe `--desync-*` flags; Ghostline rejects dangerous flags.
+- **Auto-tune:** Ghostline tries each preset from lightest to strongest and keeps the lightest one that opens every *test site*. You must **connect first**. Click again to cancel. On macOS, if a blocked test site isn't in your blacklist yet, auto-tune temporarily adds its domain group (or domain) while probing and restores the previous blacklist if no strategy succeeds.
 - **Scope:**
-  - **All connections:** applies to every site.
-  - **Blacklist:** applies only to domains on the list. Enter one domain per line in the box that appears below, then click **Save**. This affects other sites the least.
-- **Detect interfered sites automatically** (zapret2, blacklist scope): zapret2 notices sites whose connections are interfered with and adds them to a separate list shown below; you can remove any of them.
+  - **All connections** *(Windows and Linux)*: applies to every site.
+  - **Blacklist:** applies only to domains on the list. Enter one domain per line in the box that appears below, then click **Save**. This affects other sites the least. On macOS, **Scope** is locked to **Blacklist** and the scope selector is hidden.
+- **Domain groups** *(macOS)*: quick chips for **Steam**, **Discord**, **YouTube**, and **X (Twitter)**. Clicking a group adds or removes its domains in the blacklist and saves. **Steam** intentionally excludes game download servers (`steamcontent.com`) so heavy game downloads bypass the TUN at full line speed. While running, the page shows the active interface and route count (`TUN: utunN · N routes`).
+- **Detect interfered sites automatically** *(zapret2 on Windows and Linux, blacklist scope)*: zapret2 notices sites whose connections are interfered with and adds them to a separate list shown below; you can remove any of them.
+- **VPN interaction** *(macOS)*:
+  - If a full-tunnel VPN owns the default route, DPI bypass pauses automatically (`DPI_VPN_ACTIVE` — *"A VPN is holding the default route, so DPI bypass is paused"*) and resumes as soon as the VPN disconnects.
+  - Split-tunnel VPNs (such as Tailscale without an exit node) continue working normally alongside selective TUN DPI bypass.
+  - If a VPN owns system DNS, Ghostline reports `VPN_OWNS_DNS`.
+- **macOS limitations:**
+  - **IP-based blocks** cannot be bypassed by SpoofDPI (a VPN is required).
+  - **IPv6-only networks** are not supported for DPI bypass (the TUN rejects IPv6 and strips `AAAA` / `ipv6hint` answers for matched domains; encrypted DNS still works).
+  - **Browser built-in DoH** (*Secure DNS*), **iCloud Private Relay**, and **encrypted DNS profiles** bypass Ghostline's DNS and selective TUN routing unless disabled (or set to use the system's DNS).
 - **The command line** in the **Engine** panel shows exactly what the engine will run.
 
 **DNS fragment**
@@ -420,7 +428,7 @@ Edit rules in the **Table** or switch to **Text** (one rule per line, `#` commen
 
 ### 4.8. DNS server
 
-> Available on Windows and Linux (not yet available on macOS in this initial release).
+> Available on Windows and Linux (not included in v1 on macOS).
 
 ![DNS server](screenshots/dnsserver-en.png)
 
@@ -462,7 +470,7 @@ The encrypted DNS is used only on your home Wi-Fi; on mobile data and other netw
 
 ### 4.9. Fake SNI
 
-> Available on Windows and Linux (not yet available on macOS in this initial release).
+> Available on Windows and Linux (not included in v1 on macOS).
 
 ![Fake SNI](screenshots/fakesni-en.png)
 
@@ -548,7 +556,7 @@ In **Settings › Backup and move to another PC**:
 Ghostline puts a ring icon in the system tray (on Windows, bottom right next to the clock; on Linux, in the panel's tray: KDE has one, GNOME needs a tray extension; on macOS, in the top-right menu bar as a template icon). Its colour shows the current status. **Right-click** (or click on macOS) it for the menu:
 
 - **Connect / Disconnect** (asks first while devices on your network use this PC's DNS)
-- **DPI bypass:** quickly turn DPI bypass on or off (Windows and Linux)
+- **DPI bypass:** quickly turn DPI bypass on or off (Windows, Linux and macOS)
 - **Proxy: on/off:** turn the local proxy on or off
 - **Open Ghostline:** show the window again (on macOS, clicking the Dock icon also reopens it)
 - **Quit:** on Windows, disconnect, restore your DNS, then close the app. On Linux and macOS it closes only the window: the background service keeps protecting until you **Disconnect**
@@ -561,12 +569,12 @@ This section is for lawful sites whose encrypted connections your network breaks
 
 1. **Connect Ghostline.** Often the problem is only tampered DNS answers, so connecting is enough.
 2. **Clear your browser cache**, or try a private window (the browser may still remember old DNS answers).
-3. Open **DPI bypass** and turn it on with the **zapret2** engine and the **Light** preset.
+3. Open **DPI bypass** and turn it on (on Windows and Linux with the **zapret2** engine and the **Light** preset; on macOS, turn on the matching **Domain group** or add the site to your blacklist with the **Light** preset).
 4. Click **Auto-tune** to let Ghostline find a preset that works. Add the site you need to **Test sites** first so auto-tune checks that exact site.
-5. Still failing: try a stronger preset (on Windows with GoodbyeDPI, **Mode 1–6**).
-6. If only a few sites are affected, switch **Scope** to **Blacklist** and add just those sites, so DPI bypass doesn't affect anything else.
+5. Still failing: try a stronger preset (on Windows with GoodbyeDPI, **Mode 1–6**). On macOS, if auto-tune reports no preset worked, the site may be blocked by IP address (which requires a VPN) or your browser may be bypassing system DNS.
+6. On Windows and Linux, if only a few sites are affected, switch **Scope** to **Blacklist** and add just those sites, so DPI bypass doesn't affect anything else.
 
-> **Browser and macOS note:** Chrome, Edge and Firefox have their own *Secure DNS / DNS over HTTPS* option, and macOS has **iCloud Private Relay**. When enabled, they bypass Ghostline. Turn them off, or set the browser to use the system's DNS.
+> **Browser and macOS note:** Chrome, Edge and Firefox have their own *Secure DNS / DNS over HTTPS* option, and macOS has **iCloud Private Relay** and encrypted DNS profiles. When enabled, they bypass Ghostline's DNS and selective TUN routing. Turn them off, or set the browser to use the system's DNS.
 
 ## 7. Troubleshooting
 
@@ -586,7 +594,10 @@ This section is for lawful sites whose encrypted connections your network breaks
 | **No working DPI bypass configuration found** | Auto-tune found no preset that opens every test site. Try Mode 1–6 or custom arguments |
 | **Connect first to auto-tune DPI bypass** | Click Connect, then run auto-tune again |
 | **Ghostline's background service is not running** | Linux: press **Start the service** (or **Install the service**) in the window, or run `sudo systemctl enable --now ghostline`. macOS: press **Install the service** or **Start the service** in the window, or run `sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist` |
-| **A VPN is managing DNS** | macOS: a VPN owns the system's DNS (at Connect or mid-session). Turn off the VPN, or disable the VPN's DNS, then connect again |
+| **A VPN is managing DNS** | macOS (`VPN_OWNS_DNS`): a VPN owns the system's DNS (at Connect or mid-session). Turn off the VPN, or disable the VPN's DNS, then connect again |
+| **A VPN is holding the default route, so DPI bypass is paused** | macOS (`DPI_VPN_ACTIVE`): a full-tunnel VPN owns the default route, so selective TUN DPI bypass paused automatically while encrypted DNS keeps running. Turn off the VPN (or switch to a split-tunnel VPN without an exit node) to resume DPI bypass |
+| **Could not configure routes for DPI bypass** | macOS (`DPI_ROUTE_FAILED`): setting up `utunN` or a host route failed; encrypted DNS is still running. Click **Retry DPI bypass** or check the logs |
+| **DPI bypass stopped after repeated crashes** | macOS (`DPI_ENGINE_CRASHED`): SpoofDPI exited repeatedly (more than 3 times in 10 minutes) and was disabled for this session. Click **Retry DPI bypass** or check the logs |
 | **Could not set / restore the macOS system proxy** | macOS: open **System Settings → Network → Proxies** and turn manual proxies off |
 | **macOS blocks opening Ghostline.app** | Releases are ad-hoc signed for now. If downloaded through a browser, open **System Settings → Privacy & Security → Open Anyway**, or install with the `curl ... \| sh` command |
 | **Your account may not control Ghostline** | Linux: run `sudo usermod -aG ghostline $USER`, then log out and in again |
