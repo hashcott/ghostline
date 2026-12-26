@@ -121,7 +121,12 @@ ln -s /Applications "$stage/Applications"
 
 dmg_name="Ghostline-${VERSION}-macos-arm64.dmg"
 tmp_dmg="$work/$dmg_name"
-/usr/bin/hdiutil create -volname "Ghostline" -srcfolder "$stage" -ov -format UDZO "$tmp_dmg" >/dev/null
+rm -f "$tmp_dmg"
+if [ -x /usr/sbin/diskutil ] && /usr/sbin/diskutil image create --help >/dev/null 2>&1; then
+	/usr/sbin/diskutil image create from "$stage" --volumeName "Ghostline" --format UDZO "$tmp_dmg" >/dev/null
+else
+	/usr/bin/hdiutil create -volname "Ghostline" -srcfolder "$stage" -ov -format UDZO "$tmp_dmg" >/dev/null
+fi
 
 if [ -n "$APPLE_SIGNING_IDENTITY" ]; then
 	/usr/bin/codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$tmp_dmg"

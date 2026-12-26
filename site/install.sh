@@ -122,12 +122,29 @@ install_linux() {
 	say "Ghostline $version is installed. Open it from your applications menu."
 }
 
+attach_dmg() {
+	mkdir -p "$2"
+	if has diskutil && diskutil image attach --help >/dev/null 2>&1; then
+		diskutil image attach --mountOptions nobrowse --readOnly --mountPoint "$2" "$1" </dev/null >/dev/null
+	else
+		hdiutil attach -nobrowse -readonly -mountpoint "$2" "$1" </dev/null >/dev/null
+	fi
+}
+
+detach_dmg() {
+	if has diskutil && diskutil image attach --help >/dev/null 2>&1; then
+		diskutil eject "$1" >/dev/null 2>&1 || diskutil unmount force "$1" >/dev/null 2>&1 || hdiutil detach "$1" -force -quiet >/dev/null 2>&1
+	else
+		hdiutil detach "$1" -quiet >/dev/null 2>&1 || hdiutil detach "$1" -force -quiet >/dev/null 2>&1
+	fi
+}
+
 cleanup_macos() {
 	if [ -n "${backup_app:-}" ] && [ ! -e "$target_app" ] && [ ! -L "$target_app" ] && [ -e "$backup_app" ]; then
 		mv "$backup_app" "$target_app" >/dev/null 2>&1 || true
 	fi
 	if [ -n "${mnt:-}" ]; then
-		hdiutil detach "$mnt" -quiet >/dev/null 2>&1 || hdiutil detach "$mnt" -force -quiet >/dev/null 2>&1 || true
+		detach_dmg "$mnt" || true
 		mnt=
 	fi
 	if [ -n "${stage_app:-}" ]; then
@@ -185,7 +202,7 @@ install_macos() {
 	[ "$got" = "$want" ] || fail "checksum mismatch: the download is damaged, and nothing was installed. Run the line again."
 
 	mnt=$tmp/mnt
-	hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$tmp/$name" </dev/null >/dev/null || fail "could not open $name. Run the line again."
+	attach_dmg "$tmp/$name" "$mnt" || fail "could not open $name. Run the line again."
 	[ -d "$mnt/Ghostline.app" ] || fail "the disk image $name does not contain Ghostline.app."
 
 	target_app=$apps/Ghostline.app
@@ -194,6 +211,25 @@ install_macos() {
 	rm -rf "$stage_app" "$backup_app"
 	ditto "$mnt/Ghostline.app" "$stage_app" </dev/null || fail "could not copy Ghostline.app into $apps. Any existing app was left untouched."
 	[ -d "$stage_app" ] || fail "could not copy Ghostline.app into $apps. Any existing app was left untouched."
+
+	was_running=0
+	gui_pat="$target_app/Contents/MacOS/Ghostline(\$|[[:space:]])"
+	if [ -e "$target_app" ] && has pgrep && pgrep -f "$gui_pat" >/dev/null 2>&1; then
+		was_running=1
+		say "Closing the running Ghostline app before updating..."
+		if has pkill; then
+			pkill -TERM -f "$gui_pat" >/dev/null 2>&1 || true
+			i=0
+			while [ "$i" -lt 3 ]; do
+				pgrep -f "$gui_pat" >/dev/null 2>&1 || break
+				sleep 1
+				i=$((i + 1))
+			done
+			if pgrep -f "$gui_pat" >/dev/null 2>&1; then
+				pkill -KILL -f "$gui_pat" >/dev/null 2>&1 || true
+			fi
+		fi
+	fi
 
 	if [ -e "$target_app" ] || [ -L "$target_app" ]; then
 		mv "$target_app" "$backup_app" || fail "could not replace the existing $target_app. It was left untouched."
@@ -212,7 +248,7 @@ install_macos() {
 		backup_app=
 	fi
 
-	if hdiutil detach "$mnt" -quiet >/dev/null 2>&1 || hdiutil detach "$mnt" -force -quiet >/dev/null 2>&1; then
+	if detach_dmg "$mnt"; then
 		mnt=
 	fi
 
@@ -240,6 +276,11 @@ install_macos() {
 			say "Skipped installing the background service. Ghostline.app is still installed in $target_app."
 			say "Open Ghostline from Applications to install the background service from the window."
 		fi
+	fi
+
+	if [ "$was_running" -eq 1 ] && [ "$(id -u)" -ne 0 ] && has open; then
+		open "$target_app" >/dev/null 2>&1 || true
+		say "Reopened Ghostline $version."
 	fi
 }
 

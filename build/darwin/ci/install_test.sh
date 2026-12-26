@@ -64,11 +64,18 @@ exit \${FAKE_SUDO_EXIT:-0}"
 
 	if [ "${1:-}" = real_dmg ]; then
 		ln -s "$(command -v hdiutil)" "$tmp/bin/hdiutil"
+		if command -v diskutil >/dev/null 2>&1; then
+			ln -s "$(command -v diskutil)" "$tmp/bin/diskutil"
+		fi
 		ln -s "$(command -v ditto)" "$tmp/bin/ditto"
 		mkdir -p "$tmp/dmg_stage"
 		cp -R "$tmp/src_app" "$tmp/dmg_stage/Ghostline.app"
 		ln -s /Applications "$tmp/dmg_stage/Applications"
-		hdiutil create -volname "Ghostline" -srcfolder "$tmp/dmg_stage" -ov -format UDZO "$dmg" >/dev/null
+		if command -v diskutil >/dev/null 2>&1 && diskutil image create --help >/dev/null 2>&1; then
+			diskutil image create from "$tmp/dmg_stage" --volumeName "Ghostline" --format UDZO "$dmg" >/dev/null
+		else
+			hdiutil create -volname "Ghostline" -srcfolder "$tmp/dmg_stage" -ov -format UDZO "$dmg" >/dev/null
+		fi
 	else
 		stub hdiutil "case \"\$1\" in
 attach)
@@ -322,7 +329,28 @@ sed '$d' "$script" | piped
 code=any
 expect "cut before the last line" "" any
 
-# 13. real hdiutil round-trip (only on Darwin)
+# 13. update closes a running Ghostline GUI app and reopens it afterwards
+setup
+make_app "$tmp/apps/Ghostline.app" "old"
+touch "$tmp/gui_running"
+stub pgrep "[ -f '$tmp/gui_running' ]"
+stub pkill "rm -f '$tmp/gui_running'; echo 'pkill' >> '$tmp/log'"
+stub open "echo \"open \$1\" >> '$tmp/log'"
+want_reopen="hdiutil attach
+ditto
+pkill
+hdiutil detach
+$(sudo_line)
+open $tmp/apps/Ghostline.app"
+run
+if ! assert_marker "new"; then
+	echo "FAIL update closes and reopens running app: marker not updated"
+	fail=1; rm -rf "$tmp"; tmp=
+else
+	expect "update closes and reopens running app" "$want_reopen" 0 "Closing the running Ghostline app" "Reopened Ghostline 9.9.9"
+fi
+
+# 14. real DMG round-trip (only on Darwin)
 if [ "$(uname -s)" = Darwin ]; then
 	setup real_dmg
 	want_sudo=$(sudo_line)

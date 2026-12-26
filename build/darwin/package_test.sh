@@ -14,9 +14,25 @@ icon_png="$repo/build/appicon.png"
 tmp=$(mktemp -d)
 mnt=""
 
+detach_dmg() {
+	if [ -x /usr/sbin/diskutil ] && /usr/sbin/diskutil image attach --help >/dev/null 2>&1; then
+		/usr/sbin/diskutil eject "$1" >/dev/null 2>&1 || /usr/sbin/diskutil unmount force "$1" >/dev/null 2>&1 || /usr/bin/hdiutil detach "$1" -force -quiet >/dev/null 2>&1
+	else
+		/usr/bin/hdiutil detach "$1" -quiet >/dev/null 2>&1 || /usr/bin/hdiutil detach "$1" -force -quiet >/dev/null 2>&1
+	fi
+}
+
+attach_dmg() {
+	if [ -x /usr/sbin/diskutil ] && /usr/sbin/diskutil image attach --help >/dev/null 2>&1; then
+		/usr/sbin/diskutil image attach --mountOptions nobrowse --readOnly --mountPoint "$2" "$1" >/dev/null 2>&1
+	else
+		/usr/bin/hdiutil attach -nobrowse -readonly -mountpoint "$2" "$1" >/dev/null 2>&1
+	fi
+}
+
 cleanup() {
 	if [ -n "$mnt" ] && [ -d "$mnt" ]; then
-		/usr/bin/hdiutil detach "$mnt" -quiet 2>/dev/null || /usr/bin/hdiutil detach "$mnt" -force -quiet 2>/dev/null || true
+		detach_dmg "$mnt" || true
 		mnt=""
 	fi
 	rm -rf "$tmp"
@@ -65,13 +81,13 @@ verify_package() {
 	mnt=$(mktemp -d "$tmp/mnt.XXXXXX")
 	attached=0
 	for _ in 1 2 3 4 5; do
-		if /usr/bin/hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null 2>&1; then
+		if attach_dmg "$dmg" "$mnt"; then
 			attached=1
 			break
 		fi
 		sleep 1
 	done
-	[ "$attached" -eq 1 ] || /usr/bin/hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
+	[ "$attached" -eq 1 ] || fail "failed to attach DMG: $dmg"
 
 	local app="$mnt/Ghostline.app"
 	[ -x "$app/Contents/MacOS/Ghostline" ] || fail "missing executable Ghostline ($ver)"
@@ -95,7 +111,7 @@ verify_package() {
 
 	/usr/bin/codesign --verify --deep --strict "$app" || fail "codesign verify failed ($ver)"
 
-	/usr/bin/hdiutil detach "$mnt" -quiet
+	detach_dmg "$mnt" || fail "failed to detach DMG: $mnt"
 	rmdir "$mnt"
 	mnt=""
 	echo "ok   package $ver"
