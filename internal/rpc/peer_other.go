@@ -14,3 +14,8 @@ var DefaultGroups []string
 func AllowGroups([]string, ...int) func(net.Conn) error {
 	return func(net.Conn) error { return errors.New(CodeNotAuthorized + ": no daemon on this OS") }
 }
+
+// connPeer returns no peer credentials on non-Unix platforms.
+func connPeer(net.Conn) (Peer, bool) {
+	return Peer{}, false
+}

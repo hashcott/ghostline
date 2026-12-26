@@ -3,6 +3,8 @@
 package rpc
 
 import (
+	"context"
+	"encoding/json"
 	"net"
 	"os"
 	"strings"
@@ -51,4 +53,30 @@ func TestPeerUID_IsTheConnectingUser(t *testing.T) {
 	require.NoError(t, raw.Control(func(fd uintptr) { uid, uidErr = peerUID(int(fd)) }))
 	require.NoError(t, uidErr)
 	require.EqualValues(t, os.Getuid(), uid)
+}
+
+func TestCallerPeer_FromUnixSocket(t *testing.T) {
+	_, sock := serve(t, func(ctx context.Context, _ string, _ []json.RawMessage) (json.RawMessage, error) {
+		uid, uidOK := CallerUID(ctx)
+		pid, pidOK := CallerPID(ctx)
+		return json.Marshal(struct {
+			UID   uint32 `json:"uid"`
+			UIDOK bool   `json:"uid_ok"`
+			PID   int    `json:"pid"`
+			PIDOK bool   `json:"pid_ok"`
+		}{uid, uidOK, pid, pidOK})
+	}, acceptAll)
+	c := dial(t, sock)
+
+	var got struct {
+		UID   uint32 `json:"uid"`
+		UIDOK bool   `json:"uid_ok"`
+		PID   int    `json:"pid"`
+		PIDOK bool   `json:"pid_ok"`
+	}
+	require.NoError(t, c.Call(context.Background(), "Who", &got))
+	require.True(t, got.UIDOK)
+	require.Equal(t, uint32(os.Geteuid()), got.UID)
+	require.True(t, got.PIDOK)
+	require.Equal(t, os.Getpid(), got.PID)
 }

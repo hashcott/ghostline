@@ -108,10 +108,36 @@ const sendQueue = 1024
 // writeTimeout bounds one write to a client.
 const writeTimeout = 30 * time.Second
 
+// Peer holds kernel-verified credentials for an RPC client connection.
+type Peer struct {
+	UID   uint32
+	PID   int
+	Valid bool
+}
+
+// CallerUID returns the kernel-verified UID of the RPC caller, if known.
+func CallerUID(ctx context.Context) (uint32, bool) {
+	sc, ok := ctx.Value(connKey{}).(*sconn)
+	if !ok || sc == nil || !sc.peer.Valid {
+		return 0, false
+	}
+	return sc.peer.UID, true
+}
+
+// CallerPID returns the kernel-verified PID of the RPC caller, if known.
+func CallerPID(ctx context.Context) (int, bool) {
+	sc, ok := ctx.Value(connKey{}).(*sconn)
+	if !ok || sc == nil || !sc.peer.Valid || sc.peer.PID <= 0 {
+		return 0, false
+	}
+	return sc.peer.PID, true
+}
+
 // sconn is one client connection on the server side. After the hello,
 // only its writer goroutine writes to the connection.
 type sconn struct {
 	w         *wire
+	peer      Peer
 	out       chan []byte
 	closeOnce sync.Once
 
@@ -143,7 +169,8 @@ func (s *Server) handle(c net.Conn) {
 		_ = w.write(Msg{Error: &Error{Message: fmt.Sprintf("%s: daemon %d, client %d", CodeProtocol, Protocol, first.Hello.Protocol)}})
 		return
 	}
-	sc := &sconn{w: w, out: make(chan []byte, sendQueue), waiting: map[uint64]chan Msg{}, gone: make(chan struct{})}
+	peer, _ := connPeer(c)
+	sc := &sconn{w: w, peer: peer, out: make(chan []byte, sendQueue), waiting: map[uint64]chan Msg{}, gone: make(chan struct{})}
 	s.mu.Lock()
 	if s.closed {
 		s.mu.Unlock()

@@ -317,3 +317,60 @@ func TestDial_ConnectionOutlivesItsContext(t *testing.T) {
 	require.NoError(t, c.Call(context.Background(), "Name", &name))
 	require.Equal(t, "Name", name)
 }
+
+func TestCallerPeer_MissingOnNonUnixConn(t *testing.T) {
+	uid, uidOK := CallerUID(context.Background())
+	require.False(t, uidOK)
+	require.Zero(t, uid)
+	pid, pidOK := CallerPID(context.Background())
+	require.False(t, pidOK)
+	require.Zero(t, pid)
+
+	srvConn, cliConn := net.Pipe()
+	defer srvConn.Close()
+	defer cliConn.Close()
+
+	s := NewServer(func(ctx context.Context, _ string, _ []json.RawMessage) (json.RawMessage, error) {
+		uid, uidOK := CallerUID(ctx)
+		pid, pidOK := CallerPID(ctx)
+		return json.Marshal(struct {
+			UID   uint32 `json:"uid"`
+			UIDOK bool   `json:"uid_ok"`
+			PID   int    `json:"pid"`
+			PIDOK bool   `json:"pid_ok"`
+		}{uid, uidOK, pid, pidOK})
+	}, "test", acceptAll, quiet())
+	defer s.Close()
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		s.handle(srvConn)
+	}()
+
+	w := newWire(cliConn)
+	hello, err := w.read()
+	require.NoError(t, err)
+	require.NotNil(t, hello.Hello)
+	require.NoError(t, w.write(Msg{Hello: &Hello{Version: "test", Protocol: Protocol}}))
+	require.NoError(t, w.write(Msg{ID: 1, Call: "Who"}))
+
+	reply, err := w.read()
+	require.NoError(t, err)
+	require.Nil(t, reply.Error)
+
+	var got struct {
+		UID   uint32 `json:"uid"`
+		UIDOK bool   `json:"uid_ok"`
+		PID   int    `json:"pid"`
+		PIDOK bool   `json:"pid_ok"`
+	}
+	require.NoError(t, json.Unmarshal(reply.Result, &got))
+	require.False(t, got.UIDOK)
+	require.Zero(t, got.UID)
+	require.False(t, got.PIDOK)
+	require.Zero(t, got.PID)
+
+	_ = cliConn.Close()
+	<-done
+}

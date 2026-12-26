@@ -7,11 +7,17 @@ import "golang.org/x/sys/unix"
 // packages create for everyone else (ghostline).
 var DefaultGroups = []string{"wheel", "sudo", "admin", "ghostline"}
 
-// peerUID reads the peer's uid with SO_PEERCRED.
-func peerUID(fd int) (uint32, error) {
+// peerCred reads the peer's uid and pid with SO_PEERCRED.
+func peerCred(fd int) (Peer, error) {
 	cred, err := unix.GetsockoptUcred(fd, unix.SOL_SOCKET, unix.SO_PEERCRED)
 	if err != nil {
-		return 0, err
+		return Peer{}, err
 	}
-	return cred.Uid, nil
+	return Peer{UID: cred.Uid, PID: int(cred.Pid), Valid: true}, nil
+}
+
+// peerUID reads the peer's uid with SO_PEERCRED.
+func peerUID(fd int) (uint32, error) {
+	p, err := peerCred(fd)
+	return p.UID, err
 }
