@@ -315,15 +315,27 @@ func (s *DarwinStager) Cancel() {
 		s.mu.Unlock()
 		return
 	}
+	s.busy = true
 	s.staged = nil
 	s.mu.Unlock()
+	defer func() {
+		s.mu.Lock()
+		s.busy = false
+		s.mu.Unlock()
+	}()
 	s.CleanStale()
 }
 
 // CleanStale removes leftover download and staging directories from an
-// interrupted previous update.
+// interrupted previous update, detaching any stale DMG mount point first.
 func (s *DarwinStager) CleanStale() {
 	if s.DownloadDir != "" {
+		mnt := filepath.Join(s.DownloadDir, "mnt")
+		if fi, err := os.Lstat(mnt); err == nil && fi.IsDir() {
+			dctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			_ = s.detachDMGFn()(dctx, mnt)
+			cancel()
+		}
 		_ = os.RemoveAll(s.DownloadDir)
 	}
 	if s.StageDir != "" {

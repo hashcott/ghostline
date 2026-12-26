@@ -435,3 +435,127 @@ func TestDarwinStager_OneAtATime(t *testing.T) {
 	close(release)
 	require.NoError(t, <-done)
 }
+
+func TestDarwinStager_CleanStaleDetachesStaleMount(t *testing.T) {
+	t.Run("detaches stale mnt directory before removing DownloadDir", func(t *testing.T) {
+		root := t.TempDir()
+		dl := filepath.Join(root, "dl")
+		mnt := filepath.Join(dl, "mnt")
+		stage := filepath.Join(root, "stage")
+		require.NoError(t, os.MkdirAll(mnt, 0o700))
+		require.NoError(t, os.MkdirAll(stage, 0o755))
+
+		var detachedPath string
+		var mntExistedAtDetach bool
+		s := &updater.DarwinStager{
+			DownloadDir: dl,
+			StageDir:    stage,
+			DetachDMG: func(_ context.Context, mountPoint string) error {
+				detachedPath = mountPoint
+				fi, err := os.Lstat(mountPoint)
+				mntExistedAtDetach = err == nil && fi.IsDir()
+				return nil
+			},
+		}
+		s.CleanStale()
+
+		require.Equal(t, mnt, detachedPath, "CleanStale must detach stale mnt before removing DownloadDir")
+		require.True(t, mntExistedAtDetach, "mnt must still exist when DetachDMG runs")
+		_, err := os.Stat(dl)
+		require.True(t, os.IsNotExist(err))
+		_, err = os.Stat(stage)
+		require.True(t, os.IsNotExist(err))
+	})
+
+	t.Run("skips DetachDMG when mnt does not exist", func(t *testing.T) {
+		root := t.TempDir()
+		dl := filepath.Join(root, "dl")
+		stage := filepath.Join(root, "stage")
+		require.NoError(t, os.MkdirAll(dl, 0o700))
+		require.NoError(t, os.MkdirAll(stage, 0o755))
+
+		detachCalled := false
+		s := &updater.DarwinStager{
+			DownloadDir: dl,
+			StageDir:    stage,
+			DetachDMG: func(context.Context, string) error {
+				detachCalled = true
+				return nil
+			},
+		}
+		s.CleanStale()
+
+		require.False(t, detachCalled, "DetachDMG must not be invoked when mnt does not exist")
+		_, err := os.Stat(dl)
+		require.True(t, os.IsNotExist(err))
+		_, err = os.Stat(stage)
+		require.True(t, os.IsNotExist(err))
+	})
+}
+
+func TestDarwinStager_CancelBlocksConcurrentPrepare(t *testing.T) {
+	root := t.TempDir()
+	dl := filepath.Join(root, "dl")
+	mnt := filepath.Join(dl, "mnt")
+	stage := filepath.Join(root, "stage")
+	daemonDst := filepath.Join(root, "bin", "ghostlined")
+	require.NoError(t, os.MkdirAll(mnt, 0o700))
+	require.NoError(t, os.MkdirAll(stage, 0o755))
+
+	inCancel := make(chan struct{})
+	releaseCancel := make(chan struct{})
+	s := &updater.DarwinStager{
+		DownloadDir:    dl,
+		StageDir:       stage,
+		DaemonDst:      daemonDst,
+		CurrentVersion: "v0.8.0",
+		ByTag: func(context.Context, string) (updater.Release, error) {
+			return updater.Release{Tag: "v0.9.0"}, nil
+		},
+		Download: func(_ context.Context, _ updater.Release, dir string, _ updater.ProgressFunc) (string, error) {
+			p := filepath.Join(dir, "Ghostline-0.9.0-macos-arm64.dmg")
+			require.NoError(t, os.WriteFile(p, []byte("dmg"), 0o600))
+			return p, nil
+		},
+		AttachDMG: func(_ context.Context, _, mp string) error {
+			makeFakeApp(t, mp, []byte("gui"), []byte("daemon"))
+			return nil
+		},
+		DetachDMG: func(context.Context, string) error {
+			select {
+			case <-inCancel:
+			default:
+				close(inCancel)
+				<-releaseCancel
+			}
+			return nil
+		},
+		Ditto:          func(_ context.Context, src, dst string) error { return copyTree(src, dst) },
+		CodesignVerify: func(context.Context, string) error { return nil },
+	}
+
+	cancelDone := make(chan struct{})
+	go func() {
+		defer close(cancelDone)
+		s.Cancel()
+	}()
+	<-inCancel
+
+	// While Cancel is cleaning up, Prepare and Commit must fail with ErrUpdateBusy.
+	_, err := s.Prepare(context.Background(), "v0.9.0")
+	require.ErrorIs(t, err, updater.ErrUpdateBusy)
+	require.ErrorIs(t, s.Commit(false, 501), updater.ErrUpdateBusy)
+
+	close(releaseCancel)
+	<-cancelDone
+
+	_, statErr := os.Stat(dl)
+	require.True(t, os.IsNotExist(statErr))
+	_, statErr = os.Stat(stage)
+	require.True(t, os.IsNotExist(statErr))
+
+	// After Cancel finishes, busy is cleared so a new Prepare succeeds.
+	staged, err := s.Prepare(context.Background(), "v0.9.0")
+	require.NoError(t, err)
+	require.Equal(t, "v0.9.0", staged.Tag)
+}
