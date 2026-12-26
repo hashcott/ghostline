@@ -39,6 +39,10 @@ type Config struct {
 	Rules func() *rules.Compiled
 	// BlockMode is "zero" (0.0.0.0 / ::, default) or "nxdomain".
 	BlockMode string
+	// OnResponse is an optional callback invoked with the lowercase qname and a
+	// writable response message for loopback answers (upstream, cached, and
+	// rules), never for VerifySuffix or serve.go queries.
+	OnResponse func(qname string, msg *dns.Msg)
 }
 
 // ErrNoAddress means a name resolved to no A or AAAA record.
@@ -136,7 +140,7 @@ func (e *Engine) startLocked(ctx context.Context, v4, v6 netip.AddrPort, ups []u
 		UpstreamConfig: &proxy.UpstreamConfig{Upstreams: ups},
 		UpstreamMode:   proxy.UpstreamModeParallel,
 		CacheEnabled:   e.cfg.CacheEnabled,
-		RequestHandler: proxy.HandlerFunc(e.handle),
+		RequestHandler: proxy.HandlerFunc(e.handleLoopback),
 	})
 	if err != nil {
 		slog.Warn("engine: creating the DNS proxy failed", "upstreams", len(ups), "err", err)
@@ -255,9 +259,20 @@ func (e *Engine) Stats() Stats {
 	return st
 }
 
+func (e *Engine) handleLoopback(ctx context.Context, p *proxy.Proxy, d *proxy.DNSContext) error {
+	return e.handleQuery(ctx, p, d, true)
+}
+
 func (e *Engine) handle(ctx context.Context, p *proxy.Proxy, d *proxy.DNSContext) error {
+	return e.handleQuery(ctx, p, d, false)
+}
+
+func (e *Engine) handleQuery(ctx context.Context, p *proxy.Proxy, d *proxy.DNSContext, runHook bool) error {
+	var name string
+	if len(d.Req.Question) > 0 {
+		name = strings.ToLower(d.Req.Question[0].Name)
+	}
 	if len(d.Req.Question) == 1 {
-		name := strings.ToLower(d.Req.Question[0].Name)
 		if strings.HasSuffix(name, "."+VerifySuffix) {
 			nonce := strings.TrimSuffix(name, "."+VerifySuffix)
 			e.mu.Lock()
@@ -276,6 +291,9 @@ func (e *Engine) handle(ctx context.Context, p *proxy.Proxy, d *proxy.DNSContext
 			return nil
 		}
 		if m := e.applyRules(d.Req, name); m != nil {
+			if runHook {
+				e.runOnResponse(name, m)
+			}
 			d.Res = m
 			return nil
 		}
@@ -284,7 +302,26 @@ func (e *Engine) handle(ctx context.Context, p *proxy.Proxy, d *proxy.DNSContext
 	started := time.Now()
 	err := p.Resolve(ctx, d)
 	e.record(d, started, err)
+	if runHook && err == nil && d.Res != nil {
+		if fn := e.onResponseFunc(); fn != nil {
+			d.Res = d.Res.Copy()
+			fn(name, d.Res)
+		}
+	}
 	return err
+}
+
+func (e *Engine) onResponseFunc() func(string, *dns.Msg) {
+	e.mu.Lock()
+	fn := e.cfg.OnResponse
+	e.mu.Unlock()
+	return fn
+}
+
+func (e *Engine) runOnResponse(qname string, msg *dns.Msg) {
+	if fn := e.onResponseFunc(); fn != nil {
+		fn(qname, msg)
+	}
 }
 
 func (e *Engine) record(d *proxy.DNSContext, started time.Time, err error) {
