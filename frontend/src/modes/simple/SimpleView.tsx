@@ -208,7 +208,9 @@ export function SimpleView({
             </Banner>
           )}
           {/* Only in room that is free: extra rows (proxy, LAN DNS) come first. */}
-          {status === "protected" && latency.length > 1 && !snap.proxy?.running && !lanDNS && <Sparkline points={latency} width={350} height={44} />}
+          {status === "protected" && latency.length > 1 && !snap.proxy?.running && !lanDNS && (
+            <Sparkline points={latency} width={350} height={44} label={t("overview.latency60")} unit="ms" />
+          )}
           {below}
           <UpdateAction className={css.update} />
         </div>

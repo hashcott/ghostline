@@ -64,6 +64,19 @@ test("Sparkline with no data renders nothing broken", () => {
   expect(container.querySelector("polyline")).toBeNull();
 });
 
+test("Sparkline shows label, min-max range, and hovered point value", () => {
+  const { container } = render(<Sparkline points={[20, 84, 50]} width={300} height={56} label="Độ trễ 60s" unit="ms" />);
+  expect(screen.getByText("Độ trễ 60s")).toBeInTheDocument();
+  expect(screen.getByTestId("spark-readout")).toHaveTextContent("20–84 ms");
+
+  const svg = container.querySelector("svg")!;
+  svg.getBoundingClientRect = () => ({ left: 0, width: 300, top: 0, height: 56, right: 300, bottom: 56, x: 0, y: 0, toJSON: () => {} });
+  fireEvent.mouseMove(svg, { clientX: 150 });
+  expect(screen.getByTestId("spark-readout")).toHaveTextContent("84 ms");
+  fireEvent.mouseLeave(svg);
+  expect(screen.getByTestId("spark-readout")).toHaveTextContent("20–84 ms");
+});
+
 test("Banner renders actions as buttons", () => {
   const a = vi.fn();
   render(

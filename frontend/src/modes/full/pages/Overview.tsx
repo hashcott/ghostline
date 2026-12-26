@@ -23,7 +23,7 @@ export function Overview() {
           <span>{t("overview.latency60")}</span>
           <span className={css.big}>{connected ? t("common.ms", { value: latency.length ? latency[latency.length - 1] : snap.latencyMs }) : "—"}</span>
         </div>
-        <Sparkline points={latency} width={600} height={130} />
+        <Sparkline points={latency} width={600} height={130} unit="ms" />
       </div>
       <div className={css.grid2}>
         <div className={css.panel}>

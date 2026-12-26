@@ -351,3 +351,25 @@
   background: color-mix(in srgb, var(--cyan) 18%, transparent);
   color: var(--cyan);
 }
+
+/* ---------- Sparkline ---------- */
+.spark {
+  display: grid;
+  gap: 4px;
+}
+.sparkMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.sparkActive {
+  color: var(--green);
+  font-weight: 700;
+}
+.sparkSvg {
+  display: block;
+}
