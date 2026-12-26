@@ -434,10 +434,6 @@ func (s *Service) ISPResolvers() []string {
 	return r
 }
 
-func (s *Service) InstallUpdate() error {
-	return s.call(context.Background(), "InstallUpdate", nil)
-}
-
 func (s *Service) LANDNSClients() int {
 	var r int
 	err := s.call(context.Background(), "LANDNSClients", &r)

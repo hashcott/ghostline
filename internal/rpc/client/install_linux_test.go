@@ -148,3 +148,143 @@ func TestLinuxClient_UnreachableCapabilities(t *testing.T) {
 	require.Equal(t, app.CodeDaemonUnreachable, sn.Error.Code)
 	require.Equal(t, "linux", sn.Platform)
 }
+
+func TestLinuxAppInfo_UpdateCommandAndDownloadURL(t *testing.T) {
+	cases := []struct {
+		name        string
+		env         map[string]string
+		exists      []string
+		bins        []string
+		osRelease   string
+		tag         string
+		releaseURL  string
+		wantKind    string
+		wantCmd     string
+		wantDownURL string
+	}{
+		{
+			name:        "deb stable",
+			exists:      []string{sysinstall.PackageUnit},
+			bins:        []string{"apt-get"},
+			osRelease:   "ID=ubuntu\n",
+			tag:         "v0.9.0",
+			releaseURL:  "https://github.com/hashcott/ghostline/releases/tag/v0.9.0",
+			wantKind:    "deb",
+			wantCmd:     "curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh",
+			wantDownURL: "https://github.com/hashcott/ghostline/releases/download/v0.9.0/ghostline_0.9.0_amd64.deb",
+		},
+		{
+			name:        "deb prerelease",
+			exists:      []string{sysinstall.PackageUnit},
+			bins:        []string{"apt-get"},
+			osRelease:   "ID=debian\n",
+			tag:         "v0.9.0-beta.6",
+			releaseURL:  "https://github.com/hashcott/ghostline/releases/tag/v0.9.0-beta.6",
+			wantKind:    "deb",
+			wantCmd:     "curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh",
+			wantDownURL: "https://github.com/hashcott/ghostline/releases/download/v0.9.0-beta.6/ghostline_0.9.0.beta.6_amd64.deb",
+		},
+		{
+			name:        "rpm stable",
+			exists:      []string{sysinstall.PackageUnit},
+			bins:        []string{"dnf"},
+			osRelease:   "ID=fedora\n",
+			tag:         "v0.9.0",
+			releaseURL:  "https://github.com/hashcott/ghostline/releases/tag/v0.9.0",
+			wantKind:    "rpm",
+			wantCmd:     "curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh",
+			wantDownURL: "https://github.com/hashcott/ghostline/releases/download/v0.9.0/ghostline-0.9.0-1.x86_64.rpm",
+		},
+		{
+			name:        "rpm prerelease",
+			exists:      []string{sysinstall.PackageUnit},
+			bins:        []string{"dnf"},
+			osRelease:   "ID=fedora\n",
+			tag:         "v0.9.0-beta.6",
+			releaseURL:  "https://github.com/hashcott/ghostline/releases/tag/v0.9.0-beta.6",
+			wantKind:    "rpm",
+			wantCmd:     "curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh",
+			wantDownURL: "https://github.com/hashcott/ghostline/releases/download/v0.9.0-beta.6/ghostline-0.9.0.beta.6-1.x86_64.rpm",
+		},
+		{
+			name:        "tarball stable",
+			bins:        []string{"apt-get"},
+			osRelease:   "ID=ubuntu\n",
+			tag:         "v0.9.0",
+			releaseURL:  "https://github.com/hashcott/ghostline/releases/tag/v0.9.0",
+			wantKind:    "tarball",
+			wantCmd:     "curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh",
+			wantDownURL: "https://github.com/hashcott/ghostline/releases/download/v0.9.0/ghostline-0.9.0-linux-amd64.tar.gz",
+		},
+		{
+			name:        "tarball prerelease",
+			bins:        []string{"pacman"},
+			osRelease:   "ID=arch\n",
+			tag:         "v0.9.0-beta.6",
+			releaseURL:  "https://github.com/hashcott/ghostline/releases/tag/v0.9.0-beta.6",
+			wantKind:    "tarball",
+			wantCmd:     "curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh",
+			wantDownURL: "https://github.com/hashcott/ghostline/releases/download/v0.9.0-beta.6/ghostline-0.9.0-beta.6-linux-amd64.tar.gz",
+		},
+		{
+			name:        "appimage stable",
+			env:         map[string]string{"APPIMAGE": "/home/u/Ghostline.AppImage"},
+			osRelease:   "ID=ubuntu\n",
+			tag:         "v0.9.0",
+			releaseURL:  "https://github.com/hashcott/ghostline/releases/tag/v0.9.0",
+			wantKind:    "appimage",
+			wantCmd:     "chmod +x Ghostline-0.9.0-x86_64.AppImage",
+			wantDownURL: "https://github.com/hashcott/ghostline/releases/download/v0.9.0/Ghostline-0.9.0-x86_64.AppImage",
+		},
+		{
+			name:        "appimage prerelease",
+			env:         map[string]string{"APPIMAGE": "/home/u/Ghostline.AppImage"},
+			osRelease:   "ID=fedora\n",
+			tag:         "v0.9.0-beta.6",
+			releaseURL:  "https://github.com/hashcott/ghostline/releases/tag/v0.9.0-beta.6",
+			wantKind:    "appimage",
+			wantCmd:     "chmod +x Ghostline-0.9.0-beta.6-x86_64.AppImage",
+			wantDownURL: "https://github.com/hashcott/ghostline/releases/download/v0.9.0-beta.6/Ghostline-0.9.0-beta.6-x86_64.AppImage",
+		},
+		{
+			name:        "aur packaged",
+			exists:      []string{sysinstall.PackageUnit},
+			bins:        []string{"pacman"},
+			osRelease:   "ID=arch\n",
+			tag:         "v0.9.0",
+			releaseURL:  "https://github.com/hashcott/ghostline/releases/tag/v0.9.0",
+			wantKind:    "aur",
+			wantCmd:     "makepkg -si",
+			wantDownURL: "https://github.com/hashcott/ghostline/releases/tag/v0.9.0",
+		},
+		{
+			name:        "no announced update",
+			exists:      []string{sysinstall.PackageUnit},
+			bins:        []string{"apt-get"},
+			osRelease:   "ID=ubuntu\n",
+			tag:         "",
+			wantKind:    "",
+			wantCmd:     "",
+			wantDownURL: "",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in, _ := testInstaller(t, tc.env, "/usr/bin/ghostline", tc.exists...)
+			in.osRelease = func() []byte { return []byte(tc.osRelease) }
+			in.has = func(bin string) bool { return contains(tc.bins, bin) }
+
+			info := app.AppInfo{
+				Version:   "0.8.0",
+				UpdateTag: tc.tag,
+				UpdateURL: tc.releaseURL,
+			}
+			in.enrichUpdate(&info)
+			require.False(t, info.SelfUpdate)
+			require.Equal(t, tc.wantKind, info.UpdateKind)
+			require.Equal(t, tc.wantCmd, info.UpdateCommand)
+			require.Equal(t, tc.wantDownURL, info.UpdateDownloadURL)
+		})
+	}
+}

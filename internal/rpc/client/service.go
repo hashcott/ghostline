@@ -37,6 +37,7 @@ type Conn struct {
 	c       *rpc.Client
 	onEvent func(name string, data json.RawMessage)
 	onUI    func(ctx context.Context, kind string, args []json.RawMessage) (any, error)
+	onQuit  func()
 }
 
 // Service is app.Service over the control socket (methods in service_gen.go).
@@ -71,6 +72,23 @@ func (c *Conn) OnUI(fn func(ctx context.Context, kind string, args []json.RawMes
 		c.c.OnUI(fn)
 	}
 	c.mu.Unlock()
+}
+
+// SetQuit registers the callback invoked when the GUI should exit after a
+// macOS self-update commits.
+func (c *Conn) SetQuit(fn func()) {
+	c.mu.Lock()
+	c.onQuit = fn
+	c.mu.Unlock()
+}
+
+func (c *Conn) quit() {
+	c.mu.Lock()
+	fn := c.onQuit
+	c.mu.Unlock()
+	if fn != nil {
+		fn()
+	}
 }
 
 // Close drops the connection.
@@ -194,6 +212,13 @@ func (s *Service) SetMode(mode string) error {
 	return nil
 }
 
+// InstallUpdate installs the announced update: on macOS it orchestrates
+// daemon staging, atomic /Applications/Ghostline.app swap, and daemon
+// commit; on other platforms it forwards directly to the daemon.
+func (s *Service) InstallUpdate() error {
+	return s.installUpdate()
+}
+
 // AppInfo returns the daemon's build info, preserving local window chrome
 // capabilities and version fallback when the daemon cannot be reached.
 func (s *Service) AppInfo() app.AppInfo {
@@ -208,6 +233,7 @@ func (s *Service) AppInfo() app.AppInfo {
 		r.Version = brand.Version
 	}
 	r.NativeWindowControls = s.inst.nativeWindowControls()
+	s.inst.enrichUpdate(&r)
 	return r
 }
 

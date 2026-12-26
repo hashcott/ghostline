@@ -2,6 +2,7 @@ package client
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -11,7 +12,10 @@ import (
 	"github.com/hashcott/ghostline/internal/brand"
 	"github.com/hashcott/ghostline/internal/issue"
 	"github.com/hashcott/ghostline/internal/sysinstall"
+	"github.com/hashcott/ghostline/internal/updater"
 )
+
+const linuxInstallScriptURL = "https://hashcott.github.io/ghostline/install.sh"
 
 // installer runs the service buttons: pkexec of ghostlined --install-system
 // or of systemctl. Its system calls are fields for tests.
@@ -21,6 +25,7 @@ type installer struct {
 	osRelease  func() []byte
 	executable func() (string, error)
 	run        func(name string, args ...string) error
+	has        func(string) bool
 }
 
 func newInstaller() *installer {
@@ -30,6 +35,7 @@ func newInstaller() *installer {
 		osRelease:  func() []byte { b, _ := os.ReadFile("/etc/os-release"); return b },
 		executable: os.Executable,
 		run:        func(name string, args ...string) error { return exec.Command(name, args...).Run() },
+		has:        func(bin string) bool { _, err := exec.LookPath(bin); return err == nil },
 	}
 }
 
@@ -40,6 +46,93 @@ func (in *installer) info() app.InstallInfo {
 
 func (*installer) platform() string           { return "linux" }
 func (*installer) nativeWindowControls() bool { return false }
+
+func (in *installer) hasCmd(bin string) bool {
+	return in.has != nil && in.has(bin)
+}
+
+func (in *installer) updateKind() string {
+	switch in.info().Kind {
+	case "appimage":
+		return "appimage"
+	case "tarball":
+		return "tarball"
+	case "package":
+		switch {
+		case in.hasCmd("pacman"):
+			return "aur"
+		case in.hasCmd("apt-get"):
+			return "deb"
+		case in.hasCmd("dnf"):
+			return "rpm"
+		}
+		switch issue.LinuxPackage("package", in.osRelease()) {
+		case issue.PkgDeb:
+			return "deb"
+		case issue.PkgRPM:
+			return "rpm"
+		case issue.PkgArch:
+			return "aur"
+		}
+		return "tarball"
+	default:
+		return "tarball"
+	}
+}
+
+// enrichUpdate sets Linux package-aware update download URL and copyable
+// terminal command on AppInfo.
+func (in *installer) enrichUpdate(r *app.AppInfo) {
+	tag := r.UpdateTag
+	if tag == "" {
+		return
+	}
+	ver := strings.TrimPrefix(tag, "v")
+	kind := in.updateKind()
+	r.UpdateKind = kind
+
+	switch kind {
+	case "deb":
+		asset := fmt.Sprintf("%s_%s_amd64.deb", brand.AppID, linuxPkgVersion(ver))
+		r.UpdateDownloadURL = brand.ReleaseDownloadURL(tag, asset)
+		r.UpdateCommand = linuxInstallShCommand(tag)
+	case "rpm":
+		asset := fmt.Sprintf("%s-%s-1.x86_64.rpm", brand.AppID, linuxPkgVersion(ver))
+		r.UpdateDownloadURL = brand.ReleaseDownloadURL(tag, asset)
+		r.UpdateCommand = linuxInstallShCommand(tag)
+	case "tarball":
+		asset := fmt.Sprintf("%s-%s-linux-amd64.tar.gz", brand.AppID, ver)
+		r.UpdateDownloadURL = brand.ReleaseDownloadURL(tag, asset)
+		r.UpdateCommand = linuxInstallShCommand(tag)
+	case "appimage":
+		asset := fmt.Sprintf("%s-%s-x86_64.AppImage", brand.AppName, ver)
+		r.UpdateDownloadURL = brand.ReleaseDownloadURL(tag, asset)
+		r.UpdateCommand = "chmod +x " + asset
+	case "aur":
+		r.UpdateCommand = "makepkg -si"
+		if r.UpdateURL != "" {
+			r.UpdateDownloadURL = r.UpdateURL
+		} else {
+			r.UpdateDownloadURL = brand.RepoURL + "/releases/tag/" + url.PathEscape(tag)
+		}
+	}
+}
+
+// linuxPkgVersion formats a semver version (without leading "v") to match
+// GitHub Release .deb and .rpm asset names: nfpm replaces "-" with "~" for
+// Debian/RPM pre-release ordering and GitHub Releases normalizes "~" to "."
+// on upload (e.g. "0.9.0-beta.6" -> "0.9.0.beta.6").
+func linuxPkgVersion(ver string) string {
+	return strings.ReplaceAll(strings.ReplaceAll(ver, "-", "."), "~", ".")
+}
+
+func linuxInstallShCommand(tag string) string {
+	if updater.IsPrerelease(tag) {
+		ver := strings.TrimPrefix(tag, "v")
+		return "curl -fsSL " + linuxInstallScriptURL + " | GHOSTLINE_VERSION=" + ver + " sh"
+	}
+	return "curl -fsSL " + linuxInstallScriptURL + " | sh"
+}
 
 // issueFields is this install as the bug form names it.
 func (in *installer) issueFields() issue.Fields {

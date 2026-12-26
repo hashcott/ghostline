@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -18,6 +19,7 @@ const (
 	darwinLaunchdLabel  = "io.github.hashcott.ghostline"
 	darwinLaunchdPlist  = "/Library/LaunchDaemons/" + darwinLaunchdLabel + ".plist"
 	darwinLaunchdDaemon = "/Library/Application Support/Ghostline/bin/ghostlined"
+	darwinAppExecutable = "/Applications/" + brand.AppName + ".app/Contents/MacOS/" + brand.AppName
 	darwinOsascriptPath = "/usr/bin/osascript"
 	darwinLaunchctlPath = "/bin/launchctl"
 	darwinSwVersPath    = "/usr/bin/sw_vers"
@@ -26,24 +28,31 @@ const (
 // installer runs the macOS service buttons via an osascript administrator
 // prompt. Its system calls are fields for tests.
 type installer struct {
-	exists     func(string) bool
-	executable func() (string, error)
-	run        func(name string, args ...string) error
-	swVers     func() []byte
+	exists       func(string) bool
+	executable   func() (string, error)
+	evalSymlinks func(string) (string, error)
+	run          func(name string, args ...string) error
+	swVers       func() []byte
+	goarch       string
+	swapper      *darwinSwapper
 }
 
 func newInstaller() *installer {
+	// No short timeout: the user may take time entering their password or Touch ID.
+	run := func(name string, args ...string) error { return exec.Command(name, args...).Run() }
 	return &installer{
-		exists:     func(p string) bool { _, err := os.Stat(p); return err == nil },
-		executable: os.Executable,
-		// No short timeout: the user may take time entering their password or Touch ID.
-		run: func(name string, args ...string) error { return exec.Command(name, args...).Run() },
+		exists:       func(p string) bool { _, err := os.Stat(p); return err == nil },
+		executable:   os.Executable,
+		evalSymlinks: filepath.EvalSymlinks,
+		run:          run,
 		swVers: func() []byte {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			b, _ := exec.CommandContext(ctx, darwinSwVersPath).Output()
 			return b
 		},
+		goarch:  runtime.GOARCH,
+		swapper: newDarwinSwapper(run),
 	}
 }
 
@@ -58,6 +67,50 @@ func (in *installer) info() app.InstallInfo {
 
 func (*installer) platform() string           { return "darwin" }
 func (*installer) nativeWindowControls() bool { return true }
+
+// inApplications reports whether this GUI binary resolves directly to
+// /Applications/Ghostline.app/Contents/MacOS/Ghostline (after resolving symlinks).
+func (in *installer) inApplications() bool {
+	if in.executable == nil {
+		return false
+	}
+	exe, err := in.executable()
+	if err != nil || exe == "" {
+		return false
+	}
+	eval := in.evalSymlinks
+	if eval == nil {
+		eval = filepath.EvalSymlinks
+	}
+	resolved, err := eval(exe)
+	if err != nil {
+		return false
+	}
+	return filepath.Clean(resolved) == darwinAppExecutable
+}
+
+// enrichUpdate adjusts SelfUpdate based on whether the GUI runs from
+// /Applications/Ghostline.app and populates macOS update metadata.
+func (in *installer) enrichUpdate(r *app.AppInfo) {
+	if !in.inApplications() {
+		r.SelfUpdate = false
+	}
+	if r.UpdateTag == "" {
+		return
+	}
+	arch := in.goarch
+	if arch == "" {
+		arch = runtime.GOARCH
+	}
+	if asset := brand.InstallerAssetFor("darwin", arch, r.UpdateTag); asset != "" {
+		r.UpdateDownloadURL = brand.ReleaseDownloadURL(r.UpdateTag, asset)
+	}
+	if r.SelfUpdate {
+		r.UpdateKind = "self"
+	} else {
+		r.UpdateKind = "dmg-manual"
+	}
+}
 
 // issueFields is this install as the bug form names it.
 func (in *installer) issueFields() issue.Fields {
