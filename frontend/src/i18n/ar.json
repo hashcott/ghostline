@@ -1223,5 +1223,47 @@
     "outdated": "تعمل الخدمة الخلفية بالإصدار {{service}}، وهو أقدم من التطبيق ({{app}}). حدّثها للحصول على أحدث الإصلاحات.",
     "updating": "جارٍ تحديث الخدمة الخلفية…",
     "steamosHint": "على جهاز Steam Deck، عيّن كلمة مرور أولًا: افتح Konsole ونفّذ passwd"
+  },
+  "updateModal": {
+    "badge": "تحديث جديد",
+    "updatingBadge": "جارٍ التحديث",
+    "errorBadge": "فشل التحديث",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} ← {{tag}}",
+    "notesTitle": "ما الجديد",
+    "releaseNotesLink": "عرض ملاحظات الإصدار على GitHub ↗",
+    "updateNow": "↑ التحديث الآن",
+    "updateSubtext": "يُعيد التشغيل تلقائيًا ويحافظ على اتصالك",
+    "downloadUpdate": "↓ تنزيل التحديث ↗",
+    "retry": "↻ إعادة محاولة التحديث",
+    "manualDownload": "فتح التنزيل اليدوي على GitHub ↗",
+    "errorUnchanged": "لم يتغيّر إصدارك الحالي.",
+    "progressNote": "سيُعيد Ghostline الاتصال تلقائيًا إذا كانت الحماية قيد التشغيل.",
+    "bytesOf": "{{downloaded}} / {{total}} ميغابايت",
+    "bytesOnly": "{{downloaded}} ميغابايت",
+    "commandLabel": "أمر التحديث",
+    "copy": "نسخ",
+    "dmgHint": "انقل Ghostline.app إلى /Applications لتفعيل التحديث بنقرة واحدة.",
+    "portableHint": "إصدار محمول: نزّل الأرشيف واستبدل مجلدك الحالي.",
+    "steps": {
+      "verify": "التحقق من التوقيع",
+      "download": "تنزيل المثبّت",
+      "install": "التثبيت وإعادة التشغيل"
+    },
+    "stage": {
+      "verifying": "جارٍ التحقق من SHA256SUMS.sig…",
+      "downloading": "جارٍ تنزيل {{tag}}…",
+      "installing": "جارٍ تثبيت {{tag}}…",
+      "restarting": "جارٍ إعادة تشغيل Ghostline…"
+    },
+    "kind": {
+      "deb": "حزمة ‎.deb",
+      "rpm": "حزمة ‎.rpm",
+      "tarball": "أرشيف tar.gz",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "محمول",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

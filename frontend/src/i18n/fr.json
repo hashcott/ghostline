@@ -1223,5 +1223,47 @@
     "outdated": "Le service d'arrière-plan exécute la version {{service}}, plus ancienne que l'application ({{app}}). Mettez-le à jour pour bénéficier des derniers correctifs.",
     "updating": "Mise à jour du service d'arrière-plan…",
     "steamosHint": "Sur un Steam Deck, définissez d'abord un mot de passe : ouvrez Konsole et exécutez passwd"
+  },
+  "updateModal": {
+    "badge": "Nouvelle mise à jour",
+    "updatingBadge": "Mise à jour",
+    "errorBadge": "Échec de la mise à jour",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "Nouveautés",
+    "releaseNotesLink": "Voir les notes de version sur GitHub ↗",
+    "updateNow": "↑ METTRE À JOUR",
+    "updateSubtext": "Redémarre automatiquement et maintient votre connexion",
+    "downloadUpdate": "↓ TÉLÉCHARGER LA MISE À JOUR ↗",
+    "retry": "↻ RÉESSAYER LA MISE À JOUR",
+    "manualDownload": "Ouvrir le téléchargement manuel sur GitHub ↗",
+    "errorUnchanged": "Votre version actuelle n'a pas été modifiée.",
+    "progressNote": "Ghostline se reconnectera automatiquement si la protection est activée.",
+    "bytesOf": "{{downloaded}} / {{total}} Mo",
+    "bytesOnly": "{{downloaded}} Mo",
+    "commandLabel": "Commande de mise à jour",
+    "copy": "Copier",
+    "dmgHint": "Déplacez Ghostline.app dans /Applications pour activer les mises à jour en 1 clic.",
+    "portableHint": "Version portable : téléchargez l'archive et remplacez votre dossier actuel.",
+    "steps": {
+      "verify": "Vérification de la signature",
+      "download": "Téléchargement de l'installeur",
+      "install": "Installation et redémarrage"
+    },
+    "stage": {
+      "verifying": "Vérification de SHA256SUMS.sig…",
+      "downloading": "Téléchargement de {{tag}}…",
+      "installing": "Installation de {{tag}}…",
+      "restarting": "Redémarrage de Ghostline…"
+    },
+    "kind": {
+      "deb": "Paquet .deb",
+      "rpm": "Paquet .rpm",
+      "tarball": "Archive tar.gz",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "Portable",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

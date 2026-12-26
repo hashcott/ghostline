@@ -1223,5 +1223,47 @@
     "outdated": "背景服務執行版本為 {{service}}，比應用程式（{{app}}）更舊。請更新服務以取得最新修正。",
     "updating": "正在更新背景服務…",
     "steamosHint": "在 Steam Deck 上請先設定密碼：開啟 Konsole 並執行 passwd"
+  },
+  "updateModal": {
+    "badge": "新版本更新",
+    "updatingBadge": "正在更新",
+    "errorBadge": "更新失敗",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "更新內容",
+    "releaseNotesLink": "在 GitHub 查看版本說明 ↗",
+    "updateNow": "↑ 立即更新",
+    "updateSubtext": "自動重新啟動並維持您的連線",
+    "downloadUpdate": "↓ 下載更新 ↗",
+    "retry": "↻ 重試更新",
+    "manualDownload": "在 GitHub 開啟手動下載 ↗",
+    "errorUnchanged": "您目前的版本並未變更。",
+    "progressNote": "若目前已開啟保護，Ghostline 將在更新後自動重新連線。",
+    "bytesOf": "{{downloaded}} / {{total}} MB",
+    "bytesOnly": "{{downloaded}} MB",
+    "commandLabel": "更新指令",
+    "copy": "複製",
+    "dmgHint": "將 Ghostline.app 移至 /Applications 即可啟用一鍵更新。",
+    "portableHint": "可攜版：下載壓縮檔並取代目前的資料夾。",
+    "steps": {
+      "verify": "驗證簽章",
+      "download": "下載安裝程式",
+      "install": "安裝並重新啟動"
+    },
+    "stage": {
+      "verifying": "正在驗證 SHA256SUMS.sig…",
+      "downloading": "正在下載 {{tag}}…",
+      "installing": "正在安裝 {{tag}}…",
+      "restarting": "正在重新啟動 Ghostline…"
+    },
+    "kind": {
+      "deb": ".deb 套件",
+      "rpm": ".rpm 套件",
+      "tarball": "tar.gz 壓縮檔",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "可攜版",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

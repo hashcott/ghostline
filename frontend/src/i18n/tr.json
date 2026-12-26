@@ -1223,5 +1223,47 @@
     "outdated": "Arka plan hizmeti {{service}} sürümünde, uygulamadan ({{app}}) daha eski. En son düzeltmeleri almak için güncelleyin.",
     "updating": "Arka plan hizmeti güncelleniyor…",
     "steamosHint": "Steam Deck'te önce bir parola belirleyin: Konsole'u açın ve passwd çalıştırın"
+  },
+  "updateModal": {
+    "badge": "Yeni güncelleme",
+    "updatingBadge": "Güncelleniyor",
+    "errorBadge": "Güncelleme başarısız",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "Yenilikler",
+    "releaseNotesLink": "GitHub'da sürüm notlarını görüntüle ↗",
+    "updateNow": "↑ ŞİMDİ GÜNCELLE",
+    "updateSubtext": "Otomatik olarak yeniden başlar ve bağlantınızı korur",
+    "downloadUpdate": "↓ GÜNCELLEMEYİ İNDİR ↗",
+    "retry": "↻ GÜNCELLEMEYİ YENİDEN DENE",
+    "manualDownload": "GitHub'da manuel indirmeyi aç ↗",
+    "errorUnchanged": "Mevcut sürümünüz değiştirilmedi.",
+    "progressNote": "Koruma açıksa Ghostline otomatik olarak yeniden bağlanır.",
+    "bytesOf": "{{downloaded}} / {{total}} MB",
+    "bytesOnly": "{{downloaded}} MB",
+    "commandLabel": "Güncelleme komutu",
+    "copy": "Kopyala",
+    "dmgHint": "Tek tıkla güncellemeleri etkinleştirmek için Ghostline.app dosyasını /Applications klasörüne taşıyın.",
+    "portableHint": "Taşınabilir sürüm: arşivi indirin ve mevcut klasörünüzü değiştirin.",
+    "steps": {
+      "verify": "İmza doğrulanıyor",
+      "download": "Yükleyici indiriliyor",
+      "install": "Kuruluyor ve yeniden başlatılıyor"
+    },
+    "stage": {
+      "verifying": "SHA256SUMS.sig doğrulanıyor…",
+      "downloading": "{{tag}} indiriliyor…",
+      "installing": "{{tag}} kuruluyor…",
+      "restarting": "Ghostline yeniden başlatılıyor…"
+    },
+    "kind": {
+      "deb": ".deb paketi",
+      "rpm": ".rpm paketi",
+      "tarball": "tar.gz arşivi",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "Taşınabilir",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

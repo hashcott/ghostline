@@ -1223,5 +1223,47 @@
     "outdated": "O serviço em segundo plano executa a versão {{service}}, mais antiga que o aplicativo ({{app}}). Atualize-o para receber as correções mais recentes.",
     "updating": "Atualizando o serviço em segundo plano…",
     "steamosHint": "No Steam Deck, defina uma senha primeiro: abra o Konsole e execute passwd"
+  },
+  "updateModal": {
+    "badge": "Nova atualização",
+    "updatingBadge": "Atualizando",
+    "errorBadge": "Falha na atualização",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "Novidades",
+    "releaseNotesLink": "Ver notas da versão no GitHub ↗",
+    "updateNow": "↑ ATUALIZAR AGORA",
+    "updateSubtext": "Reinicia automaticamente e mantém sua conexão",
+    "downloadUpdate": "↓ BAIXAR ATUALIZAÇÃO ↗",
+    "retry": "↻ TENTAR NOVAMENTE",
+    "manualDownload": "Abrir download manual no GitHub ↗",
+    "errorUnchanged": "Sua versão atual não foi alterada.",
+    "progressNote": "O Ghostline se reconectará automaticamente se a proteção estiver ativada.",
+    "bytesOf": "{{downloaded}} / {{total}} MB",
+    "bytesOnly": "{{downloaded}} MB",
+    "commandLabel": "Comando de atualização",
+    "copy": "Copiar",
+    "dmgHint": "Mova Ghostline.app para /Applications para ativar atualizações em 1 clique.",
+    "portableHint": "Versão portátil: baixe o arquivo e substitua sua pasta atual.",
+    "steps": {
+      "verify": "Verificando assinatura",
+      "download": "Baixando instalador",
+      "install": "Instalando e reiniciando"
+    },
+    "stage": {
+      "verifying": "Verificando SHA256SUMS.sig…",
+      "downloading": "Baixando {{tag}}…",
+      "installing": "Instalando {{tag}}…",
+      "restarting": "Reiniciando o Ghostline…"
+    },
+    "kind": {
+      "deb": "Pacote .deb",
+      "rpm": "Pacote .rpm",
+      "tarball": "Arquivo tar.gz",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "Portátil",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

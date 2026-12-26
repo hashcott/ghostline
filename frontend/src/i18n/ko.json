@@ -1223,5 +1223,47 @@
     "outdated": "백그라운드 서비스가 {{service}} 버전으로 앱({{app}})보다 오래되었습니다. 최신 수정 사항을 적용하려면 업데이트하세요.",
     "updating": "백그라운드 서비스 업데이트 중…",
     "steamosHint": "Steam Deck에서는 먼저 비밀번호를 설정하세요: Konsole을 열고 passwd를 실행하세요"
+  },
+  "updateModal": {
+    "badge": "새 업데이트",
+    "updatingBadge": "업데이트 중",
+    "errorBadge": "업데이트 실패",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "새로운 기능",
+    "releaseNotesLink": "GitHub에서 릴리스 노트 보기 ↗",
+    "updateNow": "↑ 지금 업데이트",
+    "updateSubtext": "자동으로 재시작하며 연결을 유지합니다",
+    "downloadUpdate": "↓ 업데이트 다운로드 ↗",
+    "retry": "↻ 업데이트 다시 시도",
+    "manualDownload": "GitHub에서 수동 다운로드 열기 ↗",
+    "errorUnchanged": "현재 버전은 변경되지 않았습니다.",
+    "progressNote": "보호가 켜져 있으면 Ghostline이 자동으로 다시 연결됩니다.",
+    "bytesOf": "{{downloaded}} / {{total}} MB",
+    "bytesOnly": "{{downloaded}} MB",
+    "commandLabel": "업데이트 명령",
+    "copy": "복사",
+    "dmgHint": "원클릭 업데이트를 사용하려면 Ghostline.app을 /Applications로 이동하세요.",
+    "portableHint": "포터블 빌드: 압축 파일을 다운로드해 현재 폴더를 교체하세요.",
+    "steps": {
+      "verify": "서명 확인 중",
+      "download": "설치 파일 다운로드 중",
+      "install": "설치 및 재시작 중"
+    },
+    "stage": {
+      "verifying": "SHA256SUMS.sig 확인 중…",
+      "downloading": "{{tag}} 다운로드 중…",
+      "installing": "{{tag}} 설치 중…",
+      "restarting": "Ghostline 재시작 중…"
+    },
+    "kind": {
+      "deb": ".deb 패키지",
+      "rpm": ".rpm 패키지",
+      "tarball": "tar.gz 아카이브",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "포터블",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

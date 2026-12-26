@@ -1223,5 +1223,47 @@
     "outdated": "El servicio en segundo plano ejecuta la versión {{service}}, más antigua que la aplicación ({{app}}). Actualízalo para obtener las últimas correcciones.",
     "updating": "Actualizando el servicio en segundo plano…",
     "steamosHint": "En una Steam Deck, establece primero una contraseña: abre Konsole y ejecuta passwd"
+  },
+  "updateModal": {
+    "badge": "Nueva actualización",
+    "updatingBadge": "Actualizando",
+    "errorBadge": "Error al actualizar",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "Novedades",
+    "releaseNotesLink": "Ver notas de la versión en GitHub ↗",
+    "updateNow": "↑ ACTUALIZAR AHORA",
+    "updateSubtext": "Se reinicia automáticamente y mantiene tu conexión",
+    "downloadUpdate": "↓ DESCARGAR ACTUALIZACIÓN ↗",
+    "retry": "↻ REINTENTAR ACTUALIZACIÓN",
+    "manualDownload": "Abrir descarga manual en GitHub ↗",
+    "errorUnchanged": "Tu versión actual no se ha modificado.",
+    "progressNote": "Ghostline se reconectará automáticamente si la protección está activada.",
+    "bytesOf": "{{downloaded}} / {{total}} MB",
+    "bytesOnly": "{{downloaded}} MB",
+    "commandLabel": "Comando de actualización",
+    "copy": "Copiar",
+    "dmgHint": "Mueve Ghostline.app a /Applications para activar las actualizaciones en 1 clic.",
+    "portableHint": "Versión portable: descarga el archivo y reemplaza tu carpeta actual.",
+    "steps": {
+      "verify": "Verificando firma",
+      "download": "Descargando instalador",
+      "install": "Instalando y reiniciando"
+    },
+    "stage": {
+      "verifying": "Verificando SHA256SUMS.sig…",
+      "downloading": "Descargando {{tag}}…",
+      "installing": "Instalando {{tag}}…",
+      "restarting": "Reiniciando Ghostline…"
+    },
+    "kind": {
+      "deb": "Paquete .deb",
+      "rpm": "Paquete .rpm",
+      "tarball": "Archivo tar.gz",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "Portable",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

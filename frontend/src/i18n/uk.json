@@ -1223,5 +1223,47 @@
     "outdated": "Фонова служба має версію {{service}}, старішу за програму ({{app}}). Оновіть її, щоб отримати останні виправлення.",
     "updating": "Оновлення фонової служби…",
     "steamosHint": "На Steam Deck спершу задайте пароль: відкрийте Konsole і виконайте passwd"
+  },
+  "updateModal": {
+    "badge": "Нове оновлення",
+    "updatingBadge": "Оновлення",
+    "errorBadge": "Помилка оновлення",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "Що нового",
+    "releaseNotesLink": "Примітки до випуску на GitHub ↗",
+    "updateNow": "↑ ОНОВИТИ ЗАРАЗ",
+    "updateSubtext": "Перезапуститься автоматично та збереже з'єднання",
+    "downloadUpdate": "↓ ЗАВАНТАЖИТИ ОНОВЛЕННЯ ↗",
+    "retry": "↻ ПОВТОРИТИ ОНОВЛЕННЯ",
+    "manualDownload": "Відкрити ручне завантаження на GitHub ↗",
+    "errorUnchanged": "Вашу поточну версію не було змінено.",
+    "progressNote": "Ghostline перепідключиться автоматично, якщо захист увімкнено.",
+    "bytesOf": "{{downloaded}} / {{total}} МБ",
+    "bytesOnly": "{{downloaded}} МБ",
+    "commandLabel": "Команда оновлення",
+    "copy": "Копіювати",
+    "dmgHint": "Перемістіть Ghostline.app до /Applications, щоб увімкнути оновлення в 1 клік.",
+    "portableHint": "Портативна збірка: завантажте архів і замініть поточну теку.",
+    "steps": {
+      "verify": "Перевірка підпису",
+      "download": "Завантаження інсталятора",
+      "install": "Встановлення та перезапуск"
+    },
+    "stage": {
+      "verifying": "Перевірка SHA256SUMS.sig…",
+      "downloading": "Завантаження {{tag}}…",
+      "installing": "Встановлення {{tag}}…",
+      "restarting": "Перезапуск Ghostline…"
+    },
+    "kind": {
+      "deb": "Пакунок .deb",
+      "rpm": "Пакунок .rpm",
+      "tarball": "Архів tar.gz",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "Портативна",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

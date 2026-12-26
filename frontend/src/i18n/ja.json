@@ -1223,5 +1223,47 @@
     "outdated": "バックグラウンドサービスは {{service}} で動作しており、アプリ（{{app}}）より古いバージョンです。最新の修正を適用するにはアップデートしてください。",
     "updating": "バックグラウンドサービスをアップデート中…",
     "steamosHint": "Steam Deckでは先にパスワードを設定してください：Konsoleを開き passwd を実行します"
+  },
+  "updateModal": {
+    "badge": "新しいアップデート",
+    "updatingBadge": "アップデート中",
+    "errorBadge": "アップデートに失敗しました",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "新機能と変更点",
+    "releaseNotesLink": "GitHubでリリースノートを見る ↗",
+    "updateNow": "↑ 今すぐアップデート",
+    "updateSubtext": "自動で再起動し、接続を維持します",
+    "downloadUpdate": "↓ アップデートをダウンロード ↗",
+    "retry": "↻ アップデートを再試行",
+    "manualDownload": "GitHubで手動ダウンロードを開く ↗",
+    "errorUnchanged": "現在のバージョンは変更されていません。",
+    "progressNote": "保護が有効な場合、Ghostlineは自動的に再接続します。",
+    "bytesOf": "{{downloaded}} / {{total}} MB",
+    "bytesOnly": "{{downloaded}} MB",
+    "commandLabel": "アップデートコマンド",
+    "copy": "コピー",
+    "dmgHint": "ワンクリックアップデートを有効にするには、Ghostline.app を /Applications に移動してください。",
+    "portableHint": "ポータブル版：アーカイブをダウンロードし、現在のフォルダーを置き換えてください。",
+    "steps": {
+      "verify": "署名を検証中",
+      "download": "インストーラーをダウンロード中",
+      "install": "インストールして再起動中"
+    },
+    "stage": {
+      "verifying": "SHA256SUMS.sig を検証中…",
+      "downloading": "{{tag}} をダウンロード中…",
+      "installing": "{{tag}} をインストール中…",
+      "restarting": "Ghostline を再起動中…"
+    },
+    "kind": {
+      "deb": ".deb パッケージ",
+      "rpm": ".rpm パッケージ",
+      "tarball": "tar.gz アーカイブ",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "ポータブル",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

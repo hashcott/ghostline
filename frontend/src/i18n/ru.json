@@ -1223,5 +1223,47 @@
     "outdated": "Фоновая служба работает на версии {{service}}, что старше приложения ({{app}}). Обновите её, чтобы получить последние исправления.",
     "updating": "Обновление фоновой службы…",
     "steamosHint": "На Steam Deck сначала задайте пароль: откройте Konsole и выполните passwd"
+  },
+  "updateModal": {
+    "badge": "Новое обновление",
+    "updatingBadge": "Обновление",
+    "errorBadge": "Ошибка обновления",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "Что нового",
+    "releaseNotesLink": "Примечания к выпуску на GitHub ↗",
+    "updateNow": "↑ ОБНОВИТЬ СЕЙЧАС",
+    "updateSubtext": "Перезапустится автоматически и сохранит подключение",
+    "downloadUpdate": "↓ СКАЧАТЬ ОБНОВЛЕНИЕ ↗",
+    "retry": "↻ ПОВТОРИТЬ ОБНОВЛЕНИЕ",
+    "manualDownload": "Открыть ручную загрузку на GitHub ↗",
+    "errorUnchanged": "Ваша текущая версия не была изменена.",
+    "progressNote": "Ghostline переподключится автоматически, если защита включена.",
+    "bytesOf": "{{downloaded}} / {{total}} МБ",
+    "bytesOnly": "{{downloaded}} МБ",
+    "commandLabel": "Команда обновления",
+    "copy": "Копировать",
+    "dmgHint": "Переместите Ghostline.app в /Applications, чтобы включить обновление в 1 клик.",
+    "portableHint": "Портативная сборка: скачайте архив и замените текущую папку.",
+    "steps": {
+      "verify": "Проверка подписи",
+      "download": "Загрузка установщика",
+      "install": "Установка и перезапуск"
+    },
+    "stage": {
+      "verifying": "Проверка SHA256SUMS.sig…",
+      "downloading": "Загрузка {{tag}}…",
+      "installing": "Установка {{tag}}…",
+      "restarting": "Перезапуск Ghostline…"
+    },
+    "kind": {
+      "deb": "Пакет .deb",
+      "rpm": "Пакет .rpm",
+      "tarball": "Архив tar.gz",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "Портативная",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }
