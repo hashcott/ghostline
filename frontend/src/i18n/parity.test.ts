@@ -2,8 +2,35 @@ import { describe, expect, test } from "vitest";
 import vi from "./vi.json";
 import en from "./en.json";
 import zh from "./zh.json";
+import zhTW from "./zh-TW.json";
+import es from "./es.json";
+import de from "./de.json";
+import ja from "./ja.json";
+import ko from "./ko.json";
+import fr from "./fr.json";
 import ru from "./ru.json";
-import { initI18n, tCode } from "./index";
+import tr from "./tr.json";
+import ptBR from "./pt-BR.json";
+import uk from "./uk.json";
+import ar from "./ar.json";
+import { initI18n, isRTL, LANGS, tCode, type Lang } from "./index";
+
+const bundles: Record<Lang, Record<string, unknown>> = {
+  vi,
+  en,
+  zh,
+  "zh-TW": zhTW,
+  es,
+  de,
+  ja,
+  ko,
+  fr,
+  ru,
+  tr,
+  "pt-BR": ptBR,
+  uk,
+  ar,
+};
 
 const keys = (o: Record<string, unknown>, p = ""): string[] =>
   Object.entries(o).flatMap(([k, v]) =>
@@ -33,21 +60,33 @@ const goCodes = [
 ];
 
 describe("i18n", () => {
-  test("vi, en, zh and ru have identical keys", () => {
+  test("all 14 languages have identical keys", () => {
     const enKeys = keys(en).sort();
-    expect(enKeys).toEqual(keys(vi).sort());
-    expect(enKeys).toEqual(keys(zh).sort());
-    expect(enKeys).toEqual(keys(ru).sort());
+    for (const lang of LANGS) {
+      expect(keys(bundles[lang]).sort(), lang).toEqual(enKeys);
+    }
   });
 
-  test("zh and ru preserve all interpolation placeholders from en", () => {
+  test("all languages preserve all interpolation placeholders from en", () => {
     const enLeaves = leafMap(en);
-    for (const [lang, bundle] of [["zh", zh], ["ru", ru]] as const) {
-      const leaves = leafMap(bundle);
+    for (const lang of LANGS) {
+      if (lang === "en") continue;
+      const leaves = leafMap(bundles[lang]);
       for (const [k, v] of Object.entries(enLeaves)) {
         expect(placeholders(leaves[k]), `${lang}:${k}`).toEqual(placeholders(v));
       }
     }
+  });
+
+  test("RTL direction toggles on document root for Arabic", async () => {
+    expect(isRTL("ar")).toBe(true);
+    expect(isRTL("en")).toBe(false);
+    await initI18n("ar");
+    expect(document.documentElement.dir).toBe("rtl");
+    expect(document.documentElement.lang).toBe("ar");
+    await initI18n("vi");
+    expect(document.documentElement.dir).toBe("ltr");
+    expect(document.documentElement.lang).toBe("vi");
   });
 
   test("every DNS interceptor in internal/app/intercept.go has a hint", () => {

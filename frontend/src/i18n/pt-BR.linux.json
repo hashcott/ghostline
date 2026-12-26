@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "startWithWindows": "Iniciar com o sistema",
+    "stopServiceConfirm": "O serviço do sistema {{name}} está usando a porta 53. Pará-lo pode interromper o que depende dele (cache DNS local, rede de contêineres) até que você o reinicie. Continuar?",
+    "certs": {
+      "none": "Nenhum certificado do Ghostline neste sistema"
+    },
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "A opção Iniciar com o sistema será desativada."
+        }
+      }
+    }
+  },
+  "errors": {
+    "DPI_BLOCKED_BY_AV": {
+      "message": "Não foi possível iniciar o motor de contorno de DPI",
+      "action": "Verifique se /var/lib/ghostline/bin não foi modificado nem montado com noexec e tente novamente"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "Não foi possível configurar o proxy do sistema no ambiente gráfico"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "Não foi possível restaurar o proxy do sistema no ambiente gráfico",
+      "action": "Abra as configurações de rede ou proxy do seu ambiente gráfico e desative o proxy manual"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "Não foi possível adicionar o certificado raiz aos certificados confiáveis do sistema"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "Um certificado do Ghostline ainda não pôde ser removido do sistema"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "O sistema não confia no certificado do Fake SNI"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "Um firewall nesta máquina bloqueia o acesso de outros dispositivos (zona pública ou regra de descarte padrão), impedindo a conexão. Libere a porta do proxy no firewall para compartilhar."
+    }
+  },
+  "fakesni": {
+    "warning": {
+      "p5": "O certificado raiz do Ghostline instalado neste sistema pode assinar apenas os domínios nas suas regras e é removido quando você desconecta."
+    }
+  }
+}

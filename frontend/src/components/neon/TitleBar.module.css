@@ -11,6 +11,7 @@
   color: var(--green);
   font-size: 11.5px;
   letter-spacing: 0.08em;
+  direction: ltr; /* window controls and macOS traffic lights stay anchored to physical edges */
 }
 
 .nativeControls {
@@ -50,13 +51,15 @@
 
 .controls .lang {
   min-height: 24px;
+  max-width: 140px;
   border: 1px solid var(--line-strong);
   background: var(--bg);
   padding: 0 6px;
   margin-right: 4px;
   color: var(--green) !important;
   cursor: pointer;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
 }
 .controls .lang:hover {
   border-color: var(--green);

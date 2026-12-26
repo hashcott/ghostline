@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "startWithWindows": "Mit dem System starten",
+    "stopServiceConfirm": "Der Systemdienst {{name}} belegt Port 53. Das Stoppen kann Dienste beeinträchtigen, die ihn nutzen (lokaler DNS-Cache, Container-Netzwerke), bis er neu gestartet wird. Fortfahren?",
+    "certs": {
+      "none": "Kein Ghostline-Zertifikat auf diesem System"
+    },
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "„Mit dem System starten“ wird deaktiviert."
+        }
+      }
+    }
+  },
+  "errors": {
+    "DPI_BLOCKED_BY_AV": {
+      "message": "Die DPI-Bypass-Engine konnte nicht gestartet werden",
+      "action": "Prüfen Sie, ob /var/lib/ghostline/bin unverändert ist und nicht mit noexec eingehängt wurde, und versuchen Sie es erneut"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "System-Proxy des Desktops konnte nicht gesetzt werden"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "System-Proxy des Desktops konnte nicht wiederhergestellt werden",
+      "action": "Öffnen Sie die Netzwerk- oder Proxy-Einstellungen Ihres Desktops und schalten Sie den manuellen Proxy aus"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "Stammzertifikat konnte nicht zu den vertrauenswürdigen Systemzertifikaten hinzugefügt werden"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "Ein Ghostline-Zertifikat konnte noch nicht vom System entfernt werden"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "Das System vertraut dem Fake SNI-Zertifikat nicht"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "Eine Firewall auf diesem Rechner sperrt andere Geräte aus (öffentliche Zone oder Standard-Verwerfungsregel), sodass sie sich nicht verbinden können. Geben Sie den Proxy-Port in Ihrer Firewall frei."
+    }
+  },
+  "fakesni": {
+    "warning": {
+      "p5": "Das auf diesem System installierte Ghostline-Stammzertifikat kann ausschließlich die Domains in Ihren Regeln signieren und wird beim Trennen entfernt."
+    }
+  }
+}

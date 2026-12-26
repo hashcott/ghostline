@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "startWithWindows": "隨系統啟動",
+    "stopServiceConfirm": "系統服務 {{name}} 佔用了連接埠 53。停止此服務可能會影響使用它的功能（例如本機 DNS 快取、容器網路），直到您重新啟動該服務為止。要繼續嗎？",
+    "certs": {
+      "none": "此系統中沒有 Ghostline 憑證"
+    },
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "「隨系統啟動」將會關閉。"
+        }
+      }
+    }
+  },
+  "errors": {
+    "DPI_BLOCKED_BY_AV": {
+      "message": "無法啟動 DPI 繞過引擎",
+      "action": "請確認 /var/lib/ghostline/bin 未被修改或以 noexec 掛載，然後再試一次"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "無法設定桌面環境的系統代理伺服器"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "無法還原桌面環境的系統代理伺服器",
+      "action": "請開啟桌面環境的網路或代理伺服器設定，並關閉手動代理伺服器"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "無法將根憑證加入系統受信任的憑證"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "尚無法從系統移除某個 Ghostline 憑證"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "系統不信任 Fake SNI 憑證"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "這部電腦上的防火牆阻擋了其他裝置（公用區域或預設丟棄規則），因此其他裝置無法連線。請在防火牆中允許代理伺服器連接埠以進行共用。"
+    }
+  },
+  "fakesni": {
+    "warning": {
+      "p5": "安裝於此系統中的 Ghostline 根憑證僅能簽發您規則中的網域，並會在斷線時移除。"
+    }
+  }
+}

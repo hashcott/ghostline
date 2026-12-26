@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "startWithWindows": "ログイン時に開始",
+    "closeToTray": "閉じる → メニューバーに常駐",
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "「ログイン時に開始」はオフになります。"
+        }
+      }
+    }
+  },
+  "errors": {
+    "PKEXEC_FAILED": {
+      "message": "管理者権限で実行できませんでした。ターミナルでこのコマンドを実行してください"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "macOSのシステムプロキシを設定できませんでした"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "macOSのシステムプロキシを復元できませんでした",
+      "action": "システム設定 → ネットワーク → プロキシを開き、手動プロキシをオフにしてください"
+    },
+    "DAEMON_UNREACHABLE": {
+      "action": "上の「サービスを開始」をクリックするか、次を実行してください: sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "有効なDPI回避設定が見つかりませんでした — このサイトはIPアドレスでブロックされている可能性があります",
+      "action": "フル画面でカスタム引数を試すか、プロキシを有効にしてください"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "macOSのファイアウォールまたはネットワークポリシーによって他のデバイスがブロックされている可能性があります。共有するには、システム設定 → ネットワーク → ファイアウォールでGhostlineを許可してください。"
+    }
+  }
+}

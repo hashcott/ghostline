@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "startWithWindows": "로그인 시 자동 실행",
+    "closeToTray": "닫기 → 메뉴 막대에 유지",
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "로그인 시 자동 실행이 꺼집니다."
+        }
+      }
+    }
+  },
+  "errors": {
+    "PKEXEC_FAILED": {
+      "message": "관리자 권한으로 실행하지 못했습니다. 터미널에서 이 명령을 실행하세요"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "macOS 시스템 프록시를 설정하지 못했습니다"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "macOS 시스템 프록시를 복원하지 못했습니다",
+      "action": "시스템 설정 → 네트워크 → 프록시를 열어 수동 프록시를 끄세요"
+    },
+    "DAEMON_UNREACHABLE": {
+      "action": "위의 '서비스 시작'을 클릭하거나 다음 명령을 실행하세요: sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "작동하는 DPI 우회 구성을 찾지 못했습니다 — 이 사이트는 IP 주소로 차단되었을 수 있습니다",
+      "action": "전체 모드에서 사용자 지정 인수를 시도하거나 프록시를 켜세요"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "macOS 방화벽 또는 네트워크 정책이 다른 기기를 차단하고 있을 수 있습니다. 공유하려면 시스템 설정 → 네트워크 → 방화벽에서 Ghostline을 허용하세요."
+    }
+  }
+}

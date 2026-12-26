@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "startWithWindows": "Oturum açılışında başlat",
+    "closeToTray": "Kapat → menü çubuğunda tut",
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "Oturum açılışında başlat kapatılacak."
+        }
+      }
+    }
+  },
+  "errors": {
+    "PKEXEC_FAILED": {
+      "message": "Yönetici ayrıcalıklarıyla çalıştırılamadı; bu komutu Terminal'de çalıştırın"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "macOS sistem proxy'si ayarlanamadı"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "macOS sistem proxy'si geri yüklenemedi",
+      "action": "Sistem Ayarları → Ağ → Proxy'ler bölümünü açın ve el ile proxy'yi kapatın"
+    },
+    "DAEMON_UNREACHABLE": {
+      "action": "Yukarıdaki Hizmeti başlat düğmesine tıklayın veya şunu çalıştırın: sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "Çalışan bir DPI atlatma yapılandırması bulunamadı — bu site IP adresiyle engellenmiş olabilir",
+      "action": "Tam arayüzde özel argümanları deneyin veya Proxy'yi etkinleştirin"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "macOS güvenlik duvarı veya ağ ilkesi diğer cihazları engelleyebilir. Paylaşmak için Sistem Ayarları → Ağ → Güvenlik Duvarı bölümünden Ghostline'a izin verin."
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "startWithWindows": "Iniciar con el sistema",
+    "stopServiceConfirm": "El servicio del sistema {{name}} ocupa el puerto 53. Detenerlo puede afectar a lo que lo use (una caché DNS local, redes de contenedores) hasta que lo reinicies. ¿Continuar?",
+    "certs": {
+      "none": "No hay ningún certificado de Ghostline en este sistema"
+    },
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "Iniciar con el sistema se desactivará."
+        }
+      }
+    }
+  },
+  "errors": {
+    "DPI_BLOCKED_BY_AV": {
+      "message": "No se pudo iniciar el motor de evasión de DPI",
+      "action": "Comprueba que /var/lib/ghostline/bin no esté modificado ni montado con noexec e inténtalo de nuevo"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "No se pudo configurar el proxy del sistema del escritorio"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "No se pudo restaurar el proxy del sistema del escritorio",
+      "action": "Abre la configuración de red o de proxy de tu escritorio y desactiva el proxy manual"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "No se pudo agregar el certificado raíz a los certificados de confianza del sistema"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "Aún no se pudo eliminar un certificado de Ghostline del sistema"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "El sistema no confía en el certificado de Fake SNI"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "Un cortafuegos en este equipo bloquea el acceso a otros dispositivos (una zona pública o una regla de descarte predeterminada), por lo que no pueden conectarse. Permite el puerto del proxy en tu cortafuegos para compartir."
+    }
+  },
+  "fakesni": {
+    "warning": {
+      "p5": "El certificado raíz de Ghostline instalado en este sistema solo puede firmar los dominios de tus reglas y se elimina al desconectar."
+    }
+  }
+}

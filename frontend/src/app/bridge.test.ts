@@ -26,7 +26,8 @@ vi.mock("./api", () => ({ Service: svc }));
 vi.mock("../i18n", () => ({
   applyPlatform,
   initI18n,
-  normalizeLang: (s: string) => (["vi", "en", "zh", "ru"].includes(s) ? s : "vi"),
+  normalizeLang: (s: string) =>
+    (["vi", "en", "zh", "zh-TW", "es", "de", "ja", "ko", "fr", "ru", "tr", "pt-BR", "uk", "ar"].includes(s) ? s : "vi"),
 }));
 
 const flush = () => new Promise((r) => setTimeout(r, 0));

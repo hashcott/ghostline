@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "startWithWindows": "التشغيل عند تسجيل الدخول",
+    "closeToTray": "الإغلاق → الإبقاء في شريط القوائم",
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "سيتم إيقاف «التشغيل عند تسجيل الدخول»."
+        }
+      }
+    }
+  },
+  "errors": {
+    "PKEXEC_FAILED": {
+      "message": "تعذّر التشغيل بصلاحيات المسؤول؛ نفّذ هذا الأمر في Terminal"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "تعذّر إعداد بروكسي النظام في macOS"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "تعذّرت استعادة بروكسي النظام في macOS",
+      "action": "افتح إعدادات النظام → الشبكة → البروكسيات وأوقف البروكسي اليدوي"
+    },
+    "DAEMON_UNREACHABLE": {
+      "action": "انقر على «تشغيل الخدمة» أعلاه، أو نفّذ: sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "لم يُعثر على إعداد فعّال لتجاوز DPI — قد يكون هذا الموقع محجوبًا عبر عنوان IP",
+      "action": "جرّب الوسائط المخصّصة أو فعّل البروكسي في الواجهة الكاملة"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "قد يمنع جدار الحماية في macOS أو سياسة الشبكة اتصال الأجهزة الأخرى. اسمح لـ Ghostline في إعدادات النظام → الشبكة → جدار الحماية للمشاركة."
+    }
+  }
+}

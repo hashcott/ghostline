@@ -119,7 +119,7 @@
 }
 .stepHint {
   display: block;
-  padding-left: 2ch;
+  padding-inline-start: 2ch;
   font-size: 11.5px;
   color: var(--dim);
   line-height: 1.4;
@@ -185,7 +185,7 @@
 }
 
 .level + .level {
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 .level:hover:not(:disabled) {

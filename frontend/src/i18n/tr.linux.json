@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "startWithWindows": "Sistemle başlat",
+    "stopServiceConfirm": "{{name}} sistem hizmeti 53 numaralı bağlantı noktasını tutuyor. Durdurmak, yeniden başlatana kadar onu kullanan bileşenlerin (yerel DNS önbelleği, kapsayıcı ağı) çalışmasını bozabilir. Devam edilsin mi?",
+    "certs": {
+      "none": "Bu sistemde Ghostline sertifikası yok"
+    },
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "Sistemle başlat kapatılacak."
+        }
+      }
+    }
+  },
+  "errors": {
+    "DPI_BLOCKED_BY_AV": {
+      "message": "DPI atlatma motoru başlatılamadı",
+      "action": "/var/lib/ghostline/bin dizininin değiştirilmediğini veya noexec ile bağlanmadığını kontrol edin, ardından tekrar deneyin"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "Masaüstünün sistem proxy'si ayarlanamadı"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "Masaüstünün sistem proxy'si geri yüklenemedi",
+      "action": "Masaüstünüzün ağ veya proxy ayarlarını açın ve el ile proxy'yi kapatın"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "Kök sertifika sistemin güvenilen sertifikalarına eklenemedi"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "Bir Ghostline sertifikası henüz sistemden kaldırılamadı"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "Sistem, Fake SNI sertifikasına güvenmiyor"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "Bu makinedeki bir güvenlik duvarı diğer cihazları engelliyor (ortak bölge veya varsayılan olarak düşürme kuralı), bu yüzden bağlanamıyorlar. Paylaşmak için güvenlik duvarınızda proxy bağlantı noktasına izin verin."
+    }
+  },
+  "fakesni": {
+    "warning": {
+      "p5": "Bu sisteme yüklenen Ghostline kök sertifikası yalnızca kurallarınızdaki alan adlarını imzalayabilir ve bağlantıyı kestiğinizde kaldırılır."
+    }
+  }
+}

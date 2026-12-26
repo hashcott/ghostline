@@ -31,10 +31,30 @@ func (engine) Files() map[string]string { return Pinned }
 
 func (engine) Strategies() []dpi.Strategy {
 	return []dpi.Strategy{
-		{ID: "light", Name: map[string]string{"vi": "Nhẹ", "en": "Light", "zh": "轻度", "ru": "Лёгкий"}},
-		{ID: "medium", Name: map[string]string{"vi": "Vừa", "en": "Medium", "zh": "中度", "ru": "Средний"}},
-		{ID: "high", Name: map[string]string{"vi": "Mạnh", "en": "Strong", "zh": "强力", "ru": "Сильный"}},
-		{ID: "extreme", Name: map[string]string{"vi": "Rất mạnh", "en": "Extreme", "zh": "极强", "ru": "Максимальный"}},
+		{ID: "light", Name: map[string]string{
+			"vi": "Nhẹ", "en": "Light", "zh": "轻度", "zh-TW": "輕度",
+			"es": "Suave", "de": "Leicht", "ja": "軽度", "ko": "약함",
+			"fr": "Léger", "ru": "Лёгкий", "tr": "Hafif", "pt-BR": "Leve",
+			"uk": "Легкий", "ar": "خفيف",
+		}},
+		{ID: "medium", Name: map[string]string{
+			"vi": "Vừa", "en": "Medium", "zh": "中度", "zh-TW": "中度",
+			"es": "Medio", "de": "Mittel", "ja": "中度", "ko": "보통",
+			"fr": "Moyen", "ru": "Средний", "tr": "Orta", "pt-BR": "Médio",
+			"uk": "Середній", "ar": "متوسط",
+		}},
+		{ID: "high", Name: map[string]string{
+			"vi": "Mạnh", "en": "Strong", "zh": "强力", "zh-TW": "強力",
+			"es": "Fuerte", "de": "Stark", "ja": "強力", "ko": "강함",
+			"fr": "Fort", "ru": "Сильный", "tr": "Güçlü", "pt-BR": "Forte",
+			"uk": "Сильний", "ar": "قوي",
+		}},
+		{ID: "extreme", Name: map[string]string{
+			"vi": "Rất mạnh", "en": "Extreme", "zh": "极强", "zh-TW": "極強",
+			"es": "Extremo", "de": "Extrem", "ja": "最強", "ko": "최대",
+			"fr": "Extrême", "ru": "Максимальный", "tr": "Aşırı", "pt-BR": "Extremo",
+			"uk": "Максимальний", "ar": "أقصى",
+		}},
 	}
 }
 

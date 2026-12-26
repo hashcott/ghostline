@@ -3,25 +3,45 @@
   "zapret2": [
     {
       "id": "z-split",
-      "name": { "vi": "Nhẹ", "en": "Light", "zh": "轻度", "ru": "Лёгкий" },
+      "name": {
+        "vi": "Nhẹ", "en": "Light", "zh": "轻度", "zh-TW": "輕度",
+        "es": "Suave", "de": "Leicht", "ja": "軽度", "ko": "약함",
+        "fr": "Léger", "ru": "Лёгкий", "tr": "Hafif", "pt-BR": "Leve",
+        "uk": "Легкий", "ar": "خفيف"
+      },
       "tcp": ["--lua-desync=multisplit:pos=1,midsld"],
       "quic": []
     },
     {
       "id": "z-disorder",
-      "name": { "vi": "Vừa", "en": "Medium", "zh": "中度", "ru": "Средний" },
+      "name": {
+        "vi": "Vừa", "en": "Medium", "zh": "中度", "zh-TW": "中度",
+        "es": "Medio", "de": "Mittel", "ja": "中度", "ko": "보통",
+        "fr": "Moyen", "ru": "Средний", "tr": "Orta", "pt-BR": "Médio",
+        "uk": "Середній", "ar": "متوسط"
+      },
       "tcp": ["--lua-desync=multidisorder:pos=1,midsld"],
       "quic": []
     },
     {
       "id": "z-fake",
-      "name": { "vi": "Mạnh", "en": "Strong", "zh": "强力", "ru": "Сильный" },
+      "name": {
+        "vi": "Mạnh", "en": "Strong", "zh": "强力", "zh-TW": "強力",
+        "es": "Fuerte", "de": "Stark", "ja": "強力", "ko": "강함",
+        "fr": "Fort", "ru": "Сильный", "tr": "Güçlü", "pt-BR": "Forte",
+        "uk": "Сильний", "ar": "قوي"
+      },
       "tcp": ["--lua-desync=fake:blob=fake_default_tls:badsum", "--lua-desync=multidisorder:pos=1,midsld"],
       "quic": ["--lua-desync=fake:blob=fake_default_quic:repeats=6"]
     },
     {
       "id": "z-fake-ttl",
-      "name": { "vi": "Rất mạnh", "en": "Extreme", "zh": "极强", "ru": "Максимальный" },
+      "name": {
+        "vi": "Rất mạnh", "en": "Extreme", "zh": "极强", "zh-TW": "極強",
+        "es": "Extremo", "de": "Extrem", "ja": "最強", "ko": "최대",
+        "fr": "Extrême", "ru": "Максимальный", "tr": "Aşırı", "pt-BR": "Extremo",
+        "uk": "Максимальний", "ar": "أقصى"
+      },
       "tcp": ["--lua-desync=fake:blob=fake_default_tls:ip_autottl=-2,3-20", "--lua-desync=fakeddisorder:pos=1,midsld"],
       "quic": ["--lua-desync=fake:blob=fake_default_quic:repeats=11"]
     }

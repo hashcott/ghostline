@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "startWithWindows": "登入時啟動",
+    "closeToTray": "關閉 → 保留於選單列",
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "「登入時啟動」將會關閉。"
+        }
+      }
+    }
+  },
+  "errors": {
+    "PKEXEC_FAILED": {
+      "message": "無法以系統管理員權限執行；請在終端機中執行此指令"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "無法設定 macOS 系統代理伺服器"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "無法還原 macOS 系統代理伺服器",
+      "action": "請開啟「系統設定 → 網路 → 代理伺服器」，並關閉手動代理伺服器"
+    },
+    "DAEMON_UNREACHABLE": {
+      "action": "請點擊上方的「啟動服務」，或執行：sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "找不到可用的 DPI 繞過設定 — 此網站可能已被 IP 位址封鎖",
+      "action": "請在完整介面中嘗試自訂參數或啟用代理伺服器"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "macOS 防火牆或網路原則可能會阻擋其他裝置。請在「系統設定 → 網路 → 防火牆」中允許 Ghostline 以進行共用。"
+    }
+  }
+}

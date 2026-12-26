@@ -20,12 +20,24 @@ func TestTrayText_FollowsLanguage(t *testing.T) { // review I10
 	require.Equal(t, "Đã bảo vệ", vi.status[app.StatusProtected])
 	require.Equal(t, "已受保护", zh.status[app.StatusProtected])
 	require.Equal(t, "Защищено", ru.status[app.StatusProtected])
-	require.Equal(t, en, trayText("fr"), "unknown languages fall back to English")
-	for _, s := range []app.Status{app.StatusDisconnected, app.StatusConnecting, app.StatusProtected, app.StatusDegraded, app.StatusDisconnecting, app.StatusError} {
-		require.NotEmpty(t, vi.status[s])
-		require.NotEmpty(t, en.status[s])
-		require.NotEmpty(t, zh.status[s])
-		require.NotEmpty(t, ru.status[s])
+	require.Equal(t, en, trayText("xx"), "unknown languages fall back to English")
+
+	allLangs := []string{"vi", "en", "zh", "zh-TW", "es", "de", "ja", "ko", "fr", "ru", "tr", "pt-BR", "uk", "ar"}
+	statuses := []app.Status{app.StatusDisconnected, app.StatusConnecting, app.StatusProtected, app.StatusDegraded, app.StatusDisconnecting, app.StatusError}
+	for _, lang := range allLangs {
+		tt, ok := trayLangs[lang]
+		require.True(t, ok, "missing trayLangs entry for %s", lang)
+		require.NotEmpty(t, tt.connect, lang)
+		require.NotEmpty(t, tt.disconnect, lang)
+		require.NotEmpty(t, tt.dpi, lang)
+		require.NotEmpty(t, tt.open, lang)
+		require.NotEmpty(t, tt.quit, lang)
+		require.Contains(t, tt.updateLabel("v1.0.0"), "v1.0.0", lang)
+		require.Contains(t, tt.installLabel("v1.0.0"), "v1.0.0", lang)
+		require.Contains(t, tt.disconnectAsk(3), "3", lang)
+		for _, s := range statuses {
+			require.NotEmpty(t, tt.status[s], "%s status %v", lang, s)
+		}
 	}
 }
 

@@ -1,0 +1,1227 @@
+{
+  "terms": {
+    "title": "使用條款",
+    "intro": "使用 Ghostline 前，請完整閱讀並同意以下條款。",
+    "purpose": "Ghostline 是一款用於隱私保護與網路安全的開放原始碼軟體：它可加密 DNS 查詢、防範 DNS 偽造與劫持、阻止網路對加密連線進行審查或竄改，並協助診斷網路問題。本軟體係為研究與教育目的而開發。",
+    "responsible": "您須自行為使用 Ghostline 的方式、遵守越南或您所在地的法律，以及遵守網路服務供應商的條款負完全責任。",
+    "forbidden": "請勿將 Ghostline 用於：連線至主管機關依法下令封鎖的網站、應用程式或數位平台；指導或向他人示範如何連線至該等網站、應用程式或平台；從事線上賭博、侵害著作權、詐欺或散播法律禁止的內容；攻擊、干擾或未經授權存取任何網路或系統。",
+    "lists": "Ghostline 不內建、不推薦亦不維護由主管機關封鎖的網站清單。您自行新增的清單與規則須由您本人負責。",
+    "warranty": "本軟體係依「現狀」提供，不附帶任何形式之擔保。作者不對因使用本軟體所導致的任何損害、資料遺失、服務中斷或法律後果承擔任何責任。",
+    "license": "Ghostline 是依據 GNU GPL-3.0 授權條款釋出的自由軟體。",
+    "full": "閱讀完整的免責聲明與隱私權聲明",
+    "scroll": "請捲動至條款底部以繼續。",
+    "agree": "我已閱讀、瞭解並同意以上條款。",
+    "accept": "同意並繼續",
+    "decline": "不同意並結束"
+  },
+  "common": {
+    "cancel": "取消",
+    "close": "關閉",
+    "save": "儲存",
+    "retry": "重試",
+    "dismiss": "略過",
+    "understood": "瞭解",
+    "confirm": "確認",
+    "on": "開啟",
+    "off": "關閉",
+    "auto": "自動",
+    "ms": "{{value}} ms",
+    "openLogs": "開啟日誌 ›",
+    "details": "詳細資料"
+  },
+  "title": {
+    "minimise": "最小化",
+    "close": "關閉",
+    "language": "語言"
+  },
+  "mode": {
+    "simple": "簡易",
+    "full": "完整"
+  },
+  "status": {
+    "disconnected": "未受保護",
+    "connecting": "連線中",
+    "protected": "已受保護",
+    "degraded": "連線降級",
+    "disconnecting": "斷線中",
+    "error": "錯誤"
+  },
+  "step": {
+    "1": "正在檢查系統",
+    "2": "正在選擇伺服器",
+    "3": "正在啟動引擎",
+    "4": "正在儲存原始 DNS",
+    "5": "正在啟用安全防護網",
+    "6": "正在設定 DNS",
+    "7": "正在驗證無洩漏"
+  },
+  "simple": {
+    "tapToConnect": "點擊連線",
+    "tapToCancel": "再次點擊以取消",
+    "encrypted": "所有 DNS 查詢皆已加密",
+    "errorUnchanged": "您的 DNS 未變更，沒有修改任何設定",
+    "server": "伺服器",
+    "serverAuto": "自動",
+    "latency": "延遲",
+    "dpi": "DPI 繞過",
+    "uptime": "運行時間",
+    "lastScan": "上次掃描",
+    "never": "從未",
+    "blocked": "仍有 {{count}}/{{total}} 個測試網站遭到封鎖",
+    "autotune": "自動調校 DPI 繞過",
+    "autotuning": "正在調校：{{preset}}（{{index}}/{{total}}）",
+    "enableFragment": "啟用 DNS 分段",
+    "proxy": "代理伺服器",
+    "openServers": "開啟伺服器清單",
+    "disablePinnedOnly": "關閉「僅使用已釘選伺服器」",
+    "dnsLan": "LAN DNS",
+    "level": {
+      "label": "保護等級",
+      "dns": "僅 DNS",
+      "dpi": "DNS + DPI 繞過",
+      "max": "最高",
+      "custom": "自訂",
+      "hint": {
+        "dns": "僅使用加密 DNS；最輕量，適合僅竄改 DNS 的網路環境。",
+        "dpi": "為所有應用程式加入 DPI 繞過（推薦）。",
+        "max": "為這部電腦啟用代理伺服器：當連線受到干擾時，瀏覽器會自動進行分段處理。",
+        "custom": "您在完整介面中設定的自訂組合。"
+      },
+      "part": {
+        "dpi": "DPI 繞過",
+        "proxy": "代理伺服器",
+        "proxyNoSystem": "代理伺服器（未套用於這部電腦）",
+        "none": "僅 DNS"
+      },
+      "editInFull": "在完整介面中修改 ›",
+      "fakeSniOff": "Fake SNI 需要代理伺服器才能運作，將會一併關閉。要繼續嗎？",
+      "applying": "正在套用「{{level}}」…",
+      "scanning": "正在尋找最佳伺服器 {{done}}/{{total}}…",
+      "tuning": "正在自動調校 DPI 繞過…"
+    },
+    "firstRun": {
+      "probe": "正在檢查測試網站…",
+      "tune": "正在自動調校 DPI 繞過：嘗試 {{index}}/{{total}}"
+    },
+    "stepHint": {
+      "scan": "首次在此網路連線會較慢（需量測每台伺服器）；之後僅需幾秒鐘",
+      "firstRun": "僅在首次連線時執行"
+    }
+  },
+  "nav": {
+    "overview": "總覽",
+    "servers": "伺服器",
+    "dpi": "DPI 繞過",
+    "tools": "工具",
+    "logs": "日誌",
+    "settings": "設定",
+    "proxy": "代理伺服器",
+    "rules": "規則",
+    "dnsserver": "DNS 伺服器",
+    "fakesni": "Fake SNI",
+    "group": {
+      "basic": "基本",
+      "advanced": "進階",
+      "diagnose": "診斷"
+    }
+  },
+  "overview": {
+    "latency60": "延遲 · 60 秒",
+    "queries": "查詢次數",
+    "inUse": "使用中的伺服器",
+    "proxy": "代理伺服器",
+    "dnsserver": "DNS 伺服器",
+    "dnsDevices": "{{count}} 台 LAN 裝置",
+    "fakesni": "Fake SNI",
+    "fakesniDomains": "{{count}} 個網域",
+    "services": "服務"
+  },
+  "servers": {
+    "removeConfirm": "確定要刪除伺服器 {{name}} 嗎？",
+    "checking": "檢查中…",
+    "resetFilters": "清除所有篩選條件",
+    "title": "伺服器",
+    "ok": "{{count}} 台可用",
+    "scanAll": "全部掃描",
+    "scanning": "正在掃描 {{done}}/{{total}} · 取消",
+    "add": "+ 新增",
+    "name": "名稱",
+    "protocol": "通訊協定",
+    "latency": "延遲",
+    "state": "狀態",
+    "tags": "標籤",
+    "inUse": "使用中",
+    "pass": "可用",
+    "notChecked": "未檢查",
+    "filter": "篩選",
+    "onlyOk": "僅顯示可用",
+    "pinnedOnly": "僅使用已釘選伺服器",
+    "scannedAt": "掃描時間 {{time}}",
+    "pin": "釘選",
+    "remove": "移除",
+    "addTitle": "新增伺服器",
+    "addHint": "貼上 URL（https://、tls://、quic://）或 sdns:// Stamp，每行一台伺服器。",
+    "importFile": "從檔案匯入",
+    "added": "已新增 {{count}} 台伺服器",
+    "rejected": "已拒絕：{{lines}}",
+    "search": "搜尋伺服器",
+    "searchHint": "依名稱、IP、位址、標籤搜尋…",
+    "clearSearch": "清除搜尋",
+    "noMatch": "找不到符合的伺服器",
+    "matched": "符合 {{count}} 台",
+    "pinnedChip": "★ 已釘選（{{count}}）",
+    "pinAllResults": "★ 釘選這 {{count}} 筆結果",
+    "unpinAll": "取消全部釘選",
+    "pinsChanged": "已釘選的伺服器已變更",
+    "reconnect": "重新連線以套用",
+    "pinnedPreferred": "連線時將優先使用已釘選的伺服器",
+    "pinnedOnlyNeedsPin": "ⓘ 尚未釘選任何伺服器。點擊 ☆ 或連按兩下該列即可釘選；「僅使用已釘選伺服器」至少需要釘選一台伺服器。",
+    "menu": {
+      "pin": "★ 釘選",
+      "unpin": "☆ 取消釘選",
+      "useOnly": "僅使用此伺服器",
+      "recheck": "重新檢查",
+      "copyAddress": "複製位址",
+      "copyIP": "複製 IP",
+      "remove": "✕ 移除",
+      "useOnlyConfirm": "要僅使用 {{name}} 並取消釘選其他 {{count}} 台伺服器嗎？"
+    },
+    "notAuto": "不自動選用",
+    "notAutoHint": "過濾型伺服器（會封鎖廣告或特定內容）：絕不會被自動選用。如需使用，請手動釘選。",
+    "passRule": "可用 = 在幾秒內正確回應 {{domain}}（第一個網域測試兩次）並回傳公開 IP。不會偵測以下情況：僅封鎖部分網站的伺服器、回傳偽造公開 IP 的 ISP、DNSSEC。如需深入檢查，請使用「工具 › 掃描器」。",
+    "changeDomain": "變更測試網域 ›",
+    "passRuleTitle": "「可用」代表什麼？"
+  },
+  "dpi": {
+    "title": "DPI 繞過",
+    "legalNote": "您須負責遵守所在地的法律以及網路服務供應商的條款。請勿使用此功能存取法律禁止的內容。",
+    "preset": "預設組態",
+    "presets": {
+      "light": "輕度",
+      "medium": "中度",
+      "high": "高度",
+      "extreme": "極限",
+      "mode1": "模式 1",
+      "mode2": "模式 2",
+      "mode3": "模式 3",
+      "mode4": "模式 4",
+      "mode5": "模式 5",
+      "mode6": "模式 6",
+      "custom": "自訂"
+    },
+    "customArgs": "自訂參數",
+    "autotune": "自動調校",
+    "scope": "適用範圍",
+    "scopeAll": "所有連線",
+    "scopeBlacklist": "黑名單",
+    "blacklistTitle": "黑名單（每行一個網域）",
+    "preview": "命令列",
+    "fragment": "DNS 分段",
+    "chunks": "分段數",
+    "delay": "延遲（ms）",
+    "redundant": "ⓘ 開啟 DPI 繞過時此項為多餘設定",
+    "waiting": "已啟用 — 連線時啟動",
+    "starting": "正在啟動…",
+    "probeSites": "測試網站",
+    "probeEdit": "編輯網站清單",
+    "probeNow": "立即測試",
+    "probing": "測試中…",
+    "probeBlocked": "已封鎖",
+    "probeNone": "未測試",
+    "probeAgain": "重新測試",
+    "stage": {
+      "ok": "✓",
+      "dns": "✕ DNS",
+      "tcp": "✕ TCP",
+      "tls": "✕ TLS",
+      "http": "✕ HTTP"
+    },
+    "webFragmentNote": "網頁分段（代理伺服器頁面）僅套用於使用代理伺服器的應用程式；此處的 DPI 繞過會套用於所有應用程式。",
+    "blacklistSuggested": "已依據範例網站產生建議 — 編輯並儲存後即可使用",
+    "blacklistSaved": "已儲存",
+    "blacklistSavedRestart": "已儲存 — 已重新啟動 {{engine}}",
+    "engineTitle": "適用於所有應用程式的 DPI 繞過",
+    "engine": {
+      "label": "引擎",
+      "zapret2": "zapret2（推薦）",
+      "goodbyedpi": "GoodbyeDPI",
+      "spoofdpi": "SpoofDPI",
+      "zapret2Desc": "更強力：偽造封包、更多分割方式與 QUIC 支援",
+      "goodbyedpiDesc": "舊版引擎，簡單輕巧",
+      "spoofdpiDesc": "適用於 macOS 的選擇性 TUN 路由"
+    },
+    "groups": {
+      "label": "網域群組",
+      "steam": "Steam",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "x": "X (Twitter)"
+    },
+    "tunStatus": "TUN：{{tun}} · {{count}} 條路由",
+    "emptyListHint": "請至少選擇一個網域群組或在清單中新增網域，讓 DPI 繞過路由流量",
+    "retry": "重試 DPI 繞過",
+    "engineHint": {
+      "text": "試試全新的 zapret2 引擎：更強力，且支援 QUIC。",
+      "try": "使用 zapret2",
+      "dismiss": "隱藏提示"
+    },
+    "fallback": {
+      "text": "zapret2 遭到封鎖（可能是防毒軟體攔截）；目前暫由 GoodbyeDPI 代為運作。請將資料夾 {{dir}} 加入 Windows Defender 的排除項目後再試一次。",
+      "retry": "重試 zapret2"
+    },
+    "autoHostlist": {
+      "label": "自動偵測受干擾的網站",
+      "empty": "尚未偵測到網站",
+      "removeOne": "移除 {{domain}}",
+      "clear": "全部移除"
+    },
+    "blacklistSavedReload": "已儲存 — zapret2 已載入新清單",
+    "autotuneDone": "✓ 自動調校已選用 {{preset}}（{{engine}}）",
+    "mechanism": "封包擷取：{{mechanism}}"
+  },
+  "logs": {
+    "empty": "尚無日誌",
+    "title": "日誌",
+    "all": "全部",
+    "engine": "引擎",
+    "dpi": "DPI",
+    "system": "系統",
+    "pause": "暫停",
+    "resume": "繼續",
+    "copy": "複製",
+    "save": "儲存檔案",
+    "report": "複製並回報 ↗",
+    "reportNote": "日誌已複製：請將其貼到剛開啟的表單日誌欄位中",
+    "queries": "顯示查詢",
+    "queriesNote": "查詢紀錄僅保存於記憶體中，最多保留 500 行，絕不寫入磁碟",
+    "proxy": "代理伺服器",
+    "rules": "規則"
+  },
+  "log": {
+    "CONNECTED": "已連線至 {{servers}} 台伺服器",
+    "DISCONNECTED": "已斷線，DNS 已還原",
+    "CONNECT_CANCELLED": "已取消連線",
+    "DEGRADED": "伺服器沒有回應，正在尋找新伺服器",
+    "SWAPPED": "已切換至 {{servers}} 台新伺服器",
+    "SWAP_FAILED": "無法切換伺服器",
+    "ADAPTER_ADDED": "已保護新的網路介面卡：{{adapter}}",
+    "DNS_REAPPLIED": "系統變更了 DNS；已重新設定（{{adapter}}）",
+    "SITES_BLOCKED": "{{count}} 個測試網站在 TLS 階段遭到封鎖",
+    "DPI_STARTED": "{{engine}} 已啟動（預設組態 {{preset}}）",
+    "DPI_STOPPED": "DPI 繞過已停止",
+    "AUTOTUNE_TRY": "自動調校：正在嘗試 {{preset}}",
+    "AUTOTUNE_FOUND": "自動調校：已選用 {{preset}}",
+    "PROXY_STARTED": "代理伺服器正在 {{addr}} 上執行",
+    "PROXY_RESTART": "代理伺服器停止監聽，正在重新啟動",
+    "DPI_FALLBACK": "{{from}} 無法啟動（{{cause}}）；改用 {{to}}",
+    "AUTOTUNE_ENGINE_SWITCHED": "自動調校已切換至 {{to}}（預設組態 {{preset}}）",
+    "DPI_STRATEGY_RESET": "策略 {{from}} 已不存在；改用 {{to}}",
+    "DPI_VPN_ACTIVE": "VPN 佔用了預設路由；DPI 繞過已暫停",
+    "DPI_ROUTE_FAILED": "無法為 DPI 繞過設定路由",
+    "DPI_ENGINE_CRASHED": "DPI 繞過因反覆當機而停止",
+    "DNSSERVER_STARTED": "DNS 伺服器正在 {{addrs}} 個位址上執行",
+    "DNSSERVER_RESTART": "LAN 位址已變更，正在重新啟動 DNS 伺服器",
+    "FAKESNI_STARTED": "已為 {{domains}} 個網域啟用 Fake SNI",
+    "FAKESNI_ROTATED": "已更換 Fake SNI CA（{{domains}} 個網域）"
+  },
+  "settings": {
+    "restoreNote": "當 Ghostline 意外停止導致無法上網時使用：將這部電腦的 DNS 還原為連線前的狀態。",
+    "bootstrapHint": "用於解析加密伺服器本身位址的 DNS",
+    "title": "設定",
+    "language": "語言",
+    "startWithWindows": "隨 Windows 啟動",
+    "autoConnect": "啟動時自動連線",
+    "closeToTray": "關閉 → 最小化至系統匣",
+    "adapters": "網路介面卡",
+    "adaptersManual": "手動",
+    "dnsBackend": "系統 DNS",
+    "testDomain": "測試網域",
+    "bootstrap": "Bootstrap（ip:port，每行一個）",
+    "maxUpstreams": "最大伺服器數量",
+    "updateServerList": "更新伺服器清單",
+    "checkApp": "通知新版本",
+    "beta": "接收測試版（較早推出，測試較少）",
+    "betaRunning": "執行測試版時永遠開啟",
+    "restoreNow": "⚠ 立即還原 DNS",
+    "restored": "DNS 已還原",
+    "uninstallService": "解除安裝服務",
+    "uninstallServiceConfirm": "要從此系統移除 Ghostline 的背景服務嗎？您的設定會保留，日後可隨時重新安裝。",
+    "uninstalled": "服務已解除安裝",
+    "stopService": "停止服務 {{name}}",
+    "stopServiceConfirm": "Windows 服務 {{name}} 佔用了連接埠 53。停止此服務可能會導致行動熱點、WSL 或 Hyper-V 在重新啟動前無法正常運作。要繼續嗎？",
+    "saved": "已儲存",
+    "version": "版本 {{version}}",
+    "about": "Ghostline {{version}} · 作者 {{author}}",
+    "github": "GitHub ↗",
+    "report": "回報問題 ↗",
+    "update": "新版本 {{tag}} ↗",
+    "checkUpdate": "檢查更新",
+    "checking": "檢查中…",
+    "upToDate": "已是最新版本（{{version}}）",
+    "installUpdate": "更新至 {{tag}}",
+    "installing": "正在下載 {{tag}}…",
+    "installConfirm": "Ghostline 將下載 {{tag}}、關閉應用程式、安裝更新並重新開啟。您的設定將會保留，若目前處於連線狀態，更新後也會自動重新連線。要繼續嗎？",
+    "installFailed": "無法安裝，請開啟 {{tag}} 頁面 ↗",
+    "certs": {
+      "expires": "到期日 {{date}}",
+      "title": "憑證",
+      "none": "Windows 中沒有 Ghostline 憑證",
+      "removeAll": "移除所有 Ghostline 憑證",
+      "confirmRemoveAll": "要移除所有 Ghostline 憑證嗎？DNS 伺服器與 Fake SNI 將會關閉。",
+      "retry": "重試移除"
+    },
+    "backup": {
+      "title": "備份與移轉至其他電腦",
+      "note": "將設定、規則、清單與您自訂的伺服器匯出為單一檔案，以便在其他電腦上使用。",
+      "export": "匯出設定…",
+      "import": "匯入設定…",
+      "exportTitle": "選擇要匯出的項目",
+      "doExport": "匯出",
+      "neverExported": "絕不匯出：家用 Wi-Fi 名稱、網路介面卡、代理伺服器密碼、日誌、憑證。",
+      "sec": {
+        "settings": "設定",
+        "rules": "規則與清單",
+        "customServers": "自訂伺服器",
+        "dpiBlacklist": "DPI 黑名單",
+        "dpiAutoHostlist": "zapret2 自動學習清單"
+      },
+      "importTitle": "匯入設定",
+      "fileInfo": "來自 Ghostline {{version}} 的檔案，建立於 {{date}}",
+      "counts": "（新增 {{new}} · 取代 {{replaced}}）",
+      "merge": "與現有設定合併",
+      "doImport": "匯入",
+      "imported": "已匯入。按下「連線」以套用新設定。",
+      "warn": {
+        "flag_off": {
+          "fakeSni_enabled": "Fake SNI 將會關閉；如有需要，請在 Fake SNI 頁面重新開啟。",
+          "dnsServer_enabled": "DNS 伺服器將會關閉；如有需要，請在 DNS 伺服器頁面重新開啟。",
+          "dnsServer_shareLan": "在 LAN 共用 DNS 將會關閉。",
+          "proxy_shareLan": "在 LAN 共用代理伺服器將會關閉。",
+          "startWithWindows": "「隨 Windows 啟動」將會關閉。"
+        },
+        "trusted_reset": {
+          "x": "清單「{{name}}」不再受信任用於 Fake SNI。"
+        },
+        "http_list": {
+          "x": "清單「{{name}}」透過 http://（未加密）下載。"
+        }
+      },
+      "sniTitle": "此檔案包含會重新導向已解密流量的規則（sni= / connect=）：",
+      "sniAck": "我瞭解這些規則會重新導向已解密的流量",
+      "sniDrop": "匯入但捨棄這些規則"
+    },
+    "testDomainHint": "每行一個網域。伺服器須在 3 秒內（每增加一個網域多 1 秒）正確回應所有網域（第一個網域測試兩次）且回傳公開 IP，才算通過。請選擇永遠可正常連線的網站。將於下次掃描起生效。",
+    "testDomainMany": "不建議設定過多網域：{{count}} 個網域會讓每次掃描變慢，並可能排除掉正常的伺服器。建議使用 1–2 個（最多 5 個）。",
+    "group": {
+      "rescue": "無法上網？",
+      "general": "一般",
+      "network": "網路",
+      "updates": "更新"
+    }
+  },
+  "errors": {
+    "PORT53_NOT_OWNER": {
+      "message": "{{name}} 並未佔用連接埠 53",
+      "action": "請重新整理並選擇顯示的服務"
+    },
+    "DAEMON_UNREACHABLE": {
+      "message": "Ghostline 的背景服務未執行",
+      "action": "請執行以下指令啟動：sudo systemctl start ghostline"
+    },
+    "DAEMON_PROTOCOL_MISMATCH": {
+      "message": "背景服務與應用程式的版本不一致",
+      "action": "請更新 Ghostline，使應用程式與服務版本一致"
+    },
+    "NOT_AUTHORIZED": {
+      "message": "您的帳號無權控制 Ghostline",
+      "action": "請執行：sudo usermod -aG ghostline $USER，然後重新登入"
+    },
+    "NO_UI": {
+      "message": "此操作需要 Ghostline 視窗",
+      "action": "請開啟 Ghostline 後再試一次"
+    },
+    "NOT_ADMIN": {
+      "message": "Ghostline 需要系統管理員權限才能變更 DNS",
+      "action": "請以系統管理員身分重新啟動 Ghostline"
+    },
+    "PORT53_BUSY": {
+      "message": "連接埠 53 正被 {{name}}（PID {{pid}}）佔用",
+      "action": "請關閉該程式，或在設定中停止對應服務"
+    },
+    "NO_SERVERS": {
+      "message": "找不到可用的伺服器（於 {{elapsed}} 秒內嘗試了 {{checked}} 台）",
+      "action": "請重試或啟用 DNS 分段"
+    },
+    "ENGINE_SELFTEST_FAILED": {
+      "message": "本機 DNS 引擎啟動失敗",
+      "action": "請重試；若反覆發生請檢查日誌"
+    },
+    "DNS_INTERCEPTED": {
+      "message": "其他程式正在攔截這部電腦的 DNS（例如廣告封鎖程式、防毒軟體或 VPN）",
+      "messageNamed": "{{name}} 似乎正在攔截這部電腦的 DNS，導致 Ghostline 無法收到任何查詢",
+      "action": "請在該程式中關閉 DNS 過濾 / DNS 保護（或結束該程式），然後重試",
+      "hint": {
+        "adguard": "開啟 AdGuard → 設定 → DNS 保護 → 將其關閉，然後重試",
+        "avast": "開啟 Avast → 保護 → 真實網站 → 將其關閉，然後重試",
+        "avg": "開啟 AVG → 關閉假冒網站防護，然後重試",
+        "yogadns": "結束 YogaDNS（圖示位於系統匣中），然後重試",
+        "portmaster": "暫時結束 Portmaster，或在其中為 Ghostline 新增例外，然後重試"
+      }
+    },
+    "SET_DNS_FAILED": {
+      "message": "無法在 {{adapter}} 上設定 DNS",
+      "action": "請在設定中選擇其他網路介面卡"
+    },
+    "VERIFY_LEAK": {
+      "message": "DNS 查詢未經過 Ghostline（由 VPN 或其他工具接管 DNS）",
+      "action": "請關閉該 VPN 或其他 DNS 工具後重試",
+      "adapters": "使用自有 DNS 並繞過 Ghostline 的網路介面卡：{{adapters}}"
+    },
+    "VPN_OWNS_DNS": {
+      "message": "有 VPN 正在管理 DNS",
+      "action": "請關閉該 VPN 或停用 VPN 的 DNS 功能以使用 Ghostline"
+    },
+    "RESTORE_FAILED": {
+      "message": "無法還原 {{adapter}} 上的原始 DNS",
+      "action": "請點擊「立即還原 DNS」"
+    },
+    "DPI_START_FAILED": {
+      "message": "DPI 繞過引擎啟動失敗",
+      "action": "請嘗試其他預設組態"
+    },
+    "DPI_BLOCKED_BY_AV": {
+      "message": "DPI 繞過引擎遭防毒軟體攔截",
+      "action": "請在防毒軟體中將 Ghostline 資料夾加入排除項目（WinDivert 常被誤判）"
+    },
+    "DPI_DRIVER_BUSY": {
+      "message": "另一個程式正在使用 WinDivert 驅動程式",
+      "action": "請關閉在 Ghostline 之外執行的 GoodbyeDPI 或 zapret（goodbyedpi.exe / winws.exe / winws2.exe），然後再試一次"
+    },
+    "DPI_HASH_MISMATCH": {
+      "message": "DPI 繞過引擎檔案遭到變更；Ghostline 拒絕執行",
+      "action": "請重新安裝 Ghostline"
+    },
+    "SERVERLIST_BAD_SIGNATURE": {
+      "message": "下載的伺服器清單簽章無效，已略過",
+      "action": ""
+    },
+    "UPDATE_CHECK_FAILED": {
+      "message": "無法檢查更新",
+      "action": ""
+    },
+    "UPDATE_INSTALL_FAILED": {
+      "message": "無法安裝更新",
+      "action": "請改從發行版本頁面手動下載"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "找不到可用的 DPI 繞過設定",
+      "action": "請在完整介面中嘗試模式 1–6 或自訂參數"
+    },
+    "INTERNAL": {
+      "message": "步驟 {{step}} 發生內部錯誤",
+      "action": "請重試並檢查日誌"
+    },
+    "SETTINGS_RESET": {
+      "message": "設定檔已損毀，目前使用預設值",
+      "action": ""
+    },
+    "STATE_RESET": {
+      "message": "狀態檔已損毀；仍指向 Ghostline 的網路介面卡已重設為 DHCP",
+      "action": "若您先前使用靜態 DNS，請重新檢查網路介面卡的 DNS 設定"
+    },
+    "NOT_CONNECTED": {
+      "message": "請先連線才能自動調校 DPI 繞過",
+      "action": "連線後再試一次"
+    },
+    "PROXY_PORT_BUSY": {
+      "message": "連接埠 {{port}} 正被 {{name}}（PID {{pid}}）佔用",
+      "action": "請變更代理伺服器連接埠或關閉該程式"
+    },
+    "PROXY_SELFTEST_FAILED": {
+      "message": "代理伺服器自我測試失敗",
+      "action": "請重試；若反覆發生請檢查日誌"
+    },
+    "PROXY_FIREWALL": {
+      "message": "無法建立 LAN 共用的防火牆規則",
+      "action": "請重試或關閉 LAN 共用"
+    },
+    "SYSPROXY_EXISTING": {
+      "message": "這部電腦已在使用其他代理伺服器（{{server}}{{pac}}）。要取代它嗎？斷線時 Ghostline 會將其還原。",
+      "action": "",
+      "override": "取代",
+      "keep": "不使用系統代理伺服器"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "無法設定 Windows 系統代理伺服器",
+      "action": "請重試或關閉「用於這部電腦」"
+    },
+    "SYSPROXY_TAKEN_OVER": {
+      "message": "其他應用程式變更了系統代理伺服器；Ghostline 不會與其爭奪或覆蓋還原",
+      "action": ""
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "無法還原 Windows 系統代理伺服器",
+      "action": "請開啟 Windows 設定 → Proxy，並關閉手動設定 Proxy",
+      "button": "還原系統代理伺服器"
+    },
+    "RULES_PARSE": {
+      "message": "第 {{line}} 行規則無效",
+      "action": ""
+    },
+    "LIST_FETCH_FAILED": {
+      "message": "無法下載清單 {{id}}；繼續使用先前的副本",
+      "action": ""
+    },
+    "LIST_UNSUPPORTED_FORMAT": {
+      "message": "不支援清單 {{id}} 的格式",
+      "action": "請手動選擇格式或使用純文字版本"
+    },
+    "LIST_TOO_LARGE": {
+      "message": "清單 {{id}} 過大（上限 50 MB / 200 萬筆項目），已關閉",
+      "action": ""
+    },
+    "UPSTREAM_PROXY_FAILED": {
+      "message": "上游代理伺服器 {{id}} 無法使用",
+      "action": "請檢查位址或重新輸入密碼"
+    },
+    "NO_PINNED_SERVERS": {
+      "message": "沒有可用的已釘選伺服器（已檢查 {{checked}} 台）",
+      "action": "請釘選更多伺服器，或關閉「僅使用已釘選伺服器」"
+    },
+    "DPI_BLACKLIST_EMPTY": {
+      "message": "黑名單是空的",
+      "action": "請至少新增一個網域，或選擇「所有連線」"
+    },
+    "DPI_FALLBACK": {
+      "message": "zapret2 遭到封鎖；目前暫由 GoodbyeDPI 代為運作",
+      "action": "請將 zapret2 資料夾加入 Defender 的排除項目"
+    },
+    "AUTOTUNE_ENGINE_SWITCHED": {
+      "message": "自動調校已切換至 GoodbyeDPI",
+      "action": "zapret2 無法在這部電腦上執行"
+    },
+    "STRATEGY_LIST_INVALID": {
+      "message": "下載的策略清單無效",
+      "action": "Ghostline 將保留目前使用中的清單"
+    },
+    "DPI_CUSTOM_REJECTED": {
+      "message": "不允許使用該自訂參數",
+      "action": "請移除 {{arg}}"
+    },
+    "DNSSERVER_PORT_IN_USE": {
+      "message": "連接埠 {{port}} 已被使用（{{addrs}}）",
+      "action": "請變更 DoH 連接埠或關閉佔用它的程式"
+    },
+    "DNSSERVER_FIREWALL": {
+      "message": "無法建立 DNS 伺服器防火牆規則：{{detail}}",
+      "action": "請重試或關閉 LAN 共用"
+    },
+    "DNSSERVER_SELFTEST_FAILED": {
+      "message": "DNS 伺服器自我測試失敗",
+      "action": "請重試或開啟日誌"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "無法在 Windows 中安裝根憑證",
+      "action": "請重試或開啟日誌"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "尚無法從 Windows 移除某個 Ghostline 憑證",
+      "action": "請點擊「重試移除」，或在 certlm.msc（受信任的根憑證授權單位）中手動移除"
+    },
+    "CERT_KEY_UNREADABLE": {
+      "message": "無法讀取 LAN CA 金鑰（來自其他電腦或檔案已損毀）",
+      "action": "請重新建立 LAN CA"
+    },
+    "LIST_SIGNATURE_INVALID": {
+      "message": "清單簽章無效；已保留先前的副本",
+      "action": "請稍後再嘗試更新"
+    },
+    "SETUP_PAGE_FAILED": {
+      "message": "無法開啟手機設定頁面",
+      "action": "請改用「儲存設定檔…」"
+    },
+    "FAKESNI_NEEDS_PROXY": {
+      "message": "Fake SNI 需要代理伺服器",
+      "action": "請開啟代理伺服器"
+    },
+    "FAKESNI_TOO_MANY": {
+      "message": "共有 {{count}} 個 sni= 網域，上限為 1000 個",
+      "action": "請關閉部分預設群組或清單"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "Windows 不信任 Fake SNI 憑證",
+      "action": "請重試或開啟日誌"
+    },
+    "FAKESNI_NOT_ACKED": {
+      "message": "請先閱讀並確認 Fake SNI 警告",
+      "action": "請開啟 Fake SNI 頁面"
+    },
+    "TOOL_BUSY": {
+      "message": "此工具正在執行中",
+      "action": "請等待完成或點擊「取消」"
+    },
+    "LOOKUP_NOT_CONNECTED": {
+      "message": "Ghostline 尚未連線，無法作為查詢來源",
+      "action": "請先連線，或取消勾選 Ghostline 來源"
+    },
+    "LOOKUP_BAD_NAME": {
+      "message": "網域或 IP 無效",
+      "action": "請修正網域欄位"
+    },
+    "SCAN_TOO_MANY": {
+      "message": "單次掃描的伺服器數量過多",
+      "action": "請提高「單次掃描最大伺服器數」或減少貼上的行數"
+    },
+    "CFSCAN_NO_NETWORK": {
+      "message": "無法連線至任何 Cloudflare IP",
+      "action": "請檢查網路；關閉其他 VPN 或防火牆後重試"
+    },
+    "CFSCAN_HOST_INVALID": {
+      "message": "測試主機不是有效的網域名稱",
+      "action": "請還原預設值"
+    },
+    "STAMP_INVALID": {
+      "message": "無效的 Stamp",
+      "action": "請修正指出的欄位"
+    },
+    "IMPORT_INVALID": {
+      "message": "無法使用此備份檔案",
+      "action": "請選擇其他檔案"
+    },
+    "IMPORT_WHILE_CONNECTED": {
+      "message": "僅可在斷線狀態下匯入設定",
+      "action": "請先斷線，再重新匯入"
+    },
+    "IMPORT_EXPIRED": {
+      "message": "預覽已逾時失效",
+      "action": "請重新選擇檔案"
+    },
+    "IMPORT_WRITE_FAILED": {
+      "message": "無法寫入設定；所有內容已還原為原狀",
+      "action": "請重試或開啟日誌"
+    },
+    "EXPORT_WRITE_FAILED": {
+      "message": "無法寫入匯出檔案",
+      "action": "請選擇其他資料夾"
+    },
+    "TEST_DOMAIN_BROKEN": {
+      "message": "測試網域 {{domains}} 在大多數伺服器上皆失敗（可能沒有 IPv4 位址），因此掃描時已將其略過。請在「設定 › 測試網域」中修正。",
+      "action": ""
+    },
+    "TEST_DOMAIN_NO_ADDRESS": {
+      "message": "此測試網域沒有 IPv4 位址（A 記錄），會導致每台伺服器皆失敗。請使用具有真實位址的網站，例如使用 store.steampowered.com 取代 steam.com",
+      "action": ""
+    },
+    "DPI_KERNEL_UNSUPPORTED": {
+      "message": "此 Linux 核心無法將封包傳遞至 DPI 引擎（缺少 nfnetlink_queue 或 nft_queue）",
+      "action": "請安裝您發行版的 netfilter queue 模組，或開啟代理伺服器：代理分段不需要這些模組"
+    },
+    "SESSION_PENDING": {
+      "message": "登入桌面環境後將會設定系統代理伺服器",
+      "action": "無需任何操作：保護已開啟"
+    },
+    "PROXY_DESKTOP_UNSUPPORTED": {
+      "message": "Ghostline 無法變更此桌面環境的代理伺服器設定",
+      "action": "請手動將 HTTP 代理伺服器設定為「代理伺服器」頁面顯示的位址"
+    },
+    "CERT_PARTIAL": {
+      "message": "Fake SNI 憑證已獲系統信任，但未獲 {{target}} 信任",
+      "action": "在該瀏覽器中開啟網站可能會顯示憑證警告；詳細資料請見日誌"
+    },
+    "CERT_NSS_TOOL_MISSING": {
+      "message": "Chrome 與 Chromium 尚未信任 Fake SNI 憑證：缺少 certutil",
+      "action": "請安裝 libnss3-tools（sudo apt install libnss3-tools），然後將 Fake SNI 關閉再重新開啟"
+    },
+    "PKEXEC_FAILED": {
+      "message": "無法以系統管理員權限執行；請在終端機中執行此指令",
+      "action": "請在終端機中執行括號內的指令"
+    },
+    "SERVICE_INSTALL_MANUAL": {
+      "message": "此建置版本需透過 install.sh 安裝服務",
+      "action": "請在解壓縮後的資料夾中執行：sudo ./install.sh"
+    },
+    "SERVICE_ACTION_UNSUPPORTED": {
+      "message": "此建置版本無法自行安裝服務",
+      "action": "請透過系統套件重新安裝 Ghostline"
+    },
+    "DPI_VPN_ACTIVE": {
+      "message": "有 VPN 正佔用預設路由，因此 DPI 繞過已暫停",
+      "action": "請關閉該 VPN 以恢復 DPI 繞過"
+    },
+    "DPI_ROUTE_FAILED": {
+      "message": "無法為 DPI 繞過設定路由；加密 DNS 仍在執行中",
+      "action": "請重試或檢查日誌"
+    },
+    "DPI_ENGINE_CRASHED": {
+      "message": "DPI 繞過因反覆當機而停止，並在本次工作階段中停用",
+      "action": "請重試或檢查日誌"
+    }
+  },
+  "tray": {
+    "connect": "連線",
+    "disconnect": "斷線"
+  },
+  "side": {
+    "connect": "連線",
+    "disconnect": "斷線",
+    "cancel": "取消",
+    "summary": "{{latency}} ms · {{count}} 台伺服器"
+  },
+  "proxy": {
+    "title": "代理伺服器",
+    "enabled": "啟用代理伺服器",
+    "systemProxy": "用於這部電腦",
+    "shareLan": "在 LAN 共用",
+    "port": "連接埠",
+    "portInvalid": "連接埠必須介於 1024–65535（且不可為 53）",
+    "note": "代理伺服器會隨連線一同執行，並一律透過 Ghostline 的加密 DNS 解析網域",
+    "lan": {
+      "title": "與其他裝置共用",
+      "public": "此網路為「公用」網路，因此其他裝置無法連線。請在 Windows 設定中將其切換為「私人」網路以進行共用。",
+      "none": "找不到 LAN 位址",
+      "qr": "{{addr}} 的 QR Code",
+      "howto": "在手機上：Wi-Fi → 此網路 → 代理伺服器 → 手動 → 輸入上方的位址與連接埠（HTTP）。"
+    },
+    "fragment": {
+      "title": "網頁分段",
+      "mode": "模式",
+      "autoNote": "僅在連線受到干擾時分割封包",
+      "modes": {
+        "auto": "自動",
+        "always": "一律啟用",
+        "never": "關閉"
+      },
+      "method": "方式",
+      "methods": {
+        "tcp": "TCP",
+        "record": "TLS 記錄",
+        "both": "合併使用"
+      },
+      "autoTimeout": "等待伺服器（ms）",
+      "cache": "已記住的網域（此網路）",
+      "tune": "微調",
+      "cacheEmpty": "尚無網域",
+      "clearAll": "全部清除",
+      "forget": "移除 {{host}}"
+    },
+    "upstreams": {
+      "title": "上游代理伺服器",
+      "add": "+ 新增",
+      "empty": "尚無上游代理伺服器",
+      "id": "ID",
+      "type": "類型",
+      "addr": "位址",
+      "user": "使用者名稱",
+      "password": "密碼",
+      "test": "測試",
+      "testFor": "測試 {{id}}",
+      "testOk": "可連線 ✓",
+      "edit": "編輯",
+      "deleteConfirm": "確定要刪除上游代理伺服器 {{id}} 嗎？",
+      "deleteFor": "移除 {{id}}"
+    },
+    "stats": {
+      "title": "統計資料",
+      "open": "{{count}} 個連線",
+      "lan": "{{count}} 台 LAN 裝置",
+      "direct": "直連",
+      "fragmented": "已分段",
+      "upstream": "上游代理",
+      "blocked": "已封鎖",
+      "blockedEvenFragmented": "分段後仍遭封鎖"
+    },
+    "hint": {
+      "goodbyedpi": "有 {{count}} 個連線在分段後仍遭到封鎖 — 請試試 DPI 頁面的 DPI 繞過功能"
+    },
+    "systemProxyDesktop": "在 {{desktop}} 的設定中套用代理伺服器",
+    "systemProxyManual": "Ghostline 無法變更 {{desktop}} 的代理伺服器設定：請手動將 HTTP 代理伺服器設為 {{addr}}"
+  },
+  "rules": {
+    "mine": "自訂規則",
+    "saved": "已儲存",
+    "unsaved": "尚未儲存",
+    "discardConfirm": "確定要捨棄尚未儲存的變更嗎？",
+    "deleteConfirm": "確定要刪除 {{name}} 嗎？",
+    "orderNote": "越靠前的規則優先套用，且您的自訂規則一律優先於清單",
+    "pickUpstream": "選擇上游代理伺服器",
+    "noUpstream": "尚無項目，請先在「代理伺服器」頁面新增",
+    "title": "規則",
+    "tabTable": "表格",
+    "tabText": "文字",
+    "textLabel": "規則文字",
+    "lineError": "第 {{line}} 行：{{msg}}",
+    "syntax": "語法：<模式> <動作…> · 模式：domain、=domain、*.domain、~keyword、/regexp/、CIDR · 動作：block、allow、ip=、fragment=auto|on|off、upstream=<id> · # 註解 · #! 已停用規則",
+    "enableFor": "啟用 {{pattern}}",
+    "up": "上移 {{pattern}}",
+    "down": "下移 {{pattern}}",
+    "delete": "移除 {{pattern}}",
+    "empty": "尚無規則",
+    "pattern": "模式",
+    "actionLabel": "動作",
+    "add": "+ 新增規則",
+    "actions": {
+      "block": "封鎖",
+      "allow": "允許",
+      "fragment=on": "分段：開啟",
+      "fragment=off": "分段：關閉",
+      "ip": "偽造 DNS（ip）",
+      "upstream": "上游代理伺服器"
+    },
+    "action": {
+      "block": "封鎖",
+      "allow": "允許",
+      "ip": "偽造 DNS → {{ips}}",
+      "fragment": "分段：{{mode}}",
+      "upstream": "上游代理：{{id}}",
+      "sni": "sni={{sni}}",
+      "connect": "connect={{host}}"
+    },
+    "frag": {
+      "auto": "自動",
+      "on": "開啟",
+      "off": "關閉"
+    },
+    "explain": {
+      "title": "測試網域",
+      "input": "測試網域",
+      "go": "測試",
+      "none": "未符合任何規則或清單 — 直接連線",
+      "direct": "直連",
+      "rule": "規則 #{{n}}",
+      "list": "清單 {{name}}，第 {{line}} 行",
+      "fakesni": "透過 Fake SNI 解密（sni={{sni}}，connect={{connect}}）",
+      "sniIgnored": "清單未受信任用於 Fake SNI：已忽略 sni= 與 connect="
+    },
+    "lists": {
+      "entries": "筆項目",
+      "trust": "信任用於 Fake SNI",
+      "trustNote": "允許此清單指定偽造的 SNI 與連線目標位址",
+      "refreshing": "更新中…",
+      "adding": "新增中…",
+      "formatsTitle": "支援的格式",
+      "title": "清單",
+      "quick": "快速新增",
+      "refreshAll": "全部更新",
+      "refreshFor": "更新 {{name}}",
+      "skipped": "已略過 {{count}} 行",
+      "empty": "尚無清單",
+      "link": "清單連結",
+      "add": "+ 新增清單",
+      "addItem": "新增 {{name}}",
+      "addShort": "+ 新增",
+      "formats": "支援格式：hosts、網域清單、AdBlock/AdGuard、dnsmasq、Unbound、RPZ、Clash/Surge、v2ray、sing-box（JSON）、CIDR · GitHub 連結會自動轉換為 raw 連結",
+      "actions": {
+        "block": "封鎖",
+        "allow": "允許",
+        "fragment=on": "分段：開啟",
+        "perLine": "逐行指定",
+        "fromFile": "依檔案內容（hosts/dnsmasq）"
+      },
+      "all": "全部",
+      "search": "搜尋清單",
+      "added": "已新增",
+      "trustFor": "信任用於 Fake SNI：{{name}}",
+      "trustConfirm": "要信任此清單用於 Fake SNI 嗎？它將為 {{count}} 個網域指定偽造的 SNI 與連線位址。",
+      "signed": "已簽章"
+    },
+    "blockMode": "DNS 封鎖回應",
+    "blockModes": {
+      "zero": "0.0.0.0 / ::",
+      "nxdomain": "NXDOMAIN"
+    },
+    "blockModeNote": "將於下次連線起生效"
+  },
+  "catalog": {
+    "categories": {
+      "ads": "廣告 / 追蹤器",
+      "security": "安全性",
+      "adult": "成人內容",
+      "gambling": "賭博",
+      "social": "社群網路",
+      "telemetry": "裝置遙測",
+      "vietnam": "越南",
+      "bypass": "DPI 干擾",
+      "fakesni": "Fake SNI"
+    },
+    "items": {
+      "hagezi-light": "基礎防護：廣告、追蹤器、統計與遙測。輕巧且安全。",
+      "hagezi-normal": "全方位防護：封鎖廣告、追蹤與惡意軟體。",
+      "hagezi-pro": "進階防護：額外封鎖網路釣魚、惡意軟體與詐騙。作者推薦。",
+      "hagezi-pro-plus": "最高防護；可能會誤擋少數正常網站。",
+      "hagezi-ultimate": "積極防護；預期偶爾會出現誤判。",
+      "oisd-small": "封鎖而不破壞瀏覽體驗。精簡版。",
+      "oisd-big": "封鎖而不破壞瀏覽體驗。完整版。",
+      "stevenblack-unified": "經典整合 hosts 清單：廣告軟體與惡意軟體。",
+      "adguard-dns": "AdGuard 的 DNS 層級過濾清單（AdBlock 語法）。",
+      "adaway": "專為行動裝置設計的廣告封鎖 hosts 清單。",
+      "1hosts-lite": "輕量級廣告與追蹤封鎖清單。",
+      "hagezi-tif-mini": "惡意軟體、網路釣魚、詐騙與加密貨幣挖礦網域（精簡版）。",
+      "hagezi-fake": "假冒商店、詐騙與敲詐網站。",
+      "netapi-compromised": "遭滲透接管的惡意軟體網域與網路釣魚網域。",
+      "phishing-army": "彙整自多個來源的網路釣魚網域。",
+      "hagezi-nsfw": "成人內容。",
+      "stevenblack-porn": "成人內容（hosts 格式）。",
+      "hagezi-gambling-mini": "賭博網站（精簡版）。",
+      "stevenblack-gambling": "賭博網站（hosts 格式）。",
+      "stevenblack-social": "社群網路（Facebook、Instagram、TikTok、X…），例如用於家長監護。",
+      "hagezi-windows": "Windows 與 Office 的追蹤與遙測。",
+      "hagezi-tiktok": "TikTok 追蹤（應用程式仍可正常使用）。",
+      "hagezi-samsung": "Samsung 裝置追蹤。",
+      "hagezi-apple": "Apple 裝置追蹤。",
+      "hostsvn": "越南網站常見的廣告與追蹤器。",
+      "v2fly-discord": "Discord 網域：透過代理伺服器進行分段。",
+      "v2fly-twitter": "X (Twitter) 網域：透過代理伺服器進行分段。",
+      "v2fly-facebook": "Facebook 網域：透過代理伺服器進行分段。",
+      "v2fly-youtube": "YouTube 網域：透過代理伺服器進行分段。",
+      "v2fly-reddit": "Reddit 網域：透過代理伺服器進行分段。",
+      "fakesni-google": "透過 www.google.com 對 YouTube 與 Google 服務進行網域前置。由 Ghostline 簽章。"
+    }
+  },
+  "dnsserver": {
+    "disconnectConfirm": "您網路中目前有 {{count}} 台裝置正在使用這部電腦的 DNS，斷線後它們將無法上網。仍要斷線嗎？",
+    "title": "DNS 伺服器",
+    "enabled": "本機 DoH",
+    "shareLan": "在 LAN 共用",
+    "dohPort": "DoH 連接埠",
+    "portInvalid": "DoH 連接埠必須介於 1–65535，且不可與 53、8053 或代理伺服器連接埠重複",
+    "listening": "監聽中",
+    "skipped": "已略過 {{addr}}：{{why}}",
+    "note": "供這部電腦上的瀏覽器使用的本機 DoH。在 LAN 共用會在 LAN 位址上新增 DoH 與連接埠 53 的 DNS（僅限私人網路）。",
+    "stats": "10 分鐘內 {{queries}} 次查詢 · {{clients}} 台裝置",
+    "devices": {
+      "phone": "設定手機",
+      "ssidSaved": "已儲存",
+      "ssidFound": "這是目前使用中的 Wi-Fi，尚未儲存。如果這是您的家用 Wi-Fi，請按「儲存」。",
+      "setupNote": "開啟頁面後，用手機掃描 QR Code 以安裝憑證與 DoH。",
+      "scan": "用手機掃描此條碼，或在手機瀏覽器中輸入此位址。",
+      "saveFilesNote": "儲存憑證與 iPhone 描述檔，以便自行複製到裝置",
+      "title": "在其他裝置上使用",
+      "dnsIp": "DNS IP",
+      "dnsIpHint": "路由器、電視、Android、Steam Deck：僅將此 IP 設為家用 Wi-Fi 的 DNS，無需憑證。",
+      "doh": "DoH URL（需要憑證）",
+      "fingerprint": "LAN CA 指紋",
+      "ssid": "家用 Wi-Fi 名稱",
+      "openSetup": "開啟手機設定頁面",
+      "setupNeedsShare": "請先連線並開啟 LAN 共用，才能開啟設定頁面。",
+      "closeSetup": "關閉設定頁面",
+      "setupQr": "{{url}} 的 QR Code",
+      "remaining": "{{time}} 後關閉",
+      "saveFiles": "儲存設定檔…",
+      "notShared": "請開啟左側兩個開關並連線，其他裝置才能使用",
+      "ssidWarning": "尚未設定家用 Wi-Fi 名稱：請在此選擇或輸入（須與手機上顯示的完全相同）。若留空，iPhone 使用者須在設定頁面手動輸入 Wi-Fi 名稱。"
+    },
+    "ca": {
+      "info": "{{name}} · 到期日 {{date}}",
+      "title": "LAN 憑證（CA）",
+      "none": "尚無 LAN CA（將於首次執行 DNS 伺服器時建立）",
+      "reset": "重新建立 LAN CA",
+      "remove": "移除 LAN CA",
+      "confirmReset": "要建立新的 LAN CA 嗎？使用舊憑證的裝置必須重新安裝。",
+      "confirmRemove": "要從這部電腦移除 LAN CA 嗎？DNS 伺服器將會關閉。"
+    }
+  },
+  "fakesni": {
+    "title": "Fake SNI",
+    "warning": {
+      "title": "開啟 Fake SNI 前請先閱讀",
+      "p1": "Fake SNI 會解密設有 sni= 規則的網域 HTTPS 流量，再以偽造的網域名稱向伺服器建立新連線，使您的 ISP 無法得知您造訪的網站。",
+      "p2": "同時 Ghostline 會看到這些網域的解密內容。這些資料僅保留於記憶體中，絕不會儲存或寫入日誌。",
+      "p3": "啟用憑證釘選（Certificate Pinning）的應用程式（部分銀行 App、原生應用程式）在存取這些網域時將會失敗。",
+      "p4": "請勿將其用於網路銀行或重要帳號。",
+      "p5": "安裝於 Windows 中的 Ghostline 根憑證僅能簽發您規則中的網域，並會在斷線時移除。",
+      "p6": "此功能僅套用於這部電腦上透過 Ghostline 代理伺服器連線的瀏覽器。",
+      "scroll": "請先閱讀至上方結尾以繼續",
+      "understood": "我瞭解",
+      "continue": "繼續"
+    },
+    "enabled": "開啟 Fake SNI",
+    "needsProxy": "Fake SNI 需要代理伺服器",
+    "enableProxy": "開啟代理伺服器",
+    "openRules": "開啟規則 ›",
+    "presets": "預設群組",
+    "rules": "手動撰寫的 sni= 規則",
+    "noRules": "尚無手動撰寫的 sni= 規則",
+    "ca": "工作階段 CA",
+    "caInfo": "{{domains}} 個網域 · 到期日 {{date}}",
+    "caNone": "無工作階段 CA（Fake SNI 未執行）",
+    "stats": {
+      "fakesni": "已解密：{{n}}",
+      "fallback": "已退回分段：{{n}}",
+      "clientRejected": "瀏覽器已拒絕：{{n}}",
+      "verifyFailed": "伺服器憑證無效：{{n}}"
+    },
+    "firefox": "Firefox：若回報憑證錯誤，請在 about:config 中啟用 security.enterprise_roots.enabled。",
+    "banner": "Fake SNI 已開啟 — Ghostline 正在為 {{count}} 個網域解密 HTTPS",
+    "view": "檢視",
+    "off": "關閉 Fake SNI"
+  },
+  "tools": {
+    "copied": "已複製",
+    "title": "工具",
+    "copy": "複製",
+    "tab": {
+      "logs": "日誌",
+      "lookup": "查詢",
+      "scanner": "掃描器",
+      "cfscan": "Cloudflare IP",
+      "stamp": "Stamp"
+    },
+    "lookup": {
+      "about": "同時向多台 DNS 伺服器查詢同一個名稱並比對結果，以查看您的 ISP 是否封鎖該網站",
+      "adNote": "伺服器已透過 DNSSEC 驗證此結果（AD 旗標）",
+      "name": "網域",
+      "placeholder": "例如 example.com，或輸入 IP 查詢 PTR",
+      "type": "記錄類型",
+      "run": "查詢",
+      "isp": "ISP DNS {{ip}}",
+      "unencrypted": "未加密",
+      "addSource": "新增來源",
+      "addSourceHint": "伺服器 URL/Stamp，或一般 DNS IP",
+      "add": "新增",
+      "ispNote": "ISP DNS 來源會送出未加密的查詢：您的 ISP 可以看到您查詢的網域。請僅於診斷比對時使用。",
+      "details": "詳細資料",
+      "col": {
+        "source": "來源",
+        "status": "狀態",
+        "latency": "延遲",
+        "answer": "回應"
+      },
+      "per": {
+        "poisoned": "已污染",
+        "differs": "不一致",
+        "match": "一致",
+        "failed": "失敗"
+      },
+      "fail": {
+        "timeout": "逾時",
+        "bootstrap": "無法解析伺服器名稱",
+        "error": "錯誤"
+      },
+      "verdict": {
+        "poisoned": {
+          "title": "DNS 遭到污染",
+          "body": "至少有一個來源回傳了私人 IP，或在其他來源回傳有效位址時回應網域不存在。這正是 ISP 透過 DNS 進行封鎖的方式。"
+        },
+        "differs": {
+          "title": "回應不一致",
+          "body": "各來源回傳了不同的位址。CDN 會依所在位置回應不同位址，因此不一定是遭到封鎖。"
+        },
+        "match": {
+          "title": "回應一致",
+          "body": "各來源回傳了相同的位址（或同一個 CDN）。"
+        },
+        "failed": {
+          "title": "沒有來源回應",
+          "body": "所有來源皆失敗或逾時。請檢查網路連線。"
+        }
+      },
+      "running": "查詢中…",
+      "busy": "正在透過 {{count}} 個來源查詢 {{name}}…（每個最多 5 秒）"
+    },
+    "stamp": {
+      "about": "解析或產生 sdns:// 格式的 DNS 伺服器位址",
+      "decodeTitle": "解碼",
+      "buildTitle": "產生 Stamp",
+      "input": "要解碼的 Stamp",
+      "decode": "解碼",
+      "add": "加入伺服器清單",
+      "added": "已新增 {{count}} 台伺服器",
+      "notUsable": "Ghostline 不使用此類型",
+      "ipOptional": "IP（選填）",
+      "fromUrl": "從 URL 填入",
+      "build": "產生 Stamp",
+      "f": {
+        "proto": "通訊協定",
+        "addr": "IP 位址",
+        "host": "主機",
+        "path": "路徑",
+        "providerName": "供應商名稱",
+        "publicKey": "公鑰",
+        "hashes": "憑證雜湊"
+      }
+    },
+    "scan": "掃描",
+    "cancel": "取消",
+    "options": "選項",
+    "select": "選擇 {{what}}",
+    "tri": {
+      "yes": "是",
+      "no": "否",
+      "partial": "部分",
+      "unknown": "?"
+    },
+    "scanner": {
+      "about": "一次量測多台 DNS 伺服器，挑選快速且可信賴的伺服器",
+      "pinned": "已釘選伺服器：{{count}}",
+      "onlyReconnect": "已設定為僅使用 {{name}}。請先斷線再重新連線以套用",
+      "onlyUsing": "連線時將僅使用 {{name}}",
+      "noneMatch": "沒有符合篩選條件的伺服器",
+      "fromList": "伺服器清單",
+      "fromPaste": "貼上清單",
+      "pinnedOnly": "僅已釘選伺服器",
+      "pasteLabel": "要掃描的伺服器",
+      "badLines": "已略過無效行：{{lines}}",
+      "onlyDNSSEC": "僅支援 DNSSEC 的伺服器",
+      "onlyAds": "僅具廣告過濾功能的伺服器",
+      "pinSelected": "釘選所選項目",
+      "exportCsv": "匯出 CSV",
+      "col": {
+        "server": "伺服器",
+        "median": "中位數",
+        "loss": "遺失率",
+        "ads": "廣告",
+        "poison": "已污染"
+      },
+      "unreachable": "無法使用（{{reason}}）",
+      "add": "新增",
+      "added": "已加入伺服器清單",
+      "useOnly": "僅使用此項",
+      "rounds": "測試輪數",
+      "workers": "工作執行緒",
+      "timeoutMs": "單次查詢逾時（ms）",
+      "matching": "符合 {{count}} 台伺服器",
+      "willCap": "將掃描 {{max}} 台優先伺服器（已釘選、上次正常、內建）",
+      "capped": "本次掃描涵蓋 {{max}} 台優先伺服器，略過了 {{skipped}} 台。請在選項中調高「單次掃描最大伺服器數」，或縮小篩選範圍（通訊協定、標籤）。",
+      "maxServers": "單次掃描最大伺服器數",
+      "maxServersNote": "50–2000。伺服器越多所需時間越長：500 台約需 1–2 分鐘，2000 台約需 6–8 分鐘；掃描最多在 10 分鐘後停止。"
+    },
+    "cfscan": {
+      "about": "尋找在此網路上速度較快的 Cloudflare IP，並透過規則套用至指定網域",
+      "probePhase": "已嘗試 {{tried}} · 可用 {{ok}}",
+      "speedPhase": "正在量測最佳 IP 的下載速度…",
+      "direct": "掃描會直接對外連線，不經過 Ghostline 代理伺服器；僅測試連接埠 443，每秒最多建立 200 個新連線。",
+      "scannedAt": "掃描時間 {{time}}",
+      "createRule": "建立規則",
+      "recheck": "重新檢查",
+      "col": {
+        "latency": "延遲"
+      },
+      "note": {
+        "no_speed_endpoint": "測試主機沒有 /__down，已略過速度測試。"
+      },
+      "ruleNote": "ip= 規則僅影響使用 Ghostline DNS 或代理伺服器的應用程式，且僅對真正位於 Cloudflare 後方的網域有效。",
+      "tooManyIps": "每條規則最多選擇 {{max}} 個 IP。",
+      "domains": "網域",
+      "suggest": "建議：",
+      "create": "建立",
+      "ruleCreated": "已在「規則」頁面建立 ip= 規則。",
+      "host": "測試主機",
+      "restoreDefault": "還原預設值",
+      "maxIps": "最大 IP 數量",
+      "want": "找到後停止（0 = 全部）",
+      "concurrency": "平行連線數",
+      "timeoutMs": "單一 IP 逾時（ms）",
+      "speedTest": "下載速度測試",
+      "rechecking": "檢查中…"
+    }
+  },
+  "service": {
+    "start": "啟動服務",
+    "install": "安裝服務",
+    "update": "更新服務",
+    "packageUpdate": "請使用您的套件管理員更新 Ghostline",
+    "outdated": "背景服務執行版本為 {{service}}，比應用程式（{{app}}）更舊。請更新服務以取得最新修正。",
+    "updating": "正在更新背景服務…",
+    "steamosHint": "在 Steam Deck 上請先設定密碼：開啟 Konsole 並執行 passwd"
+  }
+}

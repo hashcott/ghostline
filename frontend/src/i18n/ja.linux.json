@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "startWithWindows": "システム起動時に開始",
+    "stopServiceConfirm": "システムサービス {{name}} がポート53を使用しています。停止すると、再起動するまでそれを利用している機能（ローカルDNSキャッシュやコンテナネットワークなど）が動作しなくなる可能性があります。続行しますか？",
+    "certs": {
+      "none": "このシステムにGhostlineの証明書はありません"
+    },
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "「システム起動時に開始」はオフになります。"
+        }
+      }
+    }
+  },
+  "errors": {
+    "DPI_BLOCKED_BY_AV": {
+      "message": "DPI回避エンジンを起動できませんでした",
+      "action": "/var/lib/ghostline/bin が改変されていないか、noexec でマウントされていないか確認してから再試行してください"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "デスクトップのシステムプロキシを設定できませんでした"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "デスクトップのシステムプロキシを復元できませんでした",
+      "action": "デスクトップ環境のネットワークまたはプロキシ設定を開き、手動プロキシをオフにしてください"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "システムの信頼された証明書にルート証明書を追加できませんでした"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "システムからGhostlineの証明書をまだ削除できませんでした"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "システムがFake SNI証明書を信頼していません"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "このマシンのファイアウォール（パブリックゾーンやデフォルト拒否ルールなど）が他のデバイスからの接続を遮断しています。共有するにはファイアウォールでプロキシポートを許可してください。"
+    }
+  },
+  "fakesni": {
+    "warning": {
+      "p5": "このシステムにインストールされるGhostlineのルート証明書は、ルール内のドメインのみに署名でき、切断時に削除されます。"
+    }
+  }
+}

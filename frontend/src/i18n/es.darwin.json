@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "startWithWindows": "Iniciar al abrir sesión",
+    "closeToTray": "Cerrar → mantener en la barra de menús",
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "Iniciar al abrir sesión se desactivará."
+        }
+      }
+    }
+  },
+  "errors": {
+    "PKEXEC_FAILED": {
+      "message": "No se pudo ejecutar con privilegios de administrador; ejecuta este comando en Terminal"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "No se pudo configurar el proxy del sistema de macOS"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "No se pudo restaurar el proxy del sistema de macOS",
+      "action": "Abre Ajustes del Sistema → Red → Proxies y desactiva el proxy manual"
+    },
+    "DAEMON_UNREACHABLE": {
+      "action": "Haz clic arriba en Iniciar el servicio o ejecuta: sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "No se encontró ninguna configuración funcional de evasión de DPI: es posible que este sitio esté bloqueado por dirección IP",
+      "action": "Prueba argumentos personalizados o activa el Proxy en la interfaz completa"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "El firewall de macOS o la política de red pueden bloquear a otros dispositivos. Permite Ghostline en Ajustes del Sistema → Red → Firewall para compartir."
+    }
+  }
+}

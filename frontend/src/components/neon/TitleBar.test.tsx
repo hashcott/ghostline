@@ -9,10 +9,10 @@ test("language selector calls onLang with chosen language", () => {
   const onLang = vi.fn();
   render(<TitleBar mode="simple" onMode={() => {}} lang="vi" onLang={onLang} />);
   const select = screen.getByRole("combobox", { name: /Ngôn ngữ/ });
-  fireEvent.change(select, { target: { value: "zh" } });
-  expect(onLang).toHaveBeenCalledWith("zh");
-  fireEvent.change(select, { target: { value: "ru" } });
-  expect(onLang).toHaveBeenCalledWith("ru");
+  for (const code of ["zh", "ru", "ja", "pt-BR", "ar"]) {
+    fireEvent.change(select, { target: { value: code } });
+    expect(onLang).toHaveBeenCalledWith(code);
+  }
 });
 
 test("mode tabs sit on their own row and call onMode", () => {

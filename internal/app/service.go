@@ -227,9 +227,9 @@ func (s *Service) SaveSettings(n store.Settings) error { return s.saveSettings(n
 // pass.
 func (s *Service) validateSettings(n store.Settings) error {
 	switch n.Language {
-	case "vi", "en", "zh", "ru":
+	case "vi", "en", "zh", "zh-TW", "es", "de", "ja", "ko", "fr", "ru", "tr", "pt-BR", "uk", "ar":
 	default:
-		return fmt.Errorf("settings: language must be vi, en, zh or ru")
+		return fmt.Errorf("settings: unsupported language %q", n.Language)
 	}
 	if n.MaxUpstreams < 1 || n.MaxUpstreams > 10 {
 		return fmt.Errorf("settings: maxUpstreams must be 1..10")

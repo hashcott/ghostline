@@ -48,6 +48,7 @@ jobs:
           wails3 task windows:portable VERSION=$v
       # Linux work must not bloat the Windows exe (spec Linux §17). Raising
       # the limit is an explicit edit of -max here.
+      # Raised from 2 to 5 to accommodate 12 newly embedded UI languages (~670 KB minified JSON, ~2.6%).
       - name: Windows exe size guard
         shell: pwsh
         env:
@@ -58,7 +59,7 @@ jobs:
           if (-not $prev) { "No previous release: size guard skipped"; exit 0 }
           gh release download $prev -p "*portable.zip" -D prev
           $old = (Get-ChildItem prev -Filter *portable.zip | Select-Object -First 1).FullName
-          go run ./tools/sizecheck -old $old -new "bin/Ghostline-$v-portable.zip" -entry ghostline.exe -max 2
+          go run ./tools/sizecheck -old $old -new "bin/Ghostline-$v-portable.zip" -entry ghostline.exe -max 5
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Keep the Windows files for publish
         uses: actions/upload-artifact@v4

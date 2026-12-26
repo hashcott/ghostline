@@ -1,0 +1,1227 @@
+{
+  "terms": {
+    "title": "Kullanım koşulları",
+    "intro": "Ghostline'ı kullanmadan önce bu koşulları sonuna kadar okuyun ve kabul edin.",
+    "purpose": "Ghostline, gizlilik ve ağ güvenliği için geliştirilmiş açık kaynaklı bir yazılımdır: DNS sorgularını şifreler, DNS sahteciliği ve yönlendirmesine karşı koruma sağlar, ağın şifreli bağlantıları incelemesini veya değiştirmesini engeller ve ağ sorunlarını teşhis etmeye yardımcı olur. Araştırma ve eğitim amacıyla geliştirilmiştir.",
+    "responsible": "Ghostline'ı nasıl kullandığınızdan, Vietnam veya yaşadığınız yerin yasalarına ve ağ sağlayıcınızın koşullarına uymaktan yalnızca siz sorumlusunuz.",
+    "forbidden": "Ghostline'ı şu amaçlarla kullanmayın: yetkili bir makamın yasa gereği engellenmesine karar verdiği web sitelerine, uygulamalara veya dijital platformlara erişmek; başkalarına bu tür web sitelerine, uygulamalara veya platformlara nasıl erişileceğini göstermek ya da rehberlik etmek; çevrimiçi kumar oynamak, telif hakkı ihlal etmek, dolandırıcılık yapmak veya yasalarla yasaklanmış içerik yaymak; herhangi bir ağa veya sisteme saldırmak, işleyişini bozmak ya da yetkisiz erişim sağlamak.",
+    "lists": "Ghostline, yetkili makamlarca engellenmiş sitelerin listelerini içermez, önermez ve bakımını yapmaz. Kendi eklediğiniz listeler ve kurallar sizin sorumluluğunuzdadır.",
+    "warranty": "Yazılım, herhangi bir garanti olmaksızın \"olduğu gibi\" sunulmaktadır. Yazarlar, kullanımından doğabilecek hiçbir zarar, veri kaybı, hizmet kesintisi veya hukuki sonuçtan sorumlu tutulamaz.",
+    "license": "Ghostline, GNU GPL-3.0 lisansı altında özgür bir yazılımdır.",
+    "full": "Tam sorumluluk reddini ve gizlilik bildirimini okuyun",
+    "scroll": "Devam etmek için koşulların sonuna kadar kaydırın.",
+    "agree": "Bu koşulları okudum, anladım ve kabul ediyorum.",
+    "accept": "Kabul et ve devam et",
+    "decline": "Reddet, çık"
+  },
+  "common": {
+    "cancel": "İptal",
+    "close": "Kapat",
+    "save": "Kaydet",
+    "retry": "Yeniden dene",
+    "dismiss": "Kapat",
+    "understood": "Anladım",
+    "confirm": "Onayla",
+    "on": "Açık",
+    "off": "Kapalı",
+    "auto": "Otomatik",
+    "ms": "{{value}} ms",
+    "openLogs": "Günlükleri aç ›",
+    "details": "Ayrıntılar"
+  },
+  "title": {
+    "minimise": "Simge durumuna küçült",
+    "close": "Kapat",
+    "language": "Dil"
+  },
+  "mode": {
+    "simple": "Basit",
+    "full": "Tam"
+  },
+  "status": {
+    "disconnected": "Korumasız",
+    "connecting": "Bağlanıyor",
+    "protected": "Korunuyor",
+    "degraded": "Zayıfladı",
+    "disconnecting": "Bağlantı kesiliyor",
+    "error": "Hata"
+  },
+  "step": {
+    "1": "Sistem kontrol ediliyor",
+    "2": "Sunucular seçiliyor",
+    "3": "Motor başlatılıyor",
+    "4": "Özgün DNS kaydediliyor",
+    "5": "Güvenlik ağı hazırlanıyor",
+    "6": "DNS ayarlanıyor",
+    "7": "Sızıntı olmadığı doğrulanıyor"
+  },
+  "simple": {
+    "tapToConnect": "Bağlanmak için dokunun",
+    "tapToCancel": "İptal etmek için tekrar dokunun",
+    "encrypted": "Tüm DNS sorguları şifreleniyor",
+    "errorUnchanged": "DNS ayarınız değişmedi, hiçbir şey değiştirilmedi",
+    "server": "Sunucu",
+    "serverAuto": "Otomatik",
+    "latency": "Gecikme",
+    "dpi": "DPI atlatma",
+    "uptime": "Çalışma süresi",
+    "lastScan": "Son tarama",
+    "never": "Hiç",
+    "blocked": "{{count}}/{{total}} test sitesi hâlâ engelli",
+    "autotune": "DPI atlatmayı otomatik ayarla",
+    "autotuning": "Ayarlanıyor: {{preset}} ({{index}}/{{total}})",
+    "enableFragment": "DNS parçalamayı aç",
+    "proxy": "Proxy",
+    "openServers": "Sunucuları aç",
+    "disablePinnedOnly": "Yalnızca sabitlenenleri kapat",
+    "dnsLan": "LAN için DNS",
+    "level": {
+      "label": "Koruma düzeyi",
+      "dns": "Yalnızca DNS",
+      "dpi": "DNS + DPI atlatma",
+      "max": "Maksimum",
+      "custom": "Özel",
+      "hint": {
+        "dns": "Yalnızca şifreli DNS; en hafif seçenek, yalnızca DNS'e müdahale eden ağlar için.",
+        "dpi": "Tüm uygulamalar için DPI atlatma ekler (önerilen).",
+        "max": "Bu bilgisayar için proxy ekler: bir bağlantıya müdahale edildiğinde tarayıcılar otomatik olarak parçalanır.",
+        "custom": "Tam arayüzden oluşturduğunuz kendi bileşiminiz."
+      },
+      "part": {
+        "dpi": "DPI atlatma",
+        "proxy": "proxy",
+        "proxyNoSystem": "proxy (bu bilgisayar için değil)",
+        "none": "Yalnızca DNS"
+      },
+      "editInFull": "Tam arayüzde değiştir ›",
+      "fakeSniOff": "Fake SNI proxy gerektirir ve kapatılacak. Devam edilsin mi?",
+      "applying": "“{{level}}” uygulanıyor…",
+      "scanning": "En iyi sunucular bulunuyor {{done}}/{{total}}…",
+      "tuning": "DPI atlatma otomatik ayarlanıyor…"
+    },
+    "firstRun": {
+      "probe": "Test siteleri kontrol ediliyor…",
+      "tune": "DPI atlatma otomatik ayarlanıyor: {{index}}/{{total}} deneniyor"
+    },
+    "stepHint": {
+      "scan": "Bu ağda ilk seferde yavaştır (her sunucu ölçülür); sonrasında birkaç saniye sürer",
+      "firstRun": "Yalnızca ilk bağlantıda"
+    }
+  },
+  "nav": {
+    "overview": "Genel Bakış",
+    "servers": "Sunucular",
+    "dpi": "DPI atlatma",
+    "tools": "Araçlar",
+    "logs": "Günlükler",
+    "settings": "Ayarlar",
+    "proxy": "Proxy",
+    "rules": "Kurallar",
+    "dnsserver": "DNS sunucusu",
+    "fakesni": "Fake SNI",
+    "group": {
+      "basic": "Temel",
+      "advanced": "Gelişmiş",
+      "diagnose": "Tanılama"
+    }
+  },
+  "overview": {
+    "latency60": "Gecikme · 60 saniye",
+    "queries": "Sorgular",
+    "inUse": "Kullanılan sunucular",
+    "proxy": "Proxy",
+    "dnsserver": "DNS sunucusu",
+    "dnsDevices": "{{count}} LAN cihazı",
+    "fakesni": "Fake SNI",
+    "fakesniDomains": "{{count}} alan adı",
+    "services": "Hizmetler"
+  },
+  "servers": {
+    "removeConfirm": "{{name}} sunucusu silinsin mi?",
+    "checking": "Kontrol ediliyor…",
+    "resetFilters": "Tüm filtreleri temizle",
+    "title": "Sunucular",
+    "ok": "{{count}} tamam",
+    "scanAll": "Tümünü tara",
+    "scanning": "Taranıyor {{done}}/{{total}} · iptal",
+    "add": "+ Ekle",
+    "name": "Ad",
+    "protocol": "Protokol",
+    "latency": "Gecikme",
+    "state": "Durum",
+    "tags": "Etiketler",
+    "inUse": "Kullanımda",
+    "pass": "Tamam",
+    "notChecked": "Kontrol edilmedi",
+    "filter": "Filtrele",
+    "onlyOk": "Yalnızca Tamam",
+    "pinnedOnly": "Yalnızca sabitlenmiş sunucuları kullan",
+    "scannedAt": "Tarama zamanı: {{time}}",
+    "pin": "Sabitle",
+    "remove": "Kaldır",
+    "addTitle": "Sunucu ekle",
+    "addHint": "URL'leri (https://, tls://, quic://) veya sdns:// damgalarını her satıra bir sunucu olacak şekilde yapıştırın.",
+    "importFile": "Dosyadan içe aktar",
+    "added": "{{count}} sunucu eklendi",
+    "rejected": "Reddedilenler: {{lines}}",
+    "search": "Sunucu ara",
+    "searchHint": "Ad, IP, adres, etiket ile ara…",
+    "clearSearch": "Aramayı temizle",
+    "noMatch": "Eşleşen sunucu yok",
+    "matched": "{{count}} eşleşme",
+    "pinnedChip": "★ Sabitlenmiş ({{count}})",
+    "pinAllResults": "★ {{count}} sonucu sabitle",
+    "unpinAll": "Tüm sabitlemeleri kaldır",
+    "pinsChanged": "Sabitlenmiş sunucular değişti",
+    "reconnect": "Uygulamak için yeniden bağlanın",
+    "pinnedPreferred": "Bağlanırken sabitlenmiş sunucular tercih edilir",
+    "pinnedOnlyNeedsPin": "ⓘ Henüz sabitlenmiş sunucu yok. Birini sabitlemek için ☆ simgesine tıklayın veya satıra çift tıklayın; \"yalnızca sabitlenmiş sunucuları kullan\" en az bir sabitlenmiş sunucu gerektirir.",
+    "menu": {
+      "pin": "★ Sabitle",
+      "unpin": "☆ Sabitlemeyi kaldır",
+      "useOnly": "Yalnızca bu sunucuyu kullan",
+      "recheck": "Tekrar kontrol et",
+      "copyAddress": "Adresi kopyala",
+      "copyIP": "IP'yi kopyala",
+      "remove": "✕ Kaldır",
+      "useOnlyConfirm": "Yalnızca {{name}} kullanılsın ve diğer {{count}} sunucunun sabitlemesi kaldırılsın mı?"
+    },
+    "notAuto": "seçilmez",
+    "notAutoHint": "Filtreleme yapan bir sunucu (reklam veya içerik engeller): hiçbir zaman otomatik seçilmez. Kullanmak için sabitleyin.",
+    "passRule": "Tamam = {{domain}} alan adına birkaç saniye içinde (ilkine iki kez) herkese açık bir IP ile doğru yanıt verir. Algılanmayanlar: yalnızca bazı siteleri engelleyen bir sunucu, sahte herkese açık IP döndüren bir ISS, DNSSEC. Daha ayrıntılı inceleme için Araçlar › Tarayıcı bölümünü kullanın.",
+    "changeDomain": "Test alan adını değiştir ›",
+    "passRuleTitle": "“Tamam” ne anlama gelir?"
+  },
+  "dpi": {
+    "title": "DPI atlatma",
+    "legalNote": "Yaşadığınız yerin yasalarına ve ağ sağlayıcınızın koşullarına uymak sizin sorumluluğunuzdadır. Bu özelliği yasalarla yasaklanmış içeriklere erişmek için kullanmayın.",
+    "preset": "Ön ayar",
+    "presets": {
+      "light": "Hafif",
+      "medium": "Orta",
+      "high": "Yüksek",
+      "extreme": "Aşırı",
+      "mode1": "Mod 1",
+      "mode2": "Mod 2",
+      "mode3": "Mod 3",
+      "mode4": "Mod 4",
+      "mode5": "Mod 5",
+      "mode6": "Mod 6",
+      "custom": "Özel"
+    },
+    "customArgs": "Özel argümanlar",
+    "autotune": "Otomatik ayarla",
+    "scope": "Kapsam",
+    "scopeAll": "Tüm bağlantılar",
+    "scopeBlacklist": "Kara liste",
+    "blacklistTitle": "Kara liste (her satıra bir alan adı)",
+    "preview": "Komut satırı",
+    "fragment": "DNS parçalama",
+    "chunks": "Parça sayısı",
+    "delay": "Gecikme (ms)",
+    "redundant": "ⓘ DPI atlatma açıkken gereksizdir",
+    "waiting": "Etkin — bağlanıldığında başlar",
+    "starting": "Başlatılıyor…",
+    "probeSites": "Test siteleri",
+    "probeEdit": "Site listesini düzenle",
+    "probeNow": "Şimdi test et",
+    "probing": "Test ediliyor…",
+    "probeBlocked": "Engelli",
+    "probeNone": "Test edilmedi",
+    "probeAgain": "Tekrar test et",
+    "stage": {
+      "ok": "✓",
+      "dns": "✕ DNS",
+      "tcp": "✕ TCP",
+      "tls": "✕ TLS",
+      "http": "✕ HTTP"
+    },
+    "webFragmentNote": "Web parçalama (Proxy sayfası) yalnızca proxy kullanan uygulamalar için geçerlidir; buradaki DPI atlatma tüm uygulamalar için geçerlidir.",
+    "blacklistSuggested": "Örnek sitelerden önerildi — düzenleyin, ardından kullanmak için kaydedin",
+    "blacklistSaved": "Kaydedildi",
+    "blacklistSavedRestart": "Kaydedildi — {{engine}} yeniden başlatıldı",
+    "engineTitle": "Tüm uygulamalar için DPI atlatma",
+    "engine": {
+      "label": "Motor",
+      "zapret2": "zapret2 (önerilen)",
+      "goodbyedpi": "GoodbyeDPI",
+      "spoofdpi": "SpoofDPI",
+      "zapret2Desc": "Daha güçlü: sahte paketler, daha fazla bölme yöntemi, QUIC desteği",
+      "goodbyedpiDesc": "Önceki motor, sade",
+      "spoofdpiDesc": "macOS için seçici TUN yönlendirmesi"
+    },
+    "groups": {
+      "label": "Alan adı grupları",
+      "steam": "Steam",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "x": "X (Twitter)"
+    },
+    "tunStatus": "TUN: {{tun}} · {{count}} rota",
+    "emptyListHint": "DPI atlatmanın trafiği yönlendirmesi için en az bir alan adı grubu seçin veya listeye alan adı ekleyin",
+    "retry": "DPI atlatmayı yeniden dene",
+    "engineHint": {
+      "text": "Yeni zapret2 motorunu deneyin: daha güçlü, QUIC destekli.",
+      "try": "zapret2 kullan",
+      "dismiss": "İpucunu gizle"
+    },
+    "fallback": {
+      "text": "zapret2 engellendi (muhtemelen antivirüs tarafından); yerine GoodbyeDPI çalışıyor. {{dir}} klasörünü Windows Defender dışlamalarına ekleyin, ardından tekrar deneyin.",
+      "retry": "zapret2'yi yeniden dene"
+    },
+    "autoHostlist": {
+      "label": "Müdahale edilen siteleri otomatik algıla",
+      "empty": "Henüz algılanan site yok",
+      "removeOne": "{{domain}} alan adını kaldır",
+      "clear": "Tümünü kaldır"
+    },
+    "blacklistSavedReload": "Kaydedildi — zapret2 yeni listeyi yükledi",
+    "autotuneDone": "✓ Otomatik ayar {{preset}} ({{engine}}) seçti",
+    "mechanism": "Paket yakalama: {{mechanism}}"
+  },
+  "logs": {
+    "empty": "Henüz günlük kaydı yok",
+    "title": "Günlükler",
+    "all": "Tümü",
+    "engine": "Motor",
+    "dpi": "DPI",
+    "system": "Sistem",
+    "pause": "Duraklat",
+    "resume": "Sürdür",
+    "copy": "Kopyala",
+    "save": "Dosyaya kaydet",
+    "report": "Kopyala ve bildir ↗",
+    "reportNote": "Günlük kopyalandı: az önce açılan formdaki Günlük (Log) alanına yapıştırın",
+    "queries": "Sorguları göster",
+    "queriesNote": "Sorgular yalnızca RAM'de tutulur, en fazla 500 satırdır, asla diske yazılmaz",
+    "proxy": "Proxy",
+    "rules": "Kurallar"
+  },
+  "log": {
+    "CONNECTED": "{{servers}} sunucuya bağlanıldı",
+    "DISCONNECTED": "bağlantı kesildi, DNS geri yüklendi",
+    "CONNECT_CANCELLED": "bağlantı iptal edildi",
+    "DEGRADED": "sunucular yanıt vermiyor, yenileri aranıyor",
+    "SWAPPED": "{{servers}} yeni sunucuya geçildi",
+    "SWAP_FAILED": "sunucu değiştirilemedi",
+    "ADAPTER_ADDED": "yeni bağdaştırıcı koruma altına alındı: {{adapter}}",
+    "DNS_REAPPLIED": "sistem DNS'i değiştirdi; yeniden ayarlandı ({{adapter}})",
+    "SITES_BLOCKED": "{{count}} test sitesi TLS aşamasında engellendi",
+    "DPI_STARTED": "{{engine}} başlatıldı (ön ayar {{preset}})",
+    "DPI_STOPPED": "DPI atlatma durduruldu",
+    "AUTOTUNE_TRY": "otomatik ayar: {{preset}} deneniyor",
+    "AUTOTUNE_FOUND": "otomatik ayar: {{preset}} kullanılıyor",
+    "PROXY_STARTED": "proxy {{addr}} üzerinde çalışıyor",
+    "PROXY_RESTART": "proxy dinlemeyi durdurdu, yeniden başlatılıyor",
+    "DPI_FALLBACK": "{{from}} başlatılamadı ({{cause}}); {{to}} kullanılıyor",
+    "AUTOTUNE_ENGINE_SWITCHED": "otomatik ayar {{to}} motoruna geçti (ön ayar {{preset}})",
+    "DPI_STRATEGY_RESET": "{{from}} stratejisi mevcut değil; {{to}} kullanılıyor",
+    "DPI_VPN_ACTIVE": "varsayılan rotayı bir VPN tutuyor; DPI atlatma duraklatıldı",
+    "DPI_ROUTE_FAILED": "DPI atlatma için rotalar yapılandırılamadı",
+    "DPI_ENGINE_CRASHED": "DPI atlatma art arda çökmeler nedeniyle durduruldu",
+    "DNSSERVER_STARTED": "DNS sunucusu {{addrs}} adreslerinde çalışıyor",
+    "DNSSERVER_RESTART": "LAN adresi değişti, DNS sunucusu yeniden başlatılıyor",
+    "FAKESNI_STARTED": "{{domains}} alan adı için Fake SNI açık",
+    "FAKESNI_ROTATED": "Fake SNI CA yenilendi ({{domains}} alan adı)"
+  },
+  "settings": {
+    "restoreNote": "Ghostline beklenmedik şekilde kapandıktan sonra internet kesildiyse: bu bilgisayarın DNS ayarını bağlanmadan önceki hâline döndürür.",
+    "bootstrapHint": "Şifreli sunucuların kendi adreslerini bulmak için kullanılan DNS",
+    "title": "Ayarlar",
+    "language": "Dil",
+    "startWithWindows": "Windows ile başlat",
+    "autoConnect": "Açılışta bağlan",
+    "closeToTray": "Kapat → sistem tepsisine küçült",
+    "adapters": "Bağdaştırıcılar",
+    "adaptersManual": "Elle",
+    "dnsBackend": "Sistem DNS'i",
+    "testDomain": "Test alan adı",
+    "bootstrap": "Bootstrap (ip:port, her satıra bir tane)",
+    "maxUpstreams": "En fazla sunucu",
+    "updateServerList": "Sunucu listesini güncelle",
+    "checkApp": "Yeni sürümleri bildir",
+    "beta": "Beta sürümleri al (daha erken, daha az test edilmiş)",
+    "betaRunning": "Beta sürümü çalıştırılırken her zaman açık",
+    "restoreNow": "⚠ DNS'i şimdi geri yükle",
+    "restored": "DNS geri yüklendi",
+    "uninstallService": "Hizmeti kaldır",
+    "uninstallServiceConfirm": "Ghostline'ın arka plan hizmeti bu sistemden kaldırılsın mı? Ayarlarınız korunur ve daha sonra yeniden kurabilirsiniz.",
+    "uninstalled": "Hizmet kaldırıldı",
+    "stopService": "{{name}} hizmetini durdur",
+    "stopServiceConfirm": "{{name}} Windows hizmeti 53 numaralı bağlantı noktasını tutuyor. Durdurmak, yeniden başlatana kadar Mobil Etkin Nokta, WSL veya Hyper-V'nin çalışmasını bozabilir. Devam edilsin mi?",
+    "saved": "Kaydedildi",
+    "version": "Sürüm {{version}}",
+    "about": "Ghostline {{version}} · geliştiren {{author}}",
+    "github": "GitHub ↗",
+    "report": "Sorun bildir ↗",
+    "update": "Yeni sürüm {{tag}} ↗",
+    "checkUpdate": "Güncellemeleri denetle",
+    "checking": "Denetleniyor…",
+    "upToDate": "Güncel ({{version}})",
+    "installUpdate": "{{tag}} sürümüne güncelle",
+    "installing": "{{tag}} indiriliyor…",
+    "installConfirm": "Ghostline {{tag}} sürümünü indirecek, kapanacak, kuracak ve yeniden açılacak. Ayarlarınız korunur ve şu an bağlıysa tekrar bağlanır. Devam edilsin mi?",
+    "installFailed": "Kurulamadı, {{tag}} sayfasını aç ↗",
+    "certs": {
+      "expires": "son geçerlilik {{date}}",
+      "title": "Sertifikalar",
+      "none": "Windows'ta Ghostline sertifikası yok",
+      "removeAll": "Tüm Ghostline sertifikalarını kaldır",
+      "confirmRemoveAll": "Tüm Ghostline sertifikaları kaldırılsın mı? DNS sunucusu ve Fake SNI kapatılacak.",
+      "retry": "Kaldırmayı yeniden dene"
+    },
+    "backup": {
+      "title": "Yedekle ve başka bir bilgisayara taşı",
+      "note": "Başka bir bilgisayarda kullanmak için ayarları, kuralları, listeleri ve kendi sunucularınızı tek bir dosyaya aktarın.",
+      "export": "Ayarları dışa aktar…",
+      "import": "Ayarları içe aktar…",
+      "exportTitle": "Dışa aktarılacakları seçin",
+      "doExport": "Dışa aktar",
+      "neverExported": "Hiçbir zaman dışa aktarılmayanlar: ev Wi-Fi adı, ağ bağdaştırıcıları, proxy parolaları, günlükler, sertifikalar.",
+      "sec": {
+        "settings": "Ayarlar",
+        "rules": "Kurallar ve listeler",
+        "customServers": "Kendi sunucularınız",
+        "dpiBlacklist": "DPI kara listesi",
+        "dpiAutoHostlist": "zapret2 öğrenilen listesi"
+      },
+      "importTitle": "Ayarları içe aktar",
+      "fileInfo": "Ghostline {{version}} dosyası, oluşturma tarihi {{date}}",
+      "counts": "(yeni {{new}} · değiştirilen {{replaced}})",
+      "merge": "Mevcut ayarlarla birleştir",
+      "doImport": "İçe aktar",
+      "imported": "İçe aktarıldı. Yeni yapılandırmayı kullanmak için Bağlan'a basın.",
+      "warn": {
+        "flag_off": {
+          "fakeSni_enabled": "Fake SNI kapatılacak; gerekirse Fake SNI sayfasından yeniden açın.",
+          "dnsServer_enabled": "DNS sunucusu kapatılacak; gerekirse DNS sunucusu sayfasından yeniden açın.",
+          "dnsServer_shareLan": "LAN üzerinde DNS paylaşımı kapatılacak.",
+          "proxy_shareLan": "LAN üzerinde proxy paylaşımı kapatılacak.",
+          "startWithWindows": "Windows ile başlat kapatılacak."
+        },
+        "trusted_reset": {
+          "x": "\"{{name}}\" listesi artık Fake SNI için güvenilen olarak işaretli değil."
+        },
+        "http_list": {
+          "x": "\"{{name}}\" listesi http:// üzerinden (şifresiz) indiriliyor."
+        }
+      },
+      "sniTitle": "Dosya, şifresi çözülmüş trafiği yönlendiren kurallar içeriyor (sni= / connect=):",
+      "sniAck": "Bu kuralların şifresi çözülmüş trafiği yönlendirdiğini anlıyorum",
+      "sniDrop": "İçe aktar ama bu kuralları atla"
+    },
+    "testDomainHint": "Her satıra bir alan adı. Bir sunucu, her birine (ilkine iki kez) 3 saniye içinde (diğer her alan adı için +1 saniye) herkese açık bir IP ile doğru yanıt verirse geçer. Her zaman çalışan siteler seçin. Sonraki taramadan itibaren geçerlidir.",
+    "testDomainMany": "Çok fazla alan adı önerilmez: {{count}} alan adı her taramayı yavaşlatır ve iyi sunucuları eleyebilir. 1–2 (en fazla 5) kullanın.",
+    "group": {
+      "rescue": "İnternet yok mu?",
+      "general": "Genel",
+      "network": "Ağ",
+      "updates": "Güncellemeler"
+    }
+  },
+  "errors": {
+    "PORT53_NOT_OWNER": {
+      "message": "{{name}} 53 numaralı bağlantı noktasını tutmuyor",
+      "action": "Yenileyin ve gösterilen hizmeti seçin"
+    },
+    "DAEMON_UNREACHABLE": {
+      "message": "Ghostline arka plan hizmeti çalışmıyor",
+      "action": "Şu komutla başlatın: sudo systemctl start ghostline"
+    },
+    "DAEMON_PROTOCOL_MISMATCH": {
+      "message": "Arka plan hizmeti farklı bir sürümde",
+      "action": "Uygulama ile hizmetin eşleşmesi için Ghostline'ı güncelleyin"
+    },
+    "NOT_AUTHORIZED": {
+      "message": "Hesabınızın Ghostline'ı yönetme yetkisi yok",
+      "action": "Şunu çalıştırın: sudo usermod -aG ghostline $USER, ardından yeniden oturum açın"
+    },
+    "NO_UI": {
+      "message": "Bu işlem Ghostline penceresini gerektirir",
+      "action": "Ghostline'ı açın ve yeniden deneyin"
+    },
+    "NOT_ADMIN": {
+      "message": "Ghostline'ın DNS'i değiştirmek için yönetici haklarına ihtiyacı var",
+      "action": "Ghostline'ı yönetici olarak yeniden başlatın"
+    },
+    "PORT53_BUSY": {
+      "message": "53 numaralı bağlantı noktası {{name}} (PID {{pid}}) tarafından tutuluyor",
+      "action": "O programı kapatın veya Ayarlar'dan hizmeti durdurun"
+    },
+    "NO_SERVERS": {
+      "message": "Çalışan sunucu bulunamadı ({{elapsed}} sn içinde {{checked}} denendi)",
+      "action": "Yeniden deneyin veya DNS parçalamayı açın"
+    },
+    "ENGINE_SELFTEST_FAILED": {
+      "message": "Yerel DNS motoru başlatılamadı",
+      "action": "Yeniden deneyin; tekrarlarsa günlükleri kontrol edin"
+    },
+    "DNS_INTERCEPTED": {
+      "message": "Başka bir program bu bilgisayarın DNS'ini yakalıyor (bir reklam engelleyici, antivirüs veya VPN)",
+      "messageNamed": "{{name}} bu bilgisayarın DNS'ini yakalıyor gibi görünüyor, bu yüzden Ghostline hiç sorgu almıyor",
+      "action": "O programda DNS filtrelemeyi / DNS korumasını kapatın (veya programdan çıkın), ardından yeniden deneyin",
+      "hint": {
+        "adguard": "AdGuard'ı açın → Ayarlar → DNS koruması → kapatın, ardından yeniden deneyin",
+        "avast": "Avast'ı açın → Koruma → Gerçek Site → kapatın, ardından yeniden deneyin",
+        "avg": "AVG'yi açın → Sahte Web Sitesi Kalkanı'nı kapatın, ardından yeniden deneyin",
+        "yogadns": "YogaDNS'ten çıkın (simgesi sistem tepsisindedir), ardından yeniden deneyin",
+        "portmaster": "Şimdilik Portmaster'dan çıkın veya içinde Ghostline için istisna ekleyin, ardından yeniden deneyin"
+      }
+    },
+    "SET_DNS_FAILED": {
+      "message": "{{adapter}} üzerinde DNS ayarlanamadı",
+      "action": "Ayarlar'dan başka bir bağdaştırıcı seçin"
+    },
+    "VERIFY_LEAK": {
+      "message": "DNS sorguları Ghostline üzerinden geçmiyor (bir VPN veya başka bir araç DNS'i yönetiyor)",
+      "action": "VPN'i veya diğer DNS aracını kapatıp yeniden deneyin",
+      "adapters": "Kendi DNS'ine sahip olup Ghostline'ı atlayan bağdaştırıcılar: {{adapters}}"
+    },
+    "VPN_OWNS_DNS": {
+      "message": "DNS'i bir VPN yönetiyor",
+      "action": "Ghostline'ı kullanmak için VPN'i veya VPN'in DNS özelliğini kapatın"
+    },
+    "RESTORE_FAILED": {
+      "message": "{{adapter}} üzerindeki özgün DNS geri yüklenemedi",
+      "action": "DNS'i şimdi geri yükle düğmesine tıklayın"
+    },
+    "DPI_START_FAILED": {
+      "message": "DPI atlatma motoru başlatılamadı",
+      "action": "Başka bir ön ayar deneyin"
+    },
+    "DPI_BLOCKED_BY_AV": {
+      "message": "DPI atlatma motoru antivirüs tarafından engellendi",
+      "action": "Antivirüsünüzde Ghostline klasörünü dışlamalara ekleyin (WinDivert sıkça hatalı olarak işaretlenir)"
+    },
+    "DPI_DRIVER_BUSY": {
+      "message": "Başka bir program WinDivert sürücüsünü kullanıyor",
+      "action": "Ghostline dışında çalışan GoodbyeDPI veya zapret'i (goodbyedpi.exe / winws.exe / winws2.exe) kapatın, ardından tekrar deneyin"
+    },
+    "DPI_HASH_MISMATCH": {
+      "message": "DPI atlatma motoru dosyaları değiştirilmiş; Ghostline bunları çalıştırmayı reddediyor",
+      "action": "Ghostline'ı yeniden kurun"
+    },
+    "SERVERLIST_BAD_SIGNATURE": {
+      "message": "İndirilen sunucu listesinin imzası geçersiz ve yoksayıldı",
+      "action": ""
+    },
+    "UPDATE_CHECK_FAILED": {
+      "message": "Güncellemeler denetlenemedi",
+      "action": ""
+    },
+    "UPDATE_INSTALL_FAILED": {
+      "message": "Güncelleme kurulamadı",
+      "action": "Bunun yerine sürüm sayfasından indirin"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "Çalışan bir DPI atlatma yapılandırması bulunamadı",
+      "action": "Tam arayüzde Mod 1–6 veya özel argümanları deneyin"
+    },
+    "INTERNAL": {
+      "message": "{{step}}. adımda dahili hata",
+      "action": "Yeniden deneyin; günlükleri kontrol edin"
+    },
+    "SETTINGS_RESET": {
+      "message": "Ayarlar dosyası bozuktu, varsayılanlar kullanılıyor",
+      "action": ""
+    },
+    "STATE_RESET": {
+      "message": "Durum dosyası bozuktu; hâlâ Ghostline'a yönlendirilmiş bağdaştırıcılar DHCP'ye sıfırlandı",
+      "action": "Daha önce statik DNS kullanıyorsanız bağdaştırıcı DNS ayarını yeniden kontrol edin"
+    },
+    "NOT_CONNECTED": {
+      "message": "DPI atlatmayı otomatik ayarlamak için önce bağlanın",
+      "action": "Bağlanın, ardından tekrar deneyin"
+    },
+    "PROXY_PORT_BUSY": {
+      "message": "{{port}} numaralı bağlantı noktası {{name}} (PID {{pid}}) tarafından tutuluyor",
+      "action": "Proxy bağlantı noktasını değiştirin veya o programı kapatın"
+    },
+    "PROXY_SELFTEST_FAILED": {
+      "message": "Proxy kendi testinden geçemedi",
+      "action": "Yeniden deneyin; tekrarlarsa günlükleri kontrol edin"
+    },
+    "PROXY_FIREWALL": {
+      "message": "LAN paylaşımı için güvenlik duvarı kuralı oluşturulamadı",
+      "action": "Yeniden deneyin veya LAN paylaşımını kapatın"
+    },
+    "SYSPROXY_EXISTING": {
+      "message": "Bu bilgisayar zaten başka bir proxy kullanıyor ({{server}}{{pac}}). Değiştirilsin mi? Ghostline bağlantı kesildiğinde eskisini geri yükler.",
+      "action": "",
+      "override": "Değiştir",
+      "keep": "Sistem proxy'sini kullanma"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "Windows sistem proxy'si ayarlanamadı",
+      "action": "Yeniden deneyin veya \"bu bilgisayar için kullan\" seçeneğini kapatın"
+    },
+    "SYSPROXY_TAKEN_OVER": {
+      "message": "Başka bir uygulama sistem proxy'sini değiştirdi; Ghostline onunla çakışmayacak veya üzerine yazmayacak",
+      "action": ""
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "Windows sistem proxy'si geri yüklenemedi",
+      "action": "Windows Ayarları → Proxy bölümünü açın ve el ile proxy'yi kapatın",
+      "button": "Sistem proxy'sini geri yükle"
+    },
+    "RULES_PARSE": {
+      "message": "{{line}}. satırda geçersiz kurallar",
+      "action": ""
+    },
+    "LIST_FETCH_FAILED": {
+      "message": "{{id}} listesi indirilemedi; önceki kopya kullanılıyor",
+      "action": ""
+    },
+    "LIST_UNSUPPORTED_FORMAT": {
+      "message": "{{id}} listesi desteklenmeyen bir biçimde",
+      "action": "Biçimi elle seçin veya metin sürümünü kullanın"
+    },
+    "LIST_TOO_LARGE": {
+      "message": "{{id}} listesi çok büyük (en fazla 50 MB / 2 milyon girdi) ve kapatıldı",
+      "action": ""
+    },
+    "UPSTREAM_PROXY_FAILED": {
+      "message": "{{id}} üst proxy'si kullanılamıyor",
+      "action": "Adresi kontrol edin veya parolayı yeniden girin"
+    },
+    "NO_PINNED_SERVERS": {
+      "message": "Kullanılabilir sabitlenmiş sunucu yok ({{checked}} kontrol edildi)",
+      "action": "Daha fazla sunucu sabitleyin veya \"yalnızca sabitlenmiş sunucuları kullan\" seçeneğini kapatın"
+    },
+    "DPI_BLACKLIST_EMPTY": {
+      "message": "Kara liste boş",
+      "action": "En az bir alan adı ekleyin veya \"tüm bağlantılar\" seçeneğini seçin"
+    },
+    "DPI_FALLBACK": {
+      "message": "zapret2 engellendi; yerine GoodbyeDPI çalışıyor",
+      "action": "zapret2 klasörünü Defender dışlamalarına ekleyin"
+    },
+    "AUTOTUNE_ENGINE_SWITCHED": {
+      "message": "Otomatik ayar GoodbyeDPI'ya geçti",
+      "action": "zapret2 bu bilgisayarda çalışamıyor"
+    },
+    "STRATEGY_LIST_INVALID": {
+      "message": "İndirilen strateji listesi geçersiz",
+      "action": "Ghostline kullanımdaki listeyi koruyor"
+    },
+    "DPI_CUSTOM_REJECTED": {
+      "message": "Bu özel argümana izin verilmiyor",
+      "action": "{{arg}} argümanını kaldırın"
+    },
+    "DNSSERVER_PORT_IN_USE": {
+      "message": "{{port}} numaralı bağlantı noktası kullanımda ({{addrs}})",
+      "action": "DoH bağlantı noktasını değiştirin veya onu tutan programı kapatın"
+    },
+    "DNSSERVER_FIREWALL": {
+      "message": "DNS sunucusu güvenlik duvarı kuralı oluşturulamadı: {{detail}}",
+      "action": "Yeniden deneyin veya LAN paylaşımını kapatın"
+    },
+    "DNSSERVER_SELFTEST_FAILED": {
+      "message": "DNS sunucusu kendi testinden geçemedi",
+      "action": "Yeniden deneyin veya günlükleri açın"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "Kök sertifika Windows'a yüklenemedi",
+      "action": "Yeniden deneyin veya günlükleri açın"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "Bir Ghostline sertifikası henüz Windows'tan kaldırılamadı",
+      "action": "\"Kaldırmayı yeniden dene\" düğmesine tıklayın veya certlm.msc (Güvenilen Kök Sertifika Yetkilileri) içinden elle kaldırın"
+    },
+    "CERT_KEY_UNREADABLE": {
+      "message": "LAN CA anahtarı okunamıyor (başka bilgisayar veya bozuk dosya)",
+      "action": "LAN CA'yı yeniden oluşturun"
+    },
+    "LIST_SIGNATURE_INVALID": {
+      "message": "Liste imzası geçersiz; önceki kopya korunuyor",
+      "action": "Daha sonra tekrar güncellemeyi deneyin"
+    },
+    "SETUP_PAGE_FAILED": {
+      "message": "Telefon kurulum sayfası açılamadı",
+      "action": "\"Dosyaları kaydet…\" seçeneğini kullanın"
+    },
+    "FAKESNI_NEEDS_PROXY": {
+      "message": "Fake SNI proxy gerektirir",
+      "action": "Proxy'yi açın"
+    },
+    "FAKESNI_TOO_MANY": {
+      "message": "{{count}} sni= alan adı var, en fazla 1000 olabilir",
+      "action": "Bazı ön ayar gruplarını veya listeleri kapatın"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "Windows, Fake SNI sertifikasına güvenmiyor",
+      "action": "Yeniden deneyin veya günlükleri açın"
+    },
+    "FAKESNI_NOT_ACKED": {
+      "message": "Önce Fake SNI uyarısını okuyup onaylayın",
+      "action": "Fake SNI sayfasını açın"
+    },
+    "TOOL_BUSY": {
+      "message": "Bu araç zaten çalışıyor",
+      "action": "Bitmesini bekleyin veya İptal'e basın"
+    },
+    "LOOKUP_NOT_CONNECTED": {
+      "message": "Ghostline bağlı değil, bu yüzden sorgulama kaynağı olamaz",
+      "action": "Bağlanın veya Ghostline kaynağının işaretini kaldırın"
+    },
+    "LOOKUP_BAD_NAME": {
+      "message": "Geçersiz alan adı veya IP",
+      "action": "Alan adı kutusunu düzeltin"
+    },
+    "SCAN_TOO_MANY": {
+      "message": "Tek bir tarama için çok fazla sunucu var",
+      "action": "\"Tarama başına en fazla sunucu\" değerini artırın veya daha az satır yapıştırın"
+    },
+    "CFSCAN_NO_NETWORK": {
+      "message": "Hiçbir Cloudflare IP adresine ulaşılamadı",
+      "action": "Ağı kontrol edin; diğer VPN'leri veya güvenlik duvarlarını kapatıp yeniden deneyin"
+    },
+    "CFSCAN_HOST_INVALID": {
+      "message": "Test ana bilgisayarı geçerli bir alan adı değil",
+      "action": "Varsayılana geri döndürün"
+    },
+    "STAMP_INVALID": {
+      "message": "Geçersiz damga",
+      "action": "Belirtilen alanı düzeltin"
+    },
+    "IMPORT_INVALID": {
+      "message": "Bu yedek dosyası kullanılamıyor",
+      "action": "Başka bir dosya seçin"
+    },
+    "IMPORT_WHILE_CONNECTED": {
+      "message": "İçe aktarma yalnızca bağlantı kesikken çalışır",
+      "action": "Bağlantıyı kesin, ardından tekrar içe aktarın"
+    },
+    "IMPORT_EXPIRED": {
+      "message": "Ön izlemenin süresi doldu",
+      "action": "Dosyayı tekrar seçin"
+    },
+    "IMPORT_WRITE_FAILED": {
+      "message": "Ayarlar yazılamadı; her şey eski hâline döndürüldü",
+      "action": "Yeniden deneyin veya günlüğü açın"
+    },
+    "EXPORT_WRITE_FAILED": {
+      "message": "Dışa aktarma dosyası yazılamadı",
+      "action": "Başka bir klasör seçin"
+    },
+    "TEST_DOMAIN_BROKEN": {
+      "message": "{{domains}} test alan adı çoğu sunucuda başarısız oluyor (IPv4 adresi olmayabilir), bu yüzden taramalar bunu yoksayıyor. Ayarlar › test alan adı bölümünden düzeltin.",
+      "action": ""
+    },
+    "TEST_DOMAIN_NO_ADDRESS": {
+      "message": "Bu test alan adının IPv4 adresi (A kaydı) yok, bu yüzden her sunucu başarısız olur. Gerçek bir adresi olan bir site kullanın, örneğin steam.com yerine store.steampowered.com",
+      "action": ""
+    },
+    "DPI_KERNEL_UNSUPPORTED": {
+      "message": "Bu Linux çekirdeği paketleri DPI motoruna aktaramıyor (nfnetlink_queue veya nft_queue eksik)",
+      "action": "Dağıtımınızın netfilter queue modüllerini kurun veya proxy'yi açın: parçalama özelliği bunlara ihtiyaç duymaz"
+    },
+    "SESSION_PENDING": {
+      "message": "Masaüstünüzde oturum açtığınızda sistem proxy'si ayarlanacak",
+      "action": "Yapılacak bir şey yok: koruma zaten açık"
+    },
+    "PROXY_DESKTOP_UNSUPPORTED": {
+      "message": "Ghostline bu masaüstünün proxy ayarlarını değiştiremiyor",
+      "action": "Proxy sayfasındaki adrese elle bir HTTP proxy ayarlayın"
+    },
+    "CERT_PARTIAL": {
+      "message": "Fake SNI sertifikasına sistem güveniyor ancak {{target}} güvenmiyor",
+      "action": "O tarayıcıdaki siteler sertifika uyarısı gösterebilir; ayrıntılar günlükte"
+    },
+    "CERT_NSS_TOOL_MISSING": {
+      "message": "Chrome ve Chromium henüz Fake SNI sertifikasına güvenmiyor: certutil eksik",
+      "action": "libnss3-tools paketini kurun (sudo apt install libnss3-tools), ardından Fake SNI'yı kapatıp açın"
+    },
+    "PKEXEC_FAILED": {
+      "message": "Yönetici olarak çalıştırılamadı; bunu bir terminalde çalıştırın",
+      "action": "Parantez içindeki komutu bir terminalde çalıştırın"
+    },
+    "SERVICE_INSTALL_MANUAL": {
+      "message": "Bu derleme hizmeti install.sh ile kurar",
+      "action": "Çıkarılan klasörde şunu çalıştırın: sudo ./install.sh"
+    },
+    "SERVICE_ACTION_UNSUPPORTED": {
+      "message": "Bu derleme hizmeti kendi başına kuramıyor",
+      "action": "Ghostline'ı sisteminizin paketinden yeniden kurun"
+    },
+    "DPI_VPN_ACTIVE": {
+      "message": "Varsayılan rotayı bir VPN tutuyor, bu yüzden DPI atlatma duraklatıldı",
+      "action": "DPI atlatmayı sürdürmek için VPN'i kapatın"
+    },
+    "DPI_ROUTE_FAILED": {
+      "message": "DPI atlatma için rotalar yapılandırılamadı; şifreli DNS hâlâ çalışıyor",
+      "action": "Yeniden deneyin veya günlükleri kontrol edin"
+    },
+    "DPI_ENGINE_CRASHED": {
+      "message": "DPI atlatma art arda çökmeler nedeniyle durduruldu ve bu oturum için devre dışı bırakıldı",
+      "action": "Yeniden deneyin veya günlükleri kontrol edin"
+    }
+  },
+  "tray": {
+    "connect": "Bağlan",
+    "disconnect": "Bağlantıyı kes"
+  },
+  "side": {
+    "connect": "Bağlan",
+    "disconnect": "Bağlantıyı kes",
+    "cancel": "İptal",
+    "summary": "{{latency}} ms · {{count}} sunucu"
+  },
+  "proxy": {
+    "title": "Proxy",
+    "enabled": "Proxy'yi etkinleştir",
+    "systemProxy": "Bu bilgisayar için kullan",
+    "shareLan": "LAN üzerinde paylaş",
+    "port": "Bağlantı noktası",
+    "portInvalid": "Bağlantı noktası 1024–65535 arasında olmalıdır (ve 53 olamaz)",
+    "note": "Proxy, Bağlan ile birlikte çalışır ve adları her zaman Ghostline'ın şifreli DNS'i üzerinden çözer",
+    "lan": {
+      "title": "Diğer cihazlarla paylaş",
+      "public": "Bu ağ Ortak olarak ayarlı, bu yüzden diğer cihazlar bağlanamaz. Paylaşmak için Windows Ayarları'ndan Özel olarak değiştirin.",
+      "none": "LAN adresi bulunamadı",
+      "qr": "{{addr}} için QR kodu",
+      "howto": "Telefonda: Wi-Fi → bu ağ → Proxy → Elle → yukarıdaki adresi ve bağlantı noktasını (HTTP) girin."
+    },
+    "fragment": {
+      "title": "Web parçalama",
+      "mode": "Mod",
+      "autoNote": "Paketleri yalnızca bir bağlantıya müdahale edildiğinde böler",
+      "modes": {
+        "auto": "Otomatik",
+        "always": "Her zaman",
+        "never": "Kapalı"
+      },
+      "method": "Yöntem",
+      "methods": {
+        "tcp": "TCP",
+        "record": "TLS kaydı",
+        "both": "Birleşik"
+      },
+      "autoTimeout": "Sunucu bekleme süresi (ms)",
+      "cache": "Hatırlanan alan adları (bu ağ)",
+      "tune": "İnce ayar",
+      "cacheEmpty": "Henüz alan adı yok",
+      "clearAll": "Tümünü temizle",
+      "forget": "{{host}} alan adını kaldır"
+    },
+    "upstreams": {
+      "title": "Üst proxy'ler",
+      "add": "+ Ekle",
+      "empty": "Üst proxy yok",
+      "id": "Kimlik",
+      "type": "Tür",
+      "addr": "Adres",
+      "user": "Kullanıcı",
+      "password": "Parola",
+      "test": "Test et",
+      "testFor": "{{id}} test et",
+      "testOk": "Erişilebilir ✓",
+      "edit": "Düzenle",
+      "deleteConfirm": "{{id}} üst proxy'si silinsin mi?",
+      "deleteFor": "{{id}} öğesini kaldır"
+    },
+    "stats": {
+      "title": "İstatistikler",
+      "open": "{{count}} bağlantı",
+      "lan": "{{count}} LAN cihazı",
+      "direct": "doğrudan",
+      "fragmented": "parçalanmış",
+      "upstream": "üst proxy",
+      "blocked": "engellenen",
+      "blockedEvenFragmented": "parçalansa bile engellenen"
+    },
+    "hint": {
+      "goodbyedpi": "{{count}} bağlantı parçalansa bile engellendi — DPI sayfasındaki DPI atlatmayı deneyin"
+    },
+    "systemProxyDesktop": "Proxy'yi {{desktop}} ayarlarında yapılandırır",
+    "systemProxyManual": "Ghostline, {{desktop}} proxy ayarlarını değiştiremiyor: {{addr}} adresine elle bir HTTP proxy ayarlayın"
+  },
+  "rules": {
+    "mine": "Kurallarınız",
+    "saved": "Kaydedildi",
+    "unsaved": "Kaydedilmedi",
+    "discardConfirm": "Kaydetmediğiniz değişiklikler atılsın mı?",
+    "deleteConfirm": "{{name}} silinsin mi?",
+    "orderNote": "Yukarıdaki kurallar önceliklidir ve sizin kurallarınız her zaman listelerden önce gelir",
+    "pickUpstream": "Bir üst proxy seçin",
+    "noUpstream": "Henüz yok, Proxy sayfasından bir tane ekleyin",
+    "title": "Kurallar",
+    "tabTable": "Tablo",
+    "tabText": "Metin",
+    "textLabel": "Kural metni",
+    "lineError": "Satır {{line}}: {{msg}}",
+    "syntax": "Söz dizimi: <pattern> <action…> · kalıplar: domain, =domain, *.domain, ~keyword, /regexp/, CIDR · eylemler: block, allow, ip=, fragment=auto|on|off, upstream=<id> · # yorum · #! devre dışı kural",
+    "enableFor": "{{pattern}} etkinleştir",
+    "up": "{{pattern}} yukarı taşı",
+    "down": "{{pattern}} aşağı taşı",
+    "delete": "{{pattern}} kaldır",
+    "empty": "Henüz kural yok",
+    "pattern": "Kalıp",
+    "actionLabel": "Eylem",
+    "add": "+ Kural ekle",
+    "actions": {
+      "block": "Engelle",
+      "allow": "İzin ver",
+      "fragment=on": "Parçalama: açık",
+      "fragment=off": "Parçalama: kapalı",
+      "ip": "Sahte DNS (ip)",
+      "upstream": "Üst proxy"
+    },
+    "action": {
+      "block": "Engelle",
+      "allow": "İzin ver",
+      "ip": "Sahte DNS → {{ips}}",
+      "fragment": "Parçalama: {{mode}}",
+      "upstream": "Üst proxy: {{id}}",
+      "sni": "sni={{sni}}",
+      "connect": "connect={{host}}"
+    },
+    "frag": {
+      "auto": "otomatik",
+      "on": "açık",
+      "off": "kapalı"
+    },
+    "explain": {
+      "title": "Alan adını test et",
+      "input": "Alan adını test et",
+      "go": "Test et",
+      "none": "Eşleşen kural veya liste yok — doğrudan gider",
+      "direct": "Doğrudan",
+      "rule": "kural #{{n}}",
+      "list": "{{name}} listesi, satır {{line}}",
+      "fakesni": "Fake SNI ile şifresi çözüldü (sni={{sni}}, connect={{connect}})",
+      "sniIgnored": "Liste Fake SNI için güvenilir değil: sni= ve connect= yoksayıldı"
+    },
+    "lists": {
+      "entries": "girdi",
+      "trust": "Fake SNI için güven",
+      "trustNote": "Bu listenin sahte SNI'yı ve bağlanılacak adresi seçmesine izin verir",
+      "refreshing": "Güncelleniyor…",
+      "adding": "Ekleniyor…",
+      "formatsTitle": "Desteklenen biçimler",
+      "title": "Listeler",
+      "quick": "Hızlı ekle",
+      "refreshAll": "Tümünü güncelle",
+      "refreshFor": "{{name}} listesini güncelle",
+      "skipped": "{{count}} satır atlandı",
+      "empty": "Henüz liste yok",
+      "link": "Liste bağlantısı",
+      "add": "+ Liste ekle",
+      "addItem": "{{name}} ekle",
+      "addShort": "+ Ekle",
+      "formats": "Desteklenenler: hosts, domains, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray, sing-box (JSON), CIDR · GitHub bağlantıları ham (raw) bağlantılara dönüştürülür",
+      "actions": {
+        "block": "Engelle",
+        "allow": "İzin ver",
+        "fragment=on": "Parçalama: açık",
+        "perLine": "Satır bazında ayarla",
+        "fromFile": "Dosyadan (hosts/dnsmasq)"
+      },
+      "all": "Tümü",
+      "search": "Liste ara",
+      "added": "Eklendi",
+      "trustFor": "Fake SNI için güven: {{name}}",
+      "trustConfirm": "Bu listeye Fake SNI için güvenilsin mi? {{count}} alan adı için sahte SNI'yı ve bağlanılacak adresi seçecektir.",
+      "signed": "imzalı"
+    },
+    "blockMode": "DNS engelleme yanıtı",
+    "blockModes": {
+      "zero": "0.0.0.0 / ::",
+      "nxdomain": "NXDOMAIN"
+    },
+    "blockModeNote": "Sonraki bağlantıdan itibaren geçerlidir"
+  },
+  "catalog": {
+    "categories": {
+      "ads": "Reklamlar / izleyiciler",
+      "security": "Güvenlik",
+      "adult": "Yetişkin",
+      "gambling": "Kumar",
+      "social": "Sosyal ağlar",
+      "telemetry": "Cihaz telemetrisi",
+      "vietnam": "Vietnam",
+      "bypass": "DPI müdahalesi",
+      "fakesni": "Fake SNI"
+    },
+    "items": {
+      "hagezi-light": "Temel koruma: reklamlar, izleyiciler, ölçümler, telemetri. Küçük ve güvenli.",
+      "hagezi-normal": "Reklamlara, izlemeye ve kötü amaçlı yazılımlara karşı çok yönlü koruma.",
+      "hagezi-pro": "Genişletilmiş koruma: kimlik avı, zararlı yazılım ve dolandırıcılık da dahil. Yazarı tarafından önerilir.",
+      "hagezi-pro-plus": "Maksimum koruma; birkaç meşru siteyi engelleyebilir.",
+      "hagezi-ultimate": "Agresif koruma; zaman zaman hatalı engellemeler olabilir.",
+      "oisd-small": "Engelle. Bozma. Küçük sürüm.",
+      "oisd-big": "Engelle. Bozma. Tam sürüm.",
+      "stevenblack-unified": "Klasik birleşik hosts dosyası: reklam ve zararlı yazılımlar.",
+      "adguard-dns": "AdGuard'ın DNS düzeyinde filtresi (AdBlock söz dizimi).",
+      "adaway": "Mobil odaklı reklam engelleme hosts dosyası.",
+      "1hosts-lite": "Hafif reklam ve izleyici listesi.",
+      "hagezi-tif-mini": "Zararlı yazılım, kimlik avı, dolandırıcılık ve kripto madenciliği alan adları (kompakt).",
+      "hagezi-fake": "Sahte mağazalar, dolandırıcılık ve aldatıcı siteler.",
+      "netapi-compromised": "Çukur (sinkhole) altına alınmış zararlı yazılım alan adları ve kimlik avı alan adları.",
+      "phishing-army": "Çeşitli kaynaklardan kimlik avı alan adları.",
+      "hagezi-nsfw": "Yetişkin içeriği.",
+      "stevenblack-porn": "Yetişkin içeriği (hosts biçimi).",
+      "hagezi-gambling-mini": "Kumar siteleri (kompakt).",
+      "stevenblack-gambling": "Kumar siteleri (hosts biçimi).",
+      "stevenblack-social": "Sosyal ağlar (Facebook, Instagram, TikTok, X…), örn. ebeveyn denetimi için.",
+      "hagezi-windows": "Windows ve Office izleme ve telemetrisi.",
+      "hagezi-tiktok": "TikTok izleme (uygulama çalışmaya devam eder).",
+      "hagezi-samsung": "Samsung cihaz izleme.",
+      "hagezi-apple": "Apple cihaz izleme.",
+      "hostsvn": "Vietnam sitelerinde yaygın reklamlar ve izleyiciler.",
+      "v2fly-discord": "Discord alan adları: proxy üzerinden parçala.",
+      "v2fly-twitter": "X (Twitter) alan adları: proxy üzerinden parçala.",
+      "v2fly-facebook": "Facebook alan adları: proxy üzerinden parçala.",
+      "v2fly-youtube": "YouTube alan adları: proxy üzerinden parçala.",
+      "v2fly-reddit": "Reddit alan adları: proxy üzerinden parçala.",
+      "fakesni-google": "YouTube ve Google hizmetleri için www.google.com üzerinden domain fronting. Ghostline tarafından imzalanmıştır."
+    }
+  },
+  "dnsserver": {
+    "disconnectConfirm": "Bu bilgisayarın DNS'ini kullanan ağınızdaki cihaz sayısı: {{count}}. İnternet bağlantıları kesilecek. Yine de bağlantı kesilsin mi?",
+    "title": "DNS sunucusu",
+    "enabled": "Yerel DoH",
+    "shareLan": "LAN üzerinde paylaş",
+    "dohPort": "DoH bağlantı noktası",
+    "portInvalid": "DoH bağlantı noktası 1–65535 arasında olmalı ve 53, 8053 ile proxy bağlantı noktasından farklı olmalıdır",
+    "listening": "Dinliyor",
+    "skipped": "{{addr}} atlandı: {{why}}",
+    "note": "Bu bilgisayardaki tarayıcılar için yerel DoH. LAN üzerinde paylaşmak, LAN adreslerinde DoH ve 53 numaralı bağlantı noktası DNS'i ekler (yalnızca Özel ağlar).",
+    "stats": "10 dakikada {{queries}} sorgu · {{clients}} cihaz",
+    "devices": {
+      "phone": "Telefon kurulumu",
+      "ssidSaved": "Kaydedildi",
+      "ssidFound": "Bu şu an kullanılan Wi-Fi ağı ve henüz kaydedilmedi. Ev Wi-Fi ağınızsa Kaydet'e basın.",
+      "setupNote": "Sayfayı açın, ardından sertifikayı ve DoH'u kurmak için telefonla QR kodunu okutun.",
+      "scan": "Kodu telefonla okutun veya bu adresi tarayıcısına yazın.",
+      "saveFilesNote": "Bir cihaza kendiniz kopyalamak için sertifikayı ve iPhone profilini kaydedin",
+      "title": "Diğer cihazlarda kullan",
+      "dnsIp": "DNS IP",
+      "dnsIpHint": "Yönlendirici, TV, Android, Steam Deck: bu IP'yi yalnızca ev Wi-Fi ağınız için DNS olarak ayarlayın. Sertifika gerekmez.",
+      "doh": "DoH URL (sertifika gerektirir)",
+      "fingerprint": "LAN CA parmak izi",
+      "ssid": "Ev Wi-Fi adı",
+      "openSetup": "Telefon kurulum sayfasını aç",
+      "setupNeedsShare": "Kurulum sayfasını açmak için bağlanın ve LAN paylaşımını açın.",
+      "closeSetup": "Kurulum sayfasını kapat",
+      "setupQr": "{{url}} için QR kodu",
+      "remaining": "{{time}} içinde kapanır",
+      "saveFiles": "Kurulum dosyalarını kaydet…",
+      "notShared": "Diğer cihazların kullanabilmesi için soldaki her iki anahtarı açın, ardından bağlanın",
+      "ssidWarning": "Henüz ev Wi-Fi adı yok: buradan seçin veya yazın (telefondakiyle birebir aynı). Boş bırakırsanız iPhone kullanıcıları kurulum sayfasında Wi-Fi adını kendileri yazmak zorunda kalır."
+    },
+    "ca": {
+      "info": "{{name}} · son geçerlilik {{date}}",
+      "title": "LAN sertifikası (CA)",
+      "none": "Henüz LAN CA yok (DNS sunucusu ilk kez çalıştığında oluşturulur)",
+      "reset": "LAN CA'yı yeniden oluştur",
+      "remove": "LAN CA'yı kaldır",
+      "confirmReset": "Yeni bir LAN CA oluşturulsun mu? Eski sertifikaya sahip cihazların yenisini tekrar kurması gerekir.",
+      "confirmRemove": "LAN CA bu bilgisayardan kaldırılsın mı? DNS sunucusu kapatılacak."
+    }
+  },
+  "fakesni": {
+    "title": "Fake SNI",
+    "warning": {
+      "title": "Fake SNI'yı açmadan önce bunu okuyun",
+      "p1": "Fake SNI, sni= kuralı olan alan adları için HTTPS şifresini çözer, ardından ISS'nizin hangi siteyi ziyaret ettiğinizi görememesi için sunucuya sahte bir alan adıyla yeni bir bağlantı açar.",
+      "p2": "Bu sırada Ghostline söz konusu alan adlarının şifresi çözülmüş içeriğini görür. Bu içerik yalnızca RAM'de kalır; asla saklanmaz veya günlüğe kaydedilmez.",
+      "p3": "Sertifika sabitlemesi kullanan uygulamalar (bazı bankacılık uygulamaları, yerel uygulamalar) bu alan adları için hata verir.",
+      "p4": "Bankacılık veya önemli hesaplar için kullanmayın.",
+      "p5": "Windows'a yüklenen Ghostline kök sertifikası yalnızca kurallarınızdaki alan adlarını imzalayabilir ve bağlantıyı kestiğinizde kaldırılır.",
+      "p6": "Yalnızca bu bilgisayarda Ghostline proxy'si üzerinden geçen tarayıcılar için geçerlidir.",
+      "scroll": "Devam etmek için yukarıdaki metni sonuna kadar okuyun",
+      "understood": "Anlıyorum",
+      "continue": "Devam et"
+    },
+    "enabled": "Fake SNI'yı aç",
+    "needsProxy": "Fake SNI proxy gerektirir",
+    "enableProxy": "Proxy'yi aç",
+    "openRules": "Kuralları aç ›",
+    "presets": "Ön ayar grupları",
+    "rules": "Elle yazılmış sni= kuralları",
+    "noRules": "Henüz elle yazılmış sni= kuralı yok",
+    "ca": "Oturum CA",
+    "caInfo": "{{domains}} alan adı · son geçerlilik {{date}}",
+    "caNone": "Oturum CA yok (Fake SNI çalışmıyor)",
+    "stats": {
+      "fakesni": "Şifresi çözülen: {{n}}",
+      "fallback": "Parçalamaya düşen: {{n}}",
+      "clientRejected": "Tarayıcının reddettiği: {{n}}",
+      "verifyFailed": "Hatalı sunucu sertifikası: {{n}}"
+    },
+    "firefox": "Firefox: sertifika hatası bildirirse about:config içinde security.enterprise_roots.enabled ayarını etkinleştirin.",
+    "banner": "Fake SNI açık — Ghostline {{count}} alan adı için HTTPS şifresini çözüyor",
+    "view": "Görüntüle",
+    "off": "Fake SNI'yı kapat"
+  },
+  "tools": {
+    "copied": "Kopyalandı",
+    "title": "Araçlar",
+    "copy": "Kopyala",
+    "tab": {
+      "logs": "Günlükler",
+      "lookup": "Sorgulama",
+      "scanner": "Tarayıcı",
+      "cfscan": "Cloudflare IP",
+      "stamp": "Damga"
+    },
+    "lookup": {
+      "about": "ISS'nizin bir alan adını engelleyip engellemediğini görmek için aynı adı birkaç DNS sunucusuna sorup yanıtları karşılaştırın",
+      "adNote": "Sunucu yanıtı DNSSEC ile doğruladı (AD bayrağı)",
+      "name": "Alan adı",
+      "placeholder": "Örn. example.com veya PTR için bir IP",
+      "type": "Kayıt türü",
+      "run": "Sorgula",
+      "isp": "ISS DNS {{ip}}",
+      "unencrypted": "Şifresiz",
+      "addSource": "Kaynak ekle",
+      "addSourceHint": "Sunucu URL/damgası veya düz DNS IP'si",
+      "add": "Ekle",
+      "ispNote": "ISS DNS kaynağı şifresiz sorgu gönderir: ISS'niz sorguladığınız alan adını görür. Yalnızca tanılama sırasında karşılaştırma yapmak için kullanın.",
+      "details": "Ayrıntılar",
+      "col": {
+        "source": "Kaynak",
+        "status": "Durum",
+        "latency": "Gecikme",
+        "answer": "Yanıt"
+      },
+      "per": {
+        "poisoned": "Zehirlenmiş",
+        "differs": "Farklı",
+        "match": "Eşleşiyor",
+        "failed": "Başarısız"
+      },
+      "fail": {
+        "timeout": "Zaman aşımı",
+        "bootstrap": "Sunucu adı çözülemedi",
+        "error": "Hata"
+      },
+      "verdict": {
+        "poisoned": {
+          "title": "DNS zehirlenmiş",
+          "body": "En az bir kaynak özel bir IP döndürdü veya başka bir kaynak adres verirken alan adının mevcut olmadığını söyledi. ISS'ler DNS ile bu şekilde engelleme yapar."
+        },
+        "differs": {
+          "title": "Yanıtlar farklı",
+          "body": "Kaynaklar farklı adresler döndürdü. CDN'ler konuma göre yanıt verir, bu yüzden mutlaka engelleme olduğu anlamına gelmez."
+        },
+        "match": {
+          "title": "Yanıtlar eşleşiyor",
+          "body": "Kaynaklar aynı adresleri (veya aynı CDN'i) döndürdü."
+        },
+        "failed": {
+          "title": "Hiçbir kaynak yanıt vermedi",
+          "body": "Tüm kaynaklar başarısız oldu veya zaman aşımına uğradı. Ağı kontrol edin."
+        }
+      },
+      "running": "Sorgulanıyor…",
+      "busy": "{{name}} {{count}} kaynak üzerinden sorgulanıyor… (her biri en fazla 5 saniye)"
+    },
+    "stamp": {
+      "about": "sdns:// biçimindeki DNS sunucu adreslerini okuyun veya oluşturun",
+      "decodeTitle": "Çöz",
+      "buildTitle": "Damga oluştur",
+      "input": "Çözülecek damgalar",
+      "decode": "Çöz",
+      "add": "Sunuculara ekle",
+      "added": "{{count}} sunucu eklendi",
+      "notUsable": "Ghostline bu türü kullanmıyor",
+      "ipOptional": "IP (isteğe bağlı)",
+      "fromUrl": "URL'den doldur",
+      "build": "Damga oluştur",
+      "f": {
+        "proto": "Protokol",
+        "addr": "IP adresi",
+        "host": "Ana bilgisayar",
+        "path": "Yol",
+        "providerName": "Sağlayıcı adı",
+        "publicKey": "Açık anahtar",
+        "hashes": "Sertifika özetleri"
+      }
+    },
+    "scan": "Tara",
+    "cancel": "İptal",
+    "options": "Seçenekler",
+    "select": "{{what}} seç",
+    "tri": {
+      "yes": "Evet",
+      "no": "Hayır",
+      "partial": "Kısmen",
+      "unknown": "?"
+    },
+    "scanner": {
+      "about": "Güvenebileceğiniz hızlı bir sunucu seçmek için birçok DNS sunucusunu aynı anda ölçün",
+      "pinned": "Sabitlenen sunucular: {{count}}",
+      "onlyReconnect": "Yalnızca {{name}} kullanılacak şekilde ayarlandı. Uygulamak için bağlantıyı kesip yeniden bağlanın",
+      "onlyUsing": "Bağlandığınızda yalnızca {{name}} kullanılacak",
+      "noneMatch": "Filtreyle eşleşen sunucu yok",
+      "fromList": "Sunucu listesi",
+      "fromPaste": "Liste yapıştır",
+      "pinnedOnly": "Yalnızca sabitlenmiş sunucular",
+      "pasteLabel": "Taranacak sunucular",
+      "badLines": "Geçersiz satırlar atlandı: {{lines}}",
+      "onlyDNSSEC": "Yalnızca DNSSEC destekli sunucular",
+      "onlyAds": "Yalnızca reklam filtreleyen sunucular",
+      "pinSelected": "Seçilenleri sabitle",
+      "exportCsv": "CSV dışa aktar",
+      "col": {
+        "server": "Sunucu",
+        "median": "Ortanca",
+        "loss": "Kayıp",
+        "ads": "Reklam",
+        "poison": "Zehirli"
+      },
+      "unreachable": "Kullanılamaz ({{reason}})",
+      "add": "Ekle",
+      "added": "Sunucu listesine eklendi",
+      "useOnly": "Yalnızca bunu kullan",
+      "rounds": "Tur sayısı",
+      "workers": "Çalışan sayısı",
+      "timeoutMs": "Sorgu başına zaman aşımı (ms)",
+      "matching": "{{count}} sunucu eşleşiyor",
+      "willCap": "{{max}} öncelikli sunucu taranacak (sabitlenmiş, son seferde iyi olan, yerleşik)",
+      "capped": "Bu tarama {{max}} öncelikli sunucuyu kapsar ve {{skipped}} sunucuyu atlar. Seçeneklerden \"tarama başına en fazla sunucu\" değerini artırın veya filtreyi (protokol, etiketler) daraltın.",
+      "maxServers": "Tarama başına en fazla sunucu",
+      "maxServersNote": "50–2000. Daha fazla sunucu daha uzun sürer: 500 sunucu yaklaşık 1–2 dakika, 2000 sunucu yaklaşık 6–8 dakika sürer; bir tarama en fazla 10 dakika sonra durur."
+    },
+    "cfscan": {
+      "about": "Bu ağda hızlı olan Cloudflare IP adreslerini bulun, ardından bir kuralla alan adlarına atayın",
+      "probePhase": "{{tried}} denendi · {{ok}} çalışıyor",
+      "speedPhase": "En iyi IP'lerin indirme hızı ölçülüyor…",
+      "direct": "Tarama Ghostline proxy'si üzerinden değil doğrudan çıkar; yalnızca 443 numaralı bağlantı noktası, saniyede en fazla 200 yeni bağlantı.",
+      "scannedAt": "Tarama zamanı: {{time}}",
+      "createRule": "Kural oluştur",
+      "recheck": "Tekrar kontrol et",
+      "col": {
+        "latency": "Gecikme"
+      },
+      "note": {
+        "no_speed_endpoint": "Test ana bilgisayarında /__down yok, bu yüzden hız testi atlandı."
+      },
+      "ruleNote": "Bir ip= kuralı yalnızca Ghostline DNS'ini veya proxy'sini kullanan uygulamaları etkiler ve yalnızca gerçekten Cloudflare arkasındaki alan adları için çalışır.",
+      "tooManyIps": "Bir kural için en fazla {{max}} IP seçin.",
+      "domains": "Alan adı",
+      "suggest": "Öneriler:",
+      "create": "Oluştur",
+      "ruleCreated": "Kurallar sayfasında ip= kuralları oluşturuldu.",
+      "host": "Test ana bilgisayarı",
+      "restoreDefault": "Varsayılana dön",
+      "maxIps": "En fazla IP",
+      "want": "Şu kadar sonra dur (0 = tümü)",
+      "concurrency": "Paralel bağlantılar",
+      "timeoutMs": "IP başına zaman aşımı (ms)",
+      "speedTest": "İndirme hız testi",
+      "rechecking": "Kontrol ediliyor…"
+    }
+  },
+  "service": {
+    "start": "Hizmeti başlat",
+    "install": "Hizmeti kur",
+    "update": "Hizmeti güncelle",
+    "packageUpdate": "Ghostline'ı paket yöneticinizle güncelleyin",
+    "outdated": "Arka plan hizmeti {{service}} sürümünde, uygulamadan ({{app}}) daha eski. En son düzeltmeleri almak için güncelleyin.",
+    "updating": "Arka plan hizmeti güncelleniyor…",
+    "steamosHint": "Steam Deck'te önce bir parola belirleyin: Konsole'u açın ve passwd çalıştırın"
+  }
+}

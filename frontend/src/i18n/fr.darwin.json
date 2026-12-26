@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "startWithWindows": "Démarrer à l'ouverture de session",
+    "closeToTray": "Fermer → garder dans la barre de menus",
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "Le démarrage à l'ouverture de session sera désactivé."
+        }
+      }
+    }
+  },
+  "errors": {
+    "PKEXEC_FAILED": {
+      "message": "Impossible d'exécuter avec les privilèges administrateur ; exécutez cette commande dans Terminal"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "Impossible de configurer le proxy système macOS"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "Impossible de restaurer le proxy système macOS",
+      "action": "Ouvrez Réglages Système → Réseau → Proxys et désactivez le proxy manuel"
+    },
+    "DAEMON_UNREACHABLE": {
+      "action": "Cliquez sur Démarrer le service ci-dessus, ou exécutez : sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.hashcott.ghostline.plist"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "Aucune configuration de contournement DPI fonctionnelle n'a été trouvée — ce site est peut-être bloqué par adresse IP",
+      "action": "Essayez des arguments personnalisés ou activez le Proxy dans l'interface Complète"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "Le pare-feu macOS ou la politique réseau peut bloquer les autres appareils. Autorisez Ghostline dans Réglages Système → Réseau → Coupe-feu pour partager."
+    }
+  }
+}

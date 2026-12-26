@@ -1,0 +1,1227 @@
+{
+  "terms": {
+    "title": "Conditions d'utilisation",
+    "intro": "Avant d'utiliser Ghostline, lisez ces conditions jusqu'à la fin et acceptez-les.",
+    "purpose": "Ghostline est un logiciel libre dédié à la confidentialité et à la sécurité réseau : il chiffre les requêtes DNS, protège contre l'usurpation et le détournement DNS, empêche le réseau d'inspecter ou d'altérer les connexions chiffrées et aide à diagnostiquer le réseau. Il est développé à des fins de recherche et d'éducation.",
+    "responsible": "Vous êtes seul responsable de l'utilisation que vous faites de Ghostline, du respect des lois du Vietnam ou de votre pays de résidence, ainsi que des conditions de votre fournisseur d'accès.",
+    "forbidden": "N'utilisez pas Ghostline pour : accéder à des sites web, applications ou plateformes numériques dont le blocage a été ordonné par une autorité compétente en vertu de la loi ; guider ou montrer à autrui comment accéder à ces sites, applications ou plateformes ; pratiquer des jeux d'argent en ligne, porter atteinte au droit d'auteur, commettre une fraude ou diffuser des contenus interdits par la loi ; attaquer, perturber ou obtenir un accès non autorisé à un réseau ou un système.",
+    "lists": "Ghostline ne fournit, ne recommande ni ne maintient aucune liste de sites bloqués par les autorités. Les listes et règles que vous ajoutez vous-même relèvent de votre seule responsabilité.",
+    "warranty": "Ce logiciel est fourni « tel quel », sans garantie d'aucune sorte. Les auteurs ne sauraient être tenus responsables des dommages, pertes de données, interruptions de service ou conséquences juridiques résultant de son utilisation.",
+    "license": "Ghostline est un logiciel libre distribué sous licence GNU GPL-3.0.",
+    "full": "Lire l'avis complet de non-responsabilité et de confidentialité",
+    "scroll": "Faites défiler jusqu'à la fin des conditions pour continuer.",
+    "agree": "J'ai lu, compris et j'accepte ces conditions.",
+    "accept": "Accepter et continuer",
+    "decline": "Refuser et quitter"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "retry": "Réessayer",
+    "dismiss": "Ignorer",
+    "understood": "Compris",
+    "confirm": "Confirmer",
+    "on": "Activé",
+    "off": "Désactivé",
+    "auto": "Auto",
+    "ms": "{{value}} ms",
+    "openLogs": "Ouvrir les journaux ›",
+    "details": "Détails"
+  },
+  "title": {
+    "minimise": "Réduire",
+    "close": "Fermer",
+    "language": "Langue"
+  },
+  "mode": {
+    "simple": "Simple",
+    "full": "Complet"
+  },
+  "status": {
+    "disconnected": "Non protégé",
+    "connecting": "Connexion",
+    "protected": "Protégé",
+    "degraded": "Dégradé",
+    "disconnecting": "Déconnexion",
+    "error": "Erreur"
+  },
+  "step": {
+    "1": "Vérification du système",
+    "2": "Sélection des serveurs",
+    "3": "Démarrage du moteur",
+    "4": "Sauvegarde du DNS d'origine",
+    "5": "Activation de la sécurité",
+    "6": "Configuration du DNS",
+    "7": "Vérification de l'absence de fuites"
+  },
+  "simple": {
+    "tapToConnect": "Appuyer pour connecter",
+    "tapToCancel": "Appuyer à nouveau pour annuler",
+    "encrypted": "Chaque requête DNS est chiffrée",
+    "errorUnchanged": "Votre DNS est inchangé, rien n'a été modifié",
+    "server": "Serveur",
+    "serverAuto": "Auto",
+    "latency": "Latence",
+    "dpi": "Contournement DPI",
+    "uptime": "Durée active",
+    "lastScan": "Dernière analyse",
+    "never": "Jamais",
+    "blocked": "{{count}}/{{total}} sites de test sont encore bloqués",
+    "autotune": "Réglage auto du contournement DPI",
+    "autotuning": "Réglage : {{preset}} ({{index}}/{{total}})",
+    "enableFragment": "Activer la fragmentation DNS",
+    "proxy": "Proxy",
+    "openServers": "Ouvrir les serveurs",
+    "disablePinnedOnly": "Désactiver « épinglés uniquement »",
+    "dnsLan": "DNS pour le LAN",
+    "level": {
+      "label": "Niveau de protection",
+      "dns": "DNS uniquement",
+      "dpi": "DNS + contournement DPI",
+      "max": "Maximum",
+      "custom": "Personnalisé",
+      "hint": {
+        "dns": "DNS chiffré uniquement ; le plus léger, pour les réseaux qui n'altèrent que le DNS.",
+        "dpi": "Ajoute le contournement DPI pour toutes les applications (recommandé).",
+        "max": "Ajoute le proxy pour ce PC : les navigateurs fragmentent automatiquement les connexions perturbées.",
+        "custom": "Votre propre combinaison issue de l'interface Complète."
+      },
+      "part": {
+        "dpi": "contournement DPI",
+        "proxy": "proxy",
+        "proxyNoSystem": "proxy (pas pour ce PC)",
+        "none": "DNS uniquement"
+      },
+      "editInFull": "Modifier dans l'interface Complète ›",
+      "fakeSniOff": "Fake SNI nécessite le proxy et sera désactivé. Continuer ?",
+      "applying": "Application de « {{level}} »…",
+      "scanning": "Recherche des meilleurs serveurs {{done}}/{{total}}…",
+      "tuning": "Réglage automatique du contournement DPI…"
+    },
+    "firstRun": {
+      "probe": "Vérification des sites de test…",
+      "tune": "Réglage auto du contournement DPI : essai {{index}}/{{total}}"
+    },
+    "stepHint": {
+      "scan": "Lent la première fois sur ce réseau (mesure de chaque serveur) ; quelques secondes ensuite",
+      "firstRun": "Uniquement lors de la première connexion"
+    }
+  },
+  "nav": {
+    "overview": "Vue d'ensemble",
+    "servers": "Serveurs",
+    "dpi": "Contournement DPI",
+    "tools": "Outils",
+    "logs": "Journaux",
+    "settings": "Paramètres",
+    "proxy": "Proxy",
+    "rules": "Règles",
+    "dnsserver": "Serveur DNS",
+    "fakesni": "Fake SNI",
+    "group": {
+      "basic": "Essentiel",
+      "advanced": "Avancé",
+      "diagnose": "Diagnostic"
+    }
+  },
+  "overview": {
+    "latency60": "Latence · 60 secondes",
+    "queries": "Requêtes",
+    "inUse": "Serveurs utilisés",
+    "proxy": "Proxy",
+    "dnsserver": "Serveur DNS",
+    "dnsDevices": "{{count}} appareils LAN",
+    "fakesni": "Fake SNI",
+    "fakesniDomains": "{{count}} domaines",
+    "services": "Services"
+  },
+  "servers": {
+    "removeConfirm": "Supprimer le serveur {{name}} ?",
+    "checking": "Vérification…",
+    "resetFilters": "Effacer tous les filtres",
+    "title": "Serveurs",
+    "ok": "{{count}} OK",
+    "scanAll": "Tout analyser",
+    "scanning": "Analyse {{done}}/{{total}} · annuler",
+    "add": "+ Ajouter",
+    "name": "Nom",
+    "protocol": "Protocole",
+    "latency": "Latence",
+    "state": "État",
+    "tags": "Étiquettes",
+    "inUse": "Utilisé",
+    "pass": "OK",
+    "notChecked": "Non vérifié",
+    "filter": "Filtrer",
+    "onlyOk": "OK uniquement",
+    "pinnedOnly": "Utiliser uniquement les serveurs épinglés",
+    "scannedAt": "Analysé à {{time}}",
+    "pin": "Épingler",
+    "remove": "Supprimer",
+    "addTitle": "Ajouter des serveurs",
+    "addHint": "Collez des URL (https://, tls://, quic://) ou des stamps sdns://, un serveur par ligne.",
+    "importFile": "Importer depuis un fichier",
+    "added": "{{count}} serveurs ajoutés",
+    "rejected": "Rejetés : {{lines}}",
+    "search": "Rechercher des serveurs",
+    "searchHint": "Rechercher par nom, IP, adresse, étiquette…",
+    "clearSearch": "Effacer la recherche",
+    "noMatch": "Aucun serveur correspondant",
+    "matched": "{{count}} résultat(s)",
+    "pinnedChip": "★ Épinglés ({{count}})",
+    "pinAllResults": "★ Épingler les {{count}} résultats",
+    "unpinAll": "Tout désépingler",
+    "pinsChanged": "Serveurs épinglés modifiés",
+    "reconnect": "Reconnecter pour appliquer",
+    "pinnedPreferred": "Les serveurs épinglés sont privilégiés lors de la connexion",
+    "pinnedOnlyNeedsPin": "ⓘ Aucun serveur épinglé pour le moment. Cliquez sur ☆ ou double-cliquez sur une ligne pour en épingler un ; l'option « utiliser uniquement les serveurs épinglés » nécessite au moins un serveur épinglé.",
+    "menu": {
+      "pin": "★ Épingler",
+      "unpin": "☆ Désépingler",
+      "useOnly": "Utiliser uniquement ce serveur",
+      "recheck": "Vérifier à nouveau",
+      "copyAddress": "Copier l'adresse",
+      "copyIP": "Copier l'IP",
+      "remove": "✕ Supprimer",
+      "useOnlyConfirm": "Utiliser uniquement {{name}} et désépingler {{count}} autres serveurs ?"
+    },
+    "notAuto": "non sélectionné",
+    "notAutoHint": "Serveur filtrant (bloque les publicités ou certains contenus) : jamais choisi automatiquement. Épinglez-le pour l'utiliser.",
+    "passRule": "OK = répond correctement pour {{domain}} (deux fois pour le premier) en quelques secondes, avec une IP publique. Non détectés : un serveur ne bloquant que certains sites, un FAI renvoyant de fausses IP publiques, DNSSEC. Pour approfondir, utilisez Outils › Scanner.",
+    "changeDomain": "Modifier le domaine de test ›",
+    "passRuleTitle": "Que signifie « OK » ?"
+  },
+  "dpi": {
+    "title": "Contournement DPI",
+    "legalNote": "Vous êtes responsable du respect des lois en vigueur dans votre pays et des conditions de votre fournisseur d'accès. N'utilisez pas cette fonctionnalité pour accéder à des contenus interdits par la loi.",
+    "preset": "Préréglage",
+    "presets": {
+      "light": "Léger",
+      "medium": "Moyen",
+      "high": "Élevé",
+      "extreme": "Extrême",
+      "mode1": "Mode 1",
+      "mode2": "Mode 2",
+      "mode3": "Mode 3",
+      "mode4": "Mode 4",
+      "mode5": "Mode 5",
+      "mode6": "Mode 6",
+      "custom": "Personnalisé"
+    },
+    "customArgs": "Arguments personnalisés",
+    "autotune": "Réglage auto",
+    "scope": "Portée",
+    "scopeAll": "Toutes les connexions",
+    "scopeBlacklist": "Liste noire",
+    "blacklistTitle": "Liste noire (un domaine par ligne)",
+    "preview": "Ligne de commande",
+    "fragment": "Fragmentation DNS",
+    "chunks": "Morceaux",
+    "delay": "Délai (ms)",
+    "redundant": "ⓘ Redondant lorsque le contournement DPI est actif",
+    "waiting": "Activé — démarre à la connexion",
+    "starting": "Démarrage…",
+    "probeSites": "Sites de test",
+    "probeEdit": "Modifier la liste des sites",
+    "probeNow": "Tester maintenant",
+    "probing": "Test en cours…",
+    "probeBlocked": "Bloqué",
+    "probeNone": "Non testé",
+    "probeAgain": "Tester à nouveau",
+    "stage": {
+      "ok": "✓",
+      "dns": "✕ DNS",
+      "tcp": "✕ TCP",
+      "tls": "✕ TLS",
+      "http": "✕ HTTP"
+    },
+    "webFragmentNote": "La fragmentation web (page Proxy) ne s'applique qu'aux applications utilisant le proxy ; le contournement DPI ici s'applique à toutes les applications.",
+    "blacklistSuggested": "Suggéré à partir des sites d'exemple — modifiez puis enregistrez pour l'utiliser",
+    "blacklistSaved": "Enregistré",
+    "blacklistSavedRestart": "Enregistré — {{engine}} redémarré",
+    "engineTitle": "Contournement DPI pour toutes les applications",
+    "engine": {
+      "label": "Moteur",
+      "zapret2": "zapret2 (recommandé)",
+      "goodbyedpi": "GoodbyeDPI",
+      "spoofdpi": "SpoofDPI",
+      "zapret2Desc": "Plus efficace : faux paquets, méthodes de découpage avancées, prise en charge QUIC",
+      "goodbyedpiDesc": "L'ancien moteur, simple",
+      "spoofdpiDesc": "Routage TUN sélectif pour macOS"
+    },
+    "groups": {
+      "label": "Groupes de domaines",
+      "steam": "Steam",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "x": "X (Twitter)"
+    },
+    "tunStatus": "TUN : {{tun}} · {{count}} routes",
+    "emptyListHint": "Choisissez au moins un groupe de domaines ou ajoutez des domaines à la liste pour que le contournement DPI route le trafic",
+    "retry": "Réessayer le contournement DPI",
+    "engineHint": {
+      "text": "Essayez le nouveau moteur zapret2 : plus efficace, avec prise en charge QUIC.",
+      "try": "Utiliser zapret2",
+      "dismiss": "Masquer l'astuce"
+    },
+    "fallback": {
+      "text": "zapret2 a été bloqué (probablement par l'antivirus) ; GoodbyeDPI prend le relais. Ajoutez le dossier {{dir}} aux exclusions de Windows Defender, puis réessayez.",
+      "retry": "Réessayer zapret2"
+    },
+    "autoHostlist": {
+      "label": "Détecter automatiquement les sites perturbés",
+      "empty": "Aucun site détecté pour le moment",
+      "removeOne": "Supprimer {{domain}}",
+      "clear": "Tout supprimer"
+    },
+    "blacklistSavedReload": "Enregistré — zapret2 a chargé la nouvelle liste",
+    "autotuneDone": "✓ Le réglage auto a choisi {{preset}} ({{engine}})",
+    "mechanism": "Capture de paquets : {{mechanism}}"
+  },
+  "logs": {
+    "empty": "Aucune entrée dans le journal",
+    "title": "Journaux",
+    "all": "Tout",
+    "engine": "Moteur",
+    "dpi": "DPI",
+    "system": "Système",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "copy": "Copier",
+    "save": "Enregistrer le fichier",
+    "report": "Copier et signaler ↗",
+    "reportNote": "Journal copié : collez-le dans le champ Log du formulaire qui vient de s'ouvrir",
+    "queries": "Afficher les requêtes",
+    "queriesNote": "Les requêtes restent uniquement en RAM (500 lignes maximum) et ne sont jamais écrites sur le disque",
+    "proxy": "Proxy",
+    "rules": "Règles"
+  },
+  "log": {
+    "CONNECTED": "connecté à {{servers}} serveurs",
+    "DISCONNECTED": "déconnecté, DNS restauré",
+    "CONNECT_CANCELLED": "connexion annulée",
+    "DEGRADED": "les serveurs ne répondent pas, recherche de nouveaux serveurs",
+    "SWAPPED": "bascule vers {{servers}} nouveaux serveurs",
+    "SWAP_FAILED": "impossible de changer de serveurs",
+    "ADAPTER_ADDED": "nouvelle interface protégée : {{adapter}}",
+    "DNS_REAPPLIED": "le système a modifié le DNS ; réappliqué ({{adapter}})",
+    "SITES_BLOCKED": "{{count}} sites de test bloqués au niveau TLS",
+    "DPI_STARTED": "{{engine}} démarré (préréglage {{preset}})",
+    "DPI_STOPPED": "contournement DPI arrêté",
+    "AUTOTUNE_TRY": "réglage auto : essai de {{preset}}",
+    "AUTOTUNE_FOUND": "réglage auto : utilisation de {{preset}}",
+    "PROXY_STARTED": "proxy actif sur {{addr}}",
+    "PROXY_RESTART": "le proxy n'écoute plus, redémarrage",
+    "DPI_FALLBACK": "{{from}} n'a pas pu démarrer ({{cause}}) ; utilisation de {{to}}",
+    "AUTOTUNE_ENGINE_SWITCHED": "le réglage auto a basculé vers {{to}} (préréglage {{preset}})",
+    "DPI_STRATEGY_RESET": "la stratégie {{from}} n'existe plus ; utilisation de {{to}}",
+    "DPI_VPN_ACTIVE": "un VPN détient la route par défaut ; contournement DPI mis en pause",
+    "DPI_ROUTE_FAILED": "impossible de configurer les routes pour le contournement DPI",
+    "DPI_ENGINE_CRASHED": "contournement DPI arrêté après des plantages répétés",
+    "DNSSERVER_STARTED": "serveur DNS actif sur {{addrs}} adresses",
+    "DNSSERVER_RESTART": "adresse LAN modifiée, redémarrage du serveur DNS",
+    "FAKESNI_STARTED": "Fake SNI actif pour {{domains}} domaines",
+    "FAKESNI_ROTATED": "CA Fake SNI remplacé ({{domains}} domaines)"
+  },
+  "settings": {
+    "restoreNote": "Utile si Internet ne fonctionne plus après un arrêt inattendu de Ghostline : remet le DNS de ce PC tel qu'il était avant la connexion.",
+    "bootstrapHint": "DNS utilisé pour résoudre les adresses des serveurs chiffrés eux-mêmes",
+    "title": "Paramètres",
+    "language": "Langue",
+    "startWithWindows": "Démarrer avec Windows",
+    "autoConnect": "Connecter au lancement",
+    "closeToTray": "Fermer → réduire dans la zone de notification",
+    "adapters": "Interfaces réseau",
+    "adaptersManual": "Manuel",
+    "dnsBackend": "DNS système",
+    "testDomain": "Domaine de test",
+    "bootstrap": "Bootstrap (ip:port, un par ligne)",
+    "maxUpstreams": "Serveurs max.",
+    "updateServerList": "Mettre à jour la liste des serveurs",
+    "checkApp": "Notifier des nouvelles versions",
+    "beta": "Recevoir les versions bêta (plus tôt, moins testées)",
+    "betaRunning": "Toujours activé lors de l'exécution d'une bêta",
+    "restoreNow": "⚠ Restaurer le DNS maintenant",
+    "restored": "DNS restauré",
+    "uninstallService": "Désinstaller le service",
+    "uninstallServiceConfirm": "Supprimer le service d'arrière-plan de Ghostline de ce système ? Vos paramètres sont conservés et vous pourrez le réinstaller plus tard.",
+    "uninstalled": "Service désinstallé",
+    "stopService": "Arrêter le service {{name}}",
+    "stopServiceConfirm": "Le service Windows {{name}} occupe le port 53. L'arrêter peut perturber le point d'accès mobile, WSL ou Hyper-V jusqu'au redémarrage. Continuer ?",
+    "saved": "Enregistré",
+    "version": "Version {{version}}",
+    "about": "Ghostline {{version}} · par {{author}}",
+    "github": "GitHub ↗",
+    "report": "Signaler un problème ↗",
+    "update": "Nouvelle version {{tag}} ↗",
+    "checkUpdate": "Rechercher des mises à jour",
+    "checking": "Vérification…",
+    "upToDate": "À jour ({{version}})",
+    "installUpdate": "Mettre à jour vers {{tag}}",
+    "installing": "Téléchargement de {{tag}}…",
+    "installConfirm": "Ghostline va télécharger {{tag}}, se fermer, installer la mise à jour et se rouvrir. Vos paramètres sont conservés et la connexion sera rétablie si elle est active. Continuer ?",
+    "installFailed": "Échec de l'installation, ouvrir la page de {{tag}} ↗",
+    "certs": {
+      "expires": "expire le {{date}}",
+      "title": "Certificats",
+      "none": "Aucun certificat Ghostline dans Windows",
+      "removeAll": "Supprimer tous les certificats Ghostline",
+      "confirmRemoveAll": "Supprimer tous les certificats Ghostline ? Le serveur DNS et Fake SNI seront désactivés.",
+      "retry": "Réessayer la suppression"
+    },
+    "backup": {
+      "title": "Sauvegarder et transférer vers un autre PC",
+      "note": "Exportez vos paramètres, règles, listes et serveurs personnels dans un seul fichier pour les utiliser sur un autre PC.",
+      "export": "Exporter les paramètres…",
+      "import": "Importer des paramètres…",
+      "exportTitle": "Choisir quoi exporter",
+      "doExport": "Exporter",
+      "neverExported": "Jamais exportés : nom du Wi-Fi domestique, interfaces réseau, mots de passe proxy, journaux, certificats.",
+      "sec": {
+        "settings": "Paramètres",
+        "rules": "Règles et listes",
+        "customServers": "Vos serveurs",
+        "dpiBlacklist": "Liste noire DPI",
+        "dpiAutoHostlist": "Liste apprise par zapret2"
+      },
+      "importTitle": "Importer des paramètres",
+      "fileInfo": "Fichier issu de Ghostline {{version}}, créé le {{date}}",
+      "counts": "(nouveaux : {{new}} · remplacés : {{replaced}})",
+      "merge": "Fusionner avec la configuration actuelle",
+      "doImport": "Importer",
+      "imported": "Importé. Cliquez sur Connecter pour utiliser la nouvelle configuration.",
+      "warn": {
+        "flag_off": {
+          "fakeSni_enabled": "Fake SNI sera désactivé ; réactivez-le sur la page Fake SNI si nécessaire.",
+          "dnsServer_enabled": "Le serveur DNS sera désactivé ; réactivez-le sur la page Serveur DNS si nécessaire.",
+          "dnsServer_shareLan": "Le partage DNS sur le LAN sera désactivé.",
+          "proxy_shareLan": "Le partage du proxy sur le LAN sera désactivé.",
+          "startWithWindows": "Le démarrage avec Windows sera désactivé."
+        },
+        "trusted_reset": {
+          "x": "La liste « {{name}} » n'est plus approuvée pour Fake SNI."
+        },
+        "http_list": {
+          "x": "La liste « {{name}} » est téléchargée via http:// (non chiffré)."
+        }
+      },
+      "sniTitle": "Le fichier contient des règles qui redirigent du trafic déchiffré (sni= / connect=) :",
+      "sniAck": "Je comprends que ces règles redirigent du trafic déchiffré",
+      "sniDrop": "Importer en ignorant ces règles"
+    },
+    "testDomainHint": "Un domaine par ligne. Un serveur est validé s'il répond correctement à chacun (deux fois pour le premier) en moins de 3 secondes (+1 seconde par domaine supplémentaire), avec une IP publique. Choisissez des sites toujours accessibles. S'applique dès la prochaine analyse.",
+    "testDomainMany": "Un grand nombre de domaines est déconseillé : {{count}} domaines ralentissent chaque analyse et risquent d'écarter de bons serveurs. Utilisez-en 1 à 2 (5 au maximum).",
+    "group": {
+      "rescue": "Plus d'Internet ?",
+      "general": "Général",
+      "network": "Réseau",
+      "updates": "Mises à jour"
+    }
+  },
+  "errors": {
+    "PORT53_NOT_OWNER": {
+      "message": "{{name}} n'occupe pas le port 53",
+      "action": "Actualisez et choisissez le service affiché"
+    },
+    "DAEMON_UNREACHABLE": {
+      "message": "Le service d'arrière-plan de Ghostline n'est pas en cours d'exécution",
+      "action": "Démarrez-le avec : sudo systemctl start ghostline"
+    },
+    "DAEMON_PROTOCOL_MISMATCH": {
+      "message": "Le service d'arrière-plan est d'une version différente",
+      "action": "Mettez Ghostline à jour afin que l'application et le service correspondent"
+    },
+    "NOT_AUTHORIZED": {
+      "message": "Votre compte n'est pas autorisé à contrôler Ghostline",
+      "action": "Exécutez : sudo usermod -aG ghostline $USER, puis reconnectez-vous à votre session"
+    },
+    "NO_UI": {
+      "message": "Cette action nécessite la fenêtre Ghostline",
+      "action": "Ouvrez Ghostline et réessayez"
+    },
+    "NOT_ADMIN": {
+      "message": "Ghostline a besoin des droits administrateur pour modifier le DNS",
+      "action": "Redémarrez Ghostline en tant qu'administrateur"
+    },
+    "PORT53_BUSY": {
+      "message": "Le port 53 est occupé par {{name}} (PID {{pid}})",
+      "action": "Fermez ce programme ou arrêtez le service dans les Paramètres"
+    },
+    "NO_SERVERS": {
+      "message": "Aucun serveur fonctionnel trouvé ({{checked}} testés en {{elapsed}} s)",
+      "action": "Réessayez ou activez la fragmentation DNS"
+    },
+    "ENGINE_SELFTEST_FAILED": {
+      "message": "Le moteur DNS local n'a pas pu démarrer",
+      "action": "Réessayez ; consultez les journaux si le problème persiste"
+    },
+    "DNS_INTERCEPTED": {
+      "message": "Un autre programme intercepte le DNS de cet ordinateur (bloqueur de publicités, antivirus ou VPN)",
+      "messageNamed": "{{name}} semble intercepter le DNS de cet ordinateur ; Ghostline ne reçoit aucune requête",
+      "action": "Désactivez le filtrage DNS / la protection DNS dans ce programme (ou quittez-le), puis réessayez",
+      "hint": {
+        "adguard": "Ouvrez AdGuard → Paramètres → Protection DNS → désactivez-la, puis réessayez",
+        "avast": "Ouvrez Avast → Protection → Real Site → désactivez-le, puis réessayez",
+        "avg": "Ouvrez AVG → désactivez Agent de sites web frauduleux (Fake Website Shield), puis réessayez",
+        "yogadns": "Quittez YogaDNS (son icône se trouve dans la zone de notification), puis réessayez",
+        "portmaster": "Quittez Portmaster temporairement ou ajoutez une exception pour Ghostline, puis réessayez"
+      }
+    },
+    "SET_DNS_FAILED": {
+      "message": "Impossible de configurer le DNS sur {{adapter}}",
+      "action": "Choisissez une autre interface réseau dans les Paramètres"
+    },
+    "VERIFY_LEAK": {
+      "message": "Les requêtes DNS ne passent pas par Ghostline (un VPN ou un autre outil gère le DNS)",
+      "action": "Désactivez le VPN ou l'autre outil DNS et réessayez",
+      "adapters": "Interfaces disposant de leur propre DNS, contournant Ghostline : {{adapters}}"
+    },
+    "VPN_OWNS_DNS": {
+      "message": "Un VPN gère actuellement le DNS",
+      "action": "Désactivez le VPN ou le DNS du VPN pour utiliser Ghostline"
+    },
+    "RESTORE_FAILED": {
+      "message": "Impossible de restaurer le DNS d'origine sur {{adapter}}",
+      "action": "Cliquez sur Restaurer le DNS maintenant"
+    },
+    "DPI_START_FAILED": {
+      "message": "Le moteur de contournement DPI n'a pas pu démarrer",
+      "action": "Essayez un autre préréglage"
+    },
+    "DPI_BLOCKED_BY_AV": {
+      "message": "Le moteur de contournement DPI a été bloqué par l'antivirus",
+      "action": "Excluez le dossier Ghostline dans votre antivirus (WinDivert génère souvent de faux positifs)"
+    },
+    "DPI_DRIVER_BUSY": {
+      "message": "Un autre programme utilise le pilote WinDivert",
+      "action": "Fermez GoodbyeDPI ou zapret (goodbyedpi.exe / winws.exe / winws2.exe) lancé hors de Ghostline, puis réessayez"
+    },
+    "DPI_HASH_MISMATCH": {
+      "message": "Les fichiers du moteur de contournement DPI ont été modifiés ; Ghostline refuse de les exécuter",
+      "action": "Réinstallez Ghostline"
+    },
+    "SERVERLIST_BAD_SIGNATURE": {
+      "message": "La liste des serveurs téléchargée avait une signature invalide et a été ignorée",
+      "action": ""
+    },
+    "UPDATE_CHECK_FAILED": {
+      "message": "Impossible de vérifier les mises à jour",
+      "action": ""
+    },
+    "UPDATE_INSTALL_FAILED": {
+      "message": "Impossible d'installer la mise à jour",
+      "action": "Téléchargez-la plutôt depuis la page des versions"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "Aucune configuration de contournement DPI fonctionnelle n'a été trouvée",
+      "action": "Essayez les Modes 1 à 6 ou des arguments personnalisés dans l'interface Complète"
+    },
+    "INTERNAL": {
+      "message": "Erreur interne à l'étape {{step}}",
+      "action": "Réessayez ; consultez les journaux"
+    },
+    "SETTINGS_RESET": {
+      "message": "Le fichier de paramètres était corrompu ; les valeurs par défaut sont utilisées",
+      "action": ""
+    },
+    "STATE_RESET": {
+      "message": "Le fichier d'état était corrompu ; les interfaces pointant encore vers Ghostline ont été remises en DHCP",
+      "action": "Vérifiez le DNS de vos interfaces si vous utilisiez un DNS statique auparavant"
+    },
+    "NOT_CONNECTED": {
+      "message": "Connectez-vous d'abord pour régler automatiquement le contournement DPI",
+      "action": "Connectez-vous, puis réessayez"
+    },
+    "PROXY_PORT_BUSY": {
+      "message": "Le port {{port}} est occupé par {{name}} (PID {{pid}})",
+      "action": "Changez le port du proxy ou fermez ce programme"
+    },
+    "PROXY_SELFTEST_FAILED": {
+      "message": "Le proxy a échoué à son autotest",
+      "action": "Réessayez ; consultez les journaux si le problème persiste"
+    },
+    "PROXY_FIREWALL": {
+      "message": "Impossible de créer la règle de pare-feu pour le partage LAN",
+      "action": "Réessayez ou désactivez le partage LAN"
+    },
+    "SYSPROXY_EXISTING": {
+      "message": "Ce PC utilise déjà un autre proxy ({{server}}{{pac}}). Le remplacer ? Ghostline le rétablira à la déconnexion.",
+      "action": "",
+      "override": "Remplacer",
+      "keep": "Ne pas utiliser le proxy système"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "Impossible de configurer le proxy système Windows",
+      "action": "Réessayez ou désactivez « Utiliser pour ce PC »"
+    },
+    "SYSPROXY_TAKEN_OVER": {
+      "message": "Une autre application a modifié le proxy système ; Ghostline ne l'écrasera pas et ne le restaurera pas",
+      "action": ""
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "Impossible de restaurer le proxy système Windows",
+      "action": "Ouvrez les Paramètres Windows → Proxy et désactivez le proxy manuel",
+      "button": "Restaurer le proxy système"
+    },
+    "RULES_PARSE": {
+      "message": "Règles invalides à la ligne {{line}}",
+      "action": ""
+    },
+    "LIST_FETCH_FAILED": {
+      "message": "Impossible de télécharger la liste {{id}} ; la copie précédente reste utilisée",
+      "action": ""
+    },
+    "LIST_UNSUPPORTED_FORMAT": {
+      "message": "La liste {{id}} utilise un format non pris en charge",
+      "action": "Choisissez le format manuellement ou utilisez la version texte"
+    },
+    "LIST_TOO_LARGE": {
+      "message": "La liste {{id}} est trop volumineuse (50 Mo / 2 millions d'entrées max.) et a été désactivée",
+      "action": ""
+    },
+    "UPSTREAM_PROXY_FAILED": {
+      "message": "Le proxy amont {{id}} est inutilisable",
+      "action": "Vérifiez l'adresse ou saisissez à nouveau le mot de passe"
+    },
+    "NO_PINNED_SERVERS": {
+      "message": "Aucun serveur épinglé n'est utilisable ({{checked}} vérifiés)",
+      "action": "Épinglez d'autres serveurs ou désactivez « utiliser uniquement les serveurs épinglés »"
+    },
+    "DPI_BLACKLIST_EMPTY": {
+      "message": "La liste noire est vide",
+      "action": "Ajoutez au moins un domaine ou choisissez « Toutes les connexions »"
+    },
+    "DPI_FALLBACK": {
+      "message": "zapret2 a été bloqué ; GoodbyeDPI prend le relais",
+      "action": "Ajoutez le dossier zapret2 aux exclusions de Defender"
+    },
+    "AUTOTUNE_ENGINE_SWITCHED": {
+      "message": "Le réglage auto a basculé vers GoodbyeDPI",
+      "action": "zapret2 ne peut pas fonctionner sur ce PC"
+    },
+    "STRATEGY_LIST_INVALID": {
+      "message": "La liste de stratégies téléchargée est invalide",
+      "action": "Ghostline conserve la liste actuellement utilisée"
+    },
+    "DPI_CUSTOM_REJECTED": {
+      "message": "Cet argument personnalisé n'est pas autorisé",
+      "action": "Supprimez {{arg}}"
+    },
+    "DNSSERVER_PORT_IN_USE": {
+      "message": "Le port {{port}} est déjà utilisé ({{addrs}})",
+      "action": "Modifiez le port DoH ou fermez le programme qui l'occupe"
+    },
+    "DNSSERVER_FIREWALL": {
+      "message": "Impossible de créer la règle de pare-feu du serveur DNS : {{detail}}",
+      "action": "Réessayez ou désactivez le partage LAN"
+    },
+    "DNSSERVER_SELFTEST_FAILED": {
+      "message": "Le serveur DNS a échoué à son autotest",
+      "action": "Réessayez ou ouvrez les journaux"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "Impossible d'installer le certificat racine dans Windows",
+      "action": "Réessayez ou ouvrez les journaux"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "Un certificat Ghostline n'a pas encore pu être supprimé de Windows",
+      "action": "Cliquez sur « Réessayer la suppression » ou supprimez-le manuellement dans certlm.msc (Autorités de certification racines de confiance)"
+    },
+    "CERT_KEY_UNREADABLE": {
+      "message": "La clé du CA LAN est illisible (autre PC ou fichier endommagé)",
+      "action": "Recréez le CA LAN"
+    },
+    "LIST_SIGNATURE_INVALID": {
+      "message": "La signature de la liste est invalide ; la copie précédente est conservée",
+      "action": "Réessayez la mise à jour plus tard"
+    },
+    "SETUP_PAGE_FAILED": {
+      "message": "Impossible d'ouvrir la page de configuration pour téléphone",
+      "action": "Utilisez « Enregistrer les fichiers… »"
+    },
+    "FAKESNI_NEEDS_PROXY": {
+      "message": "Fake SNI nécessite le proxy",
+      "action": "Activez le proxy"
+    },
+    "FAKESNI_TOO_MANY": {
+      "message": "{{count}} domaines sni=, maximum 1000",
+      "action": "Désactivez certains groupes prédéfinis ou certaines listes"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "Windows n'approuve pas le certificat Fake SNI",
+      "action": "Réessayez ou ouvrez les journaux"
+    },
+    "FAKESNI_NOT_ACKED": {
+      "message": "Lisez et confirmez d'abord l'avertissement Fake SNI",
+      "action": "Ouvrez la page Fake SNI"
+    },
+    "TOOL_BUSY": {
+      "message": "Cet outil est déjà en cours d'exécution",
+      "action": "Patientez ou cliquez sur Annuler"
+    },
+    "LOOKUP_NOT_CONNECTED": {
+      "message": "Ghostline n'est pas connecté et ne peut donc pas servir de source de résolution",
+      "action": "Connectez-vous ou décochez la source Ghostline"
+    },
+    "LOOKUP_BAD_NAME": {
+      "message": "Domaine ou IP invalide",
+      "action": "Corrigez le champ domaine"
+    },
+    "SCAN_TOO_MANY": {
+      "message": "Trop de serveurs pour une seule analyse",
+      "action": "Augmentez « Serveurs max. par analyse » ou collez moins de lignes"
+    },
+    "CFSCAN_NO_NETWORK": {
+      "message": "Impossible de joindre une IP Cloudflare",
+      "action": "Vérifiez le réseau ; désactivez les autres VPN ou pare-feu et réessayez"
+    },
+    "CFSCAN_HOST_INVALID": {
+      "message": "L'hôte de test n'est pas un nom de domaine valide",
+      "action": "Restaurez la valeur par défaut"
+    },
+    "STAMP_INVALID": {
+      "message": "Stamp invalide",
+      "action": "Corrigez le champ indiqué"
+    },
+    "IMPORT_INVALID": {
+      "message": "Ce fichier de sauvegarde est inutilisable",
+      "action": "Choisissez un autre fichier"
+    },
+    "IMPORT_WHILE_CONNECTED": {
+      "message": "L'importation ne fonctionne que lorsque vous êtes déconnecté",
+      "action": "Déconnectez-vous, puis relancez l'importation"
+    },
+    "IMPORT_EXPIRED": {
+      "message": "L'aperçu a expiré",
+      "action": "Sélectionnez à nouveau le fichier"
+    },
+    "IMPORT_WRITE_FAILED": {
+      "message": "Impossible d'écrire les paramètres ; tout a été rétabli comme avant",
+      "action": "Réessayez ou ouvrez le journal"
+    },
+    "EXPORT_WRITE_FAILED": {
+      "message": "Impossible d'écrire le fichier d'exportation",
+      "action": "Choisissez un autre dossier"
+    },
+    "TEST_DOMAIN_BROKEN": {
+      "message": "Le domaine de test {{domains}} échoue sur la plupart des serveurs (il n'a peut-être pas d'adresse IPv4) ; les analyses l'ignorent. Corrigez-le dans Paramètres › Domaine de test.",
+      "action": ""
+    },
+    "TEST_DOMAIN_NO_ADDRESS": {
+      "message": "Ce domaine de test n'a pas d'adresse IPv4 (enregistrement A), donc tous les serveurs échoueraient. Utilisez un site doté d'une vraie adresse, par exemple store.steampowered.com au lieu de steam.com",
+      "action": ""
+    },
+    "DPI_KERNEL_UNSUPPORTED": {
+      "message": "Ce noyau Linux ne peut pas transmettre les paquets au moteur DPI (nfnetlink_queue ou nft_queue est absent)",
+      "action": "Installez les modules netfilter queue de votre distribution, ou activez le proxy : sa fragmentation n'en a pas besoin"
+    },
+    "SESSION_PENDING": {
+      "message": "Le proxy système sera configuré à l'ouverture de votre session de bureau",
+      "action": "Rien à faire : la protection est déjà active"
+    },
+    "PROXY_DESKTOP_UNSUPPORTED": {
+      "message": "Ghostline ne peut pas modifier les paramètres proxy de cet environnement de bureau",
+      "action": "Configurez manuellement un proxy HTTP vers l'adresse indiquée sur la page Proxy"
+    },
+    "CERT_PARTIAL": {
+      "message": "Le certificat Fake SNI est approuvé par le système, mais pas par {{target}}",
+      "action": "Les sites dans ce navigateur peuvent afficher un avertissement de certificat ; les détails figurent dans le journal"
+    },
+    "CERT_NSS_TOOL_MISSING": {
+      "message": "Chrome et Chromium n'approuvent pas encore le certificat Fake SNI : certutil est manquant",
+      "action": "Installez libnss3-tools (sudo apt install libnss3-tools), puis désactivez et réactivez Fake SNI"
+    },
+    "PKEXEC_FAILED": {
+      "message": "Impossible d'exécuter en tant qu'administrateur ; exécutez ceci dans un terminal",
+      "action": "Exécutez la commande entre crochets dans un terminal"
+    },
+    "SERVICE_INSTALL_MANUAL": {
+      "message": "Cette version installe le service à l'aide de install.sh",
+      "action": "Exécutez : sudo ./install.sh dans le dossier extrait"
+    },
+    "SERVICE_ACTION_UNSUPPORTED": {
+      "message": "Cette version ne peut pas installer le service elle-même",
+      "action": "Réinstallez Ghostline depuis le paquet de votre système"
+    },
+    "DPI_VPN_ACTIVE": {
+      "message": "Un VPN détient la route par défaut, le contournement DPI est donc en pause",
+      "action": "Désactivez le VPN pour reprendre le contournement DPI"
+    },
+    "DPI_ROUTE_FAILED": {
+      "message": "Impossible de configurer les routes pour le contournement DPI ; le DNS chiffré reste actif",
+      "action": "Réessayez ou consultez les journaux"
+    },
+    "DPI_ENGINE_CRASHED": {
+      "message": "Le contournement DPI s'est arrêté après des plantages répétés et est désactivé pour cette session",
+      "action": "Réessayez ou consultez les journaux"
+    }
+  },
+  "tray": {
+    "connect": "Connecter",
+    "disconnect": "Déconnecter"
+  },
+  "side": {
+    "connect": "Connecter",
+    "disconnect": "Déconnecter",
+    "cancel": "Annuler",
+    "summary": "{{latency}} ms · {{count}} serveurs"
+  },
+  "proxy": {
+    "title": "Proxy",
+    "enabled": "Activer le proxy",
+    "systemProxy": "Utiliser pour ce PC",
+    "shareLan": "Partager sur le LAN",
+    "port": "Port",
+    "portInvalid": "Le port doit être compris entre 1024 et 65535 (et différent de 53)",
+    "note": "Le proxy fonctionne avec la connexion et résout toujours les noms via le DNS chiffré de Ghostline",
+    "lan": {
+      "title": "Partager avec d'autres appareils",
+      "public": "Ce réseau est défini comme Public, les autres appareils ne peuvent donc pas se connecter. Passez-le en Privé dans les Paramètres Windows pour partager.",
+      "none": "Aucune adresse LAN trouvée",
+      "qr": "Code QR pour {{addr}}",
+      "howto": "Sur un téléphone : Wi-Fi → ce réseau → Proxy → Manuel → saisissez l'adresse et le port ci-dessus (HTTP)."
+    },
+    "fragment": {
+      "title": "Fragmentation web",
+      "mode": "Mode",
+      "autoNote": "Fragmente les paquets uniquement lorsqu'une connexion est perturbée",
+      "modes": {
+        "auto": "Automatique",
+        "always": "Toujours",
+        "never": "Désactivé"
+      },
+      "method": "Méthode",
+      "methods": {
+        "tcp": "TCP",
+        "record": "Enregistrement TLS",
+        "both": "Combinée"
+      },
+      "autoTimeout": "Attente du serveur (ms)",
+      "cache": "Domaines mémorisés (ce réseau)",
+      "tune": "Ajuster",
+      "cacheEmpty": "Aucun domaine pour le moment",
+      "clearAll": "Tout effacer",
+      "forget": "Supprimer {{host}}"
+    },
+    "upstreams": {
+      "title": "Proxies amont",
+      "add": "+ Ajouter",
+      "empty": "Aucun proxy amont",
+      "id": "Id",
+      "type": "Type",
+      "addr": "Adresse",
+      "user": "Utilisateur",
+      "password": "Mot de passe",
+      "test": "Tester",
+      "testFor": "Tester {{id}}",
+      "testOk": "Joignable ✓",
+      "edit": "Modifier",
+      "deleteConfirm": "Supprimer le proxy amont {{id}} ?",
+      "deleteFor": "Supprimer {{id}}"
+    },
+    "stats": {
+      "title": "Statistiques",
+      "open": "{{count}} connexions",
+      "lan": "{{count}} appareils LAN",
+      "direct": "direct",
+      "fragmented": "fragmenté",
+      "upstream": "amont",
+      "blocked": "bloqué",
+      "blockedEvenFragmented": "bloqué même fragmenté"
+    },
+    "hint": {
+      "goodbyedpi": "{{count}} connexions ont été bloquées même fragmentées — essayez le contournement DPI sur la page DPI"
+    },
+    "systemProxyDesktop": "Configure le proxy dans les paramètres de {{desktop}}",
+    "systemProxyManual": "Ghostline ne peut pas modifier les paramètres proxy de {{desktop}} : configurez manuellement un proxy HTTP vers {{addr}}"
+  },
+  "rules": {
+    "mine": "Vos règles",
+    "saved": "Enregistré",
+    "unsaved": "Non enregistré",
+    "discardConfirm": "Abandonner les modifications non enregistrées ?",
+    "deleteConfirm": "Supprimer {{name}} ?",
+    "orderNote": "Les règles en haut sont prioritaires, et vos règles passent toujours avant les listes",
+    "pickUpstream": "Choisir un proxy amont",
+    "noUpstream": "Aucun pour l'instant, ajoutez-en un sur la page Proxy",
+    "title": "Règles",
+    "tabTable": "Tableau",
+    "tabText": "Texte",
+    "textLabel": "Texte des règles",
+    "lineError": "Ligne {{line}} : {{msg}}",
+    "syntax": "Syntaxe : <motif> <action…> · motifs : domaine, =domaine, *.domaine, ~mot-clé, /regexp/, CIDR · actions : block, allow, ip=, fragment=auto|on|off, upstream=<id> · # commentaire · #! règle désactivée",
+    "enableFor": "Activer {{pattern}}",
+    "up": "Monter {{pattern}}",
+    "down": "Descendre {{pattern}}",
+    "delete": "Supprimer {{pattern}}",
+    "empty": "Aucune règle pour le moment",
+    "pattern": "Motif",
+    "actionLabel": "Action",
+    "add": "+ Ajouter une règle",
+    "actions": {
+      "block": "Bloquer",
+      "allow": "Autoriser",
+      "fragment=on": "Fragmentation : activée",
+      "fragment=off": "Fragmentation : désactivée",
+      "ip": "Faux DNS (ip)",
+      "upstream": "Proxy amont"
+    },
+    "action": {
+      "block": "Bloquer",
+      "allow": "Autoriser",
+      "ip": "Faux DNS → {{ips}}",
+      "fragment": "Fragmentation : {{mode}}",
+      "upstream": "Amont : {{id}}",
+      "sni": "sni={{sni}}",
+      "connect": "connect={{host}}"
+    },
+    "frag": {
+      "auto": "auto",
+      "on": "activée",
+      "off": "désactivée"
+    },
+    "explain": {
+      "title": "Tester un domaine",
+      "input": "Tester un domaine",
+      "go": "Tester",
+      "none": "Aucune règle ni liste ne correspond — connexion directe",
+      "direct": "Direct",
+      "rule": "règle #{{n}}",
+      "list": "liste {{name}}, ligne {{line}}",
+      "fakesni": "Déchiffré avec Fake SNI (sni={{sni}}, connect={{connect}})",
+      "sniIgnored": "Liste non approuvée pour Fake SNI : sni= et connect= ignorés"
+    },
+    "lists": {
+      "entries": "entrées",
+      "trust": "Approuver pour Fake SNI",
+      "trustNote": "Autorise cette liste à choisir le faux SNI et l'adresse de connexion",
+      "refreshing": "Mise à jour…",
+      "adding": "Ajout…",
+      "formatsTitle": "Formats pris en charge",
+      "title": "Listes",
+      "quick": "Ajout rapide",
+      "refreshAll": "Tout mettre à jour",
+      "refreshFor": "Mettre à jour {{name}}",
+      "skipped": "{{count}} lignes ignorées",
+      "empty": "Aucune liste pour le moment",
+      "link": "Lien de la liste",
+      "add": "+ Ajouter une liste",
+      "addItem": "Ajouter {{name}}",
+      "addShort": "+ Ajouter",
+      "formats": "Pris en charge : hosts, domaines, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray, sing-box (JSON), CIDR · les liens GitHub sont convertis en liens raw",
+      "actions": {
+        "block": "Bloquer",
+        "allow": "Autoriser",
+        "fragment=on": "Fragmentation : activée",
+        "perLine": "Défini par ligne",
+        "fromFile": "Depuis le fichier (hosts/dnsmasq)"
+      },
+      "all": "Tout",
+      "search": "Rechercher des listes",
+      "added": "Ajoutée",
+      "trustFor": "Approuver pour Fake SNI : {{name}}",
+      "trustConfirm": "Approuver cette liste pour Fake SNI ? Elle choisira le faux SNI et l'adresse de connexion pour {{count}} domaines.",
+      "signed": "signée"
+    },
+    "blockMode": "Réponse DNS en cas de blocage",
+    "blockModes": {
+      "zero": "0.0.0.0 / ::",
+      "nxdomain": "NXDOMAIN"
+    },
+    "blockModeNote": "S'applique dès la prochaine connexion"
+  },
+  "catalog": {
+    "categories": {
+      "ads": "Pubs / pisteurs",
+      "security": "Sécurité",
+      "adult": "Adulte",
+      "gambling": "Jeux d'argent",
+      "social": "Réseaux sociaux",
+      "telemetry": "Télémétrie des appareils",
+      "vietnam": "Vietnam",
+      "bypass": "Perturbations DPI",
+      "fakesni": "Fake SNI"
+    },
+    "items": {
+      "hagezi-light": "Protection de base : pubs, pisteurs, mesures, télémétrie. Légère et sûre.",
+      "hagezi-normal": "Protection polyvalente contre les pubs, le pistage et les logiciels malveillants.",
+      "hagezi-pro": "Protection étendue : ajoute hameçonnage, malwares et arnaques. Recommandée par son auteur.",
+      "hagezi-pro-plus": "Protection maximale ; peut bloquer quelques sites légitimes.",
+      "hagezi-ultimate": "Protection agressive ; quelques faux positifs possibles.",
+      "oisd-small": "Bloque sans casser. Édition compacte.",
+      "oisd-big": "Bloque sans casser. Édition complète.",
+      "stevenblack-unified": "Fichier hosts unifié classique : adwares et malwares.",
+      "adguard-dns": "Filtre DNS d'AdGuard (syntaxe AdBlock).",
+      "adaway": "Fichier hosts bloqueur de pubs conçu pour mobile.",
+      "1hosts-lite": "Liste légère contre les pubs et le pistage.",
+      "hagezi-tif-mini": "Domaines de malwares, hameçonnage, arnaques et cryptojacking (compact).",
+      "hagezi-fake": "Fausses boutiques, arnaques et sites frauduleux.",
+      "netapi-compromised": "Domaines malveillants repris par des sinkholes et domaines d'hameçonnage.",
+      "phishing-army": "Domaines d'hameçonnage issus de plusieurs flux.",
+      "hagezi-nsfw": "Contenu pour adultes.",
+      "stevenblack-porn": "Contenu pour adultes (format hosts).",
+      "hagezi-gambling-mini": "Sites de jeux d'argent (compact).",
+      "stevenblack-gambling": "Sites de jeux d'argent (format hosts).",
+      "stevenblack-social": "Réseaux sociaux (Facebook, Instagram, TikTok, X…), par ex. pour le contrôle parental.",
+      "hagezi-windows": "Pistage et télémétrie Windows et Office.",
+      "hagezi-tiktok": "Pistage TikTok (l'application continue de fonctionner).",
+      "hagezi-samsung": "Pistage des appareils Samsung.",
+      "hagezi-apple": "Pistage des appareils Apple.",
+      "hostsvn": "Pubs et pisteurs courants sur les sites vietnamiens.",
+      "v2fly-discord": "Domaines Discord : fragmenter via le proxy.",
+      "v2fly-twitter": "Domaines X (Twitter) : fragmenter via le proxy.",
+      "v2fly-facebook": "Domaines Facebook : fragmenter via le proxy.",
+      "v2fly-youtube": "Domaines YouTube : fragmenter via le proxy.",
+      "v2fly-reddit": "Domaines Reddit : fragmenter via le proxy.",
+      "fakesni-google": "Domain fronting via www.google.com pour YouTube et les services Google. Signée par Ghostline."
+    }
+  },
+  "dnsserver": {
+    "disconnectConfirm": "Appareils sur votre réseau utilisant le DNS de ce PC : {{count}}. Ils perdront l'accès à Internet. Déconnecter quand même ?",
+    "title": "Serveur DNS",
+    "enabled": "DoH local",
+    "shareLan": "Partager sur le LAN",
+    "dohPort": "Port DoH",
+    "portInvalid": "Le port DoH doit être compris entre 1 et 65535 et différent de 53, 8053 et du port du proxy",
+    "listening": "À l'écoute",
+    "skipped": "{{addr}} ignoré : {{why}}",
+    "note": "DoH local pour les navigateurs de ce PC. Le partage sur le LAN ajoute le DoH et le DNS sur le port 53 aux adresses LAN (réseaux Privés uniquement).",
+    "stats": "{{queries}} requêtes · {{clients}} appareils en 10 minutes",
+    "devices": {
+      "phone": "Configurer un téléphone",
+      "ssidSaved": "Enregistré",
+      "ssidFound": "C'est le Wi-Fi actuel et il n'est pas encore enregistré. Cliquez sur Enregistrer s'il s'agit de votre Wi-Fi domestique.",
+      "setupNote": "Ouvrez la page, puis scannez le code QR avec le téléphone pour installer le certificat et le DoH.",
+      "scan": "Scannez le code avec le téléphone ou saisissez cette adresse dans son navigateur.",
+      "saveFilesNote": "Enregistrez le certificat et le profil iPhone pour les copier vous-même sur un appareil",
+      "title": "Utiliser sur d'autres appareils",
+      "dnsIp": "IP DNS",
+      "dnsIpHint": "Routeur, TV, Android, Steam Deck : définissez cette IP comme DNS pour votre Wi-Fi domestique uniquement. Aucun certificat requis.",
+      "doh": "URL DoH (nécessite le certificat)",
+      "fingerprint": "Empreinte du CA LAN",
+      "ssid": "Nom du Wi-Fi domestique",
+      "openSetup": "Ouvrir la page de configuration téléphone",
+      "setupNeedsShare": "Connectez-vous et activez le partage LAN pour ouvrir la page de configuration.",
+      "closeSetup": "Fermer la page de configuration",
+      "setupQr": "Code QR pour {{url}}",
+      "remaining": "Fermeture dans {{time}}",
+      "saveFiles": "Enregistrer les fichiers…",
+      "notShared": "Activez les deux interrupteurs à gauche puis connectez-vous pour que les autres appareils puissent l'utiliser",
+      "ssidWarning": "Aucun nom de Wi-Fi domestique pour l'instant : choisissez-le ou saisissez-le ici (exactement comme sur le téléphone). Si vous laissez ce champ vide, les utilisateurs d'iPhone devront saisir le nom du Wi-Fi sur la page de configuration."
+    },
+    "ca": {
+      "info": "{{name}} · expire le {{date}}",
+      "title": "Certificat LAN (CA)",
+      "none": "Aucun CA LAN pour le moment (créé au premier démarrage du serveur DNS)",
+      "reset": "Recréer le CA LAN",
+      "remove": "Supprimer le CA LAN",
+      "confirmReset": "Créer un nouveau CA LAN ? Les appareils disposant de l'ancien devront l'installer à nouveau.",
+      "confirmRemove": "Supprimer le CA LAN de ce PC ? Le serveur DNS sera désactivé."
+    }
+  },
+  "fakesni": {
+    "title": "Fake SNI",
+    "warning": {
+      "title": "À lire avant d'activer Fake SNI",
+      "p1": "Fake SNI déchiffre le trafic HTTPS des domaines ayant une règle sni=, puis ouvre une nouvelle connexion vers le serveur avec un faux nom de domaine afin que votre FAI ne voie pas quel site vous visitez.",
+      "p2": "Pendant ce temps, Ghostline voit le contenu déchiffré de ces domaines. Il reste uniquement en RAM et n'est jamais stocké ni journalisé.",
+      "p3": "Les applications utilisant l'épinglage de certificats (certaines applications bancaires ou natives) échoueront pour ces domaines.",
+      "p4": "Ne l'utilisez pas pour vos services bancaires ou comptes importants.",
+      "p5": "Le certificat racine Ghostline installé dans Windows ne peut signer que les domaines présents dans vos règles et est supprimé à la déconnexion.",
+      "p6": "Cela s'applique uniquement aux navigateurs de ce PC passant par le proxy de Ghostline.",
+      "scroll": "Lisez jusqu'en bas ci-dessus pour continuer",
+      "understood": "Je comprends",
+      "continue": "Continuer"
+    },
+    "enabled": "Activer Fake SNI",
+    "needsProxy": "Fake SNI nécessite le proxy",
+    "enableProxy": "Activer le proxy",
+    "openRules": "Ouvrir les Règles ›",
+    "presets": "Groupes prédéfinis",
+    "rules": "Règles sni= manuelles",
+    "noRules": "Aucune règle sni= manuelle pour le moment",
+    "ca": "CA de session",
+    "caInfo": "{{domains}} domaines · expire le {{date}}",
+    "caNone": "Aucun CA de session (Fake SNI n'est pas actif)",
+    "stats": {
+      "fakesni": "Déchiffrées : {{n}}",
+      "fallback": "Repli en fragmentation : {{n}}",
+      "clientRejected": "Refusées par le navigateur : {{n}}",
+      "verifyFailed": "Certificat serveur invalide : {{n}}"
+    },
+    "firefox": "Firefox : s'il signale une erreur de certificat, activez security.enterprise_roots.enabled dans about:config.",
+    "banner": "Fake SNI activé — Ghostline déchiffre le trafic HTTPS de {{count}} domaines",
+    "view": "Voir",
+    "off": "Désactiver Fake SNI"
+  },
+  "tools": {
+    "copied": "Copié",
+    "title": "Outils",
+    "copy": "Copier",
+    "tab": {
+      "logs": "Journaux",
+      "lookup": "Résolution",
+      "scanner": "Scanner",
+      "cfscan": "IP Cloudflare",
+      "stamp": "Stamp"
+    },
+    "lookup": {
+      "about": "Interrogez plusieurs serveurs DNS pour un même nom et comparez les réponses afin de voir si votre FAI le bloque",
+      "adNote": "Le serveur a vérifié la réponse avec DNSSEC (drapeau AD)",
+      "name": "Domaine",
+      "placeholder": "Ex. example.com, ou une IP pour PTR",
+      "type": "Type d'enregistrement",
+      "run": "Interroger",
+      "isp": "DNS FAI {{ip}}",
+      "unencrypted": "Non chiffré",
+      "addSource": "Ajouter une source",
+      "addSourceHint": "URL/stamp de serveur, ou IP DNS simple",
+      "add": "Ajouter",
+      "ispNote": "La source DNS FAI envoie une requête non chiffrée : votre FAI voit le domaine interrogé. Utilisez-la uniquement pour comparer lors d'un diagnostic.",
+      "details": "Détails",
+      "col": {
+        "source": "Source",
+        "status": "État",
+        "latency": "Latence",
+        "answer": "Réponse"
+      },
+      "per": {
+        "poisoned": "Empoisonné",
+        "differs": "Différent",
+        "match": "Identique",
+        "failed": "Échec"
+      },
+      "fail": {
+        "timeout": "Délai dépassé",
+        "bootstrap": "Nom du serveur non résolu",
+        "error": "Erreur"
+      },
+      "verdict": {
+        "poisoned": {
+          "title": "Le DNS est empoisonné",
+          "body": "Au moins une source a renvoyé une IP privée ou indiqué que le domaine n'existe pas alors qu'une autre source retourne des adresses. C'est ainsi que les FAI bloquent via le DNS."
+        },
+        "differs": {
+          "title": "Les réponses diffèrent",
+          "body": "Les sources ont renvoyé des adresses différentes. Les CDN répondent selon la localisation, il ne s'agit donc pas nécessairement d'un blocage."
+        },
+        "match": {
+          "title": "Les réponses concordent",
+          "body": "Les sources ont renvoyé les mêmes adresses (ou le même CDN)."
+        },
+        "failed": {
+          "title": "Aucune source n'a répondu",
+          "body": "Toutes les sources ont échoué ou expiré. Vérifiez la connexion réseau."
+        }
+      },
+      "running": "Interrogation…",
+      "busy": "Interrogation de {{name}} via {{count}} sources… (5 secondes max. par source)"
+    },
+    "stamp": {
+      "about": "Lire ou créer des adresses de serveurs DNS au format sdns://",
+      "decodeTitle": "Décoder",
+      "buildTitle": "Créer un stamp",
+      "input": "Stamps à décoder",
+      "decode": "Décoder",
+      "add": "Ajouter aux serveurs",
+      "added": "{{count}} serveur(s) ajouté(s)",
+      "notUsable": "Ghostline n'utilise pas ce type",
+      "ipOptional": "IP (facultatif)",
+      "fromUrl": "Remplir depuis une URL",
+      "build": "Créer le stamp",
+      "f": {
+        "proto": "Protocole",
+        "addr": "Adresse IP",
+        "host": "Hôte",
+        "path": "Chemin",
+        "providerName": "Nom du fournisseur",
+        "publicKey": "Clé publique",
+        "hashes": "Empreintes du certificat"
+      }
+    },
+    "scan": "Analyser",
+    "cancel": "Annuler",
+    "options": "Options",
+    "select": "Sélectionner {{what}}",
+    "tri": {
+      "yes": "Oui",
+      "no": "Non",
+      "partial": "Partiel",
+      "unknown": "?"
+    },
+    "scanner": {
+      "about": "Mesurez de nombreux serveurs DNS à la fois pour en choisir un rapide et fiable",
+      "pinned": "Serveurs épinglés : {{count}}",
+      "onlyReconnect": "Configuré pour utiliser uniquement {{name}}. Déconnectez-vous puis reconnectez-vous pour appliquer",
+      "onlyUsing": "Utilisera uniquement {{name}} à la prochaine connexion",
+      "noneMatch": "Aucun serveur ne correspond au filtre",
+      "fromList": "Liste de serveurs",
+      "fromPaste": "Coller une liste",
+      "pinnedOnly": "Serveurs épinglés uniquement",
+      "pasteLabel": "Serveurs à analyser",
+      "badLines": "Lignes invalides ignorées : {{lines}}",
+      "onlyDNSSEC": "Uniquement les serveurs avec DNSSEC",
+      "onlyAds": "Uniquement les serveurs anti-pubs",
+      "pinSelected": "Épingler la sélection",
+      "exportCsv": "Exporter CSV",
+      "col": {
+        "server": "Serveur",
+        "median": "Médiane",
+        "loss": "Perte",
+        "ads": "Pubs",
+        "poison": "Empoisonné"
+      },
+      "unreachable": "Inutilisable ({{reason}})",
+      "add": "Ajouter",
+      "added": "Ajouté à la liste des serveurs",
+      "useOnly": "Utiliser seul",
+      "rounds": "Passes",
+      "workers": "Tâches parallèles",
+      "timeoutMs": "Délai par requête (ms)",
+      "matching": "{{count}} serveurs correspondent",
+      "willCap": "{{max}} serveurs prioritaires seront analysés (épinglés, fiables précédemment, intégrés)",
+      "capped": "Cette analyse couvre {{max}} serveurs prioritaires et en ignore {{skipped}}. Augmentez « Serveurs max. par analyse » dans les options ou affinez le filtre (protocole, étiquettes).",
+      "maxServers": "Serveurs max. par analyse",
+      "maxServersNote": "50 à 2000. Plus il y a de serveurs, plus c'est long : 500 prennent environ 1 à 2 minutes, 2000 environ 6 à 8 ; une analyse s'arrête au bout de 10 minutes maximum."
+    },
+    "cfscan": {
+      "about": "Trouvez les IP Cloudflare rapides sur ce réseau, puis assignez-les à des domaines via une règle",
+      "probePhase": "Testées : {{tried}} · fonctionnelles : {{ok}}",
+      "speedPhase": "Mesure du débit descendant des meilleures IP…",
+      "direct": "L'analyse sort directement sans passer par le proxy Ghostline ; port 443 uniquement, 200 nouvelles connexions par seconde au maximum.",
+      "scannedAt": "Analysé à {{time}}",
+      "createRule": "Créer une règle",
+      "recheck": "Vérifier à nouveau",
+      "col": {
+        "latency": "Latence"
+      },
+      "note": {
+        "no_speed_endpoint": "L'hôte de test ne dispose pas de /__down ; le test de débit a été ignoré."
+      },
+      "ruleNote": "Une règle ip= n'affecte que les applications utilisant le DNS ou le proxy Ghostline, et ne fonctionne que pour les domaines réellement derrière Cloudflare.",
+      "tooManyIps": "Choisissez au maximum {{max}} IP pour une même règle.",
+      "domains": "Domaine",
+      "suggest": "Suggestions :",
+      "create": "Créer",
+      "ruleCreated": "Règles ip= créées sur la page Règles.",
+      "host": "Hôte de test",
+      "restoreDefault": "Rétablir par défaut",
+      "maxIps": "IP max.",
+      "want": "Arrêter après (0 = toutes)",
+      "concurrency": "Connexions parallèles",
+      "timeoutMs": "Délai par IP (ms)",
+      "speedTest": "Test de débit descendant",
+      "rechecking": "Vérification…"
+    }
+  },
+  "service": {
+    "start": "Démarrer le service",
+    "install": "Installer le service",
+    "update": "Mettre à jour le service",
+    "packageUpdate": "Mettez Ghostline à jour via votre gestionnaire de paquets",
+    "outdated": "Le service d'arrière-plan exécute la version {{service}}, plus ancienne que l'application ({{app}}). Mettez-le à jour pour bénéficier des derniers correctifs.",
+    "updating": "Mise à jour du service d'arrière-plan…",
+    "steamosHint": "Sur un Steam Deck, définissez d'abord un mot de passe : ouvrez Konsole et exécutez passwd"
+  }
+}

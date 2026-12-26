@@ -131,14 +131,14 @@ func TestService_SaveSettingsValidates(t *testing.T) {
 		func(x *store.Settings) { x.Bootstrap = nil },
 		func(x *store.Settings) { x.Bootstrap = []string{"nope"} },
 		func(x *store.Settings) { x.DPI.Preset = "custom"; x.DPI.CustomArgs = "--dns-addr x" },
-		func(x *store.Settings) { x.Language = "fr" },
+		func(x *store.Settings) { x.Language = "xx" },
 	}
 	for i, mut := range bad {
 		st := store.DefaultSettings()
 		mut(&st)
 		require.Error(t, s.svc.SaveSettings(st), "case %d", i)
 	}
-	for _, lang := range []string{"en", "zh", "ru", "vi"} {
+	for _, lang := range []string{"vi", "en", "zh", "zh-TW", "es", "de", "ja", "ko", "fr", "ru", "tr", "pt-BR", "uk", "ar"} {
 		st := store.DefaultSettings()
 		st.Language = lang
 		require.NoError(t, s.svc.SaveSettings(st))

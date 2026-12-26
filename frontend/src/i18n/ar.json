@@ -1,0 +1,1227 @@
+{
+  "terms": {
+    "title": "شروط الاستخدام",
+    "intro": "قبل استخدام Ghostline، يُرجى قراءة هذه الشروط حتى النهاية والموافقة عليها.",
+    "purpose": "Ghostline هو برنامج مفتوح المصدر للخصوصية وأمان الشبكة: يقوم بتشفير استعلامات DNS، والحماية من انتحال DNS واختطافه، ومنع الشبكة من فحص الاتصالات المشفّرة أو العبث بها، كما يساعد في تشخيص الشبكة. تم تطويره لأغراض البحث والتعليم.",
+    "responsible": "أنت وحدك المسؤول عن كيفية استخدامك لبرنامج Ghostline، وعن الامتثال لقوانين فيتنام أو البلد الذي تقيم فيه، وكذلك لشروط مزوّد خدمة الشبكة لديك.",
+    "forbidden": "لا تستخدم Ghostline من أجل: الوصول إلى المواقع أو التطبيقات أو المنصات الرقمية التي أمرت جهة مختصة بحجبها بموجب القانون؛ أو إرشاد الآخرين أو تعليمهم كيفية الوصول إلى تلك المواقع أو التطبيقات أو المنصات؛ أو المقامرة عبر الإنترنت، أو انتهاك حقوق النشر، أو الاحتيال، أو نشر محتوى محظور قانونًا؛ أو مهاجمة أو تعطيل أو الوصول غير المصرح به إلى أي شبكة أو نظام.",
+    "lists": "لا يتضمن Ghostline ولا يوصي ولا يدير قوائم بالمواقع المحجوبة من قِبل السلطات. وأي قوائم أو قواعد تضيفها بنفسك تقع على مسؤوليتك الخاصة.",
+    "warranty": "يُقدَّم البرنامج \"كما هو\"، دون أي ضمان من أي نوع. ولا يتحمل المؤلفون أي مسؤولية عن أي أضرار أو فقدان للبيانات أو انقطاع في الخدمة أو تبعات قانونية ناتجة عن استخدامه.",
+    "license": "Ghostline برنامج حر مرخّص بموجب رخصة GNU GPL-3.0.",
+    "full": "اقرأ إخلاء المسؤولية وإشعار الخصوصية بالكامل",
+    "scroll": "مرّر إلى نهاية الشروط للمتابعة.",
+    "agree": "لقد قرأت هذه الشروط وفهمتها وأوافق عليها.",
+    "accept": "موافق ومتابعة",
+    "decline": "غير موافق، خروج"
+  },
+  "common": {
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "save": "حفظ",
+    "retry": "إعادة المحاولة",
+    "dismiss": "تجاهل",
+    "understood": "حسنًا",
+    "confirm": "تأكيد",
+    "on": "مُفعَّل",
+    "off": "مُعطَّل",
+    "auto": "تلقائي",
+    "ms": "{{value}} مللي ثانية",
+    "openLogs": "فتح السجلات ›",
+    "details": "التفاصيل"
+  },
+  "title": {
+    "minimise": "تصغير",
+    "close": "إغلاق",
+    "language": "اللغة"
+  },
+  "mode": {
+    "simple": "بسيط",
+    "full": "كامل"
+  },
+  "status": {
+    "disconnected": "غير محمي",
+    "connecting": "جارٍ الاتصال",
+    "protected": "محمي",
+    "degraded": "متدهور",
+    "disconnecting": "جارٍ قطع الاتصال",
+    "error": "خطأ"
+  },
+  "step": {
+    "1": "فحص النظام",
+    "2": "اختيار الخوادم",
+    "3": "تشغيل المحرك",
+    "4": "حفظ DNS الأصلي",
+    "5": "تفعيل شبكة الأمان",
+    "6": "إعداد DNS",
+    "7": "التحقق من عدم وجود تسريبات"
+  },
+  "simple": {
+    "tapToConnect": "اضغط للاتصال",
+    "tapToCancel": "اضغط مجددًا للإلغاء",
+    "encrypted": "جميع استعلامات DNS مشفّرة",
+    "errorUnchanged": "لم يتغير DNS لديك، ولم يُعدَّل أي شيء",
+    "server": "الخادم",
+    "serverAuto": "تلقائي",
+    "latency": "زمن الاستجابة",
+    "dpi": "تجاوز DPI",
+    "uptime": "مدة الاتصال",
+    "lastScan": "آخر فحص",
+    "never": "أبدًا",
+    "blocked": "لا يزال {{count}}/{{total}} من مواقع الاختبار محجوبًا",
+    "autotune": "ضبط تلقائي لتجاوز DPI",
+    "autotuning": "جارٍ الضبط: {{preset}} ({{index}}/{{total}})",
+    "enableFragment": "تفعيل تجزئة DNS",
+    "proxy": "البروكسي",
+    "openServers": "فتح الخوادم",
+    "disablePinnedOnly": "إيقاف المثبّتة فقط",
+    "dnsLan": "DNS للشبكة المحلية LAN",
+    "level": {
+      "label": "مستوى الحماية",
+      "dns": "DNS فقط",
+      "dpi": "DNS + تجاوز DPI",
+      "max": "الحد الأقصى",
+      "custom": "مخصّص",
+      "hint": {
+        "dns": "DNS مشفّر فقط؛ الأخف وزنًا، للشبكات التي تتدخل في DNS فقط.",
+        "dpi": "يضيف تجاوز DPI لجميع التطبيقات (موصى به).",
+        "max": "يضيف البروكسي لهذا الجهاز: تُجزّأ اتصالات المتصفحات تلقائيًا عند حدوث تدخّل.",
+        "custom": "تركيبتك الخاصة من الواجهة الكاملة."
+      },
+      "part": {
+        "dpi": "تجاوز DPI",
+        "proxy": "بروكسي",
+        "proxyNoSystem": "بروكسي (ليس لهذا الجهاز)",
+        "none": "DNS فقط"
+      },
+      "editInFull": "التعديل في الواجهة الكاملة ›",
+      "fakeSniOff": "يتطلب Fake SNI تشغيل البروكسي وسيتم إيقافه. هل تريد المتابعة؟",
+      "applying": "جارٍ تطبيق «{{level}}»…",
+      "scanning": "جارٍ البحث عن أفضل الخوادم {{done}}/{{total}}…",
+      "tuning": "جارٍ الضبط التلقائي لتجاوز DPI…"
+    },
+    "firstRun": {
+      "probe": "جارٍ فحص مواقع الاختبار…",
+      "tune": "الضبط التلقائي لتجاوز DPI: تجربة {{index}}/{{total}}"
+    },
+    "stepHint": {
+      "scan": "بطيء في المرة الأولى على هذه الشبكة (لقياس كل خادم)؛ يستغرق بضع ثوانٍ بعد ذلك",
+      "firstRun": "في أول اتصال فقط"
+    }
+  },
+  "nav": {
+    "overview": "نظرة عامة",
+    "servers": "الخوادم",
+    "dpi": "تجاوز DPI",
+    "tools": "الأدوات",
+    "logs": "السجلات",
+    "settings": "الإعدادات",
+    "proxy": "البروكسي",
+    "rules": "القواعد",
+    "dnsserver": "خادم DNS",
+    "fakesni": "Fake SNI",
+    "group": {
+      "basic": "أساسي",
+      "advanced": "متقدم",
+      "diagnose": "التشخيص"
+    }
+  },
+  "overview": {
+    "latency60": "زمن الاستجابة · 60 ثانية",
+    "queries": "الاستعلامات",
+    "inUse": "الخوادم قيد الاستخدام",
+    "proxy": "البروكسي",
+    "dnsserver": "خادم DNS",
+    "dnsDevices": "{{count}} من أجهزة LAN",
+    "fakesni": "Fake SNI",
+    "fakesniDomains": "{{count}} نطاقات",
+    "services": "الخدمات"
+  },
+  "servers": {
+    "removeConfirm": "حذف الخادم {{name}}؟",
+    "checking": "جارٍ الفحص…",
+    "resetFilters": "مسح جميع الفلاتر",
+    "title": "الخوادم",
+    "ok": "{{count}} سليم",
+    "scanAll": "فحص الكل",
+    "scanning": "جارٍ الفحص {{done}}/{{total}} · إلغاء",
+    "add": "+ إضافة",
+    "name": "الاسم",
+    "protocol": "البروتوكول",
+    "latency": "زمن الاستجابة",
+    "state": "الحالة",
+    "tags": "الوسوم",
+    "inUse": "قيد الاستخدام",
+    "pass": "سليم",
+    "notChecked": "لم يُفحص",
+    "filter": "تصفية",
+    "onlyOk": "السليمة فقط",
+    "pinnedOnly": "استخدام الخوادم المثبّتة فقط",
+    "scannedAt": "آخر فحص في {{time}}",
+    "pin": "تثبيت",
+    "remove": "إزالة",
+    "addTitle": "إضافة خوادم",
+    "addHint": "ألصق عناوين URL ‏(https://, tls://, quic://) أو طوابع sdns://، خادم واحد في كل سطر.",
+    "importFile": "استيراد من ملف",
+    "added": "تمت إضافة {{count}} خوادم",
+    "rejected": "مرفوض: {{lines}}",
+    "search": "البحث في الخوادم",
+    "searchHint": "ابحث بالاسم أو IP أو العنوان أو الوسم…",
+    "clearSearch": "مسح البحث",
+    "noMatch": "لا توجد خوادم مطابقة",
+    "matched": "{{count}} مطابق",
+    "pinnedChip": "★ المثبّتة ({{count}})",
+    "pinAllResults": "★ تثبيت {{count}} نتيجة",
+    "unpinAll": "إلغاء تثبيت الكل",
+    "pinsChanged": "تم تغيير الخوادم المثبّتة",
+    "reconnect": "أعد الاتصال لتطبيق التغييرات",
+    "pinnedPreferred": "تُفضَّل الخوادم المثبّتة عند الاتصال",
+    "pinnedOnlyNeedsPin": "ⓘ لا توجد خوادم مثبّتة بعد. انقر على ☆ أو انقر نقرًا مزدوجًا على صف لتثبيت خادم؛ يتطلب خيار \"استخدام الخوادم المثبّتة فقط\" خادمًا مثبّتًا واحدًا على الأقل.",
+    "menu": {
+      "pin": "★ تثبيت",
+      "unpin": "☆ إلغاء التثبيت",
+      "useOnly": "استخدام هذا الخادم فقط",
+      "recheck": "إعادة الفحص",
+      "copyAddress": "نسخ العنوان",
+      "copyIP": "نسخ IP",
+      "remove": "✕ إزالة",
+      "useOnlyConfirm": "استخدام {{name}} فقط وإلغاء تثبيت {{count}} خادم آخر؟"
+    },
+    "notAuto": "لا يُختار تلقائيًا",
+    "notAutoHint": "خادم تصفية (يحجب الإعلانات أو المحتوى): لا يُختار تلقائيًا أبدًا. ثبّته لاستخدامه.",
+    "passRule": "سليم = يستجيب للنطاق {{domain}} بشكل صحيح (الأول مرتين) خلال بضع ثوانٍ، مع عنوان IP عام. لا يكتشف: خادمًا يحجب بعض المواقع فقط، أو مزوّد إنترنت يعيد عناوين IP عامة مزيفة، أو DNSSEC. لفحص أدق، استخدم الأدوات › الفاحص.",
+    "changeDomain": "تغيير نطاق الاختبار ›",
+    "passRuleTitle": "ماذا يعني «سليم»؟"
+  },
+  "dpi": {
+    "title": "تجاوز DPI",
+    "legalNote": "أنت مسؤول عن الامتثال للقوانين في مكان إقامتك وشروط مزوّد خدمة الشبكة لديك. لا تستخدم هذه الميزة للوصول إلى محتوى محظور قانونًا.",
+    "preset": "الإعداد المسبق",
+    "presets": {
+      "light": "خفيف",
+      "medium": "متوسط",
+      "high": "مرتفع",
+      "extreme": "أقصى",
+      "mode1": "الوضع 1",
+      "mode2": "الوضع 2",
+      "mode3": "الوضع 3",
+      "mode4": "الوضع 4",
+      "mode5": "الوضع 5",
+      "mode6": "الوضع 6",
+      "custom": "مخصّص"
+    },
+    "customArgs": "وسائط مخصّصة",
+    "autotune": "ضبط تلقائي",
+    "scope": "النطاق",
+    "scopeAll": "جميع الاتصالات",
+    "scopeBlacklist": "القائمة السوداء",
+    "blacklistTitle": "القائمة السوداء (نطاق واحد في كل سطر)",
+    "preview": "سطر الأوامر",
+    "fragment": "تجزئة DNS",
+    "chunks": "الأجزاء",
+    "delay": "التأخير (مللي ثانية)",
+    "redundant": "ⓘ غير ضروري أثناء تفعيل تجاوز DPI",
+    "waiting": "مُفعَّل — يبدأ عند الاتصال",
+    "starting": "جارٍ التشغيل…",
+    "probeSites": "مواقع الاختبار",
+    "probeEdit": "تعديل قائمة المواقع",
+    "probeNow": "اختبار الآن",
+    "probing": "جارٍ الاختبار…",
+    "probeBlocked": "محجوب",
+    "probeNone": "لم يُختبر",
+    "probeAgain": "اختبار مجددًا",
+    "stage": {
+      "ok": "✓",
+      "dns": "✕ DNS",
+      "tcp": "✕ TCP",
+      "tls": "✕ TLS",
+      "http": "✕ HTTP"
+    },
+    "webFragmentNote": "تجزئة الويب (في صفحة البروكسي) تنطبق فقط على التطبيقات التي تستخدم البروكسي؛ أما تجاوز DPI هنا فينطبق على جميع التطبيقات.",
+    "blacklistSuggested": "مقترحة من مواقع العيّنة — عدّلها ثم احفظ لاستخدامها",
+    "blacklistSaved": "تم الحفظ",
+    "blacklistSavedRestart": "تم الحفظ — أُعيد تشغيل {{engine}}",
+    "engineTitle": "تجاوز DPI لجميع التطبيقات",
+    "engine": {
+      "label": "المحرك",
+      "zapret2": "zapret2 (موصى به)",
+      "goodbyedpi": "GoodbyeDPI",
+      "spoofdpi": "SpoofDPI",
+      "zapret2Desc": "أقوى: حزم مزيّفة، طرق تقسيم أكثر، ودعم QUIC",
+      "goodbyedpiDesc": "المحرك السابق، بسيط",
+      "spoofdpiDesc": "توجيه TUN انتقائي لنظام macOS"
+    },
+    "groups": {
+      "label": "مجموعات النطاقات",
+      "steam": "Steam",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "x": "X (Twitter)"
+    },
+    "tunStatus": "TUN: {{tun}} · {{count}} مسار",
+    "emptyListHint": "اختر مجموعة نطاقات واحدة على الأقل أو أضف نطاقات إلى القائمة ليوجّه تجاوز DPI حركة المرور",
+    "retry": "إعادة محاولة تجاوز DPI",
+    "engineHint": {
+      "text": "جرّب محرك zapret2 الجديد: أقوى، ومع دعم QUIC.",
+      "try": "استخدام zapret2",
+      "dismiss": "إخفاء التلميح"
+    },
+    "fallback": {
+      "text": "تم حظر zapret2 (على الأرجح بسبب مكافح الفيروسات)؛ يتولى GoodbyeDPI المهمة مؤقتًا. أضف المجلد {{dir}} إلى استثناءات Windows Defender، ثم حاول مجددًا.",
+      "retry": "إعادة محاولة zapret2"
+    },
+    "autoHostlist": {
+      "label": "اكتشاف المواقع المعترَضة تلقائيًا",
+      "empty": "لم تُكتشف أي مواقع بعد",
+      "removeOne": "إزالة {{domain}}",
+      "clear": "إزالة الكل"
+    },
+    "blacklistSavedReload": "تم الحفظ — حمّل zapret2 القائمة الجديدة",
+    "autotuneDone": "✓ اختار الضبط التلقائي {{preset}} ({{engine}})",
+    "mechanism": "التقاط الحزم: {{mechanism}}"
+  },
+  "logs": {
+    "empty": "لا توجد سجلات بعد",
+    "title": "السجلات",
+    "all": "الكل",
+    "engine": "المحرك",
+    "dpi": "DPI",
+    "system": "النظام",
+    "pause": "إيقاف مؤقت",
+    "resume": "استئناف",
+    "copy": "نسخ",
+    "save": "حفظ ملف",
+    "report": "نسخ والإبلاغ ↗",
+    "reportNote": "تم نسخ السجل: ألصقه في حقل السجل بالنموذج الذي فُتح للتو",
+    "queries": "عرض الاستعلامات",
+    "queriesNote": "تُحفظ الاستعلامات في الذاكرة RAM فقط، بحد أقصى 500 سطر، ولا تُكتب أبدًا على القرص",
+    "proxy": "البروكسي",
+    "rules": "القواعد"
+  },
+  "log": {
+    "CONNECTED": "تم الاتصال بـ {{servers}} خوادم",
+    "DISCONNECTED": "تم قطع الاتصال واستعادة DNS",
+    "CONNECT_CANCELLED": "تم إلغاء الاتصال",
+    "DEGRADED": "الخوادم لا تستجيب، جارٍ البحث عن خوادم جديدة",
+    "SWAPPED": "تم التبديل إلى {{servers}} خوادم جديدة",
+    "SWAP_FAILED": "تعذّر تبديل الخوادم",
+    "ADAPTER_ADDED": "تمت حماية محوّل جديد: {{adapter}}",
+    "DNS_REAPPLIED": "غيّر النظام إعدادات DNS؛ أُعيد تطبيقها ({{adapter}})",
+    "SITES_BLOCKED": "تم حجب {{count}} من مواقع الاختبار عند مرحلة TLS",
+    "DPI_STARTED": "بدأ {{engine}} (الإعداد المسبق {{preset}})",
+    "DPI_STOPPED": "توقّف تجاوز DPI",
+    "AUTOTUNE_TRY": "الضبط التلقائي: تجربة {{preset}}",
+    "AUTOTUNE_FOUND": "الضبط التلقائي: استخدام {{preset}}",
+    "PROXY_STARTED": "البروكسي يعمل على {{addr}}",
+    "PROXY_RESTART": "توقّف البروكسي عن الاستماع، جارٍ إعادة التشغيل",
+    "DPI_FALLBACK": "تعذّر تشغيل {{from}} ({{cause}})؛ جارٍ استخدام {{to}}",
+    "AUTOTUNE_ENGINE_SWITCHED": "انتقل الضبط التلقائي إلى {{to}} (الإعداد المسبق {{preset}})",
+    "DPI_STRATEGY_RESET": "الإستراتيجية {{from}} غير موجودة؛ جارٍ استخدام {{to}}",
+    "DPI_VPN_ACTIVE": "يتحكم VPN بالمسار الافتراضي؛ تم إيقاف تجاوز DPI مؤقتًا",
+    "DPI_ROUTE_FAILED": "تعذّرت تهيئة المسارات لتجاوز DPI",
+    "DPI_ENGINE_CRASHED": "توقّف تجاوز DPI بعد تعطّلات متكررة",
+    "DNSSERVER_STARTED": "خادم DNS يعمل على {{addrs}} عنوان",
+    "DNSSERVER_RESTART": "تغيّر عنوان LAN، جارٍ إعادة تشغيل خادم DNS",
+    "FAKESNI_STARTED": "تم تفعيل Fake SNI لـ {{domains}} نطاق",
+    "FAKESNI_ROTATED": "تم استبدال شهادة CA لـ Fake SNI ({{domains}} نطاق)"
+  },
+  "settings": {
+    "restoreNote": "عند انقطاع الإنترنت بعد توقف Ghostline بشكل غير متوقع: يعيد إعدادات DNS لهذا الجهاز كما كانت قبل الاتصال.",
+    "bootstrapHint": "DNS يُستخدم للعثور على عناوين الخوادم المشفّرة نفسها",
+    "title": "الإعدادات",
+    "language": "اللغة",
+    "startWithWindows": "التشغيل مع Windows",
+    "autoConnect": "الاتصال عند التشغيل",
+    "closeToTray": "الإغلاق → التصغير إلى شريط المهام",
+    "adapters": "محوّلات الشبكة",
+    "adaptersManual": "يدوي",
+    "dnsBackend": "DNS النظام",
+    "testDomain": "نطاق الاختبار",
+    "bootstrap": "Bootstrap (ip:port، واحد في كل سطر)",
+    "maxUpstreams": "الحد الأقصى للخوادم",
+    "updateServerList": "تحديث قائمة الخوادم",
+    "checkApp": "الإشعار بالإصدارات الجديدة",
+    "beta": "تلقّي الإصدارات التجريبية (أبكر، أقل اختبارًا)",
+    "betaRunning": "مُفعَّل دائمًا أثناء تشغيل إصدار تجريبي",
+    "restoreNow": "⚠ استعادة DNS الآن",
+    "restored": "تمت استعادة DNS",
+    "uninstallService": "إزالة تثبيت الخدمة",
+    "uninstallServiceConfirm": "إزالة خدمة Ghostline الخلفية من هذا النظام؟ ستبقى إعداداتك محفوظة، ويمكنك إعادة تثبيتها لاحقًا.",
+    "uninstalled": "تمت إزالة تثبيت الخدمة",
+    "stopService": "إيقاف الخدمة {{name}}",
+    "stopServiceConfirm": "تشغل خدمة Windows المسماة {{name}} المنفذ 53. قد يؤدي إيقافها إلى تعطيل Mobile Hotspot أو WSL أو Hyper-V حتى تعيد التشغيل. هل تريد المتابعة؟",
+    "saved": "تم الحفظ",
+    "version": "الإصدار {{version}}",
+    "about": "Ghostline {{version}} · تطوير {{author}}",
+    "github": "GitHub ↗",
+    "report": "الإبلاغ عن مشكلة ↗",
+    "update": "إصدار جديد {{tag}} ↗",
+    "checkUpdate": "التحقق من التحديثات",
+    "checking": "جارٍ التحقق…",
+    "upToDate": "مُحدَّث ({{version}})",
+    "installUpdate": "التحديث إلى {{tag}}",
+    "installing": "جارٍ تنزيل {{tag}}…",
+    "installConfirm": "سيقوم Ghostline بتنزيل {{tag}} ثم الإغلاق والتثبيت وإعادة الفتح. ستبقى إعداداتك محفوظة، وسيعيد الاتصال تلقائيًا إذا كان متصلًا الآن. هل تريد المتابعة؟",
+    "installFailed": "تعذّر التثبيت، افتح صفحة {{tag}} ↗",
+    "certs": {
+      "expires": "تنتهي في {{date}}",
+      "title": "الشهادات",
+      "none": "لا توجد شهادة Ghostline في Windows",
+      "removeAll": "إزالة جميع شهادات Ghostline",
+      "confirmRemoveAll": "إزالة جميع شهادات Ghostline؟ سيتم إيقاف خادم DNS و Fake SNI.",
+      "retry": "إعادة محاولة الإزالة"
+    },
+    "backup": {
+      "title": "النسخ الاحتياطي والنقل إلى جهاز آخر",
+      "note": "صدّر الإعدادات والقواعد والقوائم وخوادمك الخاصة إلى ملف واحد لاستخدامه على جهاز آخر.",
+      "export": "تصدير الإعدادات…",
+      "import": "استيراد الإعدادات…",
+      "exportTitle": "اختر ما تريد تصديره",
+      "doExport": "تصدير",
+      "neverExported": "لا يُصدَّر أبدًا: اسم شبكة Wi-Fi المنزلية، محوّلات الشبكة، كلمات مرور البروكسي، السجلات، الشهادات.",
+      "sec": {
+        "settings": "الإعدادات",
+        "rules": "القواعد والقوائم",
+        "customServers": "خوادمك",
+        "dpiBlacklist": "القائمة السوداء لـ DPI",
+        "dpiAutoHostlist": "القائمة المكتشفة لـ zapret2"
+      },
+      "importTitle": "استيراد الإعدادات",
+      "fileInfo": "ملف من Ghostline {{version}}، أُنشئ في {{date}}",
+      "counts": "(جديد {{new}} · مستبدل {{replaced}})",
+      "merge": "الدمج مع الإعدادات الحالية",
+      "doImport": "استيراد",
+      "imported": "تم الاستيراد. اضغط على «اتصال» لاستخدام الإعدادات الجديدة.",
+      "warn": {
+        "flag_off": {
+          "fakeSni_enabled": "سيتم إيقاف Fake SNI؛ أعد تفعيله من صفحة Fake SNI عند الحاجة.",
+          "dnsServer_enabled": "سيتم إيقاف خادم DNS؛ أعد تفعيله من صفحة خادم DNS عند الحاجة.",
+          "dnsServer_shareLan": "سيتم إيقاف مشاركة DNS على LAN.",
+          "proxy_shareLan": "سيتم إيقاف مشاركة البروكسي على LAN.",
+          "startWithWindows": "سيتم إيقاف «التشغيل مع Windows»."
+        },
+        "trusted_reset": {
+          "x": "لم تعد القائمة \"{{name}}\" موثوقة لـ Fake SNI."
+        },
+        "http_list": {
+          "x": "تُنزَّل القائمة \"{{name}}\" عبر http:// (غير مشفّر)."
+        }
+      },
+      "sniTitle": "يحتوي الملف على قواعد تعيد توجيه حركة المرور المفكوكة التشفير (sni= / connect=):",
+      "sniAck": "أفهم أن هذه القواعد تعيد توجيه حركة المرور المفكوكة التشفير",
+      "sniDrop": "الاستيراد مع إسقاط هذه القواعد"
+    },
+    "testDomainHint": "نطاق واحد في كل سطر. ينجح الخادم عندما يستجيب لكل نطاق بشكل صحيح، والأول مرتين، خلال 3 ثوانٍ (مع ثانية إضافية لكل نطاق آخر)، بعنوان IP عام. اختر مواقع تعمل دائمًا. يُطبَّق بدءًا من الفحص التالي.",
+    "testDomainMany": "لا يُنصح بكثرة النطاقات: وجود {{count}} نطاقات يجعل كل فحص أبطأ وقد يستبعد خوادم جيدة. استخدم 1–2 (بحد أقصى 5).",
+    "group": {
+      "rescue": "لا يوجد إنترنت؟",
+      "general": "عام",
+      "network": "الشبكة",
+      "updates": "التحديثات"
+    }
+  },
+  "errors": {
+    "PORT53_NOT_OWNER": {
+      "message": "{{name}} لا يشغل المنفذ 53",
+      "action": "حدّث القائمة واختر الخدمة الظاهرة"
+    },
+    "DAEMON_UNREACHABLE": {
+      "message": "خدمة Ghostline الخلفية لا تعمل",
+      "action": "شغّلها باستخدام: sudo systemctl start ghostline"
+    },
+    "DAEMON_PROTOCOL_MISMATCH": {
+      "message": "الخدمة الخلفية بإصدار مختلف",
+      "action": "حدّث Ghostline ليتطابق التطبيق والخدمة"
+    },
+    "NOT_AUTHORIZED": {
+      "message": "قد لا يملك حسابك صلاحية التحكم في Ghostline",
+      "action": "نفّذ: sudo usermod -aG ghostline $USER، ثم أعد تسجيل الدخول"
+    },
+    "NO_UI": {
+      "message": "يتطلب هذا الإجراء نافذة Ghostline",
+      "action": "افتح Ghostline وحاول مجددًا"
+    },
+    "NOT_ADMIN": {
+      "message": "يحتاج Ghostline إلى صلاحيات المسؤول لتغيير DNS",
+      "action": "أعد تشغيل Ghostline كمسؤول"
+    },
+    "PORT53_BUSY": {
+      "message": "المنفذ 53 مشغول بواسطة {{name}} (PID {{pid}})",
+      "action": "أغلق ذلك البرنامج أو أوقف الخدمة من الإعدادات"
+    },
+    "NO_SERVERS": {
+      "message": "لم يُعثر على خوادم تعمل (تمت تجربة {{checked}} خلال {{elapsed}} ثانية)",
+      "action": "أعد المحاولة أو فعّل تجزئة DNS"
+    },
+    "ENGINE_SELFTEST_FAILED": {
+      "message": "فشل تشغيل محرك DNS المحلي",
+      "action": "أعد المحاولة؛ تحقّق من السجلات إذا تكرر الأمر"
+    },
+    "DNS_INTERCEPTED": {
+      "message": "يعترض برنامج آخر استعلامات DNS لهذا الجهاز (مانع إعلانات أو مكافح فيروسات أو VPN)",
+      "messageNamed": "يبدو أن {{name}} يعترض استعلامات DNS لهذا الجهاز، لذا لا يتلقى Ghostline أي استعلامات",
+      "action": "أوقف تصفية DNS / حماية DNS في ذلك البرنامج (أو أغلقه)، ثم أعد المحاولة",
+      "hint": {
+        "adguard": "افتح AdGuard → الإعدادات → حماية DNS → أوقفها، ثم أعد المحاولة",
+        "avast": "افتح Avast → الحماية → Real Site → أوقفه، ثم أعد المحاولة",
+        "avg": "افتح AVG → أوقف درع المواقع المزيّفة (Fake Website Shield)، ثم أعد المحاولة",
+        "yogadns": "أغلق YogaDNS (أيقونته في شريط المهام)، ثم أعد المحاولة",
+        "portmaster": "أغلق Portmaster مؤقتًا أو أضف استثناءً لـ Ghostline فيه، ثم أعد المحاولة"
+      }
+    },
+    "SET_DNS_FAILED": {
+      "message": "تعذّر تعيين DNS على {{adapter}}",
+      "action": "اختر محوّل شبكة آخر من الإعدادات"
+    },
+    "VERIFY_LEAK": {
+      "message": "لا تمر استعلامات DNS عبر Ghostline (يتحكم VPN أو أداة أخرى بـ DNS)",
+      "action": "أوقف VPN أو أداة DNS الأخرى ثم أعد المحاولة",
+      "adapters": "محوّلات لها DNS خاص بها وتتجاوز Ghostline: {{adapters}}"
+    },
+    "VPN_OWNS_DNS": {
+      "message": "يدير برنامج VPN إعدادات DNS",
+      "action": "أوقف VPN أو أوقف DNS الخاص به لاستخدام Ghostline"
+    },
+    "RESTORE_FAILED": {
+      "message": "تعذّرت استعادة DNS الأصلي على {{adapter}}",
+      "action": "انقر على «استعادة DNS الآن»"
+    },
+    "DPI_START_FAILED": {
+      "message": "فشل تشغيل محرك تجاوز DPI",
+      "action": "جرّب إعدادًا مسبقًا آخر"
+    },
+    "DPI_BLOCKED_BY_AV": {
+      "message": "تم حظر محرك تجاوز DPI بواسطة مكافح الفيروسات",
+      "action": "استثنِ مجلد Ghostline في مكافح الفيروسات (غالبًا ما يُصنَّف WinDivert خطأً)"
+    },
+    "DPI_DRIVER_BUSY": {
+      "message": "يستخدم برنامج آخر برنامج التشغيل WinDivert",
+      "action": "أغلق GoodbyeDPI أو zapret (goodbyedpi.exe / winws.exe / winws2.exe) الذي يعمل خارج Ghostline، ثم حاول مجددًا"
+    },
+    "DPI_HASH_MISMATCH": {
+      "message": "تم تعديل ملفات محرك تجاوز DPI؛ يرفض Ghostline تشغيلها",
+      "action": "أعد تثبيت Ghostline"
+    },
+    "SERVERLIST_BAD_SIGNATURE": {
+      "message": "توقيع قائمة الخوادم المنزّلة غير صالح وتم تجاهلها",
+      "action": ""
+    },
+    "UPDATE_CHECK_FAILED": {
+      "message": "تعذّر التحقق من التحديثات",
+      "action": ""
+    },
+    "UPDATE_INSTALL_FAILED": {
+      "message": "تعذّر تثبيت التحديث",
+      "action": "نزّله من صفحة الإصدارات بدلًا من ذلك"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "لم يُعثر على إعداد فعّال لتجاوز DPI",
+      "action": "جرّب الأوضاع 1–6 أو الوسائط المخصّصة في الواجهة الكاملة"
+    },
+    "INTERNAL": {
+      "message": "خطأ داخلي في الخطوة {{step}}",
+      "action": "أعد المحاولة؛ تحقّق من السجلات"
+    },
+    "SETTINGS_RESET": {
+      "message": "ملف الإعدادات تالف، تُستخدم الإعدادات الافتراضية",
+      "action": ""
+    },
+    "STATE_RESET": {
+      "message": "ملف الحالة تالف؛ أُعيدت المحوّلات التي كانت تشير إلى Ghostline إلى DHCP",
+      "action": "أعد التحقق من DNS للمحوّل إذا كنت تستخدم DNS ثابتًا سابقًا"
+    },
+    "NOT_CONNECTED": {
+      "message": "اتصل أولًا للضبط التلقائي لتجاوز DPI",
+      "action": "اتصل ثم حاول مجددًا"
+    },
+    "PROXY_PORT_BUSY": {
+      "message": "المنفذ {{port}} مشغول بواسطة {{name}} (PID {{pid}})",
+      "action": "غيّر منفذ البروكسي أو أغلق ذلك البرنامج"
+    },
+    "PROXY_SELFTEST_FAILED": {
+      "message": "فشل البروكسي في الاختبار الذاتي",
+      "action": "أعد المحاولة؛ تحقّق من السجلات إذا تكرر الأمر"
+    },
+    "PROXY_FIREWALL": {
+      "message": "تعذّر إنشاء قاعدة جدار الحماية لمشاركة LAN",
+      "action": "أعد المحاولة أو أوقف مشاركة LAN"
+    },
+    "SYSPROXY_EXISTING": {
+      "message": "يستخدم هذا الجهاز بروكسي آخر بالفعل ({{server}}{{pac}}). هل تريد استبداله؟ يعيده Ghostline عند قطع الاتصال.",
+      "action": "",
+      "override": "استبدال",
+      "keep": "عدم استخدام بروكسي النظام"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "تعذّر إعداد بروكسي النظام في Windows",
+      "action": "أعد المحاولة أو أوقف خيار \"استخدام لهذا الجهاز\""
+    },
+    "SYSPROXY_TAKEN_OVER": {
+      "message": "غيّر تطبيق آخر بروكسي النظام؛ لن يتعارض Ghostline معه ولن يكتب فوقه عند الاستعادة",
+      "action": ""
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "تعذّرت استعادة بروكسي النظام في Windows",
+      "action": "افتح إعدادات Windows → البروكسي وأوقف البروكسي اليدوي",
+      "button": "استعادة بروكسي النظام"
+    },
+    "RULES_PARSE": {
+      "message": "قواعد غير صالحة في السطر {{line}}",
+      "action": ""
+    },
+    "LIST_FETCH_FAILED": {
+      "message": "تعذّر تنزيل القائمة {{id}}؛ تُستخدم النسخة السابقة",
+      "action": ""
+    },
+    "LIST_UNSUPPORTED_FORMAT": {
+      "message": "القائمة {{id}} بتنسيق غير مدعوم",
+      "action": "اختر التنسيق يدويًا أو استخدم النسخة النصية"
+    },
+    "LIST_TOO_LARGE": {
+      "message": "القائمة {{id}} كبيرة جدًا (الحد الأقصى 50 ميغابايت / 2 مليون مدخل) وتم إيقافها",
+      "action": ""
+    },
+    "UPSTREAM_PROXY_FAILED": {
+      "message": "البروكسي العلوي {{id}} غير صالح للاستخدام",
+      "action": "تحقّق من العنوان أو أعد إدخال كلمة المرور"
+    },
+    "NO_PINNED_SERVERS": {
+      "message": "لا يوجد خادم مثبّت صالح للاستخدام (تم فحص {{checked}})",
+      "action": "ثبّت المزيد من الخوادم أو أوقف خيار \"استخدام الخوادم المثبّتة فقط\""
+    },
+    "DPI_BLACKLIST_EMPTY": {
+      "message": "القائمة السوداء فارغة",
+      "action": "أضف نطاقًا واحدًا على الأقل، أو اختر \"جميع الاتصالات\""
+    },
+    "DPI_FALLBACK": {
+      "message": "تم حظر zapret2؛ يتولى GoodbyeDPI المهمة مؤقتًا",
+      "action": "أضف مجلد zapret2 إلى استثناءات Defender"
+    },
+    "AUTOTUNE_ENGINE_SWITCHED": {
+      "message": "انتقل الضبط التلقائي إلى GoodbyeDPI",
+      "action": "لا يمكن تشغيل zapret2 على هذا الجهاز"
+    },
+    "STRATEGY_LIST_INVALID": {
+      "message": "قائمة الإستراتيجيات المنزّلة غير صالحة",
+      "action": "يُبقي Ghostline القائمة المستخدمة حاليًا"
+    },
+    "DPI_CUSTOM_REJECTED": {
+      "message": "هذا الوسيط المخصّص غير مسموح به",
+      "action": "أزل {{arg}}"
+    },
+    "DNSSERVER_PORT_IN_USE": {
+      "message": "المنفذ {{port}} قيد الاستخدام ({{addrs}})",
+      "action": "غيّر منفذ DoH أو أغلق البرنامج الذي يشغله"
+    },
+    "DNSSERVER_FIREWALL": {
+      "message": "تعذّر إنشاء قاعدة جدار الحماية لخادم DNS: {{detail}}",
+      "action": "أعد المحاولة أو أوقف مشاركة LAN"
+    },
+    "DNSSERVER_SELFTEST_FAILED": {
+      "message": "فشل خادم DNS في الاختبار الذاتي",
+      "action": "أعد المحاولة أو افتح السجلات"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "تعذّر تثبيت الشهادة الجذرية في Windows",
+      "action": "أعد المحاولة أو افتح السجلات"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "تعذّرت إزالة شهادة Ghostline من Windows بعد",
+      "action": "انقر على \"إعادة محاولة الإزالة\"، أو أزلها يدويًا من certlm.msc (Trusted Root Certification Authorities)"
+    },
+    "CERT_KEY_UNREADABLE": {
+      "message": "لا يمكن قراءة مفتاح LAN CA (جهاز آخر أو ملف تالف)",
+      "action": "أعد إنشاء شهادة LAN CA"
+    },
+    "LIST_SIGNATURE_INVALID": {
+      "message": "توقيع القائمة غير صالح؛ تم الإبقاء على النسخة السابقة",
+      "action": "حاول التحديث مجددًا لاحقًا"
+    },
+    "SETUP_PAGE_FAILED": {
+      "message": "تعذّر فتح صفحة إعداد الهاتف",
+      "action": "استخدم \"حفظ الملفات…\""
+    },
+    "FAKESNI_NEEDS_PROXY": {
+      "message": "يتطلب Fake SNI تشغيل البروكسي",
+      "action": "شغّل البروكسي"
+    },
+    "FAKESNI_TOO_MANY": {
+      "message": "{{count}} نطاق sni=، والحد الأقصى 1000",
+      "action": "أوقف بعض المجموعات المسبقة أو القوائم"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "لا يثق Windows بشهادة Fake SNI",
+      "action": "أعد المحاولة أو افتح السجلات"
+    },
+    "FAKESNI_NOT_ACKED": {
+      "message": "اقرأ تحذير Fake SNI وأكّده أولًا",
+      "action": "افتح صفحة Fake SNI"
+    },
+    "TOOL_BUSY": {
+      "message": "هذه الأداة تعمل بالفعل",
+      "action": "انتظر انتهاءها أو اضغط إلغاء"
+    },
+    "LOOKUP_NOT_CONNECTED": {
+      "message": "Ghostline غير متصل، لذا لا يمكن استخدامه كمصدر استعلام",
+      "action": "اتصل، أو أزل تحديد مصدر Ghostline"
+    },
+    "LOOKUP_BAD_NAME": {
+      "message": "نطاق أو عنوان IP غير صالح",
+      "action": "صحّح حقل النطاق"
+    },
+    "SCAN_TOO_MANY": {
+      "message": "عدد الخوادم كبير جدًا لفحص واحد",
+      "action": "ارفع \"الحد الأقصى للخوادم في كل فحص\" أو ألصق عددًا أقل من السطور"
+    },
+    "CFSCAN_NO_NETWORK": {
+      "message": "تعذّر الوصول إلى أي عنوان IP تابع لـ Cloudflare",
+      "action": "تحقّق من الشبكة؛ أوقف أي VPN أو جدار حماية آخر ثم أعد المحاولة"
+    },
+    "CFSCAN_HOST_INVALID": {
+      "message": "مضيف الاختبار ليس اسم نطاق صالحًا",
+      "action": "استعد القيمة الافتراضية"
+    },
+    "STAMP_INVALID": {
+      "message": "طابع غير صالح",
+      "action": "صحّح الحقل المذكور"
+    },
+    "IMPORT_INVALID": {
+      "message": "لا يمكن استخدام ملف النسخة الاحتياطية هذا",
+      "action": "اختر ملفًا آخر"
+    },
+    "IMPORT_WHILE_CONNECTED": {
+      "message": "لا يعمل الاستيراد إلا أثناء قطع الاتصال",
+      "action": "اقطع الاتصال ثم أعد الاستيراد"
+    },
+    "IMPORT_EXPIRED": {
+      "message": "انتهت صلاحية المعاينة",
+      "action": "اختر الملف مجددًا"
+    },
+    "IMPORT_WRITE_FAILED": {
+      "message": "تعذّرت كتابة الإعدادات؛ تمت إعادة كل شيء كما كان",
+      "action": "أعد المحاولة أو افتح السجل"
+    },
+    "EXPORT_WRITE_FAILED": {
+      "message": "تعذّرت كتابة ملف التصدير",
+      "action": "اختر مجلدًا آخر"
+    },
+    "TEST_DOMAIN_BROKEN": {
+      "message": "يفشل نطاق الاختبار {{domains}} على معظم الخوادم (قد لا يملك عنوان IPv4)، لذا تتجاهله عمليات الفحص. صحّحه من الإعدادات › نطاق الاختبار.",
+      "action": ""
+    },
+    "TEST_DOMAIN_NO_ADDRESS": {
+      "message": "لا يملك نطاق الاختبار هذا عنوان IPv4 (سجل A)، لذا سيفشل كل خادم. استخدم موقعًا له عنوان حقيقي، مثل store.steampowered.com بدلًا من steam.com",
+      "action": ""
+    },
+    "DPI_KERNEL_UNSUPPORTED": {
+      "message": "لا تستطيع نواة Linux هذه تمرير الحزم إلى محرك DPI (الوحدة nfnetlink_queue أو nft_queue مفقودة)",
+      "action": "ثبّت وحدات netfilter queue الخاصة بتوزيعتك، أو شغّل البروكسي: فالتجزئة فيه لا تحتاج إليها"
+    },
+    "SESSION_PENDING": {
+      "message": "سيتم تعيين بروكسي النظام عند تسجيل دخولك إلى سطح المكتب",
+      "action": "لا يلزمك فعل شيء: الحماية مفعّلة بالفعل"
+    },
+    "PROXY_DESKTOP_UNSUPPORTED": {
+      "message": "لا يستطيع Ghostline تغيير إعدادات بروكسي سطح المكتب هذا",
+      "action": "عيّن بروكسي HTTP يدويًا إلى العنوان الموجود في صفحة البروكسي"
+    },
+    "CERT_PARTIAL": {
+      "message": "شهادة Fake SNI موثوقة من قِبل النظام، لكنها غير موثوقة في {{target}}",
+      "action": "قد تُظهر المواقع في ذلك المتصفح تحذير شهادة؛ التفاصيل موجودة في السجل"
+    },
+    "CERT_NSS_TOOL_MISSING": {
+      "message": "لا يثق Chrome و Chromium بشهادة Fake SNI بعد: أداة certutil مفقودة",
+      "action": "ثبّت libnss3-tools ‏(sudo apt install libnss3-tools)، ثم أوقف Fake SNI وأعد تشغيله"
+    },
+    "PKEXEC_FAILED": {
+      "message": "تعذّر التشغيل كمسؤول؛ نفّذ هذا الأمر في الطرفية",
+      "action": "نفّذ الأمر الموجود بين القوسين في الطرفية"
+    },
+    "SERVICE_INSTALL_MANUAL": {
+      "message": "تثبّت هذه النسخة الخدمة عبر install.sh",
+      "action": "نفّذ: sudo ./install.sh داخل المجلد المستخرج"
+    },
+    "SERVICE_ACTION_UNSUPPORTED": {
+      "message": "لا تستطيع هذه النسخة تثبيت الخدمة بنفسها",
+      "action": "أعد تثبيت Ghostline من حزمة نظامك"
+    },
+    "DPI_VPN_ACTIVE": {
+      "message": "يتحكم VPN بالمسار الافتراضي، لذا تم إيقاف تجاوز DPI مؤقتًا",
+      "action": "أوقف VPN لاستئناف تجاوز DPI"
+    },
+    "DPI_ROUTE_FAILED": {
+      "message": "تعذّرت تهيئة المسارات لتجاوز DPI؛ ما يزال DNS المشفّر يعمل",
+      "action": "أعد المحاولة أو تحقّق من السجلات"
+    },
+    "DPI_ENGINE_CRASHED": {
+      "message": "توقّف تجاوز DPI بعد تعطّلات متكررة وتم تعطيله لهذه الجلسة",
+      "action": "أعد المحاولة أو تحقّق من السجلات"
+    }
+  },
+  "tray": {
+    "connect": "اتصال",
+    "disconnect": "قطع الاتصال"
+  },
+  "side": {
+    "connect": "اتصال",
+    "disconnect": "قطع الاتصال",
+    "cancel": "إلغاء",
+    "summary": "{{latency}} مللي ثانية · {{count}} خوادم"
+  },
+  "proxy": {
+    "title": "البروكسي",
+    "enabled": "تفعيل البروكسي",
+    "systemProxy": "استخدام لهذا الجهاز",
+    "shareLan": "المشاركة على LAN",
+    "port": "المنفذ",
+    "portInvalid": "يجب أن يكون المنفذ بين 1024–65535 (وألا يكون 53)",
+    "note": "يعمل البروكسي مع الاتصال ويحل الأسماء دائمًا عبر DNS المشفّر في Ghostline",
+    "lan": {
+      "title": "المشاركة مع الأجهزة الأخرى",
+      "public": "هذه الشبكة «عامة»، لذا لا تستطيع الأجهزة الأخرى الاتصال. حوّلها إلى «خاصة» من إعدادات Windows للمشاركة.",
+      "none": "لم يُعثر على عنوان LAN",
+      "qr": "رمز QR للعنوان {{addr}}",
+      "howto": "على الهاتف: Wi-Fi → هذه الشبكة → البروكسي → يدوي → أدخل العنوان والمنفذ أعلاه (HTTP)."
+    },
+    "fragment": {
+      "title": "تجزئة الويب",
+      "mode": "الوضع",
+      "autoNote": "يجزّئ الحزم فقط عند حدوث تدخّل في الاتصال",
+      "modes": {
+        "auto": "تلقائي",
+        "always": "دائمًا",
+        "never": "مُعطَّل"
+      },
+      "method": "الطريقة",
+      "methods": {
+        "tcp": "TCP",
+        "record": "سجل TLS",
+        "both": "مدمج"
+      },
+      "autoTimeout": "انتظار الخادم (مللي ثانية)",
+      "cache": "النطاقات المحفوظة (هذه الشبكة)",
+      "tune": "ضبط دقيق",
+      "cacheEmpty": "لا توجد نطاقات بعد",
+      "clearAll": "مسح الكل",
+      "forget": "إزالة {{host}}"
+    },
+    "upstreams": {
+      "title": "البروكسيات العلوية",
+      "add": "+ إضافة",
+      "empty": "لا توجد بروكسيات علوية",
+      "id": "المعرّف",
+      "type": "النوع",
+      "addr": "العنوان",
+      "user": "المستخدم",
+      "password": "كلمة المرور",
+      "test": "اختبار",
+      "testFor": "اختبار {{id}}",
+      "testOk": "قابل للوصول ✓",
+      "edit": "تعديل",
+      "deleteConfirm": "حذف البروكسي العلوي {{id}}؟",
+      "deleteFor": "إزالة {{id}}"
+    },
+    "stats": {
+      "title": "الإحصائيات",
+      "open": "{{count}} اتصال",
+      "lan": "{{count}} من أجهزة LAN",
+      "direct": "مباشر",
+      "fragmented": "مُجزَّأ",
+      "upstream": "علوي",
+      "blocked": "محجوب",
+      "blockedEvenFragmented": "محجوب حتى مع التجزئة"
+    },
+    "hint": {
+      "goodbyedpi": "حُجب {{count}} اتصال حتى مع التجزئة — جرّب تجاوز DPI في صفحة DPI"
+    },
+    "systemProxyDesktop": "يضبط البروكسي في إعدادات {{desktop}}",
+    "systemProxyManual": "لا يستطيع Ghostline تغيير إعدادات بروكسي {{desktop}}: عيّن بروكسي HTTP إلى {{addr}} يدويًا"
+  },
+  "rules": {
+    "mine": "قواعدك",
+    "saved": "تم الحفظ",
+    "unsaved": "غير محفوظ",
+    "discardConfirm": "تجاهل التغييرات غير المحفوظة؟",
+    "deleteConfirm": "حذف {{name}}؟",
+    "orderNote": "القواعد الأعلى لها الأولوية، وقواعدك تأتي دائمًا قبل القوائم",
+    "pickUpstream": "اختر بروكسي علويًا",
+    "noUpstream": "لا يوجد بعد، أضف واحدًا من صفحة البروكسي",
+    "title": "القواعد",
+    "tabTable": "جدول",
+    "tabText": "نص",
+    "textLabel": "نص القواعد",
+    "lineError": "السطر {{line}}: {{msg}}",
+    "syntax": "الصيغة: <pattern> <action…> · الأنماط: domain, =domain, *.domain, ~keyword, /regexp/, CIDR · الإجراءات: block, allow, ip=, fragment=auto|on|off, upstream=<id> · # تعليق · #! قاعدة معطّلة",
+    "enableFor": "تفعيل {{pattern}}",
+    "up": "تحريك {{pattern}} للأعلى",
+    "down": "تحريك {{pattern}} للأسفل",
+    "delete": "إزالة {{pattern}}",
+    "empty": "لا توجد قواعد بعد",
+    "pattern": "النمط",
+    "actionLabel": "الإجراء",
+    "add": "+ إضافة قاعدة",
+    "actions": {
+      "block": "حجب",
+      "allow": "سماح",
+      "fragment=on": "التجزئة: مفعّلة",
+      "fragment=off": "التجزئة: معطّلة",
+      "ip": "DNS مزيّف (ip)",
+      "upstream": "بروكسي علوي"
+    },
+    "action": {
+      "block": "حجب",
+      "allow": "سماح",
+      "ip": "DNS مزيّف → {{ips}}",
+      "fragment": "التجزئة: {{mode}}",
+      "upstream": "علوي: {{id}}",
+      "sni": "sni={{sni}}",
+      "connect": "connect={{host}}"
+    },
+    "frag": {
+      "auto": "تلقائي",
+      "on": "مُفعَّل",
+      "off": "مُعطَّل"
+    },
+    "explain": {
+      "title": "اختبار نطاق",
+      "input": "اختبار نطاق",
+      "go": "اختبار",
+      "none": "لا تطابقه أي قاعدة أو قائمة — يمر مباشرة",
+      "direct": "مباشر",
+      "rule": "القاعدة #{{n}}",
+      "list": "القائمة {{name}}، السطر {{line}}",
+      "fakesni": "مفكوك التشفير عبر Fake SNI ‏(sni={{sni}}, connect={{connect}})",
+      "sniIgnored": "القائمة غير موثوقة لـ Fake SNI: تم تجاهل sni= و connect="
+    },
+    "lists": {
+      "entries": "مدخل",
+      "trust": "الوثوق لـ Fake SNI",
+      "trustNote": "يسمح لهذه القائمة باختيار Fake SNI والعنوان الذي يُتصل به",
+      "refreshing": "جارٍ التحديث…",
+      "adding": "جارٍ الإضافة…",
+      "formatsTitle": "التنسيقات المدعومة",
+      "title": "القوائم",
+      "quick": "إضافة سريعة",
+      "refreshAll": "تحديث الكل",
+      "refreshFor": "تحديث {{name}}",
+      "skipped": "تم تخطي {{count}} سطر",
+      "empty": "لا توجد قوائم بعد",
+      "link": "رابط القائمة",
+      "add": "+ إضافة قائمة",
+      "addItem": "إضافة {{name}}",
+      "addShort": "+ إضافة",
+      "formats": "المدعومة: hosts, domains, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray, sing-box (JSON), CIDR · تُحوَّل روابط GitHub تلقائيًا إلى روابط raw",
+      "actions": {
+        "block": "حجب",
+        "allow": "سماح",
+        "fragment=on": "التجزئة: مفعّلة",
+        "perLine": "محدّد لكل سطر",
+        "fromFile": "من الملف (hosts/dnsmasq)"
+      },
+      "all": "الكل",
+      "search": "البحث في القوائم",
+      "added": "تمت الإضافة",
+      "trustFor": "الوثوق لـ Fake SNI: {{name}}",
+      "trustConfirm": "هل تثق بهذه القائمة لـ Fake SNI؟ ستختار Fake SNI وعنوان الاتصال لـ {{count}} نطاق.",
+      "signed": "موقّعة"
+    },
+    "blockMode": "استجابة حجب DNS",
+    "blockModes": {
+      "zero": "0.0.0.0 / ::",
+      "nxdomain": "NXDOMAIN"
+    },
+    "blockModeNote": "يُطبَّق بدءًا من الاتصال التالي"
+  },
+  "catalog": {
+    "categories": {
+      "ads": "إعلانات / متعقّبات",
+      "security": "الأمان",
+      "adult": "محتوى للبالغين",
+      "gambling": "مقامرة",
+      "social": "شبكات التواصل الاجتماعي",
+      "telemetry": "تتبّع الأجهزة",
+      "vietnam": "فيتنام",
+      "bypass": "تدخّل DPI",
+      "fakesni": "Fake SNI"
+    },
+    "items": {
+      "hagezi-light": "حماية أساسية: إعلانات، متعقّبات، قياسات وتتبع. صغيرة وآمنة.",
+      "hagezi-normal": "حماية شاملة ضد الإعلانات والتعقب والبرمجيات الضارة.",
+      "hagezi-pro": "حماية موسّعة: تشمل أيضًا التصيّد والبرمجيات الخبيثة والاحتيال. يوصي بها مؤلفها.",
+      "hagezi-pro-plus": "حماية قصوى؛ قد تحجب بعض المواقع السليمة.",
+      "hagezi-ultimate": "حماية صارمة؛ توقّع بعض الإيجابيات الكاذبة أحيانًا.",
+      "oisd-small": "حجب دون تعطيل المواقع. النسخة الصغيرة.",
+      "oisd-big": "حجب دون تعطيل المواقع. النسخة الكاملة.",
+      "stevenblack-unified": "ملف hosts موحّد كلاسيكي: برمجيات إعلانية وخبيثة.",
+      "adguard-dns": "فلتر AdGuard على مستوى DNS (بصيغة AdBlock).",
+      "adaway": "ملف hosts لحجب الإعلانات موجّه للهواتف.",
+      "1hosts-lite": "قائمة خفيفة للإعلانات والتعقب.",
+      "hagezi-tif-mini": "نطاقات البرمجيات الخبيثة والتصيّد والاحتيال وتعدين العملات الخفي (مضغوطة).",
+      "hagezi-fake": "متاجر مزيّفة ومواقع احتيال ونصب.",
+      "netapi-compromised": "نطاقات برمجيات خبيثة خاضعة للاستحواذ الدفاعي، ونطاقات تصيّد.",
+      "phishing-army": "نطاقات تصيّد من عدة مصادر.",
+      "hagezi-nsfw": "محتوى للبالغين.",
+      "stevenblack-porn": "محتوى للبالغين (بتنسيق hosts).",
+      "hagezi-gambling-mini": "مواقع مقامرة (مضغوطة).",
+      "stevenblack-gambling": "مواقع مقامرة (بتنسيق hosts).",
+      "stevenblack-social": "شبكات التواصل الاجتماعي (Facebook و Instagram و TikTok و X…)، مثلًا للرقابة الأبوية.",
+      "hagezi-windows": "تتبّع وقياسات Windows و Office.",
+      "hagezi-tiktok": "تتبّع TikTok (يبقى التطبيق يعمل).",
+      "hagezi-samsung": "تتبّع أجهزة Samsung.",
+      "hagezi-apple": "تتبّع أجهزة Apple.",
+      "hostsvn": "إعلانات ومتعقّبات شائعة في المواقع الفيتنامية.",
+      "v2fly-discord": "نطاقات Discord: تجزئة عبر البروكسي.",
+      "v2fly-twitter": "نطاقات X (Twitter): تجزئة عبر البروكسي.",
+      "v2fly-facebook": "نطاقات Facebook: تجزئة عبر البروكسي.",
+      "v2fly-youtube": "نطاقات YouTube: تجزئة عبر البروكسي.",
+      "v2fly-reddit": "نطاقات Reddit: تجزئة عبر البروكسي.",
+      "fakesni-google": "تمويه النطاق عبر www.google.com لـ YouTube وخدمات Google. موقّعة من Ghostline."
+    }
+  },
+  "dnsserver": {
+    "disconnectConfirm": "الأجهزة على شبكتك التي تستخدم DNS هذا الجهاز: {{count}}. ستفقد الاتصال بالإنترنت. هل تريد قطع الاتصال على أي حال؟",
+    "title": "خادم DNS",
+    "enabled": "DoH محلي",
+    "shareLan": "المشاركة على LAN",
+    "dohPort": "منفذ DoH",
+    "portInvalid": "يجب أن يكون منفذ DoH بين 1–65535 ومختلفًا عن 53 و 8053 ومنفذ البروكسي",
+    "listening": "قيد الاستماع",
+    "skipped": "تم تخطي {{addr}}: {{why}}",
+    "note": "DoH محلي لمتصفحات هذا الجهاز. تضيف المشاركة على LAN خدمة DoH و DNS على المنفذ 53 لعناوين LAN (الشبكات الخاصة فقط).",
+    "stats": "{{queries}} استعلام · {{clients}} جهاز خلال 10 دقائق",
+    "devices": {
+      "phone": "إعداد هاتف",
+      "ssidSaved": "تم الحفظ",
+      "ssidFound": "هذه شبكة Wi-Fi المستخدمة حاليًا ولم تُحفظ بعد. اضغط «حفظ» إذا كانت شبكة Wi-Fi المنزلية لديك.",
+      "setupNote": "افتح الصفحة، ثم امسح رمز QR بالهاتف لتثبيت الشهادة و DoH.",
+      "scan": "امسح الرمز بالهاتف، أو اكتب هذا العنوان في متصفحه.",
+      "saveFilesNote": "احفظ الشهادة وملف تعريف iPhone لنسخهما إلى الجهاز بنفسك",
+      "title": "الاستخدام على أجهزة أخرى",
+      "dnsIp": "عنوان DNS IP",
+      "dnsIpHint": "الراوتر والتلفاز و Android و Steam Deck: عيّن هذا العنوان IP كـ DNS لشبكة Wi-Fi المنزلية فقط. لا حاجة لشهادة.",
+      "doh": "رابط DoH (يتطلب الشهادة)",
+      "fingerprint": "بصمة LAN CA",
+      "ssid": "اسم شبكة Wi-Fi المنزلية",
+      "openSetup": "فتح صفحة إعداد الهاتف",
+      "setupNeedsShare": "اتصل وفعّل المشاركة على LAN لفتح صفحة الإعداد.",
+      "closeSetup": "إغلاق صفحة الإعداد",
+      "setupQr": "رمز QR للرابط {{url}}",
+      "remaining": "يُغلق خلال {{time}}",
+      "saveFiles": "حفظ ملفات الإعداد…",
+      "notShared": "شغّل المفتاحين على اليسار ثم اتصل، حتى تتمكن الأجهزة الأخرى من استخدامه",
+      "ssidWarning": "لا يوجد اسم لشبكة Wi-Fi المنزلية بعد: اختره أو اكتبه هنا (تمامًا كما يظهر على الهاتف). إذا تركته فارغًا، سيتعيّن على مستخدمي iPhone كتابة اسم Wi-Fi في صفحة الإعداد."
+    },
+    "ca": {
+      "info": "{{name}} · تنتهي في {{date}}",
+      "title": "شهادة الشبكة المحلية (CA)",
+      "none": "لا توجد شهادة LAN CA بعد (تُنشأ في أول مرة يعمل فيها خادم DNS)",
+      "reset": "إعادة إنشاء LAN CA",
+      "remove": "إزالة LAN CA",
+      "confirmReset": "إنشاء شهادة LAN CA جديدة؟ سيتعيّن على الأجهزة التي تستخدم الشهادة القديمة تثبيتها مجددًا.",
+      "confirmRemove": "إزالة شهادة LAN CA من هذا الجهاز؟ سيتم إيقاف خادم DNS."
+    }
+  },
+  "fakesni": {
+    "title": "Fake SNI",
+    "warning": {
+      "title": "اقرأ هذا قبل تفعيل Fake SNI",
+      "p1": "يفك Fake SNI تشفير HTTPS للنطاقات التي تحتوي على قاعدة sni=، ثم يفتح اتصالًا جديدًا بالخادم باسم نطاق مزيّف حتى لا يتمكن مزوّد الإنترنت من معرفة الموقع الذي تزوره.",
+      "p2": "في أثناء ذلك، يطّلع Ghostline على المحتوى المفكوك التشفير لتلك النطاقات. يبقى في الذاكرة RAM فقط ولا يُخزَّن أو يُسجَّل أبدًا.",
+      "p3": "ستفشل التطبيقات التي تثبّت الشهادات (بعض تطبيقات البنوك والتطبيقات الأصلية) عند الاتصال بتلك النطاقات.",
+      "p4": "لا تستخدمه للخدمات المصرفية أو الحسابات المهمة.",
+      "p5": "لا تستطيع شهادة Ghostline الجذرية المثبّتة في Windows توقيع سوى النطاقات الموجودة في قواعدك، وتُزال عند قطع الاتصال.",
+      "p6": "ينطبق فقط على المتصفحات الموجودة على هذا الجهاز والتي تمر عبر بروكسي Ghostline.",
+      "scroll": "اقرأ حتى النهاية أعلاه للمتابعة",
+      "understood": "أفهم ذلك",
+      "continue": "متابعة"
+    },
+    "enabled": "تفعيل Fake SNI",
+    "needsProxy": "يتطلب Fake SNI تشغيل البروكسي",
+    "enableProxy": "تشغيل البروكسي",
+    "openRules": "فتح القواعد ›",
+    "presets": "المجموعات المسبقة",
+    "rules": "قواعد sni= المكتوبة يدويًا",
+    "noRules": "لا توجد قواعد sni= مكتوبة يدويًا بعد",
+    "ca": "شهادة CA للجلسة",
+    "caInfo": "{{domains}} نطاق · تنتهي في {{date}}",
+    "caNone": "لا توجد شهادة CA للجلسة (Fake SNI غير قيد التشغيل)",
+    "stats": {
+      "fakesni": "مفكوك التشفير: {{n}}",
+      "fallback": "تراجع إلى التجزئة: {{n}}",
+      "clientRejected": "رفضه المتصفح: {{n}}",
+      "verifyFailed": "شهادة خادم غير صالحة: {{n}}"
+    },
+    "firefox": "Firefox: إذا أبلغ عن خطأ في الشهادة، فعّل security.enterprise_roots.enabled في about:config.",
+    "banner": "Fake SNI مُفعَّل — يفك Ghostline تشفير HTTPS لـ {{count}} نطاق",
+    "view": "عرض",
+    "off": "إيقاف Fake SNI"
+  },
+  "tools": {
+    "copied": "تم النسخ",
+    "title": "الأدوات",
+    "copy": "نسخ",
+    "tab": {
+      "logs": "السجلات",
+      "lookup": "استعلام",
+      "scanner": "الفاحص",
+      "cfscan": "Cloudflare IP",
+      "stamp": "الطابع"
+    },
+    "lookup": {
+      "about": "استعلم من عدة خوادم DNS عن الاسم نفسه وقارن الإجابات لمعرفة ما إذا كان مزوّد الإنترنت يحجبه",
+      "adNote": "تحقّق الخادم من الإجابة عبر DNSSEC (علامة AD)",
+      "name": "النطاق",
+      "placeholder": "مثلًا example.com، أو عنوان IP لاستعلام PTR",
+      "type": "نوع السجل",
+      "run": "استعلام",
+      "isp": "DNS مزوّد الإنترنت {{ip}}",
+      "unencrypted": "غير مشفّر",
+      "addSource": "إضافة مصدر",
+      "addSourceHint": "رابط/طابع خادم، أو عنوان DNS IP عادي",
+      "add": "إضافة",
+      "ispNote": "يرسل مصدر DNS الخاص بمزوّد الإنترنت استعلامًا غير مشفّر: سيرى مزوّد الإنترنت النطاق الذي تستعلم عنه. استخدمه للمقارنة عند التشخيص فقط.",
+      "details": "التفاصيل",
+      "col": {
+        "source": "المصدر",
+        "status": "الحالة",
+        "latency": "زمن الاستجابة",
+        "answer": "الإجابة"
+      },
+      "per": {
+        "poisoned": "مسمَّم",
+        "differs": "مختلف",
+        "match": "متطابق",
+        "failed": "فشل"
+      },
+      "fail": {
+        "timeout": "انتهت المهلة",
+        "bootstrap": "تعذّر حل اسم الخادم",
+        "error": "خطأ"
+      },
+      "verdict": {
+        "poisoned": {
+          "title": "DNS مسمَّم",
+          "body": "أجاب مصدر واحد على الأقل بعنوان IP خاص، أو أفاد بأن النطاق غير موجود بينما أعاد مصدر آخر عناوين حقيقية. هكذا يحجب مزوّدو الإنترنت عبر DNS."
+        },
+        "differs": {
+          "title": "الإجابات مختلفة",
+          "body": "أعادت المصادر عناوين مختلفة. تجيب شبكات CDN حسب الموقع الجغرافي، لذا لا يعني ذلك بالضرورة وجود حجب."
+        },
+        "match": {
+          "title": "الإجابات متطابقة",
+          "body": "أعادت المصادر العناوين نفسها (أو شبكة CDN نفسها)."
+        },
+        "failed": {
+          "title": "لم يُجب أي مصدر",
+          "body": "فشلت جميع المصادر أو انتهت مهلتها. تحقّق من الشبكة."
+        }
+      },
+      "running": "جارٍ الاستعلام…",
+      "busy": "جارٍ الاستعلام عن {{name}} عبر {{count}} مصادر… (بحد أقصى 5 ثوانٍ لكل مصدر)"
+    },
+    "stamp": {
+      "about": "اقرأ أو أنشئ عناوين خوادم DNS بصيغة sdns://",
+      "decodeTitle": "فك الترميز",
+      "buildTitle": "إنشاء طابع",
+      "input": "طوابع لفك ترميزها",
+      "decode": "فك الترميز",
+      "add": "إضافة إلى الخوادم",
+      "added": "تمت إضافة {{count}} خادم",
+      "notUsable": "لا يستخدم Ghostline هذا النوع",
+      "ipOptional": "IP (اختياري)",
+      "fromUrl": "تعبئة من رابط URL",
+      "build": "إنشاء طابع",
+      "f": {
+        "proto": "البروتوكول",
+        "addr": "عنوان IP",
+        "host": "المضيف",
+        "path": "المسار",
+        "providerName": "اسم المزوّد",
+        "publicKey": "المفتاح العام",
+        "hashes": "تجزئات الشهادة"
+      }
+    },
+    "scan": "فحص",
+    "cancel": "إلغاء",
+    "options": "الخيارات",
+    "select": "تحديد {{what}}",
+    "tri": {
+      "yes": "نعم",
+      "no": "لا",
+      "partial": "جزئيًا",
+      "unknown": "؟"
+    },
+    "scanner": {
+      "about": "قس أداء عدة خوادم DNS دفعة واحدة لاختيار خادم سريع وموثوق",
+      "pinned": "الخوادم المثبّتة: {{count}}",
+      "onlyReconnect": "تم الضبط لاستخدام {{name}} فقط. اقطع الاتصال وأعد الاتصال لتطبيقه",
+      "onlyUsing": "سيُستخدم {{name}} فقط عند الاتصال",
+      "noneMatch": "لا يوجد خادم يطابق التصفية",
+      "fromList": "قائمة الخوادم",
+      "fromPaste": "لصق قائمة",
+      "pinnedOnly": "الخوادم المثبّتة فقط",
+      "pasteLabel": "الخوادم المراد فحصها",
+      "badLines": "تم تخطي سطور غير صالحة: {{lines}}",
+      "onlyDNSSEC": "خوادم DNSSEC فقط",
+      "onlyAds": "خوادم حجب الإعلانات فقط",
+      "pinSelected": "تثبيت المحدّدة",
+      "exportCsv": "تصدير CSV",
+      "col": {
+        "server": "الخادم",
+        "median": "الوسيط",
+        "loss": "الفقد",
+        "ads": "الإعلانات",
+        "poison": "التسميم"
+      },
+      "unreachable": "غير صالح ({{reason}})",
+      "add": "إضافة",
+      "added": "تمت الإضافة إلى قائمة الخوادم",
+      "useOnly": "استخدام فقط",
+      "rounds": "الجولات",
+      "workers": "العمليات المتوازية",
+      "timeoutMs": "مهلة كل استعلام (مللي ثانية)",
+      "matching": "{{count}} خادم مطابق",
+      "willCap": "سيتم فحص {{max}} خادم ذي أولوية (المثبّتة، والناجحة سابقًا، والمدمجة)",
+      "capped": "يغطي هذا الفحص {{max}} خادم ذي أولوية ويتخطى {{skipped}}. ارفع \"الحد الأقصى للخوادم في كل فحص\" من الخيارات، أو ضيّق التصفية (البروتوكول، الوسوم).",
+      "maxServers": "الحد الأقصى للخوادم في كل فحص",
+      "maxServersNote": "50–2000. زيادة عدد الخوادم تطيل المدة: 500 تستغرق نحو 1–2 دقيقة، و2000 نحو 6–8 دقائق؛ يتوقف الفحص بعد 10 دقائق كحد أقصى."
+    },
+    "cfscan": {
+      "about": "اعثر على عناوين Cloudflare IP السريعة على هذه الشبكة، ثم خصّصها للنطاقات عبر قاعدة",
+      "probePhase": "تمت تجربة {{tried}} · تعمل {{ok}}",
+      "speedPhase": "جارٍ قياس سرعة التنزيل لأفضل عناوين IP…",
+      "direct": "يخرج الفحص مباشرة دون المرور ببروكسي Ghostline؛ المنفذ 443 فقط، بحد أقصى 200 اتصال جديد في الثانية.",
+      "scannedAt": "تم الفحص في {{time}}",
+      "createRule": "إنشاء قاعدة",
+      "recheck": "إعادة الفحص",
+      "col": {
+        "latency": "زمن الاستجابة"
+      },
+      "note": {
+        "no_speed_endpoint": "لا يحتوي مضيف الاختبار على /__down، لذا تم تخطي اختبار السرعة."
+      },
+      "ruleNote": "تؤثر قاعدة ip= فقط على التطبيقات التي تستخدم DNS أو بروكسي Ghostline، ولا تعمل إلا للنطاقات الموجودة فعلًا خلف Cloudflare.",
+      "tooManyIps": "اختر بحد أقصى {{max}} من عناوين IP لقاعدة واحدة.",
+      "domains": "النطاق",
+      "suggest": "اقتراحات:",
+      "create": "إنشاء",
+      "ruleCreated": "تم إنشاء قواعد ip= في صفحة القواعد.",
+      "host": "مضيف الاختبار",
+      "restoreDefault": "استعادة الافتراضي",
+      "maxIps": "الحد الأقصى لعناوين IP",
+      "want": "التوقف بعد (0 = الكل)",
+      "concurrency": "الاتصالات المتوازية",
+      "timeoutMs": "مهلة كل IP (مللي ثانية)",
+      "speedTest": "اختبار سرعة التنزيل",
+      "rechecking": "جارٍ الفحص…"
+    }
+  },
+  "service": {
+    "start": "تشغيل الخدمة",
+    "install": "تثبيت الخدمة",
+    "update": "تحديث الخدمة",
+    "packageUpdate": "حدّث Ghostline عبر مدير الحزم لديك",
+    "outdated": "تعمل الخدمة الخلفية بالإصدار {{service}}، وهو أقدم من التطبيق ({{app}}). حدّثها للحصول على أحدث الإصلاحات.",
+    "updating": "جارٍ تحديث الخدمة الخلفية…",
+    "steamosHint": "على جهاز Steam Deck، عيّن كلمة مرور أولًا: افتح Konsole ونفّذ passwd"
+  }
+}

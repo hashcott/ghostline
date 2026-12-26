@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "startWithWindows": "Démarrer avec le système",
+    "stopServiceConfirm": "Le service système {{name}} occupe le port 53. L'arrêter peut perturber tout ce qui l'utilise (cache DNS local, réseau de conteneurs) jusqu'à son redémarrage. Continuer ?",
+    "certs": {
+      "none": "Aucun certificat Ghostline sur ce système"
+    },
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "Le démarrage avec le système sera désactivé."
+        }
+      }
+    }
+  },
+  "errors": {
+    "DPI_BLOCKED_BY_AV": {
+      "message": "Le moteur de contournement DPI n'a pas pu démarrer",
+      "action": "Vérifiez que /var/lib/ghostline/bin n'est pas modifié ni monté avec noexec, puis réessayez"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "Impossible de configurer le proxy système du bureau"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "Impossible de restaurer le proxy système du bureau",
+      "action": "Ouvrez les paramètres réseau ou proxy de votre bureau et désactivez le proxy manuel"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "Impossible d'ajouter le certificat racine aux certificats de confiance du système"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "Un certificat Ghostline n'a pas encore pu être supprimé du système"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "Le système n'approuve pas le certificat Fake SNI"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "Un pare-feu sur cette machine bloque les autres appareils (zone publique ou règle de blocage par défaut), les empêchant de se connecter. Autorisez le port du proxy dans votre pare-feu pour partager."
+    }
+  },
+  "fakesni": {
+    "warning": {
+      "p5": "Le certificat racine Ghostline installé sur ce système ne peut signer que les domaines présents dans vos règles et est supprimé à la déconnexion."
+    }
+  }
+}

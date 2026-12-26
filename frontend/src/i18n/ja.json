@@ -1,0 +1,1227 @@
+{
+  "terms": {
+    "title": "利用規約",
+    "intro": "Ghostlineをご利用いただく前に、本規約を最後までお読みになり同意してください。",
+    "purpose": "Ghostlineはプライバシーとネットワークの安全性を守るためのオープンソースソフトウェアです。DNSクエリを暗号化し、DNSスプーフィングやハイジャックから保護し、暗号化された接続へのネットワーク側の検査や改ざんを防ぎ、ネットワークの診断を支援します。研究および教育を目的として開発されています。",
+    "responsible": "Ghostlineの利用方法、ベトナムまたはお住まいの地域の法律の遵守、およびご利用のネットワークプロバイダーの利用規約の遵守については、すべてご自身の責任となります。",
+    "forbidden": "Ghostlineを以下の目的で使用しないでください：法令に基づき権限ある当局により遮断が命じられたウェブサイト・アプリ・デジタルプラットフォームへのアクセス、それらのアクセス方法の案内や教示、オンライン賭博・著作権侵害・詐欺または法律で禁止されたコンテンツの拡散、あらゆるネットワークやシステムへの攻撃・妨害・不正アクセス。",
+    "lists": "Ghostlineは当局により遮断されたサイトのリストを同梱、推奨、または維持していません。ご自身で追加したリストやルールはご自身の責任で管理してください。",
+    "warranty": "本ソフトウェアは「現状のまま」提供され、いかなる種類の保証もありません。本ソフトウェアの使用に起因する損害、データ損失、サービス中断、または法的結果について、作者は一切の責任を負いません。",
+    "license": "GhostlineはGNU GPL-3.0ライセンスの下で提供されるフリーソフトウェアです。",
+    "full": "免責事項およびプライバシー通知の全文を読む",
+    "scroll": "続行するには、規約の最後までスクロールしてください。",
+    "agree": "本規約を読み、内容を理解した上で同意します。",
+    "accept": "同意して続行",
+    "decline": "同意せず終了"
+  },
+  "common": {
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "save": "保存",
+    "retry": "再試行",
+    "dismiss": "閉じる",
+    "understood": "了解",
+    "confirm": "確認",
+    "on": "オン",
+    "off": "オフ",
+    "auto": "自動",
+    "ms": "{{value}} ms",
+    "openLogs": "ログを開く ›",
+    "details": "詳細"
+  },
+  "title": {
+    "minimise": "最小化",
+    "close": "閉じる",
+    "language": "言語"
+  },
+  "mode": {
+    "simple": "シンプル",
+    "full": "フル"
+  },
+  "status": {
+    "disconnected": "未保護",
+    "connecting": "接続中",
+    "protected": "保護中",
+    "degraded": "通信低下",
+    "disconnecting": "切断中",
+    "error": "エラー"
+  },
+  "step": {
+    "1": "システムを確認中",
+    "2": "サーバーを選択中",
+    "3": "エンジンを起動中",
+    "4": "元のDNS設定を保存中",
+    "5": "セーフティネットを準備中",
+    "6": "DNSを設定中",
+    "7": "リークがないか検証中"
+  },
+  "simple": {
+    "tapToConnect": "タップして接続",
+    "tapToCancel": "もう一度タップしてキャンセル",
+    "encrypted": "すべてのDNSクエリが暗号化されています",
+    "errorUnchanged": "DNS設定は変更されていません",
+    "server": "サーバー",
+    "serverAuto": "自動",
+    "latency": "遅延",
+    "dpi": "DPI回避",
+    "uptime": "稼働時間",
+    "lastScan": "前回のスキャン",
+    "never": "未実施",
+    "blocked": "テストサイト {{count}}/{{total}}件がまだブロックされています",
+    "autotune": "DPI回避を自動調整",
+    "autotuning": "調整中: {{preset}} ({{index}}/{{total}})",
+    "enableFragment": "DNSフラグメントを有効化",
+    "proxy": "プロキシ",
+    "openServers": "サーバーを開く",
+    "disablePinnedOnly": "ピン留めのみをオフ",
+    "dnsLan": "LAN向けDNS",
+    "level": {
+      "label": "保護レベル",
+      "dns": "DNSのみ",
+      "dpi": "DNS + DPI回避",
+      "max": "最大",
+      "custom": "カスタム",
+      "hint": {
+        "dns": "暗号化DNSのみ。最も軽量で、DNSのみを改ざんするネットワーク向けです。",
+        "dpi": "すべてのアプリにDPI回避を追加します（推奨）。",
+        "max": "このPC向けのプロキシを追加します。接続が妨害された際、ブラウザーの通信を自動的に分割します。",
+        "custom": "フル画面で設定した独自の組み合わせです。"
+      },
+      "part": {
+        "dpi": "DPI回避",
+        "proxy": "プロキシ",
+        "proxyNoSystem": "プロキシ（このPCでは未使用）",
+        "none": "DNSのみ"
+      },
+      "editInFull": "フル画面で変更 ›",
+      "fakeSniOff": "Fake SNIにはプロキシが必要なためオフになります。続行しますか？",
+      "applying": "「{{level}}」を適用中…",
+      "scanning": "最適なサーバーを検索中 {{done}}/{{total}}…",
+      "tuning": "DPI回避を自動調整中…"
+    },
+    "firstRun": {
+      "probe": "テストサイトを確認中…",
+      "tune": "DPI回避を自動調整中: {{index}}/{{total}}を試行中"
+    },
+    "stepHint": {
+      "scan": "このネットワークでの初回接続時は時間がかかります（全サーバーを測定するため）。次回からは数秒で完了します",
+      "firstRun": "初回接続時のみ"
+    }
+  },
+  "nav": {
+    "overview": "概要",
+    "servers": "サーバー",
+    "dpi": "DPI回避",
+    "tools": "ツール",
+    "logs": "ログ",
+    "settings": "設定",
+    "proxy": "プロキシ",
+    "rules": "ルール",
+    "dnsserver": "DNSサーバー",
+    "fakesni": "Fake SNI",
+    "group": {
+      "basic": "基本",
+      "advanced": "詳細",
+      "diagnose": "診断"
+    }
+  },
+  "overview": {
+    "latency60": "遅延 · 60秒",
+    "queries": "クエリ",
+    "inUse": "使用中のサーバー",
+    "proxy": "プロキシ",
+    "dnsserver": "DNSサーバー",
+    "dnsDevices": "LANデバイス {{count}}台",
+    "fakesni": "Fake SNI",
+    "fakesniDomains": "{{count}}ドメイン",
+    "services": "サービス"
+  },
+  "servers": {
+    "removeConfirm": "サーバー {{name}} を削除しますか？",
+    "checking": "確認中…",
+    "resetFilters": "すべてのフィルターをクリア",
+    "title": "サーバー",
+    "ok": "{{count}}件 OK",
+    "scanAll": "すべてスキャン",
+    "scanning": "スキャン中 {{done}}/{{total}} · キャンセル",
+    "add": "+ 追加",
+    "name": "名前",
+    "protocol": "プロトコル",
+    "latency": "遅延",
+    "state": "状態",
+    "tags": "タグ",
+    "inUse": "使用中",
+    "pass": "OK",
+    "notChecked": "未確認",
+    "filter": "フィルター",
+    "onlyOk": "OKのみ",
+    "pinnedOnly": "ピン留めサーバーのみ使用",
+    "scannedAt": "スキャン日時: {{time}}",
+    "pin": "ピン留め",
+    "remove": "削除",
+    "addTitle": "サーバーを追加",
+    "addHint": "URL（https://, tls://, quic://）または sdns:// スタンプを1行につき1サーバー貼り付けてください。",
+    "importFile": "ファイルからインポート",
+    "added": "{{count}}件のサーバーを追加しました",
+    "rejected": "拒否された行: {{lines}}",
+    "search": "サーバーを検索",
+    "searchHint": "名前、IP、アドレス、タグで検索…",
+    "clearSearch": "検索をクリア",
+    "noMatch": "一致するサーバーがありません",
+    "matched": "{{count}}件一致",
+    "pinnedChip": "★ ピン留め ({{count}})",
+    "pinAllResults": "★ 結果 {{count}}件をすべてピン留め",
+    "unpinAll": "すべてピン留め解除",
+    "pinsChanged": "ピン留めサーバーが変更されました",
+    "reconnect": "再接続して適用",
+    "pinnedPreferred": "接続時はピン留めサーバーが優先されます",
+    "pinnedOnlyNeedsPin": "ⓘ ピン留めされたサーバーがまだありません。☆をクリックするか行をダブルクリックしてピン留めしてください。「ピン留めサーバーのみ使用」には少なくとも1つのピン留めサーバーが必要です。",
+    "menu": {
+      "pin": "★ ピン留め",
+      "unpin": "☆ ピン留め解除",
+      "useOnly": "このサーバーのみ使用",
+      "recheck": "再確認",
+      "copyAddress": "アドレスをコピー",
+      "copyIP": "IPをコピー",
+      "remove": "✕ 削除",
+      "useOnlyConfirm": "{{name}} のみを使用し、他の {{count}}件のサーバーのピン留めを解除しますか？"
+    },
+    "notAuto": "自動選択対象外",
+    "notAutoHint": "フィルタリングサーバー（広告やコンテンツをブロック）は自動選択されません。使用するにはピン留めしてください。",
+    "passRule": "OK = 数秒以内に {{domain}} に正しく応答し（最初のドメインは2回）、パブリックIPを返すこと。検出対象外: 一部のサイトのみブロックするサーバー、偽のパブリックIPを返すISP、DNSSEC。詳しく調べるには「ツール › スキャナー」を使用してください。",
+    "changeDomain": "テストドメインを変更 ›",
+    "passRuleTitle": "「OK」の意味"
+  },
+  "dpi": {
+    "title": "DPI回避",
+    "legalNote": "お住まいの地域の法律およびご利用のネットワークプロバイダーの利用規約を遵守する責任は、ご自身にあります。法律で禁止されたコンテンツへアクセスするために本機能を使用しないでください。",
+    "preset": "プリセット",
+    "presets": {
+      "light": "軽度",
+      "medium": "標準",
+      "high": "強",
+      "extreme": "最大",
+      "mode1": "モード 1",
+      "mode2": "モード 2",
+      "mode3": "モード 3",
+      "mode4": "モード 4",
+      "mode5": "モード 5",
+      "mode6": "モード 6",
+      "custom": "カスタム"
+    },
+    "customArgs": "カスタム引数",
+    "autotune": "自動調整",
+    "scope": "適用範囲",
+    "scopeAll": "すべての接続",
+    "scopeBlacklist": "ブラックリスト",
+    "blacklistTitle": "ブラックリスト（1行に1ドメイン）",
+    "preview": "コマンドライン",
+    "fragment": "DNSフラグメント",
+    "chunks": "分割数",
+    "delay": "遅延 (ms)",
+    "redundant": "ⓘ DPI回避がオンの間は不要です",
+    "waiting": "有効 — 接続時に開始されます",
+    "starting": "起動中…",
+    "probeSites": "テストサイト",
+    "probeEdit": "サイトリストを編集",
+    "probeNow": "今すぐテスト",
+    "probing": "テスト中…",
+    "probeBlocked": "ブロック",
+    "probeNone": "未テスト",
+    "probeAgain": "再テスト",
+    "stage": {
+      "ok": "✓",
+      "dns": "✕ DNS",
+      "tcp": "✕ TCP",
+      "tls": "✕ TLS",
+      "http": "✕ HTTP"
+    },
+    "webFragmentNote": "Webフラグメント（プロキシページ）はプロキシを使用するアプリにのみ適用されます。ここでのDPI回避はすべてのアプリに適用されます。",
+    "blacklistSuggested": "サンプルサイトから提案されました — 編集して保存すると使用できます",
+    "blacklistSaved": "保存しました",
+    "blacklistSavedRestart": "保存しました — {{engine}} を再起動しました",
+    "engineTitle": "すべてのアプリ向けのDPI回避",
+    "engine": {
+      "label": "エンジン",
+      "zapret2": "zapret2（推奨）",
+      "goodbyedpi": "GoodbyeDPI",
+      "spoofdpi": "SpoofDPI",
+      "zapret2Desc": "より強力：偽パケット、多彩な分割方式、QUIC対応",
+      "goodbyedpiDesc": "従来のシンプルなエンジン",
+      "spoofdpiDesc": "macOS向けの選択的TUNルーティング"
+    },
+    "groups": {
+      "label": "ドメイングループ",
+      "steam": "Steam",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "x": "X (Twitter)"
+    },
+    "tunStatus": "TUN: {{tun}} · {{count}}件のルート",
+    "emptyListHint": "DPI回避でトラフィックをルーティングするには、ドメイングループを1つ以上選択するか、リストにドメインを追加してください",
+    "retry": "DPI回避を再試行",
+    "engineHint": {
+      "text": "新しい zapret2 エンジンをお試しください：より強力で、QUICにも対応しています。",
+      "try": "zapret2 を使用",
+      "dismiss": "ヒントを隠す"
+    },
+    "fallback": {
+      "text": "zapret2 がブロックされました（ウイルス対策ソフトによる可能性があります）。代わりに GoodbyeDPI が動作しています。フォルダー {{dir}} を Windows Defender の除外対象に追加してから再試行してください。",
+      "retry": "zapret2 を再試行"
+    },
+    "autoHostlist": {
+      "label": "妨害されたサイトを自動検出",
+      "empty": "検出されたサイトはまだありません",
+      "removeOne": "{{domain}} を削除",
+      "clear": "すべて削除"
+    },
+    "blacklistSavedReload": "保存しました — zapret2 が新しいリストを読み込みました",
+    "autotuneDone": "✓ 自動調整で {{preset}}（{{engine}}）を選択しました",
+    "mechanism": "パケットキャプチャ: {{mechanism}}"
+  },
+  "logs": {
+    "empty": "ログはまだありません",
+    "title": "ログ",
+    "all": "すべて",
+    "engine": "エンジン",
+    "dpi": "DPI",
+    "system": "システム",
+    "pause": "一時停止",
+    "resume": "再開",
+    "copy": "コピー",
+    "save": "ファイルに保存",
+    "report": "コピーして報告 ↗",
+    "reportNote": "ログをコピーしました。開いたフォームの「Log」欄に貼り付けてください",
+    "queries": "クエリを表示",
+    "queriesNote": "クエリはRAM上にのみ最大500行保持され、ディスクには一切書き込まれません",
+    "proxy": "プロキシ",
+    "rules": "ルール"
+  },
+  "log": {
+    "CONNECTED": "{{servers}}件のサーバーに接続しました",
+    "DISCONNECTED": "切断し、DNSを復元しました",
+    "CONNECT_CANCELLED": "接続をキャンセルしました",
+    "DEGRADED": "サーバーが応答しないため、新しいサーバーを検索しています",
+    "SWAPPED": "{{servers}}件の新しいサーバーに切り替えました",
+    "SWAP_FAILED": "サーバーを切り替えられませんでした",
+    "ADAPTER_ADDED": "新しいアダプターを保護しました: {{adapter}}",
+    "DNS_REAPPLIED": "システムがDNSを変更したため再設定しました ({{adapter}})",
+    "SITES_BLOCKED": "テストサイト {{count}}件がTLSでブロックされました",
+    "DPI_STARTED": "{{engine}} を開始しました（プリセット {{preset}}）",
+    "DPI_STOPPED": "DPI回避を停止しました",
+    "AUTOTUNE_TRY": "自動調整: {{preset}} を試行中",
+    "AUTOTUNE_FOUND": "自動調整: {{preset}} を使用します",
+    "PROXY_STARTED": "プロキシを {{addr}} で実行中です",
+    "PROXY_RESTART": "プロキシの待機が停止したため再起動しています",
+    "DPI_FALLBACK": "{{from}} を開始できませんでした（{{cause}}）。代わりに {{to}} を使用します",
+    "AUTOTUNE_ENGINE_SWITCHED": "自動調整により {{to}} に切り替えました（プリセット {{preset}}）",
+    "DPI_STRATEGY_RESET": "戦略 {{from}} が存在しないため、{{to}} を使用します",
+    "DPI_VPN_ACTIVE": "VPNがデフォルトルートを使用しているため、DPI回避を一時停止しました",
+    "DPI_ROUTE_FAILED": "DPI回避用のルートを設定できませんでした",
+    "DPI_ENGINE_CRASHED": "クラッシュが繰り返されたためDPI回避を停止しました",
+    "DNSSERVER_STARTED": "DNSサーバーを {{addrs}} で実行中です",
+    "DNSSERVER_RESTART": "LANアドレスが変更されたためDNSサーバーを再起動しています",
+    "FAKESNI_STARTED": "{{domains}}ドメインでFake SNIを開始しました",
+    "FAKESNI_ROTATED": "Fake SNIのCAを更新しました（{{domains}}ドメイン）"
+  },
+  "settings": {
+    "restoreNote": "Ghostlineが予期せず終了してインターネットが使えなくなった場合に使用します。接続前のDNS設定に戻します。",
+    "bootstrapHint": "暗号化サーバー自体のアドレスを解決するために使用するDNSです",
+    "title": "設定",
+    "language": "言語",
+    "startWithWindows": "Windows起動時に開始",
+    "autoConnect": "起動時に自動接続",
+    "closeToTray": "閉じる → トレイに最小化",
+    "adapters": "アダプター",
+    "adaptersManual": "手動",
+    "dnsBackend": "システムDNS",
+    "testDomain": "テストドメイン",
+    "bootstrap": "ブートストラップ（ip:port、1行に1つ）",
+    "maxUpstreams": "最大サーバー数",
+    "updateServerList": "サーバーリストを更新",
+    "checkApp": "新しいバージョンを通知",
+    "beta": "ベータ版を受け取る（先行公開・テストが少なめ）",
+    "betaRunning": "ベータ版実行中は常にオンになります",
+    "restoreNow": "⚠ DNSを今すぐ復元",
+    "restored": "DNSを復元しました",
+    "uninstallService": "サービスをアンインストール",
+    "uninstallServiceConfirm": "このシステムからGhostlineのバックグラウンドサービスを削除しますか？設定は保持され、後から再インストールできます。",
+    "uninstalled": "サービスをアンインストールしました",
+    "stopService": "サービス {{name}} を停止",
+    "stopServiceConfirm": "Windowsサービス {{name}} がポート53を使用しています。停止すると、再起動するまでモバイルホットスポット、WSL、Hyper-Vなどが動作しなくなる可能性があります。続行しますか？",
+    "saved": "保存しました",
+    "version": "バージョン {{version}}",
+    "about": "Ghostline {{version}} · 作者: {{author}}",
+    "github": "GitHub ↗",
+    "report": "問題を報告 ↗",
+    "update": "新しいバージョン {{tag}} ↗",
+    "checkUpdate": "アップデートを確認",
+    "checking": "確認中…",
+    "upToDate": "最新です ({{version}})",
+    "installUpdate": "{{tag}} にアップデート",
+    "installing": "{{tag}} をダウンロード中…",
+    "installConfirm": "Ghostlineは {{tag}} をダウンロードして終了し、インストール後に再起動します。設定は保持され、現在接続中の場合は自動的に再接続されます。続行しますか？",
+    "installFailed": "インストールできませんでした。{{tag}} のページを開いてください ↗",
+    "certs": {
+      "expires": "有効期限: {{date}}",
+      "title": "証明書",
+      "none": "WindowsにGhostlineの証明書はありません",
+      "removeAll": "Ghostlineの証明書をすべて削除",
+      "confirmRemoveAll": "Ghostlineの証明書をすべて削除しますか？DNSサーバーとFake SNIはオフになります。",
+      "retry": "削除を再試行"
+    },
+    "backup": {
+      "title": "バックアップと別PCへの移行",
+      "note": "設定、ルール、リスト、追加したサーバーを1つのファイルにエクスポートして別のPCで利用できます。",
+      "export": "設定をエクスポート…",
+      "import": "設定をインポート…",
+      "exportTitle": "エクスポートする項目を選択",
+      "doExport": "エクスポート",
+      "neverExported": "エクスポートされない項目: 自宅Wi-Fi名、ネットワークアダプター、プロキシのパスワード、ログ、証明書。",
+      "sec": {
+        "settings": "設定",
+        "rules": "ルールとリスト",
+        "customServers": "追加サーバー",
+        "dpiBlacklist": "DPIブラックリスト",
+        "dpiAutoHostlist": "zapret2学習リスト"
+      },
+      "importTitle": "設定をインポート",
+      "fileInfo": "Ghostline {{version}} のファイル（作成日: {{date}}）",
+      "counts": "（新規 {{new}} · 置換 {{replaced}}）",
+      "merge": "現在の設定と統合する",
+      "doImport": "インポート",
+      "imported": "インポートしました。「接続」を押すと新しい設定が適用されます。",
+      "warn": {
+        "flag_off": {
+          "fakeSni_enabled": "Fake SNIはオフになります。必要に応じてFake SNIページで再度オンにしてください。",
+          "dnsServer_enabled": "DNSサーバーはオフになります。必要に応じてDNSサーバーページで再度オンにしてください。",
+          "dnsServer_shareLan": "LANでのDNS共有はオフになります。",
+          "proxy_shareLan": "LANでのプロキシ共有はオフになります。",
+          "startWithWindows": "「Windows起動時に開始」はオフになります。"
+        },
+        "trusted_reset": {
+          "x": "リスト「{{name}}」はFake SNIの信頼済みリストから外れます。"
+        },
+        "http_list": {
+          "x": "リスト「{{name}}」は http://（非暗号化）経由でダウンロードされます。"
+        }
+      },
+      "sniTitle": "このファイルには復号したトラフィックをリダイレクトするルール（sni= / connect=）が含まれています:",
+      "sniAck": "これらのルールが復号されたトラフィックをリダイレクトすることを理解しました",
+      "sniDrop": "これらのルールを除外してインポート"
+    },
+    "testDomainHint": "1行に1ドメイン入力してください。すべてのドメインに正しく応答し（最初のドメインは2回）、3秒以内（2つ目以降のドメインごとに+1秒）にパブリックIPを返すサーバーが合格となります。常に接続できるサイトを選んでください。次回のスキャンから適用されます。",
+    "testDomainMany": "ドメインが多すぎる設定は推奨されません。{{count}}個のドメインを設定すると毎回のスキャンが遅くなり、正常なサーバーが除外される可能性があります。1〜2個（最大5個）にしてください。",
+    "group": {
+      "rescue": "インターネットに繋がらない場合",
+      "general": "一般",
+      "network": "ネットワーク",
+      "updates": "アップデート"
+    }
+  },
+  "errors": {
+    "PORT53_NOT_OWNER": {
+      "message": "{{name}} はポート53を使用していません",
+      "action": "更新して、表示されたサービスを選択してください"
+    },
+    "DAEMON_UNREACHABLE": {
+      "message": "Ghostlineのバックグラウンドサービスが実行されていません",
+      "action": "次のコマンドで開始してください: sudo systemctl start ghostline"
+    },
+    "DAEMON_PROTOCOL_MISMATCH": {
+      "message": "バックグラウンドサービスのバージョンが異なります",
+      "action": "アプリとサービスのバージョンを揃えるため、Ghostlineをアップデートしてください"
+    },
+    "NOT_AUTHORIZED": {
+      "message": "お使いのアカウントにはGhostlineを操作する権限がありません",
+      "action": "sudo usermod -aG ghostline $USER を実行してから再度ログインしてください"
+    },
+    "NO_UI": {
+      "message": "この操作にはGhostlineのウィンドウが必要です",
+      "action": "Ghostlineを開いてから再試行してください"
+    },
+    "NOT_ADMIN": {
+      "message": "DNSを変更するにはGhostlineに管理者権限が必要です",
+      "action": "Ghostlineを管理者として再起動してください"
+    },
+    "PORT53_BUSY": {
+      "message": "ポート53が {{name}}（PID {{pid}}）に使用されています",
+      "action": "そのプログラムを終了するか、設定からサービスを停止してください"
+    },
+    "NO_SERVERS": {
+      "message": "動作するサーバーが見つかりませんでした（{{elapsed}}秒で {{checked}}件を試行）",
+      "action": "再試行するか、DNSフラグメントを有効にしてください"
+    },
+    "ENGINE_SELFTEST_FAILED": {
+      "message": "ローカルDNSエンジンの起動に失敗しました",
+      "action": "再試行してください。繰り返す場合はログを確認してください"
+    },
+    "DNS_INTERCEPTED": {
+      "message": "別のプログラム（広告ブロッカー、ウイルス対策ソフト、またはVPN）がこのコンピューターのDNSを傍受しています",
+      "messageNamed": "{{name}} がこのコンピューターのDNSを傍受しているため、Ghostlineにクエリが届いていません",
+      "action": "そのプログラムでDNSフィルタリング／DNS保護をオフにするか、プログラムを終了してから再試行してください",
+      "hint": {
+        "adguard": "AdGuard を開く → 設定 → DNS保護 → オフにしてから再試行してください",
+        "avast": "Avast を開く → プロテクション → リアルサイト → オフにしてから再試行してください",
+        "avg": "AVG を開く → 偽のウェブサイト シールドをオフにしてから再試行してください",
+        "yogadns": "YogaDNS を終了（システムトレイのアイコンから）してから再試行してください",
+        "portmaster": "Portmaster を一時的に終了するか、Ghostlineを例外に追加してから再試行してください"
+      }
+    },
+    "SET_DNS_FAILED": {
+      "message": "{{adapter}} にDNSを設定できませんでした",
+      "action": "設定で別のアダプターを選択してください"
+    },
+    "VERIFY_LEAK": {
+      "message": "DNSクエリがGhostlineを経由していません（VPNや別のツールがDNSを制御しています）",
+      "action": "VPNや他のDNSツールをオフにしてから再試行してください",
+      "adapters": "独自のDNSを持ち、Ghostlineを迂回しているアダプター: {{adapters}}"
+    },
+    "VPN_OWNS_DNS": {
+      "message": "VPNがDNSを管理しています",
+      "action": "Ghostlineを使用するには、VPNまたはVPNのDNS機能をオフにしてください"
+    },
+    "RESTORE_FAILED": {
+      "message": "{{adapter}} の元のDNSを復元できませんでした",
+      "action": "「DNSを今すぐ復元」をクリックしてください"
+    },
+    "DPI_START_FAILED": {
+      "message": "DPI回避エンジンの起動に失敗しました",
+      "action": "別のプリセットを試してください"
+    },
+    "DPI_BLOCKED_BY_AV": {
+      "message": "DPI回避エンジンがウイルス対策ソフトによってブロックされました",
+      "action": "ウイルス対策ソフトでGhostlineのフォルダーを除外対象に追加してください（WinDivertは誤検出されやすいです）"
+    },
+    "DPI_DRIVER_BUSY": {
+      "message": "別のプログラムがWinDivertドライバーを使用しています",
+      "action": "Ghostline外で動作している GoodbyeDPI または zapret（goodbyedpi.exe / winws.exe / winws2.exe）を終了してから再試行してください"
+    },
+    "DPI_HASH_MISMATCH": {
+      "message": "DPI回避エンジンのファイルが改変されているため、Ghostlineは実行を拒否しました",
+      "action": "Ghostlineを再インストールしてください"
+    },
+    "SERVERLIST_BAD_SIGNATURE": {
+      "message": "ダウンロードしたサーバーリストの署名が無効なため無視されました",
+      "action": ""
+    },
+    "UPDATE_CHECK_FAILED": {
+      "message": "アップデートを確認できませんでした",
+      "action": ""
+    },
+    "UPDATE_INSTALL_FAILED": {
+      "message": "アップデートをインストールできませんでした",
+      "action": "代わりにリリースページからダウンロードしてください"
+    },
+    "AUTOTUNE_NO_PRESET": {
+      "message": "有効なDPI回避設定が見つかりませんでした",
+      "action": "フル画面でモード 1〜6 またはカスタム引数を試してください"
+    },
+    "INTERNAL": {
+      "message": "ステップ {{step}} で内部エラーが発生しました",
+      "action": "再試行するか、ログを確認してください"
+    },
+    "SETTINGS_RESET": {
+      "message": "設定ファイルが破損していたため、初期設定を使用しています",
+      "action": ""
+    },
+    "STATE_RESET": {
+      "message": "状態ファイルが破損していたため、Ghostlineを指したままのアダプターをDHCPにリセットしました",
+      "action": "以前から固定DNSを使用していた場合は、アダプターのDNSを再確認してください"
+    },
+    "NOT_CONNECTED": {
+      "message": "DPI回避を自動調整するには、先に接続してください",
+      "action": "接続してから再試行してください"
+    },
+    "PROXY_PORT_BUSY": {
+      "message": "ポート {{port}} が {{name}}（PID {{pid}}）に使用されています",
+      "action": "プロキシのポートを変更するか、そのプログラムを終了してください"
+    },
+    "PROXY_SELFTEST_FAILED": {
+      "message": "プロキシのセルフテストに失敗しました",
+      "action": "再試行してください。繰り返す場合はログを確認してください"
+    },
+    "PROXY_FIREWALL": {
+      "message": "LAN共有用のファイアウォールルールを作成できませんでした",
+      "action": "再試行するか、LAN共有をオフにしてください"
+    },
+    "SYSPROXY_EXISTING": {
+      "message": "このPCではすでに別のプロキシ（{{server}}{{pac}}）が使用されています。置き換えますか？切断時にGhostlineが元に戻します。",
+      "action": "",
+      "override": "置き換える",
+      "keep": "システムプロキシを使用しない"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "Windowsのシステムプロキシを設定できませんでした",
+      "action": "再試行するか、「このPCで使用」をオフにしてください"
+    },
+    "SYSPROXY_TAKEN_OVER": {
+      "message": "別のアプリがシステムプロキシを変更したため、Ghostlineは競合や上書き復元を行いません",
+      "action": ""
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "Windowsのシステムプロキシを復元できませんでした",
+      "action": "Windowsの設定 → プロキシを開き、手動プロキシをオフにしてください",
+      "button": "システムプロキシを復元"
+    },
+    "RULES_PARSE": {
+      "message": "{{line}}行目のルールが無効です",
+      "action": ""
+    },
+    "LIST_FETCH_FAILED": {
+      "message": "リスト {{id}} をダウンロードできませんでした。以前のコピーを引き続き使用します",
+      "action": ""
+    },
+    "LIST_UNSUPPORTED_FORMAT": {
+      "message": "リスト {{id}} は未対応の形式です",
+      "action": "形式を手動で選択するか、テキスト版を使用してください"
+    },
+    "LIST_TOO_LARGE": {
+      "message": "リスト {{id}} は大きすぎるため（最大 50 MB / 200万件）オフになりました",
+      "action": ""
+    },
+    "UPSTREAM_PROXY_FAILED": {
+      "message": "アップストリームプロキシ {{id}} を使用できません",
+      "action": "アドレスを確認するか、パスワードを再入力してください"
+    },
+    "NO_PINNED_SERVERS": {
+      "message": "使用可能なピン留めサーバーがありません（{{checked}}件確認済み）",
+      "action": "さらにサーバーをピン留めするか、「ピン留めサーバーのみ使用」をオフにしてください"
+    },
+    "DPI_BLACKLIST_EMPTY": {
+      "message": "ブラックリストが空です",
+      "action": "ドメインを1つ以上追加するか、「すべての接続」を選択してください"
+    },
+    "DPI_FALLBACK": {
+      "message": "zapret2 がブロックされたため、代わりに GoodbyeDPI を使用しています",
+      "action": "zapret2 のフォルダーを Defender の除外対象に追加してください"
+    },
+    "AUTOTUNE_ENGINE_SWITCHED": {
+      "message": "自動調整により GoodbyeDPI に切り替えました",
+      "action": "このPCでは zapret2 を実行できません"
+    },
+    "STRATEGY_LIST_INVALID": {
+      "message": "ダウンロードした戦略リストが無効です",
+      "action": "現在使用中のリストを維持します"
+    },
+    "DPI_CUSTOM_REJECTED": {
+      "message": "このカスタム引数は許可されていません",
+      "action": "{{arg}} を削除してください"
+    },
+    "DNSSERVER_PORT_IN_USE": {
+      "message": "ポート {{port}} が使用中です（{{addrs}}）",
+      "action": "DoHポートを変更するか、使用中のプログラムを終了してください"
+    },
+    "DNSSERVER_FIREWALL": {
+      "message": "DNSサーバーのファイアウォールルールを作成できませんでした: {{detail}}",
+      "action": "再試行するか、LAN共有をオフにしてください"
+    },
+    "DNSSERVER_SELFTEST_FAILED": {
+      "message": "DNSサーバーのセルフテストに失敗しました",
+      "action": "再試行するか、ログを確認してください"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "Windowsにルート証明書をインストールできませんでした",
+      "action": "再試行するか、ログを確認してください"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "WindowsからGhostlineの証明書をまだ削除できませんでした",
+      "action": "「削除を再試行」をクリックするか、certlm.msc（信頼されたルート証明機関）から手動で削除してください"
+    },
+    "CERT_KEY_UNREADABLE": {
+      "message": "LAN CAキーを読み取れません（別のPCで作成されたか、ファイルが破損しています）",
+      "action": "LAN CAを再作成してください"
+    },
+    "LIST_SIGNATURE_INVALID": {
+      "message": "リストの署名が無効なため、以前のコピーを維持します",
+      "action": "後ほど再度アップデートをお試しください"
+    },
+    "SETUP_PAGE_FAILED": {
+      "message": "スマートフォン設定ページを開けませんでした",
+      "action": "「設定ファイルを保存…」を使用してください"
+    },
+    "FAKESNI_NEEDS_PROXY": {
+      "message": "Fake SNIにはプロキシが必要です",
+      "action": "プロキシをオンにしてください"
+    },
+    "FAKESNI_TOO_MANY": {
+      "message": "sni= ドメインが {{count}}件あります（上限は1000件）",
+      "action": "一部のプリセットグループやリストをオフにしてください"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "WindowsがFake SNI証明書を信頼していません",
+      "action": "再試行するか、ログを確認してください"
+    },
+    "FAKESNI_NOT_ACKED": {
+      "message": "先にFake SNIの警告を読んで確認してください",
+      "action": "Fake SNIページを開いてください"
+    },
+    "TOOL_BUSY": {
+      "message": "このツールはすでに実行中です",
+      "action": "完了まで待つか、「キャンセル」を押してください"
+    },
+    "LOOKUP_NOT_CONNECTED": {
+      "message": "Ghostlineが未接続のため、参照元として使用できません",
+      "action": "接続するか、Ghostlineのチェックを外してください"
+    },
+    "LOOKUP_BAD_NAME": {
+      "message": "無効なドメインまたはIPです",
+      "action": "ドメイン入力欄を修正してください"
+    },
+    "SCAN_TOO_MANY": {
+      "message": "1回のスキャンに対してサーバー数が多すぎます",
+      "action": "「1回のスキャンあたりの最大サーバー数」を増やすか、貼り付ける行数を減らしてください"
+    },
+    "CFSCAN_NO_NETWORK": {
+      "message": "どのCloudflare IPにも到達できませんでした",
+      "action": "ネットワークを確認し、他のVPNやファイアウォールをオフにしてから再試行してください"
+    },
+    "CFSCAN_HOST_INVALID": {
+      "message": "テストホストが有効なドメイン名ではありません",
+      "action": "初期値に戻してください"
+    },
+    "STAMP_INVALID": {
+      "message": "無効なスタンプです",
+      "action": "指定された項目を修正してください"
+    },
+    "IMPORT_INVALID": {
+      "message": "このバックアップファイルは使用できません",
+      "action": "別のファイルを選択してください"
+    },
+    "IMPORT_WHILE_CONNECTED": {
+      "message": "インポートは切断中のみ実行できます",
+      "action": "切断してから再度インポートしてください"
+    },
+    "IMPORT_EXPIRED": {
+      "message": "プレビューの有効期限が切れました",
+      "action": "ファイルを再度選択してください"
+    },
+    "IMPORT_WRITE_FAILED": {
+      "message": "設定を書き込めませんでした。すべて元の状態に戻されました",
+      "action": "再試行するか、ログを確認してください"
+    },
+    "EXPORT_WRITE_FAILED": {
+      "message": "エクスポートファイルを書き込めませんでした",
+      "action": "別のフォルダーを選択してください"
+    },
+    "TEST_DOMAIN_BROKEN": {
+      "message": "テストドメイン {{domains}} はほとんどのサーバーで失敗するため（IPv4アドレスを持たない可能性があります）、スキャンでは無視されます。設定 › テストドメインで修正してください。",
+      "action": ""
+    },
+    "TEST_DOMAIN_NO_ADDRESS": {
+      "message": "このテストドメインにはIPv4アドレス（Aレコード）がないため、すべてのサーバーが失敗してしまいます。steam.com の代わりに store.steampowered.com のように、実際のアドレスを持つサイトを指定してください",
+      "action": ""
+    },
+    "DPI_KERNEL_UNSUPPORTED": {
+      "message": "このLinuxカーネルはDPIエンジンへパケットを渡せません（nfnetlink_queue または nft_queue が不足しています）",
+      "action": "お使いのディストリビューションのnetfilter queueモジュールをインストールするか、プロキシをオンにしてください（プロキシのフラグメンテーションには不要です）"
+    },
+    "SESSION_PENDING": {
+      "message": "デスクトップにログインするとシステムプロキシが設定されます",
+      "action": "操作は不要です。保護はすでに有効です"
+    },
+    "PROXY_DESKTOP_UNSUPPORTED": {
+      "message": "Ghostlineはこのデスクトップのプロキシ設定を変更できません",
+      "action": "プロキシページに表示されたアドレスをHTTPプロキシとして手動で設定してください"
+    },
+    "CERT_PARTIAL": {
+      "message": "Fake SNI証明書はシステムには信頼されていますが、{{target}} には信頼されていません",
+      "action": "そのブラウザーでは証明書の警告が表示される場合があります。詳細はログを確認してください"
+    },
+    "CERT_NSS_TOOL_MISSING": {
+      "message": "certutil がないため、ChromeおよびChromiumはまだFake SNI証明書を信頼していません",
+      "action": "libnss3-tools（sudo apt install libnss3-tools）をインストールしてから、Fake SNIをオフにして再度オンにしてください"
+    },
+    "PKEXEC_FAILED": {
+      "message": "管理者として実行できませんでした。ターミナルで実行してください",
+      "action": "括弧内のコマンドをターミナルで実行してください"
+    },
+    "SERVICE_INSTALL_MANUAL": {
+      "message": "このビルドでは install.sh でサービスをインストールします",
+      "action": "展開したフォルダーで sudo ./install.sh を実行してください"
+    },
+    "SERVICE_ACTION_UNSUPPORTED": {
+      "message": "このビルドは自身でサービスをインストールできません",
+      "action": "システムのパッケージからGhostlineを再インストールしてください"
+    },
+    "DPI_VPN_ACTIVE": {
+      "message": "VPNがデフォルトルートを使用しているため、DPI回避は一時停止しています",
+      "action": "DPI回避を再開するにはVPNをオフにしてください"
+    },
+    "DPI_ROUTE_FAILED": {
+      "message": "DPI回避用のルートを設定できませんでした。暗号化DNSは引き続き動作しています",
+      "action": "再試行するか、ログを確認してください"
+    },
+    "DPI_ENGINE_CRASHED": {
+      "message": "クラッシュが繰り返されたためDPI回避を停止し、このセッションでは無効にしました",
+      "action": "再試行するか、ログを確認してください"
+    }
+  },
+  "tray": {
+    "connect": "接続",
+    "disconnect": "切断"
+  },
+  "side": {
+    "connect": "接続",
+    "disconnect": "切断",
+    "cancel": "キャンセル",
+    "summary": "{{latency}} ms · {{count}}サーバー"
+  },
+  "proxy": {
+    "title": "プロキシ",
+    "enabled": "プロキシを有効化",
+    "systemProxy": "このPCで使用",
+    "shareLan": "LANで共有",
+    "port": "ポート",
+    "portInvalid": "ポートは1024〜65535（53を除く）の範囲で指定してください",
+    "note": "プロキシは接続と同時に稼働し、名前解決は常にGhostlineの暗号化DNSを経由します",
+    "lan": {
+      "title": "他のデバイスと共有",
+      "public": "このネットワークはパブリックに設定されているため、他のデバイスから接続できません。共有するにはWindowsの設定でプライベートに切り替えてください。",
+      "none": "LANアドレスが見つかりません",
+      "qr": "{{addr}} のQRコード",
+      "howto": "スマートフォンの場合: Wi-Fi → このネットワーク → プロキシ → 手動 → 上記のアドレスとポートを入力（HTTP）。"
+    },
+    "fragment": {
+      "title": "Webフラグメンテーション",
+      "mode": "モード",
+      "autoNote": "接続が妨害された場合のみパケットを分割します",
+      "modes": {
+        "auto": "自動",
+        "always": "常に実行",
+        "never": "オフ"
+      },
+      "method": "方式",
+      "methods": {
+        "tcp": "TCP",
+        "record": "TLSレコード",
+        "both": "併用"
+      },
+      "autoTimeout": "サーバー待機時間 (ms)",
+      "cache": "記憶済みドメイン（このネットワーク）",
+      "tune": "微調整",
+      "cacheEmpty": "ドメインはまだありません",
+      "clearAll": "すべてクリア",
+      "forget": "{{host}} を削除"
+    },
+    "upstreams": {
+      "title": "アップストリームプロキシ",
+      "add": "+ 追加",
+      "empty": "アップストリームプロキシはありません",
+      "id": "ID",
+      "type": "種類",
+      "addr": "アドレス",
+      "user": "ユーザー",
+      "password": "パスワード",
+      "test": "テスト",
+      "testFor": "{{id}} をテスト",
+      "testOk": "到達可能 ✓",
+      "edit": "編集",
+      "deleteConfirm": "アップストリームプロキシ {{id}} を削除しますか？",
+      "deleteFor": "{{id}} を削除"
+    },
+    "stats": {
+      "title": "統計",
+      "open": "{{count}}件の接続",
+      "lan": "LANデバイス {{count}}台",
+      "direct": "直接",
+      "fragmented": "分割済み",
+      "upstream": "アップストリーム",
+      "blocked": "ブロック",
+      "blockedEvenFragmented": "分割してもブロック"
+    },
+    "hint": {
+      "goodbyedpi": "{{count}}件の接続が分割後もブロックされました — DPI回避ページでDPI回避を試してください"
+    },
+    "systemProxyDesktop": "{{desktop}} の設定にプロキシを反映します",
+    "systemProxyManual": "Ghostlineは {{desktop}} のプロキシ設定を変更できません。{{addr}} をHTTPプロキシとして手動で設定してください"
+  },
+  "rules": {
+    "mine": "マイルール",
+    "saved": "保存済み",
+    "unsaved": "未保存",
+    "discardConfirm": "保存していない変更を破棄しますか？",
+    "deleteConfirm": "{{name}} を削除しますか？",
+    "orderNote": "上にあるルールほど優先され、マイルールは常にリストより先に評価されます",
+    "pickUpstream": "アップストリームを選択",
+    "noUpstream": "まだありません。プロキシページで追加してください",
+    "title": "ルール",
+    "tabTable": "テーブル",
+    "tabText": "テキスト",
+    "textLabel": "ルールテキスト",
+    "lineError": "{{line}}行目: {{msg}}",
+    "syntax": "構文: <pattern> <action…> · パターン: domain, =domain, *.domain, ~keyword, /regexp/, CIDR · アクション: block, allow, ip=, fragment=auto|on|off, upstream=<id> · # コメント · #! 無効なルール",
+    "enableFor": "{{pattern}} を有効化",
+    "up": "{{pattern}} を上へ移動",
+    "down": "{{pattern}} を下へ移動",
+    "delete": "{{pattern}} を削除",
+    "empty": "ルールはまだありません",
+    "pattern": "パターン",
+    "actionLabel": "アクション",
+    "add": "+ ルールを追加",
+    "actions": {
+      "block": "ブロック",
+      "allow": "許可",
+      "fragment=on": "フラグメント: オン",
+      "fragment=off": "フラグメント: オフ",
+      "ip": "Fake DNS (ip)",
+      "upstream": "アップストリームプロキシ"
+    },
+    "action": {
+      "block": "ブロック",
+      "allow": "許可",
+      "ip": "Fake DNS → {{ips}}",
+      "fragment": "フラグメント: {{mode}}",
+      "upstream": "アップストリーム: {{id}}",
+      "sni": "sni={{sni}}",
+      "connect": "connect={{host}}"
+    },
+    "frag": {
+      "auto": "自動",
+      "on": "オン",
+      "off": "オフ"
+    },
+    "explain": {
+      "title": "ドメインをテスト",
+      "input": "ドメインをテスト",
+      "go": "テスト",
+      "none": "一致するルールやリストがありません — 直接接続します",
+      "direct": "直接",
+      "rule": "ルール #{{n}}",
+      "list": "リスト {{name}}、{{line}}行目",
+      "fakesni": "Fake SNIで復号（sni={{sni}}, connect={{connect}}）",
+      "sniIgnored": "Fake SNIで信頼されていないリストのため、sni= と connect= は無視されます"
+    },
+    "lists": {
+      "entries": "件",
+      "trust": "Fake SNIで信頼",
+      "trustNote": "このリストによる偽のSNIおよび接続先アドレスの指定を許可します",
+      "refreshing": "更新中…",
+      "adding": "追加中…",
+      "formatsTitle": "対応形式",
+      "title": "リスト",
+      "quick": "クイック追加",
+      "refreshAll": "すべて更新",
+      "refreshFor": "{{name}} を更新",
+      "skipped": "{{count}}行スキップ",
+      "empty": "リストはまだありません",
+      "link": "リストのリンク",
+      "add": "+ リストを追加",
+      "addItem": "{{name}} を追加",
+      "addShort": "+ 追加",
+      "formats": "対応形式: hosts, domains, AdBlock/AdGuard, dnsmasq, Unbound, RPZ, Clash/Surge, v2ray, sing-box (JSON), CIDR · GitHubリンクは自動的にrawリンクへ変換されます",
+      "actions": {
+        "block": "ブロック",
+        "allow": "許可",
+        "fragment=on": "フラグメント: オン",
+        "perLine": "行ごとに指定",
+        "fromFile": "ファイルから読み込む（hosts/dnsmasq）"
+      },
+      "all": "すべて",
+      "search": "リストを検索",
+      "added": "追加済み",
+      "trustFor": "Fake SNIで信頼: {{name}}",
+      "trustConfirm": "このリストをFake SNIで信頼しますか？{{count}}ドメインについて偽のSNIと接続先アドレスを指定できるようになります。",
+      "signed": "署名済み"
+    },
+    "blockMode": "DNSブロック時の応答",
+    "blockModes": {
+      "zero": "0.0.0.0 / ::",
+      "nxdomain": "NXDOMAIN"
+    },
+    "blockModeNote": "次回の接続から適用されます"
+  },
+  "catalog": {
+    "categories": {
+      "ads": "広告・トラッカー",
+      "security": "セキュリティ",
+      "adult": "アダルト",
+      "gambling": "ギャンブル",
+      "social": "SNS",
+      "telemetry": "デバイステレメトリ",
+      "vietnam": "ベトナム",
+      "bypass": "DPI妨害対策",
+      "fakesni": "Fake SNI"
+    },
+    "items": {
+      "hagezi-light": "基本的な保護：広告、トラッカー、計測、テレメトリ。軽量で安全です。",
+      "hagezi-normal": "広告、トラッキング、悪意あるソフトウェアに対する総合的な保護。",
+      "hagezi-pro": "拡張保護：フィッシング、マルウェア、詐欺サイトにも対応。作者推奨。",
+      "hagezi-pro-plus": "強力な保護。ごく一部の正規サイトがブロックされる場合があります。",
+      "hagezi-ultimate": "極めて強力な保護。時折誤検知が発生する場合があります。",
+      "oisd-small": "正常な動作を壊さずにブロック。スモール版。",
+      "oisd-big": "正常な動作を壊さずにブロック。フル版。",
+      "stevenblack-unified": "定番の統合hostsファイル：アドウェアとマルウェア対策。",
+      "adguard-dns": "AdGuardのDNSレベルフィルター（AdBlock構文）。",
+      "adaway": "モバイル向け広告ブロックhostsファイル。",
+      "1hosts-lite": "軽量な広告・トラッキング対策リスト。",
+      "hagezi-tif-mini": "マルウェア、フィッシング、詐欺、クリプトジャッキングのドメイン（コンパクト版）。",
+      "hagezi-fake": "偽通販サイト、詐欺、悪徳サイト対策。",
+      "netapi-compromised": "シンクホールに接収されたマルウェアドメインおよびフィッシングドメイン。",
+      "phishing-army": "複数フィード由来のフィッシングドメイン。",
+      "hagezi-nsfw": "アダルトコンテンツ。",
+      "stevenblack-porn": "アダルトコンテンツ（hosts形式）。",
+      "hagezi-gambling-mini": "ギャンブルサイト（コンパクト版）。",
+      "stevenblack-gambling": "ギャンブルサイト（hosts形式）。",
+      "stevenblack-social": "SNS（Facebook、Instagram、TikTok、Xなど）。ペアレンタルコントロール等向け。",
+      "hagezi-windows": "WindowsおよびOfficeのトラッキングとテレメトリ。",
+      "hagezi-tiktok": "TikTokのトラッキング（アプリ自体は引き続き利用可能）。",
+      "hagezi-samsung": "Samsungデバイスのトラッキング。",
+      "hagezi-apple": "Appleデバイスのトラッキング。",
+      "hostsvn": "ベトナムのサイトで一般的な広告・トラッカー。",
+      "v2fly-discord": "Discordドメイン：プロキシ経由でフラグメント化します。",
+      "v2fly-twitter": "X (Twitter)ドメイン：プロキシ経由でフラグメント化します。",
+      "v2fly-facebook": "Facebookドメイン：プロキシ経由でフラグメント化します。",
+      "v2fly-youtube": "YouTubeドメイン：プロキシ経由でフラグメント化します。",
+      "v2fly-reddit": "Redditドメイン：プロキシ経由でフラグメント化します。",
+      "fakesni-google": "YouTubeおよびGoogleサービス向けの www.google.com を用いたドメインフロンティング。Ghostlineによる署名済み。"
+    }
+  },
+  "dnsserver": {
+    "disconnectConfirm": "このネットワーク上でこのPCのDNSを使用しているデバイスが {{count}}台あります。切断するとインターネットに接続できなくなります。本当に切断しますか？",
+    "title": "DNSサーバー",
+    "enabled": "ローカルDoH",
+    "shareLan": "LANで共有",
+    "dohPort": "DoHポート",
+    "portInvalid": "DoHポートは1〜65535の範囲で、53・8053・プロキシポート以外を指定してください",
+    "listening": "待機中",
+    "skipped": "{{addr}} をスキップしました: {{why}}",
+    "note": "このPCのブラウザー向けローカルDoHです。LANで共有すると、LANアドレス上でDoHおよびポート53のDNSも提供されます（プライベートネットワークのみ）。",
+    "stats": "10分間に {{queries}}クエリ · {{clients}}台のデバイス",
+    "devices": {
+      "phone": "スマートフォンを設定",
+      "ssidSaved": "保存済み",
+      "ssidFound": "現在使用中のWi-Fiですが、まだ保存されていません。自宅のWi-Fiであれば「保存」を押してください。",
+      "setupNote": "ページを開き、スマートフォンでQRコードをスキャンして証明書とDoHをインストールします。",
+      "scan": "スマートフォンでコードをスキャンするか、ブラウザーにこのアドレスを入力してください。",
+      "saveFilesNote": "証明書とiPhone用プロファイルを保存して、手動でデバイスにコピーできます",
+      "title": "他のデバイスで使用",
+      "dnsIp": "DNS IP",
+      "dnsIpHint": "ルーター、テレビ、Android、Steam Deck向け：自宅Wi-FiのDNSにこのIPを設定してください。証明書は不要です。",
+      "doh": "DoH URL（証明書が必要）",
+      "fingerprint": "LAN CAフィンガープリント",
+      "ssid": "自宅Wi-Fi名",
+      "openSetup": "スマートフォン設定ページを開く",
+      "setupNeedsShare": "設定ページを開くには、接続してLAN共有をオンにしてください。",
+      "closeSetup": "設定ページを閉じる",
+      "setupQr": "{{url}} のQRコード",
+      "remaining": "あと {{time}} で閉じます",
+      "saveFiles": "設定ファイルを保存…",
+      "notShared": "他のデバイスから使用するには、左側の両方のスイッチをオンにしてから接続してください",
+      "ssidWarning": "自宅Wi-Fi名が未設定です。ここに選択または入力してください（スマートフォン上の表示と完全一致させてください）。空のままにすると、iPhoneユーザーは設定ページでWi-Fi名を入力する必要があります。"
+    },
+    "ca": {
+      "info": "{{name}} · 有効期限 {{date}}",
+      "title": "LAN証明書 (CA)",
+      "none": "LAN CAはまだありません（DNSサーバーの初回起動時に作成されます）",
+      "reset": "LAN CAを再作成",
+      "remove": "LAN CAを削除",
+      "confirmReset": "新しいLAN CAを作成しますか？古い証明書を使っているデバイスでは再インストールが必要です。",
+      "confirmRemove": "このPCからLAN CAを削除しますか？DNSサーバーはオフになります。"
+    }
+  },
+  "fakesni": {
+    "title": "Fake SNI",
+    "warning": {
+      "title": "Fake SNIをオンにする前にお読みください",
+      "p1": "Fake SNIは、sni= ルールのあるドメインのHTTPS通信を復号し、偽のドメイン名でサーバーへ新しく接続し直すことで、ISPから閲覧先サイトを見えなくします。",
+      "p2": "その間、Ghostlineは対象ドメインの復号済みコンテンツを閲覧できます。データはRAM上のみに留まり、保存やログ記録は一切行われません。",
+      "p3": "証明書ピンニングを行うアプリ（一部の銀行アプリやネイティブアプリ）では、対象ドメインでエラーになります。",
+      "p4": "銀行口座や重要なアカウントには使用しないでください。",
+      "p5": "WindowsにインストールされるGhostlineのルート証明書は、ルール内のドメインのみに署名でき、切断時に削除されます。",
+      "p6": "このPC上でGhostlineのプロキシを経由するブラウザーにのみ適用されます。",
+      "scroll": "続行するには上の内容を最後までお読みください",
+      "understood": "理解しました",
+      "continue": "続行"
+    },
+    "enabled": "Fake SNIをオンにする",
+    "needsProxy": "Fake SNIにはプロキシが必要です",
+    "enableProxy": "プロキシをオンにする",
+    "openRules": "ルールを開く ›",
+    "presets": "プリセットグループ",
+    "rules": "手動設定の sni= ルール",
+    "noRules": "手動設定の sni= ルールはまだありません",
+    "ca": "セッションCA",
+    "caInfo": "{{domains}}ドメイン · 有効期限 {{date}}",
+    "caNone": "セッションCAなし（Fake SNIは停止中）",
+    "stats": {
+      "fakesni": "復号済み: {{n}}",
+      "fallback": "フラグメントへフォールバック: {{n}}",
+      "clientRejected": "ブラウザーが拒否: {{n}}",
+      "verifyFailed": "サーバー証明書エラー: {{n}}"
+    },
+    "firefox": "Firefoxで証明書エラーが出る場合は、about:config で security.enterprise_roots.enabled を有効にしてください。",
+    "banner": "Fake SNIがオン — Ghostlineは {{count}}ドメインのHTTPSを復号しています",
+    "view": "表示",
+    "off": "Fake SNIをオフにする"
+  },
+  "tools": {
+    "copied": "コピーしました",
+    "title": "ツール",
+    "copy": "コピー",
+    "tab": {
+      "logs": "ログ",
+      "lookup": "ルックアップ",
+      "scanner": "スキャナー",
+      "cfscan": "Cloudflare IP",
+      "stamp": "スタンプ"
+    },
+    "lookup": {
+      "about": "複数のDNSサーバーに同じ名前を問い合わせて応答を比較し、ISPによるブロックの有無を確認します",
+      "adNote": "サーバーがDNSSECで応答を検証しました（ADフラグ）",
+      "name": "ドメイン",
+      "placeholder": "例: example.com、またはPTR用のIP",
+      "type": "レコード種別",
+      "run": "照会",
+      "isp": "ISP DNS {{ip}}",
+      "unencrypted": "非暗号化",
+      "addSource": "参照元を追加",
+      "addSourceHint": "サーバーURL／スタンプ、または通常のDNS IP",
+      "add": "追加",
+      "ispNote": "ISP DNSソースは非暗号化のクエリを送信するため、照会したドメインがISPに見えます。診断時の比較用としてのみ使用してください。",
+      "details": "詳細",
+      "col": {
+        "source": "参照元",
+        "status": "状態",
+        "latency": "遅延",
+        "answer": "応答"
+      },
+      "per": {
+        "poisoned": "汚染",
+        "differs": "相違",
+        "match": "一致",
+        "failed": "失敗"
+      },
+      "fail": {
+        "timeout": "タイムアウト",
+        "bootstrap": "サーバー名を解決できませんでした",
+        "error": "エラー"
+      },
+      "verdict": {
+        "poisoned": {
+          "title": "DNSが汚染されています",
+          "body": "少なくとも1つの参照元がプライベートIPを返したか、別の参照元にはアドレスがあるにもかかわらずドメインが存在しないと応答しました。これはISPによるDNSブロックの典型的な挙動です。"
+        },
+        "differs": {
+          "title": "応答が異なります",
+          "body": "参照元ごとに異なるアドレスが返されました。CDNは地域によって異なるアドレスを返すため、必ずしもブロックとは限りません。"
+        },
+        "match": {
+          "title": "応答が一致しました",
+          "body": "すべての参照元が同じアドレス（または同じCDN）を返しました。"
+        },
+        "failed": {
+          "title": "応答した参照元がありません",
+          "body": "すべての参照元が失敗またはタイムアウトしました。ネットワークを確認してください。"
+        }
+      },
+      "running": "照会中…",
+      "busy": "{{count}}件の参照元で {{name}} を照会中…（各最大5秒）"
+    },
+    "stamp": {
+      "about": "sdns:// 形式のDNSサーバーアドレスを解析または作成します",
+      "decodeTitle": "デコード",
+      "buildTitle": "スタンプを作成",
+      "input": "デコードするスタンプ",
+      "decode": "デコード",
+      "add": "サーバーに追加",
+      "added": "{{count}}件のサーバーを追加しました",
+      "notUsable": "Ghostlineではこの種別を使用できません",
+      "ipOptional": "IP（任意）",
+      "fromUrl": "URLから入力",
+      "build": "スタンプを作成",
+      "f": {
+        "proto": "プロトコル",
+        "addr": "IPアドレス",
+        "host": "ホスト",
+        "path": "パス",
+        "providerName": "プロバイダー名",
+        "publicKey": "公開鍵",
+        "hashes": "証明書ハッシュ"
+      }
+    },
+    "scan": "スキャン",
+    "cancel": "キャンセル",
+    "options": "オプション",
+    "select": "{{what}} を選択",
+    "tri": {
+      "yes": "はい",
+      "no": "いいえ",
+      "partial": "一部",
+      "unknown": "?"
+    },
+    "scanner": {
+      "about": "多数のDNSサーバーをまとめて測定し、高速で信頼できるサーバーを選びます",
+      "pinned": "ピン留め済みサーバー: {{count}}件",
+      "onlyReconnect": "{{name}} のみ使用するよう設定しました。適用するには切断してから再接続してください",
+      "onlyUsing": "接続時に {{name}} のみを使用します",
+      "noneMatch": "フィルターに一致するサーバーがありません",
+      "fromList": "サーバーリスト",
+      "fromPaste": "リストを貼り付け",
+      "pinnedOnly": "ピン留めサーバーのみ",
+      "pasteLabel": "スキャンするサーバー",
+      "badLines": "無効な行をスキップしました: {{lines}}",
+      "onlyDNSSEC": "DNSSEC対応サーバーのみ",
+      "onlyAds": "広告フィルタリングサーバーのみ",
+      "pinSelected": "選択項目をピン留め",
+      "exportCsv": "CSVをエクスポート",
+      "col": {
+        "server": "サーバー",
+        "median": "中央値",
+        "loss": "損失",
+        "ads": "広告",
+        "poison": "汚染"
+      },
+      "unreachable": "使用不可 ({{reason}})",
+      "add": "追加",
+      "added": "サーバーリストに追加しました",
+      "useOnly": "これのみ使用",
+      "rounds": "試行回数",
+      "workers": "並列数",
+      "timeoutMs": "1クエリあたりのタイムアウト (ms)",
+      "matching": "{{count}}件のサーバーが一致",
+      "willCap": "優先度の高い {{max}}件のサーバーをスキャンします（ピン留め、前回良好、内蔵）",
+      "capped": "このスキャンでは優先サーバー {{max}}件を対象とし、{{skipped}}件をスキップします。オプションで「1回のスキャンあたりの最大サーバー数」を増やすか、フィルター（プロトコル、タグ）で絞り込んでください。",
+      "maxServers": "1回のスキャンあたりの最大サーバー数",
+      "maxServersNote": "50〜2000。サーバー数が多いほど時間がかかります（500件で約1〜2分、2000件で約6〜8分）。スキャンは最大10分で自動停止します。"
+    },
+    "cfscan": {
+      "about": "このネットワークで高速なCloudflare IPを探し、ルールでドメインに割り当てます",
+      "probePhase": "{{tried}}件試行 · {{ok}}件成功",
+      "speedPhase": "上位IPのダウンロード速度を測定中…",
+      "direct": "スキャンはGhostlineのプロキシを経由せず直接接続で行います。ポート443のみを使用し、1秒あたり最大200件の新規接続を行います。",
+      "scannedAt": "スキャン日時: {{time}}",
+      "createRule": "ルールを作成",
+      "recheck": "再確認",
+      "col": {
+        "latency": "遅延"
+      },
+      "note": {
+        "no_speed_endpoint": "テストホストに /__down がないため、速度テストはスキップされました。"
+      },
+      "ruleNote": "ip= ルールはGhostlineのDNSまたはプロキシを使用するアプリにのみ有効で、実際にCloudflare配下にあるドメインに対してのみ機能します。",
+      "tooManyIps": "1つのルールに選択できるIPは最大 {{max}}個までです。",
+      "domains": "ドメイン",
+      "suggest": "候補:",
+      "create": "作成",
+      "ruleCreated": "ルールページに ip= ルールを作成しました。",
+      "host": "テストホスト",
+      "restoreDefault": "初期値に戻す",
+      "maxIps": "最大IP数",
+      "want": "停止件数（0 = すべて）",
+      "concurrency": "同時接続数",
+      "timeoutMs": "1 IPあたりのタイムアウト (ms)",
+      "speedTest": "ダウンロード速度テスト",
+      "rechecking": "確認中…"
+    }
+  },
+  "service": {
+    "start": "サービスを開始",
+    "install": "サービスをインストール",
+    "update": "サービスをアップデート",
+    "packageUpdate": "パッケージマネージャーでGhostlineをアップデートしてください",
+    "outdated": "バックグラウンドサービスは {{service}} で動作しており、アプリ（{{app}}）より古いバージョンです。最新の修正を適用するにはアップデートしてください。",
+    "updating": "バックグラウンドサービスをアップデート中…",
+    "steamosHint": "Steam Deckでは先にパスワードを設定してください：Konsoleを開き passwd を実行します"
+  }
+}

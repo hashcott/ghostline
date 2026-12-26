@@ -60,6 +60,106 @@ var trayLangs = map[string]trayStrings{
 			app.StatusDegraded: "Снижено", app.StatusDisconnecting: "Отключение", app.StatusError: "Ошибка",
 		},
 	},
+	"zh-TW": {
+		connect: "連線", disconnect: "中斷連線", dpi: "繞過 DPI", open: "開啟 Ghostline", quit: "結束",
+		update: "新版本 %s ↗", install: "更新至 %s…", proxyOn: "代理伺服器：開啟", proxyOff: "代理伺服器：關閉", fakeSNIOn: "Fake SNI：開啟",
+		checkUpdate: "檢查更新", upToDate: "已是最新版本", checkFailed: "無法檢查更新",
+		disconnectQ: "區域網路中有 %d 台裝置正在使用本機 DNS，中斷後它們將失去網路連線。仍要中斷連線嗎？",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "未受保護", app.StatusConnecting: "正在連線", app.StatusProtected: "已受保護",
+			app.StatusDegraded: "效能下降", app.StatusDisconnecting: "正在中斷連線", app.StatusError: "錯誤",
+		},
+	},
+	"es": {
+		connect: "Conectar", disconnect: "Desconectar", dpi: "Evasión DPI", open: "Abrir Ghostline", quit: "Salir",
+		update: "Nueva versión %s ↗", install: "Actualizar a %s…", proxyOn: "Proxy: activado", proxyOff: "Proxy: desactivado", fakeSNIOn: "Fake SNI: activado",
+		checkUpdate: "Buscar actualizaciones", upToDate: "Actualizado", checkFailed: "No se pudieron buscar actualizaciones",
+		disconnectQ: "Dispositivos en tu red que usan el DNS de este equipo: %d. Perderán el acceso a internet. ¿Desconectar de todos modos?",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "Sin protección", app.StatusConnecting: "Conectando", app.StatusProtected: "Protegido",
+			app.StatusDegraded: "Degradado", app.StatusDisconnecting: "Desconectando", app.StatusError: "Error",
+		},
+	},
+	"de": {
+		connect: "Verbinden", disconnect: "Trennen", dpi: "DPI-Umgehung", open: "Ghostline öffnen", quit: "Beenden",
+		update: "Neue Version %s ↗", install: "Auf %s aktualisieren…", proxyOn: "Proxy: ein", proxyOff: "Proxy: aus", fakeSNIOn: "Fake SNI: ein",
+		checkUpdate: "Nach Updates suchen", upToDate: "Auf dem neuesten Stand", checkFailed: "Update-Prüfung fehlgeschlagen",
+		disconnectQ: "Geräte im Netzwerk, die das DNS dieses PCs nutzen: %d. Sie verlieren den Internetzugang. Trotzdem trennen?",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "Ungeschützt", app.StatusConnecting: "Verbindet", app.StatusProtected: "Geschützt",
+			app.StatusDegraded: "Eingeschränkt", app.StatusDisconnecting: "Trennt", app.StatusError: "Fehler",
+		},
+	},
+	"ja": {
+		connect: "接続", disconnect: "切断", dpi: "DPI 回避", open: "Ghostline を開く", quit: "終了",
+		update: "新バージョン %s ↗", install: "%s に更新…", proxyOn: "プロキシ: オン", proxyOff: "プロキシ: オフ", fakeSNIOn: "Fake SNI: オン",
+		checkUpdate: "アップデートを確認", upToDate: "最新バージョンです", checkFailed: "アップデートを確認できませんでした",
+		disconnectQ: "この PC の DNS を使用しているネットワーク上のデバイス: %d 台。切断するとインターネットに接続できなくなります。切断しますか？",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "未保護", app.StatusConnecting: "接続中", app.StatusProtected: "保護中",
+			app.StatusDegraded: "低下", app.StatusDisconnecting: "切断中", app.StatusError: "エラー",
+		},
+	},
+	"ko": {
+		connect: "연결", disconnect: "연결 해제", dpi: "DPI 우회", open: "Ghostline 열기", quit: "종료",
+		update: "새 버전 %s ↗", install: "%s(으)로 업데이트…", proxyOn: "프록시: 켜짐", proxyOff: "프록시: 꺼짐", fakeSNIOn: "Fake SNI: 켜짐",
+		checkUpdate: "업데이트 확인", upToDate: "최신 버전입니다", checkFailed: "업데이트를 확인할 수 없습니다",
+		disconnectQ: "이 PC의 DNS를 사용 중인 네트워크 기기: %d대. 연결을 해제하면 인터넷이 끊깁니다. 그래도 해제하시겠습니까?",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "보호 안 됨", app.StatusConnecting: "연결 중", app.StatusProtected: "보호됨",
+			app.StatusDegraded: "성능 저하", app.StatusDisconnecting: "연결 해제 중", app.StatusError: "오류",
+		},
+	},
+	"fr": {
+		connect: "Connecter", disconnect: "Déconnecter", dpi: "Contournement DPI", open: "Ouvrir Ghostline", quit: "Quitter",
+		update: "Nouvelle version %s ↗", install: "Mettre à jour vers %s…", proxyOn: "Proxy : activé", proxyOff: "Proxy : désactivé", fakeSNIOn: "Fake SNI : activé",
+		checkUpdate: "Vérifier les mises à jour", upToDate: "À jour", checkFailed: "Impossible de vérifier les mises à jour",
+		disconnectQ: "Appareils du réseau utilisant le DNS de cet ordinateur : %d. Ils perdront l'accès à Internet. Déconnecter quand même ?",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "Non protégé", app.StatusConnecting: "Connexion", app.StatusProtected: "Protégé",
+			app.StatusDegraded: "Dégradé", app.StatusDisconnecting: "Déconnexion", app.StatusError: "Erreur",
+		},
+	},
+	"tr": {
+		connect: "Bağlan", disconnect: "Bağlantıyı kes", dpi: "DPI aşma", open: "Ghostline'ı aç", quit: "Çıkış",
+		update: "Yeni sürüm %s ↗", install: "%s sürümüne güncelle…", proxyOn: "Proxy: açık", proxyOff: "Proxy: kapalı", fakeSNIOn: "Fake SNI: açık",
+		checkUpdate: "Güncellemeleri denetle", upToDate: "Güncel", checkFailed: "Güncellemeler denetlenemedi",
+		disconnectQ: "Ağınızda bu bilgisayarın DNS'ini kullanan cihazlar: %d. İnternet bağlantıları kesilecek. Yine de bağlantı kesilsin mi?",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "Korunmuyor", app.StatusConnecting: "Bağlanıyor", app.StatusProtected: "Korunuyor",
+			app.StatusDegraded: "Düşük performans", app.StatusDisconnecting: "Kesiliyor", app.StatusError: "Hata",
+		},
+	},
+	"pt-BR": {
+		connect: "Conectar", disconnect: "Desconectar", dpi: "Contorno de DPI", open: "Abrir Ghostline", quit: "Sair",
+		update: "Nova versão %s ↗", install: "Atualizar para %s…", proxyOn: "Proxy: ativado", proxyOff: "Proxy: desativado", fakeSNIOn: "Fake SNI: ativado",
+		checkUpdate: "Verificar atualizações", upToDate: "Atualizado", checkFailed: "Não foi possível verificar atualizações",
+		disconnectQ: "Dispositivos na sua rede usando o DNS deste computador: %d. Eles perderão acesso à internet. Desconectar mesmo assim?",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "Desprotegido", app.StatusConnecting: "Conectando", app.StatusProtected: "Protegido",
+			app.StatusDegraded: "Degradado", app.StatusDisconnecting: "Desconectando", app.StatusError: "Erro",
+		},
+	},
+	"uk": {
+		connect: "Підключити", disconnect: "Відключити", dpi: "Обхід DPI", open: "Відкрити Ghostline", quit: "Вийти",
+		update: "Нова версія %s ↗", install: "Оновити до %s…", proxyOn: "Проксі: увімк.", proxyOff: "Проксі: вимк.", fakeSNIOn: "Fake SNI: увімк.",
+		checkUpdate: "Перевірити оновлення", upToDate: "Встановлено останню версію", checkFailed: "Не вдалося перевірити оновлення",
+		disconnectQ: "Пристроїв у мережі, що використовують DNS цього ПК: %d. Вони втратять доступ до інтернету. Все одно відключити?",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "Не захищено", app.StatusConnecting: "Підключення", app.StatusProtected: "Захищено",
+			app.StatusDegraded: "Знижено", app.StatusDisconnecting: "Відключення", app.StatusError: "Помилка",
+		},
+	},
+	"ar": {
+		connect: "اتصال", disconnect: "قطع الاتصال", dpi: "تجاوز DPI", open: "فتح Ghostline", quit: "إنهاء",
+		update: "إصدار جديد %s ↗", install: "التحديث إلى %s…", proxyOn: "الوكيل: مُفعَّل", proxyOff: "الوكيل: مُعطَّل", fakeSNIOn: "Fake SNI: مُفعَّل",
+		checkUpdate: "التحقق من التحديثات", upToDate: "مُحدَّث لآخر إصدار", checkFailed: "تعذّر التحقق من التحديثات",
+		disconnectQ: "عدد الأجهزة على شبكتك التي تستخدم DNS هذا الجهاز: %d. ستفقد الاتصال بالإنترنت. هل تريد قطع الاتصال على أي حال؟",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "غير محمي", app.StatusConnecting: "جارٍ الاتصال", app.StatusProtected: "محمي",
+			app.StatusDegraded: "أداء منخفض", app.StatusDisconnecting: "جارٍ قطع الاتصال", app.StatusError: "خطأ",
+		},
+	},
 }
 
 func trayText(lang string) trayStrings {

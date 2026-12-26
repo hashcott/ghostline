@@ -109,15 +109,15 @@ export function Settings() {
       <div className={css.grid2}>
         <div className={css.panel}>
           <div className={css.panelTitle}>{t("settings.group.general")}</div>
-        <div className={css.setting}>
+        <div className={css.settingStack}>
           <span>{t("settings.language")}</span>
-          <span className={css.row}>
+          <div className={css.row}>
             {LANGS.map((l) => (
               <Chip key={l} active={settings.language === l} onClick={() => void initI18n(l).then(() => save((s) => ({ ...s, language: l })))}>
                 {LANG_LABEL[l]}
               </Chip>
             ))}
-          </span>
+          </div>
         </div>
         {toggleRow(t("settings.startWithWindows"), settings.startWithWindows, (v) => (s) => ({ ...s, startWithWindows: v }))}
         {toggleRow(t("settings.autoConnect"), settings.autoConnect, (v) => (s) => ({ ...s, autoConnect: v }))}

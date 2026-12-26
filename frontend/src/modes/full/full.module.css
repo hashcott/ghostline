@@ -167,6 +167,18 @@
   border-bottom: 1px solid rgba(0, 255, 163, 0.08);
 }
 
+.settingStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 0 8px;
+  border-bottom: 1px solid rgba(0, 255, 163, 0.08);
+}
+
+.settingStack > span:first-child {
+  color: var(--text);
+}
+
 /* No rule after the last row, or between a control and its explanation. */
 .setting:last-child,
 .setting:has(+ .passRule, + .dim) {

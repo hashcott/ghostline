@@ -14,27 +14,36 @@ type DomainGroup struct {
 	Domains []string          `json:"domains"`
 }
 
+func brandNames(label string) map[string]string {
+	return map[string]string{
+		"vi": label, "en": label, "zh": label, "zh-TW": label,
+		"es": label, "de": label, "ja": label, "ko": label,
+		"fr": label, "ru": label, "tr": label, "pt-BR": label,
+		"uk": label, "ar": label,
+	}
+}
+
 // domainGroups lists the verified service groups. Steam intentionally excludes
 // steamcontent.com so game downloads bypass the TUN at full line speed.
 var domainGroups = []DomainGroup{
 	{
 		ID:      "steam",
-		Name:    map[string]string{"vi": "Steam", "en": "Steam", "zh": "Steam", "ru": "Steam"},
+		Name:    brandNames("Steam"),
 		Domains: []string{"steampowered.com", "steamcommunity.com", "steamstatic.com", "steam-chat.com", "s.team"},
 	},
 	{
 		ID:      "discord",
-		Name:    map[string]string{"vi": "Discord", "en": "Discord", "zh": "Discord", "ru": "Discord"},
+		Name:    brandNames("Discord"),
 		Domains: []string{"discord.com", "discordapp.com", "discordapp.net", "discord.gg", "discord.media"},
 	},
 	{
 		ID:      "youtube",
-		Name:    map[string]string{"vi": "YouTube", "en": "YouTube", "zh": "YouTube", "ru": "YouTube"},
+		Name:    brandNames("YouTube"),
 		Domains: []string{"youtube.com", "youtu.be", "googlevideo.com", "ytimg.com", "ggpht.com", "youtube-nocookie.com"},
 	},
 	{
 		ID:      "x",
-		Name:    map[string]string{"vi": "X (Twitter)", "en": "X (Twitter)", "zh": "X (Twitter)", "ru": "X (Twitter)"},
+		Name:    brandNames("X (Twitter)"),
 		Domains: []string{"x.com", "twitter.com", "t.co", "twimg.com"},
 	},
 }

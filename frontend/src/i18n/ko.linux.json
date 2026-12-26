@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "startWithWindows": "시스템 시작 시 자동 실행",
+    "stopServiceConfirm": "시스템 서비스 {{name}}이(가) 53번 포트를 사용 중입니다. 중지하면 다시 시작할 때까지 이 서비스를 사용하는 기능(로컬 DNS 캐시, 컨테이너 네트워크 등)이 작동하지 않을 수 있습니다. 계속하시겠습니까?",
+    "certs": {
+      "none": "이 시스템에 설치된 Ghostline 인증서가 없습니다"
+    },
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "시스템 시작 시 자동 실행이 꺼집니다."
+        }
+      }
+    }
+  },
+  "errors": {
+    "DPI_BLOCKED_BY_AV": {
+      "message": "DPI 우회 엔진을 시작할 수 없습니다",
+      "action": "/var/lib/ghostline/bin 경로가 수정되었거나 noexec으로 마운트되지 않았는지 확인한 후 다시 시도하세요"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "데스크톱의 시스템 프록시를 설정하지 못했습니다"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "데스크톱의 시스템 프록시를 복원하지 못했습니다",
+      "action": "데스크톱의 네트워크 또는 프록시 설정을 열어 수동 프록시를 끄세요"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "시스템의 신뢰할 수 있는 인증서에 루트 인증서를 추가하지 못했습니다"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "시스템에서 Ghostline 인증서를 아직 제거하지 못했습니다"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "시스템이 Fake SNI 인증서를 신뢰하지 않습니다"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "이 기기의 방화벽이 다른 기기의 접속을 차단하고 있어(공용 영역 또는 기본 차단 규칙) 연결할 수 없습니다. 공유하려면 방화벽에서 프록시 포트를 허용하세요."
+    }
+  },
+  "fakesni": {
+    "warning": {
+      "p5": "이 시스템에 설치되는 Ghostline 루트 인증서는 규칙에 지정된 도메인에만 서명할 수 있으며, 연결을 끊으면 제거됩니다."
+    }
+  }
+}
