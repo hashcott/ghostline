@@ -31,10 +31,11 @@
 <script src="site.js"></script>
 <script>
 (() => {
-  // The README's own sections, so the terms here are the repository's.
+  // The README's disclaimer plus PRIVACY.md's full privacy policy, so the
+  // terms here stay in sync with the repository.
   const SRC = {
-    vi: { file: "docs/README.vi.md", disclaimer: /^## Tuyên bố miễn trừ trách nhiệm/, privacy: /^## Quyền riêng tư/, title: "Miễn trừ trách nhiệm", privacyTitle: "Quyền riêng tư" },
-    en: { file: "docs/README.md", disclaimer: /^## Disclaimer/, privacy: /^## Privacy/, title: "Disclaimer", privacyTitle: "Privacy" },
+    vi: { file: "docs/README.vi.md", disclaimer: /^## (?:⚖️\s*)?Tuyên bố miễn trừ trách nhiệm/, privacyFallback: /^## (?:🔒\s*)?Quyền riêng tư/, privacyFile: "docs/PRIVACY.md", privacyHeading: /^## Tiếng Việt/, title: "Miễn trừ trách nhiệm", privacyTitle: "Quyền riêng tư" },
+    en: { file: "docs/README.md", disclaimer: /^## (?:⚖️\s*)?Disclaimer/, privacyFallback: /^## (?:🔒\s*)?Privacy/, privacyFile: "docs/PRIVACY.md", privacyHeading: /^## English/, title: "Disclaimer", privacyTitle: "Privacy" },
   };
   const $ = (id) => document.getElementById(id);
   Site.onLang((lang) => {
@@ -45,8 +46,14 @@
     const repoFile = s.file.replace(/^docs\//, "");
     Site.fill($("doc"), async () => {
       const md = await Site.fetchMd(s.file);
-      const d = Site.section(md, s.disclaimer), p = Site.section(md, s.privacy);
+      const d = Site.section(md, s.disclaimer);
       if (!d) throw new Error("no disclaimer section");
+      let p = "";
+      try {
+        const privMd = await Site.fetchMd(s.privacyFile);
+        p = Site.section(privMd, s.privacyHeading).replace(/\n+---\s*$/, "");
+      } catch {}
+      if (!p) p = Site.section(md, s.privacyFallback);
       return Site.render(`${d}\n\n## ${s.privacyTitle}\n\n${p}`, repoFile);
     }, `${Site.GH}/blob/main/${repoFile}`);
   });

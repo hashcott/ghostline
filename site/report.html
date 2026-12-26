@@ -95,6 +95,7 @@
   const SECURITY = `${Site.GH}/security/advisories/new`;
   const ua = navigator.userAgent;
   const linux = /Linux|X11/.test(ua) && !/Android/.test(ua);
+  const mac = /Mac OS X|Macintosh/.test(ua) && navigator.maxTouchPoints <= 1;
 
   const T = {
     vi: {
@@ -109,7 +110,9 @@
         "<strong>Phiên bản Ghostline:</strong> ghi ở đầu trang Cài đặt.",
         linux
           ? "<strong>Bản Linux:</strong> tên và phiên bản, ví dụ Ubuntu 24.04."
-          : "<strong>Phiên bản Windows:</strong> bấm <code>Win + R</code>, gõ <code>winver</code>, ghi lại dòng Version và OS Build.",
+          : mac
+            ? "<strong>Phiên bản macOS:</strong> bấm biểu tượng Apple → <em>Giới thiệu về máy Mac này</em>, ghi lại phiên bản macOS và chip (M1/M2/M3/M4)."
+            : "<strong>Phiên bản Windows:</strong> bấm <code>Win + R</code>, gõ <code>winver</code>, ghi lại dòng Version và OS Build.",
         "<strong>Thông báo lỗi:</strong> chép nguyên văn, hoặc chụp màn hình.",
         "<strong>Nhật ký:</strong> trong Ghostline vào <em>công cụ › nhật ký</em>, bấm <em>copy</em>. Đọc lại và xoá những gì bạn không muốn công khai.",
       ],
@@ -135,7 +138,9 @@
         "<strong>Ghostline version:</strong> shown at the top of Settings.",
         linux
           ? "<strong>Your Linux:</strong> distribution and version, for example Ubuntu 24.04."
-          : "<strong>Windows version:</strong> press <code>Win + R</code>, type <code>winver</code>, note the Version and OS Build.",
+          : mac
+            ? "<strong>macOS version:</strong> Apple menu → <em>About This Mac</em>, note the macOS version and Apple Silicon chip."
+            : "<strong>Windows version:</strong> press <code>Win + R</code>, type <code>winver</code>, note the Version and OS Build.",
         "<strong>The error message:</strong> copy it word for word, or take a screenshot.",
         "<strong>The log:</strong> in Ghostline open <em>tools › logs</em> and press <em>copy</em>. Read it and remove anything you don't want public.",
       ],

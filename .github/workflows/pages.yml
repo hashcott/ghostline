@@ -38,7 +38,7 @@ jobs:
           cp docs/screenshots/simple-vi.png docs/screenshots/simple-en.png build/appicon.png _site/
           # The guide, FAQ and disclaimer pages render these in the browser.
           mkdir -p _site/docs/screenshots _site/docs/videos/clips
-          cp docs/huong-dan-su-dung.md docs/user-guide.md README.md README.vi.md _site/docs/
+          cp docs/huong-dan-su-dung.md docs/user-guide.md README.md README.vi.md PRIVACY.md _site/docs/
           cp docs/screenshots/*.png _site/docs/screenshots/
           cp docs/videos/clips/*.webp _site/docs/videos/clips/
       - uses: actions/configure-pages@v5

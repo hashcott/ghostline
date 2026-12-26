@@ -75,7 +75,7 @@
       // The page has its own title, contents and language switch.
       const body = md
         .replace(/^# .*\n/, "")
-        .replace(/^\[(English|Tiếng Việt)\]\([^)]*\)\s*\n/m, "")
+        .replace(/^(?:\[←[^\]]*\]\([^)]*\)\s*·\s*)?\[(English|Tiếng Việt)\]\([^)]*\)\s*\n/m, "")
         .replace(/^## (Mục lục|Contents|Table of contents)\n[\s\S]*?(?=^## )/m, "");
       const cut = body.search(/^## /m);
       $("lede").textContent = body.slice(0, cut).trim().replace(/[*_`]/g, "");

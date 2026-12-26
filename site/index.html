@@ -273,7 +273,7 @@
     <h2 id="h-vpn" data-t="vpnTitle">Ghostline không phải VPN</h2>
     <div>
       <p class="say" data-t="vpnSay">Ghostline không đổi địa chỉ IP và không mã hoá nội dung bạn truy cập. Muốn ẩn IP thì bạn cần VPN; hai thứ thường không chạy cùng lúc được.</p>
-      <p class="say" data-t="privSay">Ghostline không có tài khoản, không gửi thống kê và không ghi tên trang bạn mở xuống đĩa. Bạn có thể tự kiểm tra trong <a href="https://github.com/hashcott/ghostline">mã nguồn</a>.</p>
+      <p class="say" data-t="privSay">Ghostline không có tài khoản, không gửi thống kê, không ghi tên trang bạn mở xuống đĩa và hỗ trợ sẵn 14 ngôn ngữ. Bạn có thể tự kiểm tra trong <a href="https://github.com/hashcott/ghostline">mã nguồn</a> hoặc xem <a href="disclaimer.html#quyền-riêng-tư">chính sách quyền riêng tư</a>.</p>
     </div>
   </section>
 
@@ -283,9 +283,11 @@
       <div class="views" id="views" role="group" aria-labelledby="h-full">
         <button type="button" data-view="servers" aria-pressed="true" data-t="vServers">Máy chủ</button>
         <button type="button" data-view="dpi" aria-pressed="false" data-t="vDpi">Vượt DPI</button>
+        <button type="button" data-view="proxy" aria-pressed="false" data-t="vProxy">Proxy</button>
         <button type="button" data-view="rules" aria-pressed="false" data-t="vRules">Quy tắc</button>
         <button type="button" data-view="dnsserver" aria-pressed="false" data-t="vLan">Thiết bị khác</button>
         <button type="button" data-view="lookup" aria-pressed="false" data-t="vLookup">Tra DNS</button>
+        <button type="button" data-view="settings" aria-pressed="false" data-t="vSettings">Cài đặt</button>
       </div>
     </div>
     <figure>
@@ -373,10 +375,12 @@
       press: "Nhấn Ctrl+C", pressSay: "Đã bôi đen lệnh, nhấn Ctrl+C để chép.",
       views: {
         servers: "Xem độ trễ và giao thức của từng máy chủ, rồi ghim những máy bạn tin.",
-        dpi: "Chọn engine và phạm vi, rồi thử lại trên các trang mẫu.",
+        dpi: "Chọn engine và phạm vi (Windows/Linux: zapret2 & GoodbyeDPI; macOS: SpoofDPI TUN chọn lọc theo nhóm Steam, Discord, YouTube, X).",
+        proxy: "Proxy HTTP/SOCKS cục bộ tự cắt nhỏ TLS ClientHello và chia sẻ qua Wi-Fi bằng mã QR.",
         rules: "Chặn, cho phép hoặc đổi đường đi theo tên miền. Nhập được danh sách AdBlock, hosts và nhiều kiểu khác.",
         dnsserver: "Điện thoại, TV và router trong nhà dùng chung DNS mã hoá của máy này, khi máy đang bật.",
         lookup: "So câu trả lời từ nhiều nguồn để phát hiện DNS giả.",
+        settings: "Hỗ trợ 14 ngôn ngữ (gồm cả tiếng Ả Rập RTL), tự cập nhật 1-click và sao lưu cài đặt.",
       },
       stepsTitle: "Cài trong ba bước",
       s1h: "Mở file vừa tải", s1p: "Windows hỏi quyền quản trị: chọn <em>Yes</em>. Ghostline cần quyền này để đổi DNS của máy.",
@@ -389,12 +393,12 @@
       terms: "Khi tải và dùng Ghostline, bạn đồng ý với <a href=\"disclaimer.html\">tuyên bố miễn trừ trách nhiệm</a> và <a href=\"https://github.com/hashcott/ghostline/blob/main/LICENSE\">giấy phép GPL-3.0</a>, và tự chịu trách nhiệm dùng Ghostline đúng pháp luật nơi bạn sống.",
       sums: "Muốn chắc file không bị sửa? So mã SHA-256 với", older: "Các phiên bản cũ ở", releases: "trang phát hành",
       updTitle: "Cập nhật không cần cài lại",
-      upd1: "Khi có bản mới, Ghostline báo ngay trong app. Bấm <strong>cập nhật</strong>: app tự tải, kiểm tra chữ ký, cài rồi mở lại. Cài đặt của bạn giữ nguyên, đang kết nối thì tự kết nối lại.",
+      upd1: "Khi có bản mới, Ghostline tự hiện popup cập nhật trong app. Trên <strong>macOS</strong> (trong <code>/Applications</code>) và <strong>Windows</strong> (bản cài đặt), bấm <strong>Cập nhật ngay</strong> là app tự tải kèm tiến trình thực, kiểm tra chữ ký <code>ed25519</code> + SHA-256, cài đè, tự mở lại và tự kết nối lại. Trên <strong>Linux</strong>, popup cung cấp nút tải trực tiếp kèm lệnh 1 dòng để copy.",
       upd2: "Muốn dùng thử tính năng mới sớm hơn? Bật <strong>nhận bản beta</strong> trong Cài đặt. Bản beta ra thường xuyên hơn và chưa được thử kỹ bằng bản chính thức.",
       rows: {
-        installer: ["Windows 10 và 11", "Bản cài đặt, khuyên dùng. Cập nhật được ngay trong app."],
+        installer: ["Windows 10 và 11", "Bản cài đặt, khuyên dùng. Cập nhật 1-click ngay trong app."],
         portable: ["Windows, bản portable", "Giải nén rồi chạy, không cần cài."],
-        macos: ["macOS 26+ (Apple Silicon)", "File .dmg — kéo Ghostline.app vào Applications."],
+        macos: ["macOS 26+ (Apple Silicon)", "File .dmg — kéo Ghostline.app vào Applications để cập nhật 1-click trong app."],
         deb: ["Ubuntu, Debian, Linux Mint", "Gói .deb"],
         rpm: ["Fedora, openSUSE", "Gói .rpm"],
         appimage: ["Linux khác", "AppImage: tải về, cho phép chạy, mở."],
@@ -432,9 +436,9 @@
       backLinux: "On Linux and macOS, systemd and launchd put the DNS back whenever the service stops or crashes, and again at boot.",
       vpnTitle: "Ghostline is not a VPN",
       vpnSay: "Ghostline does not change your IP address or encrypt the content you visit. To hide your IP you need a VPN, and the two usually cannot run at the same time.",
-      privSay: "Ghostline has no accounts, sends no statistics and never writes the sites you open to disk. You can check this in the <a href=\"https://github.com/hashcott/ghostline\">source code</a>.",
+      privSay: "Ghostline has no accounts, sends no statistics, never writes the sites you open to disk, and speaks 14 languages. Check the <a href=\"https://github.com/hashcott/ghostline\">source code</a> or read the <a href=\"disclaimer.html#privacy\">privacy policy</a>.",
       fullTitle: "To adjust things yourself, open the Full view",
-      vServers: "Servers", vDpi: "DPI bypass", vRules: "Rules", vLan: "Other devices", vLookup: "DNS lookup",
+      vServers: "Servers", vDpi: "DPI bypass", vProxy: "Proxy", vRules: "Rules", vLan: "Other devices", vLookup: "DNS lookup", vSettings: "Settings",
       getWin: "Download for Windows", getMac: "Download for macOS", getLinux: "See the Linux downloads", getOther: "See all downloads",
       getPkg: { deb: "Download for Ubuntu, Mint, Debian", rpm: "Download for Fedora", tar: "Download for Arch Linux", appimage: "Download for Linux" },
       metaWin: "Windows 10 and 11, 64-bit. Free and open source.",
@@ -468,10 +472,12 @@
       press: "Press Ctrl+C", pressSay: "The command is selected. Press Ctrl+C to copy it.",
       views: {
         servers: "See each server’s latency and protocol, and pin the ones you trust.",
-        dpi: "Pick an engine and what it covers, then test it on the sample sites.",
+        dpi: "Pick an engine and scope (Windows/Linux: zapret2 & GoodbyeDPI; macOS: SpoofDPI selective TUN with Steam, Discord, YouTube, X groups).",
+        proxy: "Local HTTP/SOCKS proxy with automatic TLS ClientHello splitting and Wi-Fi QR sharing.",
         rules: "Block, allow or reroute by domain. Imports AdBlock, hosts and other list formats.",
         dnsserver: "Phones, TVs and routers at home can use this computer’s encrypted DNS while it is on.",
         lookup: "Compare the answers from several sources to spot fake DNS.",
+        settings: "14 native languages (including Arabic RTL), 1-click in-app updates, and portable backups.",
       },
       stepsTitle: "Install in three steps",
       s1h: "Open the downloaded file", s1p: "Windows asks for administrator rights: choose <em>Yes</em>. Ghostline needs them to change the computer's DNS.",
@@ -484,12 +490,12 @@
       terms: "By downloading or using Ghostline, you agree to the <a href=\"disclaimer.html\">disclaimer</a> and the <a href=\"https://github.com/hashcott/ghostline/blob/main/LICENSE\">GPL-3.0 license</a>, and you are responsible for using it within the law where you live.",
       sums: "Want to be sure a file was not altered? Compare its SHA-256 with", older: "Older versions are on the", releases: "releases page",
       updTitle: "Updates without reinstalling",
-      upd1: "When a new version is out, Ghostline tells you in the app. Press <strong>update</strong>: it downloads the new version, checks its signature, installs it and opens again. Your settings are kept, and it reconnects if it was connected.",
+      upd1: "When a new version is out, Ghostline opens an in-app update popup. On <strong>macOS</strong> (in <code>/Applications</code>) and <strong>Windows</strong> (installer), click <strong>Update Now</strong> to download with live progress, verify <code>ed25519</code> + SHA-256 signatures, install, restart, and reconnect automatically. On <strong>Linux</strong>, the popup gives you a direct package download plus a 1-line copyable command.",
       upd2: "Want new features sooner? Turn on <strong>receive beta versions</strong> in Settings. Betas come out more often and are less tested than regular releases.",
       rows: {
-        installer: ["Windows 10 and 11", "Installer, recommended. Updates from inside the app."],
+        installer: ["Windows 10 and 11", "Installer, recommended. 1-click updates from inside the app."],
         portable: ["Windows, portable", "Unzip and run, nothing to install."],
-        macos: ["macOS 26+ (Apple Silicon)", ".dmg image — drag Ghostline.app to Applications."],
+        macos: ["macOS 26+ (Apple Silicon)", ".dmg image — drag Ghostline.app to Applications for 1-click in-app updates."],
         deb: ["Ubuntu, Debian, Linux Mint", ".deb package"],
         rpm: ["Fedora, openSUSE", ".rpm package"],
         appimage: ["Other Linux", "AppImage: download, allow it to run, open it."],
@@ -641,7 +647,9 @@
     const get = $("get");
     const inst = release?.assets["ghostline-amd64-installer.exe"];
     const dmgMatch = ROWS.find(([k]) => k === "macos")[1];
-    const dmgFile = os === "mac" && release ? Object.keys(release.assets).find(dmgMatch) : null;
+    const dmgRel = release && Object.keys(release.assets).some(dmgMatch) ? release
+      : beta && Object.keys(beta.assets).some(dmgMatch) ? beta : null;
+    const dmgFile = os === "mac" && dmgRel ? Object.keys(dmgRel.assets).find(dmgMatch) : null;
     const pkgMatch = pkg && ROWS.find(([k]) => k === pkg)[1];
     const pkgFile = pkgMatch && release ? Object.keys(release.assets).find(pkgMatch) : null;
     if (os === "win") {
@@ -649,9 +657,9 @@
       get.textContent = t.getWin;
       $("meta").textContent = t.metaWin + (release ? " " + t.version(release.tag.replace(/^v/, ""), mb(inst?.size)) : "");
     } else if (dmgFile) {
-      get.href = release.assets[dmgFile].url;
+      get.href = dmgRel.assets[dmgFile].url;
       get.textContent = t.getMac;
-      $("meta").textContent = t.metaMac + " " + t.version(release.tag.replace(/^v/, ""), mb(release.assets[dmgFile].size));
+      $("meta").textContent = t.metaMac + " " + t.version(dmgRel.tag.replace(/^v/, ""), mb(dmgRel.assets[dmgFile].size));
     } else if (pkgFile) {
       // The package for this Linux, straight from the release.
       get.href = release.assets[pkgFile].url;
@@ -692,9 +700,11 @@
     rows.textContent = "";
     for (const [key, match] of ROWS) {
       const [who, note] = t.rows[key];
-      const name = release && Object.keys(release.assets).find(match);
+      const srcRel = release && Object.keys(release.assets).some(match) ? release
+        : key === "macos" && beta && Object.keys(beta.assets).some(match) ? beta : null;
+      const name = srcRel && Object.keys(srcRel.assets).find(match);
       const tr = document.createElement("tr");
-      const a = name ? release.assets[name] : null;
+      const a = name ? srcRel.assets[name] : null;
       const td1 = document.createElement("td");
       td1.innerHTML = `${who}${key === recRow ? `<span class="rec-tag">${t.rec}</span>` : ""}<span class="note">${note}</span>`;
       if (key === recRow) tr.className = "rec";
@@ -742,7 +752,10 @@
         release = { tag: stable.tag_name, assets: {} };
         for (const a of stable.assets) release.assets[a.name] = { url: a.browser_download_url, size: a.size };
       }
-      if (pre && (!stable || newer(pre.tag_name, stable.tag_name))) beta = { tag: pre.tag_name, url: pre.html_url };
+      if (pre && (!stable || newer(pre.tag_name, stable.tag_name))) {
+        beta = { tag: pre.tag_name, url: pre.html_url, assets: {} };
+        for (const a of pre.assets) beta.assets[a.name] = { url: a.browser_download_url, size: a.size };
+      }
       render();
     })
     .catch(() => {}); // the static links above still work
