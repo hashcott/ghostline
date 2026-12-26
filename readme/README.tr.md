@@ -67,7 +67,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 Linux veya macOS'ta belirli bir beta sürümünü kurmak için:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 Her iki betik de kurulumdan önce SHA-256 doğrulamasını `SHA256SUMS` dosyasına göre yapar ([install.ps1](../site/install.ps1), [install.sh](../site/install.sh)).

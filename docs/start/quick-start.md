@@ -18,8 +18,9 @@ Install Ghostline with the [one-line command or package](install-and-update.md),
 
 If a website resets or times out even with encrypted DNS:
 
+- **Quickest — Add & fix one site:** in the **Simple** view while connected, click **`+ Add a site you want to open`**, paste the link or domain, and click **Add**. Ghostline checks it, tries alternate server addresses across all active encrypted resolvers (accepting only valid certificates), and then tries DPI bypass strategies automatically.
 - **Option A — Local Proxy (no kernel driver):** open **Full → Proxy**, enable the local proxy and **Use for this PC**. Ghostline automatically splits TLS ClientHello packets when SNI filtering is detected and remembers the fix per network.
-- **Option B — DPI Bypass engine:** open **Full → DPI bypass**, turn it on, and click **Auto-tune**:
+- **Option B — DPI Bypass engine:** open **Full → DPI bypass**, turn it on, manage your watched sites, or click **Auto-tune**:
   - **Windows / Linux:** uses **zapret2** (recommended) or **GoodbyeDPI** (Windows fallback).
   - **macOS (Apple Silicon):** uses **SpoofDPI** in **selective TUN mode** — pick built-in domain groups (**Steam**, **Discord**, **YouTube**, **X**) or add custom domains. Game traffic and `steamcontent.com` downloads stay on your physical interface with native ping.
 

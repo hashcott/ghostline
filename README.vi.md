@@ -67,7 +67,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 Để cài một bản beta cụ thể trên Linux hoặc macOS:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 Cả hai script đều đối chiếu SHA-256 với `SHA256SUMS` trước khi cài ([install.ps1](site/install.ps1), [install.sh](site/install.sh)).
@@ -106,7 +106,7 @@ Xem chi tiết cài đặt, kiểm tra mã băm, khắc phục sự cố và g�
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/servers-vi.png" alt="Máy chủ"><br><b>Chọn máy chủ thông minh</b>: quét song song các máy chủ DoH, DoT, DoQ và DNSCrypt, loại bỏ kết quả bị đầu độc và ghi nhớ máy chủ nhanh nhất theo từng mạng.</td>
-<td width="50%" valign="top"><img src="docs/screenshots/dpi-vi.png" alt="Vượt DPI"><br><b>Vượt DPI khoá mã băm</b>: tích hợp <b>zapret2</b> &amp; <b>GoodbyeDPI</b> (Windows/Linux) với chiến lược có chữ ký + tự dò, và <b>SpoofDPI</b> TUN chọn lọc (macOS) với nhóm sẵn (Steam, Discord, YouTube, X) giữ nguyên ping game.</td>
+<td width="50%" valign="top"><img src="docs/screenshots/dpi-vi.png" alt="Vượt DPI"><br><b>Vượt DPI khoá mã băm &amp; Tự sửa trang 1 chạm</b>: dán link vào <b>+ Thêm trang bạn muốn vào</b> để Ghostline tự kiểm tra, đổi địa chỉ máy chủ khác rồi thử cách vượt chặn. Tích hợp <b>zapret2</b> &amp; <b>GoodbyeDPI</b> (Windows/Linux) và <b>SpoofDPI</b> TUN chọn lọc (macOS) với nhóm sẵn (Steam, Discord, YouTube, X) giữ nguyên ping game.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/proxy-vi.png" alt="Proxy"><br><b>Proxy cục bộ &amp; Tự động Fragment</b>: proxy HTTP/HTTPS/SOCKS4/5 tự cắt nhỏ TLS ClientHello, tích hợp proxy hệ thống và chia sẻ Wi-Fi LAN qua mã QR.</td>

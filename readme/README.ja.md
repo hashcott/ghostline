@@ -67,7 +67,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 LinuxまたはmacOSで特定のベータ版をインストールする場合:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 どちらのスクリプトもインストール前に`SHA256SUMS`と照合してSHA-256ハッシュを検証します（[install.ps1](../site/install.ps1)、[install.sh](../site/install.sh)）。

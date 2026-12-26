@@ -55,7 +55,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 For a specific beta build:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 Or download **`Ghostline-<version>-macos-arm64.dmg`** from [GitHub Releases](https://github.com/hashcott/ghostline/releases), verify with `shasum -a 256 -c SHA256SUMS --ignore-missing`, and drag `Ghostline.app` into `/Applications`. While builds are ad-hoc signed, if macOS blocks a browser-downloaded DMG, open **System Settings → Privacy & Security → Open Anyway**.
@@ -96,7 +96,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 For a specific beta build:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 Or install manually from [GitHub Releases](https://github.com/hashcott/ghostline/releases) (verify with `sha256sum -c SHA256SUMS --ignore-missing`):

@@ -67,7 +67,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 لتثبيت إصدار تجريبي محدد على Linux أو macOS:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 يتحقق كلا السكربتين من بصمة SHA-256 مقابل ملف `SHA256SUMS` قبل التثبيت ([install.ps1](../site/install.ps1)، [install.sh](../site/install.sh)).

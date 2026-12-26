@@ -18,8 +18,9 @@ Cài Ghostline bằng [lệnh 1 dòng hoặc gói cài đặt](install-and-updat
 
 Nếu trang web bị reset kết nối hoặc treo dù DNS đã mã hoá:
 
+- **Nhanh nhất — Thêm & tự sửa một trang:** ở giao diện **Đơn giản** khi đang kết nối, bấm **`+ Thêm trang bạn muốn vào`**, dán link hoặc tên trang rồi bấm **Thêm**. Ghostline tự kiểm tra trang, thử các địa chỉ máy chủ khác từ tất cả máy chủ DNS đang dùng (chỉ nhận khi chứng chỉ hợp lệ), rồi thử chiến lược vượt DPI tự động.
 - **Cách A — Proxy cục bộ (không cần driver):** mở **Đầy đủ → Proxy**, bật proxy cục bộ và **Dùng cho máy này**. Ghostline tự động cắt nhỏ TLS ClientHello khi phát hiện lọc SNI và ghi nhớ cho từng mạng.
-- **Cách B — Engine vượt DPI:** mở **Đầy đủ → Vượt DPI**, bật lên rồi bấm **Tự dò**:
+- **Cách B — Engine vượt DPI:** mở **Đầy đủ → Vượt DPI**, bật lên, quản lý danh sách **Trang bạn muốn vào**, hoặc bấm **Tự dò**:
   - **Windows / Linux:** dùng **zapret2** (khuyên dùng) hoặc **GoodbyeDPI** (dự phòng trên Windows).
   - **macOS (Apple Silicon):** dùng **SpoofDPI** ở **chế độ TUN chọn lọc** — chọn các nhóm tên miền có sẵn (**Steam**, **Discord**, **YouTube**, **X**) hoặc thêm tên miền riêng. Lưu lượng game và máy chủ tải game `steamcontent.com` vẫn đi thẳng qua card mạng thật với ping gốc.
 

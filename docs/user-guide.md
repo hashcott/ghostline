@@ -54,7 +54,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 On Linux, it picks the `.deb`, `.rpm` or `tar.gz` for your distribution; on macOS (Apple Silicon, macOS 26+), it installs `Ghostline.app` into `/Applications` and sets up the background service. It asks for your password once; run it again to update. For beta releases, pass `GHOSTLINE_VERSION` to `sh`:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.1 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 If `curl` is missing on Linux, as on a new Ubuntu, run `sudo apt install curl` first. Both scripts check the download against its SHA-256. To read them first: [install.ps1](../site/install.ps1), [install.sh](../site/install.sh).
@@ -120,7 +120,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 It downloads `Ghostline-<version>-macos-arm64.dmg`, checks its SHA-256 against `SHA256SUMS`, copies `Ghostline.app` into `/Applications`, and asks for your administrator password once (`sudo`) to install the background service (`io.github.hashcott.ghostline`). For beta releases (which `latest` skips), pass `GHOSTLINE_VERSION=<version>` to `sh`:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.1 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 **DMG install:** download `Ghostline-<version>-macos-arm64.dmg` from the [Releases](https://github.com/hashcott/ghostline/releases) page (verify with `shasum -a 256 -c SHA256SUMS --ignore-missing`), open it, and drag `Ghostline.app` into `Applications`. While releases are ad-hoc signed, if you downloaded the DMG with a browser and macOS blocks opening it, open **System Settings → Privacy & Security → Open Anyway**.

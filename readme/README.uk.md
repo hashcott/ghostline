@@ -67,7 +67,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 Щоб встановити конкретну бета-версію на Linux або macOS:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 Обидва скрипти перед встановленням звіряють контрольну суму SHA-256 за файлом `SHA256SUMS` ([install.ps1](../site/install.ps1), [install.sh](../site/install.sh)).

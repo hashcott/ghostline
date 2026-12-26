@@ -54,7 +54,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 Trên Linux, lệnh tự chọn `.deb`, `.rpm` hoặc `tar.gz` cho máy của bạn; trên macOS (Apple Silicon, macOS 26+), lệnh cài `Ghostline.app` vào `/Applications` và cài dịch vụ nền. Lệnh hỏi mật khẩu một lần; chạy lại để cập nhật. Để cài bản beta, truyền `GHOSTLINE_VERSION` cho `sh`:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.1 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 Trên Linux, máy chưa có `curl`, như Ubuntu mới cài, thì chạy `sudo apt install curl` trước. Cả hai script đều kiểm tra mã SHA-256 của file tải về. Muốn đọc trước: [install.ps1](../site/install.ps1), [install.sh](../site/install.sh).
@@ -120,7 +120,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 Lệnh tải `Ghostline-<phiên bản>-macos-arm64.dmg`, kiểm tra SHA-256 với `SHA256SUMS`, chép `Ghostline.app` vào `/Applications`, và hỏi mật khẩu quản trị một lần (`sudo`) để cài dịch vụ nền (`io.github.hashcott.ghostline`). Với bản beta (`latest` bỏ qua bản thử nghiệm), truyền `GHOSTLINE_VERSION=<phiên bản>` cho `sh`:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.1 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 **Cài bằng DMG:** tải `Ghostline-<phiên bản>-macos-arm64.dmg` từ trang [Releases](https://github.com/hashcott/ghostline/releases) (kiểm tra bằng `shasum -a 256 -c SHA256SUMS --ignore-missing`), mở ra rồi kéo `Ghostline.app` vào `Applications`. Trong thời gian bản phát hành còn ký ad-hoc, nếu tải DMG bằng trình duyệt và macOS chặn mở, hãy vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở**.

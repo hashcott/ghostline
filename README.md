@@ -67,7 +67,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 To install a specific beta release on Linux or macOS:
 
 ```bash
-curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.6 sh
+curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
 Both scripts verify SHA-256 against `SHA256SUMS` before installing ([install.ps1](site/install.ps1), [install.sh](site/install.sh)).
@@ -106,7 +106,7 @@ Full installation, verification, troubleshooting, and uninstall steps live in **
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/servers-en.png" alt="Servers"><br><b>Smart Server Picker</b>: scans DoH, DoT, DoQ, and DNSCrypt resolvers in parallel, filters out poisoned answers, and remembers the fastest healthy servers per network.</td>
-<td width="50%" valign="top"><img src="docs/screenshots/dpi-en.png" alt="DPI bypass"><br><b>Hash-Pinned DPI Bypass</b>: bundled <b>zapret2</b> &amp; <b>GoodbyeDPI</b> (Windows/Linux) with signed daily strategies + auto-tune, and <b>SpoofDPI</b> selective TUN (macOS) with preset groups (Steam, Discord, YouTube, X) so games stay at native ping.</td>
+<td width="50%" valign="top"><img src="docs/screenshots/dpi-en.png" alt="DPI bypass"><br><b>Hash-Pinned DPI Bypass &amp; 1-Click Site Fix</b>: paste a link in <b>+ Add a site you want to open</b> and Ghostline tries alternate server addresses and bypass strategies automatically. Bundled <b>zapret2</b> &amp; <b>GoodbyeDPI</b> (Windows/Linux) and <b>SpoofDPI</b> selective TUN (macOS) with preset groups (Steam, Discord, YouTube, X) so games stay at native ping.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/proxy-en.png" alt="Proxy"><br><b>Local Proxy &amp; Auto-Fragmentation</b>: HTTP/HTTPS/SOCKS4/5 proxy with automatic TLS ClientHello splitting, system proxy integration, and Wi-Fi LAN sharing via QR code.</td>
