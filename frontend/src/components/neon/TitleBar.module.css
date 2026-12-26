@@ -14,7 +14,16 @@
 }
 
 .nativeControls {
-  padding-left: 76px;
+  height: 54px;
+  padding: 0 16px 0 92px;
+}
+
+.nativeControls .controls {
+  margin: 0;
+}
+
+.nativeControls .controls .lang {
+  margin-right: 0;
 }
 
 .label {

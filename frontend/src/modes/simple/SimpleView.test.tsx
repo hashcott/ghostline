@@ -226,3 +226,21 @@ test("connecting: a first scan says it is slow only this time", () => {
   rerender(<SimpleView onOpenLogs={() => {}} />);
   expect(screen.queryByTestId("step-hint"), "from the ranking: nothing to explain").toBeNull();
 });
+
+test("hides DPI row and autotune banner when backend reports dpi=false", () => {
+  useGhost.getState().setInfo({ version: "0.9.0", certs: false, dpi: false, nativeWindowControls: true } as any);
+  useGhost.getState().setSnapshot(snap({}));
+  const { rerender } = render(<SimpleView onOpenLogs={() => {}} />);
+  expect(screen.queryByText("Vượt DPI")).toBeNull();
+
+  act(() => useGhost.getState().setSnapshot(snap({
+    status: "protected",
+    servers: ["Cloudflare"],
+    latencyMs: 18,
+    blockedSites: ["youtube.com"],
+    since: new Date().toISOString(),
+  })));
+  rerender(<SimpleView onOpenLogs={() => {}} />);
+  expect(screen.queryByText("Vượt DPI")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Tự dò vượt DPI" })).toBeNull();
+});

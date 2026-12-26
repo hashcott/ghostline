@@ -53,6 +53,7 @@ export function SimpleView({
   const { t } = useTranslation();
   const snap = useGhost((s) => s.snapshot);
   const settings = useGhost((s) => s.settings);
+  const dpiEnabled = useGhost((s) => s.info?.dpi !== false);
   const latency = useGhost((s) => s.latency);
   const autotune = useGhost((s) => s.autotune);
   const bannerDismissed = useGhost((s) => s.bannerDismissed);
@@ -136,7 +137,9 @@ export function SimpleView({
         rows={[
           { k: t("simple.server"), v: serverSummary(snap.servers) },
           { k: t("simple.latency"), v: t("common.ms", { value: lastLatency }) },
-          { k: t("simple.dpi"), v: snap.dpi.running ? `${strategyName} ✓` : t("common.off"), tone: snap.dpi.running ? "ok" : "dim" },
+          ...(dpiEnabled
+            ? [{ k: t("simple.dpi"), v: snap.dpi.running ? `${strategyName} ✓` : t("common.off"), tone: (snap.dpi.running ? "ok" : "dim") as "ok" | "dim" }]
+            : []),
           { k: t("simple.uptime"), v: uptime },
           ...(snap.proxy?.running ? [{ k: t("simple.proxy"), v: snap.proxy.addr }] : []),
           ...(lanDNS ? [{ k: t("simple.dnsLan"), v: lanDNS }] : []),
@@ -154,7 +157,9 @@ export function SimpleView({
       <TerminalPanel
         rows={[
           { k: t("simple.server"), v: t("simple.serverAuto") },
-          { k: t("simple.dpi"), v: settings?.dpi.enabled ? t("common.on") : t("common.off"), tone: settings?.dpi.enabled ? "ok" : "dim" },
+          ...(dpiEnabled
+            ? [{ k: t("simple.dpi"), v: settings?.dpi.enabled ? t("common.on") : t("common.off"), tone: (settings?.dpi.enabled ? "ok" : "dim") as "ok" | "dim" }]
+            : []),
         ]}
       />
     );
@@ -191,7 +196,7 @@ export function SimpleView({
           {isConnected(status) && autotune && !autotune.running && autotune.error && (
             <Banner tone="err">{tCode(`errors.${autotune.error.code}.message`)}</Banner>
           )}
-          {tuneBanners && isConnected(status) && blocked.length > 0 && !bannerDismissed && !autotune?.running && (
+          {dpiEnabled && tuneBanners && isConnected(status) && blocked.length > 0 && !bannerDismissed && !autotune?.running && (
             <Banner
               tone="warn"
               actions={[
