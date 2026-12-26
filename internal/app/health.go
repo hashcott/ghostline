@@ -319,11 +319,12 @@ func (o *Orchestrator) probeBlocked(ctx context.Context) {
 	if ctx.Err() != nil {
 		return
 	}
+	states := o.siteStates(results, fixed)
 	var same bool // as the last check found: nothing new to log
 	o.update(func(s *Snapshot) {
 		same = s.Probed && slices.Equal(s.BlockedSites, blocked)
 		if s.Status == StatusProtected || s.Status == StatusDegraded {
-			s.BlockedSites, s.Probed = blocked, true
+			s.BlockedSites, s.Probed, s.Sites = blocked, true, states
 		}
 	})
 	if same || len(blocked) == 0 {

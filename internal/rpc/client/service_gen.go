@@ -38,6 +38,7 @@ func init() {
 	application.RegisterBindingMethodID((*Service).CancelAutotune, 657798692)
 	application.RegisterBindingMethodID((*Service).CancelCFScan, 1305802585)
 	application.RegisterBindingMethodID((*Service).CancelConnect, 3702584373)
+	application.RegisterBindingMethodID((*Service).CancelFix, 4114862740)
 	application.RegisterBindingMethodID((*Service).CancelScan, 3097932)
 	application.RegisterBindingMethodID((*Service).Catalog, 3755031066)
 	application.RegisterBindingMethodID((*Service).CheckServer, 651468430)
@@ -61,6 +62,7 @@ func init() {
 	application.RegisterBindingMethodID((*Service).Explain, 4164369326)
 	application.RegisterBindingMethodID((*Service).ExportAdvancedCSV, 3916804869)
 	application.RegisterBindingMethodID((*Service).ExportSettings, 1800124184)
+	application.RegisterBindingMethodID((*Service).FixSite, 3189461665)
 	application.RegisterBindingMethodID((*Service).GetCFView, 2373241057)
 	application.RegisterBindingMethodID((*Service).GetDPIAutoHostlist, 540630337)
 	application.RegisterBindingMethodID((*Service).GetDPIBlacklist, 2098999863)
@@ -93,10 +95,12 @@ func init() {
 	application.RegisterBindingMethodID((*Service).PreviewImport, 1769623048)
 	application.RegisterBindingMethodID((*Service).ProbeNow, 3735268141)
 	application.RegisterBindingMethodID((*Service).RecheckCF, 1148860931)
+	application.RegisterBindingMethodID((*Service).RecheckSites, 235686490)
 	application.RegisterBindingMethodID((*Service).RefreshList, 519137862)
 	application.RegisterBindingMethodID((*Service).RemoveAllCerts, 2784068929)
 	application.RegisterBindingMethodID((*Service).RemoveCustomServer, 4273099491)
 	application.RegisterBindingMethodID((*Service).RemoveLANCA, 1863071482)
+	application.RegisterBindingMethodID((*Service).RemoveSite, 2553737920)
 	application.RegisterBindingMethodID((*Service).ReportIssueURL, 600894549)
 	application.RegisterBindingMethodID((*Service).ResetLANCA, 2275867613)
 	application.RegisterBindingMethodID((*Service).RestoreDNSNow, 2705699194)
@@ -203,6 +207,10 @@ func (s *Service) CancelCFScan() {
 
 func (s *Service) CancelConnect() {
 	s.logErr("CancelConnect", s.call(context.Background(), "CancelConnect", nil))
+}
+
+func (s *Service) CancelFix() {
+	s.logErr("CancelFix", s.call(context.Background(), "CancelFix", nil))
 }
 
 func (s *Service) CancelScan() {
@@ -330,6 +338,10 @@ func (s *Service) ExportAdvancedCSV(ctx context.Context) error {
 
 func (s *Service) ExportSettings(ctx context.Context, a0 []string) error {
 	return s.call(ctx, "ExportSettings", nil, a0)
+}
+
+func (s *Service) FixSite(a0 string) error {
+	return s.call(context.Background(), "FixSite", nil, a0)
 }
 
 func (s *Service) GetCFView() app.CFView {
@@ -517,6 +529,10 @@ func (s *Service) RecheckCF(a0 []string) ([]cfscan.Result, error) {
 	return r, err
 }
 
+func (s *Service) RecheckSites() error {
+	return s.call(context.Background(), "RecheckSites", nil)
+}
+
 func (s *Service) RefreshList(a0 string) error {
 	return s.call(context.Background(), "RefreshList", nil, a0)
 }
@@ -531,6 +547,10 @@ func (s *Service) RemoveCustomServer(a0 string) error {
 
 func (s *Service) RemoveLANCA() error {
 	return s.call(context.Background(), "RemoveLANCA", nil)
+}
+
+func (s *Service) RemoveSite(a0 string) error {
+	return s.call(context.Background(), "RemoveSite", nil, a0)
 }
 
 func (s *Service) ResetLANCA() error {

@@ -64,11 +64,13 @@ type fEngine struct {
 	swaps   int
 	stats   engine.Stats
 	selfE   error
+	ruled   string       // the site a user rule blocks
 	alts    []netip.Addr // what the servers answer for any site
 	addrs   map[string]netip.Addr
 	mu      sync.Mutex
 }
 
+func (e *fEngine) Blocks(host string) bool                         { return e.ruled == host }
 func (e *fEngine) Alternates(context.Context, string) []netip.Addr { return e.alts }
 func (e *fEngine) SiteAddr(host string) netip.Addr {
 	e.mu.Lock()

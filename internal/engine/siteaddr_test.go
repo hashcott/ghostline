@@ -74,3 +74,10 @@ func TestSiteAddr_KeptBySwapForgottenByStop(t *testing.T) {
 	require.NoError(t, e.Stop(ctx))
 	require.False(t, e.SiteAddr(site).IsValid())
 }
+
+func TestBlocks_OnlyWhatAUserRuleBlocks(t *testing.T) {
+	e := startRules(t, "ads.example block\n"+site+" ip=9.9.9.9", "zero", siteUp("8.8.8.1"))
+	require.True(t, e.Blocks("Ads.Example"))
+	require.False(t, e.Blocks(site))
+	require.False(t, start(t, nil, siteUp("8.8.8.1")).Blocks("ads.example"))
+}

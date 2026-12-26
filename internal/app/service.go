@@ -189,6 +189,7 @@ type Service struct {
 	imp        *importTicket    // the last import preview
 	now        func() time.Time // nil = time.Now; tests inject
 	tuneCancel context.CancelFunc
+	fixCancel  context.CancelFunc
 	overrideCh chan bool
 
 	rmu sync.Mutex // guards rf
@@ -298,6 +299,7 @@ func (s *Service) saveSettings(n store.Settings, owned bool) error {
 	// through SetPinned/SetPinnedMany.
 	n.Proxy.Upstreams = old.Proxy.Upstreams
 	n.Pinned = old.Pinned
+	n.ProbeSites = old.ProbeSites // only through FixSite and RemoveSite
 	if n.PinnedOnly && len(n.Pinned) == 0 {
 		n.PinnedOnly = false // nothing to use: would only fail to connect
 	}

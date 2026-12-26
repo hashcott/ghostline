@@ -32,6 +32,7 @@ type Engine interface {
 	ExpectVerify(string)
 	SawVerify(string) bool
 	Stats() engine.Stats
+	Blocks(host string) bool
 	Alternates(ctx context.Context, host string) []netip.Addr
 	SiteAddr(host string) netip.Addr
 	SetSiteAddr(host string, ip netip.Addr)

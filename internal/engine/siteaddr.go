@@ -36,6 +36,14 @@ func (e *Engine) SiteAddr(host string) netip.Addr {
 	return e.siteAddrs[strings.ToLower(host)]
 }
 
+// Blocks reports whether a user rule or block list blocks host.
+func (e *Engine) Blocks(host string) bool {
+	e.mu.Lock()
+	get := e.cfg.Rules
+	e.mu.Unlock()
+	return get != nil && get().Match(strings.ToLower(host), netip.Addr{}).Block
+}
+
 // Alternates asks each server in use for host, past the cache and the race
 // between servers, and returns the distinct public IPv4 addresses in server
 // order. It returns none when a user rule decides host.

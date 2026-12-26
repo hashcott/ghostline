@@ -143,7 +143,7 @@ func TestAutotune_Zapret2SavesStrategy(t *testing.T) {
 	var seen []string
 	require.NoError(t, h.o.Autotune(context.Background(), func(engine, p string, i, n int) {
 		seen = append(seen, p)
-		require.Equal(t, 4, n)
+		require.Equal(t, 3, n)
 	}))
 	require.Equal(t, []string{"z-split", "z-disorder"}, seen)
 	s := h.getSettings()
