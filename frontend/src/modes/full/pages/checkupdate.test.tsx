@@ -34,13 +34,13 @@ test("check for updates: already up to date", async () => {
   expect(await screen.findByText("Đã là bản mới nhất (0.2.1)")).toBeInTheDocument();
 });
 
-test("check for updates: a newer release opens its page and is remembered", async () => {
+test("check for updates: a newer release is remembered and opens the update modal", async () => {
   svc.CheckUpdateNow.mockResolvedValueOnce({ current: "0.2.1", latest: "v0.2.2", url: "https://github.com/x/releases/tag/v0.2.2", newer: true });
   render(<Settings />);
   fireEvent.click(screen.getByRole("button", { name: "Kiểm tra cập nhật" }));
   const link = await screen.findByRole("button", { name: "Có bản mới v0.2.2 ↗" });
   fireEvent.click(link);
-  expect(browser.OpenURL).toHaveBeenCalledWith("https://github.com/x/releases/tag/v0.2.2");
+  expect(useGhost.getState().updateModalOpen).toBe(true);
   expect(useGhost.getState().update).toEqual({ tag: "v0.2.2", url: "https://github.com/x/releases/tag/v0.2.2" });
 });
 
@@ -60,42 +60,22 @@ test("about: shows the author and opens the GitHub repository", async () => {
   expect(browser.OpenURL).toHaveBeenCalledWith("https://github.com/hashcott/ghostline");
 });
 
-test("one-click update: confirms, installs, and shows the download", async () => {
+test("self-update button opens UpdateModal without window.confirm", () => {
   useGhost.getState().setInfo({ version: "0.2.1", portable: false, updateTag: "v0.2.2", updateUrl: "https://r/v0.2.2", selfUpdate: true } as any);
-  svc.InstallUpdate.mockReturnValueOnce(new Promise(() => {})); // the app closes before it resolves
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  const confirm = vi.spyOn(window, "confirm");
   render(<Settings />);
   fireEvent.click(screen.getByRole("button", { name: "Cập nhật lên v0.2.2" }));
-  expect(confirm).toHaveBeenCalled();
-  expect(svc.InstallUpdate).toHaveBeenCalled();
-  expect(await screen.findByRole("button", { name: "Đang tải v0.2.2…" })).toBeDisabled();
-});
-
-test("one-click update: cancelled confirm does nothing", () => {
-  useGhost.getState().setInfo({ version: "0.2.1", portable: false, updateTag: "v0.2.2", updateUrl: "u", selfUpdate: true } as any);
-  vi.spyOn(window, "confirm").mockReturnValue(false);
-  render(<Settings />);
-  fireEvent.click(screen.getByRole("button", { name: "Cập nhật lên v0.2.2" }));
+  expect(confirm).not.toHaveBeenCalled();
   expect(svc.InstallUpdate).not.toHaveBeenCalled();
+  expect(useGhost.getState().updateModalOpen).toBe(true);
+  confirm.mockRestore();
 });
 
-test("one-click update: a failure falls back to the release page", async () => {
-  useGhost.getState().setInfo({ version: "0.2.1", portable: false, updateTag: "v0.2.2", updateUrl: "https://r/v0.2.2", selfUpdate: true } as any);
-  svc.InstallUpdate.mockRejectedValueOnce(new Error("UPDATE_INSTALL_FAILED: checksum"));
-  vi.spyOn(window, "confirm").mockReturnValue(true);
-  render(<Settings />);
-  fireEvent.click(screen.getByRole("button", { name: "Cập nhật lên v0.2.2" }));
-  const page = await screen.findByRole("button", { name: "Không cài được, mở trang v0.2.2 ↗" });
-  expect(page).toHaveAttribute("title", "Không cài được bản mới (checksum)");
-  fireEvent.click(page);
-  expect(browser.OpenURL).toHaveBeenCalledWith("https://r/v0.2.2");
-});
-
-test("portable builds keep the release page link", () => {
+test("portable builds open UpdateModal from Settings", () => {
   useGhost.getState().setInfo({ version: "0.2.1", portable: true, updateTag: "v0.2.2", updateUrl: "https://r/v0.2.2", selfUpdate: false } as any);
   render(<Settings />);
   fireEvent.click(screen.getByRole("button", { name: "Có bản mới v0.2.2 ↗" }));
-  expect(browser.OpenURL).toHaveBeenCalledWith("https://r/v0.2.2");
+  expect(useGhost.getState().updateModalOpen).toBe(true);
 });
 
 test("a withdrawn notice (channel switched to stable) hides the update", () => {

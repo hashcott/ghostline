@@ -17,16 +17,28 @@ export function startBridge(): () => void {
   const s = useGhost.getState();
   let wasDaemonError = isDaemonError(s.snapshot);
   let infoInFlight = false;
-  const refreshInfo = () => {
-    if (infoInFlight) return;
+  let infoPending = false;
+  const refreshInfo = (queueIfBusy = false) => {
+    if (infoInFlight) {
+      if (queueIfBusy) infoPending = true;
+      return;
+    }
     infoInFlight = true;
     void Service.AppInfo().then(
       (info) => {
         infoInFlight = false;
         if (info) useGhost.getState().setInfo(info);
+        if (infoPending) {
+          infoPending = false;
+          refreshInfo();
+        }
       },
       () => {
         infoInFlight = false;
+        if (infoPending) {
+          infoPending = false;
+          refreshInfo();
+        }
       },
     );
   };
@@ -56,6 +68,9 @@ export function startBridge(): () => void {
     if (NAV_PAGES.has(h)) {
       initialNav = h;
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    } else if (h === "update") {
+      useGhost.getState().openUpdateModal();
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
   const offs = [
@@ -71,7 +86,13 @@ export function startBridge(): () => void {
       // or the next save from it would put the old one back.
       if (!ev.data?.running) void Service.GetSettings().then((st) => st && useGhost.getState().setSettings(st));
     }),
-    Events.On("update", (ev: any) => useGhost.getState().setUpdate(ev.data)),
+    Events.On("update", (ev: any) => {
+      const prevTag = useGhost.getState().update?.tag ?? useGhost.getState().info?.updateTag ?? "";
+      useGhost.getState().setUpdate(ev.data);
+      if (ev.data?.tag && ev.data.tag !== prevTag) refreshInfo(true);
+    }),
+    Events.On("update:progress", (ev: any) => useGhost.getState().setUpdateProgress(ev.data)),
+    Events.On("ui:showUpdate", () => useGhost.getState().openUpdateModal()),
     Events.On("proxy:stats", (ev: any) => useGhost.getState().setProxyStats(ev.data)),
     Events.On("proxy:conn", (ev: any) => useGhost.getState().pushProxyConn(ev.data)),
     Events.On("rules:compiled", () => useGhost.getState().bumpRules()),

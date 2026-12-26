@@ -1223,5 +1223,47 @@
     "outdated": "Dịch vụ nền đang chạy bản {{service}}, cũ hơn app ({{app}}). Cập nhật để dùng các bản sửa mới.",
     "updating": "Đang cập nhật dịch vụ nền…",
     "steamosHint": "Trên Steam Deck, đặt mật khẩu trước: mở Konsole và chạy passwd"
+  },
+  "updateModal": {
+    "badge": "Bản cập nhật mới",
+    "updatingBadge": "Đang cập nhật",
+    "errorBadge": "Cập nhật thất bại",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "Có gì mới",
+    "releaseNotesLink": "Xem ghi chú phát hành trên GitHub ↗",
+    "updateNow": "↑ CẬP NHẬT NGAY",
+    "updateSubtext": "Tự khởi động lại & giữ kết nối sau khi xong",
+    "downloadUpdate": "↓ TẢI BẢN CẬP NHẬT ↗",
+    "retry": "↻ THỬ CẬP NHẬT LẠI",
+    "manualDownload": "Mở trang tải thủ công trên GitHub ↗",
+    "errorUnchanged": "Phiên bản hiện tại không bị thay đổi.",
+    "progressNote": "Ứng dụng sẽ tự kết nối lại nếu trước đó đang bật bảo vệ.",
+    "bytesOf": "{{downloaded}} / {{total}} MB",
+    "bytesOnly": "{{downloaded}} MB",
+    "commandLabel": "Lệnh cập nhật",
+    "copy": "Sao chép",
+    "dmgHint": "Di chuyển Ghostline.app vào /Applications để bật cập nhật 1-click.",
+    "portableHint": "Bản Portable: tải gói mới về và thay thế thư mục hiện tại.",
+    "steps": {
+      "verify": "Xác thực chữ ký bảo mật",
+      "download": "Tải gói cài đặt",
+      "install": "Cài đặt & khởi động lại"
+    },
+    "stage": {
+      "verifying": "Đang xác thực SHA256SUMS.sig…",
+      "downloading": "Đang tải {{tag}}…",
+      "installing": "Đang cài đặt {{tag}}…",
+      "restarting": "Đang khởi động lại Ghostline…"
+    },
+    "kind": {
+      "deb": "Gói .deb",
+      "rpm": "Gói .rpm",
+      "tarball": "Gói tar.gz",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "Bản Portable",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

@@ -15,7 +15,10 @@ import type {
   Snapshot,
   StatsEvent,
   UpdateInfo,
+  UpdateProgress,
 } from "./api";
+
+export type UpdateNotice = Pick<UpdateInfo, "tag" | "url"> & { notes?: string };
 
 export type Mode = "simple" | "full";
 export type Page = "overview" | "servers" | "dpi" | "proxy" | "rules" | "dnsserver" | "fakesni" | "tools" | "logs" | "settings";
@@ -49,7 +52,10 @@ type State = {
   scanResults: Record<string, NonNullable<ScanProgress["result"]>>;
   clearScanResults: () => void;
   autotune: AutotuneProgress | null;
-  update: UpdateInfo | null;
+  update: UpdateNotice | null;
+  updateProgress: UpdateProgress | null;
+  updateModalDismissedTag: string | null;
+  updateModalOpen: boolean;
   page: Page;
   bannerDismissed: boolean;
   queryLog: boolean;
@@ -84,7 +90,10 @@ type State = {
   pushStats: (s: StatsEvent) => void;
   setScan: (s: ScanProgress | null) => void;
   setAutotune: (a: AutotuneProgress | null) => void;
-  setUpdate: (u: UpdateInfo | null) => void;
+  setUpdate: (u: UpdateNotice | null) => void;
+  setUpdateProgress: (p: UpdateProgress | null) => void;
+  openUpdateModal: () => void;
+  dismissUpdateModal: () => void;
   setPage: (p: Page) => void;
   dismissBanner: (v: boolean) => void;
   reset: () => void;
@@ -101,7 +110,10 @@ const initial = {
   scan: null,
   scanResults: {} as Record<string, NonNullable<ScanProgress["result"]>>,
   autotune: null,
-  update: null,
+  update: null as UpdateNotice | null,
+  updateProgress: null as UpdateProgress | null,
+  updateModalDismissedTag: null as string | null,
+  updateModalOpen: false,
   page: "overview" as Page,
   bannerDismissed: false,
   queryLog: false,
@@ -138,7 +150,14 @@ export const useGhost = create<State>((set) => ({
           : s.settings,
     })),
   setSettings: (settings) => set({ settings }),
-  setInfo: (info) => set({ info }),
+  setInfo: (info) =>
+    set((s) => ({
+      info,
+      updateModalDismissedTag:
+        info?.updateTag && s.updateModalDismissedTag && info.updateTag !== s.updateModalDismissedTag
+          ? null
+          : s.updateModalDismissedTag,
+    })),
   setLogs: (logs) => set({ logs: logs.slice(-1000) }),
   pushLog: (l) => set((s) => ({ logs: tail(s.logs, l, 1000) })),
   pushQuery: (q) => set((s) => ({ queries500: tail(s.queries500, q, 500) })),
@@ -152,7 +171,39 @@ export const useGhost = create<State>((set) => ({
     }),
   clearScanResults: () => set({ scanResults: {} }),
   setAutotune: (autotune) => set({ autotune }),
-  setUpdate: (update) => set({ update }),
+  setUpdate: (u) =>
+    set((s) => {
+      const next =
+        u && u.notes === undefined && s.update && s.update.tag === u.tag && s.update.notes !== undefined
+          ? { ...u, notes: s.update.notes }
+          : u;
+      const nextTag = next?.tag ?? "";
+      const dismissedTag =
+        !nextTag || (s.updateModalDismissedTag && nextTag !== s.updateModalDismissedTag)
+          ? null
+          : s.updateModalDismissedTag;
+      return {
+        update: next,
+        updateModalDismissedTag: dismissedTag,
+        updateModalOpen: nextTag ? s.updateModalOpen : false,
+      };
+    }),
+  setUpdateProgress: (updateProgress) => set({ updateProgress }),
+  openUpdateModal: () =>
+    set((s) => ({
+      updateModalOpen: true,
+      updateModalDismissedTag: null,
+      updateProgress: s.updateProgress?.stage === "error" ? null : s.updateProgress,
+    })),
+  dismissUpdateModal: () =>
+    set((s) => {
+      const currentTag = (s.update ? s.update.tag : s.info?.updateTag) || null;
+      return {
+        updateModalOpen: false,
+        updateModalDismissedTag: currentTag ?? s.updateModalDismissedTag,
+        updateProgress: s.updateProgress?.stage === "error" ? null : s.updateProgress,
+      };
+    }),
   // Logs and Fake SNI are tabs of Tools and Proxy: links to them open the
   // host page on that tab.
   setPage: (page) =>

@@ -11,6 +11,7 @@ export type {
   Snapshot,
   StatsEvent,
   UpdateInfo,
+  UpdateProgress,
   LANInfo,
   RulesView,
   RulesCompiled,

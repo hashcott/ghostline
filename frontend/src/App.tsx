@@ -10,6 +10,7 @@ import { FakeSniBanner } from "./components/FakeSniBanner";
 import { ServiceError } from "./components/ConnectError";
 import { ServiceOutdated } from "./components/ServiceOutdated";
 import { Terms } from "./components/Terms";
+import { UpdateModal } from "./components/UpdateModal";
 import i18n, { initI18n, normalizeLang, type Lang } from "./i18n";
 import css from "./App.module.css";
 
@@ -72,6 +73,7 @@ function App() {
           <FullView />
         )}
       </main>
+      {terms === "accepted" && <UpdateModal />}
     </div>
   );
 }

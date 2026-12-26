@@ -163,3 +163,71 @@ test("ui:navigate opens full mode and switches to settings page", async () => {
   expect(useGhost.getState().settings?.mode).toBe("full");
   expect(svc.SetMode).toHaveBeenCalledWith("full");
 });
+
+test("update:progress updates store progress state", async () => {
+  svc.GetSnapshot.mockResolvedValue(liveSnap);
+  svc.AppInfo.mockResolvedValue(liveInfo);
+
+  stop = startBridge();
+  await flush();
+
+  const progress = {
+    stage: "downloading",
+    tag: "v0.9.2",
+    downloaded: 1024,
+    total: 4096,
+    percent: 25,
+    error: "",
+  };
+  handlers.get("update:progress")?.({ data: progress });
+  expect(useGhost.getState().updateProgress).toEqual(progress);
+});
+
+test("ui:showUpdate re-opens UpdateModal even after dismissal", async () => {
+  svc.GetSnapshot.mockResolvedValue(liveSnap);
+  svc.AppInfo.mockResolvedValue({ ...liveInfo, updateTag: "v0.9.2", updateUrl: "https://example/v0.9.2" });
+
+  stop = startBridge();
+  await flush();
+
+  useGhost.getState().dismissUpdateModal();
+  expect(useGhost.getState().updateModalOpen).toBe(false);
+  expect(useGhost.getState().updateModalDismissedTag).toBe("v0.9.2");
+
+  handlers.get("ui:showUpdate")?.({ data: true });
+  expect(useGhost.getState().updateModalOpen).toBe(true);
+  expect(useGhost.getState().updateModalDismissedTag).toBeNull();
+});
+
+test("initial #update hash opens UpdateModal and strips the hash", async () => {
+  window.history.replaceState(null, "", "/#update");
+  svc.GetSnapshot.mockResolvedValue(liveSnap);
+  svc.AppInfo.mockResolvedValue(liveInfo);
+
+  stop = startBridge();
+  await flush();
+
+  expect(useGhost.getState().updateModalOpen).toBe(true);
+  expect(window.location.hash).toBe("");
+});
+
+test("update event with a new tag refreshes AppInfo to sync platform download metadata", async () => {
+  svc.GetSnapshot.mockResolvedValue(liveSnap);
+  svc.AppInfo.mockResolvedValueOnce(liveInfo).mockResolvedValueOnce({
+    ...liveInfo,
+    updateTag: "v0.9.2",
+    updateUrl: "https://example/v0.9.2",
+    updateKind: "deb",
+    updateCommand: "curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh",
+  });
+
+  stop = startBridge();
+  await flush();
+  expect(svc.AppInfo).toHaveBeenCalledTimes(1);
+
+  handlers.get("update")?.({ data: { tag: "v0.9.2", url: "https://example/v0.9.2", notes: "- Fix" } });
+  await flush();
+
+  expect(svc.AppInfo).toHaveBeenCalledTimes(2);
+  expect(useGhost.getState().info?.updateKind).toBe("deb");
+});

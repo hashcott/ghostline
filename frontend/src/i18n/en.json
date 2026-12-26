@@ -1223,5 +1223,47 @@
     "outdated": "The background service runs {{service}}, older than the app ({{app}}). Update it to get the latest fixes.",
     "updating": "Updating the background service…",
     "steamosHint": "On a Steam Deck, set a password first: open Konsole and run passwd"
+  },
+  "updateModal": {
+    "badge": "New update",
+    "updatingBadge": "Updating",
+    "errorBadge": "Update failed",
+    "title": "Ghostline {{tag}}",
+    "versionDiff": "{{current}} → {{tag}}",
+    "notesTitle": "What's new",
+    "releaseNotesLink": "View release notes on GitHub ↗",
+    "updateNow": "↑ UPDATE NOW",
+    "updateSubtext": "Restarts automatically and keeps your connection",
+    "downloadUpdate": "↓ DOWNLOAD UPDATE ↗",
+    "retry": "↻ RETRY UPDATE",
+    "manualDownload": "Open manual download on GitHub ↗",
+    "errorUnchanged": "Your current version was not changed.",
+    "progressNote": "Ghostline will reconnect automatically if protection is on.",
+    "bytesOf": "{{downloaded}} / {{total}} MB",
+    "bytesOnly": "{{downloaded}} MB",
+    "commandLabel": "Update command",
+    "copy": "Copy",
+    "dmgHint": "Move Ghostline.app into /Applications to enable 1-click updates.",
+    "portableHint": "Portable build: download the archive and replace your current folder.",
+    "steps": {
+      "verify": "Verifying signature",
+      "download": "Downloading installer",
+      "install": "Installing & restarting"
+    },
+    "stage": {
+      "verifying": "Verifying SHA256SUMS.sig…",
+      "downloading": "Downloading {{tag}}…",
+      "installing": "Installing {{tag}}…",
+      "restarting": "Restarting Ghostline…"
+    },
+    "kind": {
+      "deb": ".deb package",
+      "rpm": ".rpm package",
+      "tarball": "tar.gz archive",
+      "appimage": "AppImage",
+      "aur": "Arch PKGBUILD",
+      "portable": "Portable",
+      "dmg-manual": "macOS DMG"
+    }
   }
 }

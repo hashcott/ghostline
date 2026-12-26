@@ -61,16 +61,31 @@ export function serverDetail(s: ServerLike): string {
   return s.ips?.[0] ?? "";
 }
 
+export type UpdateDetails = {
+  tag: string;
+  url: string;
+  notes: string;
+  downloadUrl: string;
+  command: string;
+  kind: string;
+};
+
 /**
  * useUpdate returns the newer release, either announced in this session or
  * remembered by Go from an earlier check (AppInfo), or null.
  */
-export function useUpdate(): { tag: string; url: string } | null {
+export function useUpdate(): UpdateDetails | null {
   const update = useGhost((s) => s.update);
   const info = useGhost((s) => s.info);
   // An event (even an empty one: the notice was withdrawn) wins over the
   // AppInfo read at start.
   const tag = update ? update.tag : info?.updateTag;
   const url = update ? update.url : info?.updateUrl;
-  return tag && url ? { tag, url } : null;
+  if (!tag || !url) return null;
+  const infoMatches = !info?.updateTag || info.updateTag === tag;
+  const notes = (update?.notes || (infoMatches ? info?.updateNotes : "") || "").trim();
+  const downloadUrl = infoMatches ? (info?.updateDownloadUrl ?? "") : "";
+  const command = infoMatches ? (info?.updateCommand ?? "") : "";
+  const kind = infoMatches ? (info?.updateKind ?? "") : "";
+  return { tag, url, notes, downloadUrl, command, kind };
 }

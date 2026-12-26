@@ -136,13 +136,13 @@ test("a failed restore from the warning banner is shown", async () => { // revie
   expect(await screen.findByText(/netsh failed/)).toBeInTheDocument();
 });
 
-test("shows a newer release and opens it", () => {
+test("shows a newer release and opens the update modal", () => {
   useGhost.getState().setSnapshot(snap({}));
   render(<SimpleView onOpenLogs={() => {}} />);
   expect(screen.queryByText(/có bản mới/)).toBeNull();
   act(() => useGhost.getState().setUpdate({ tag: "v0.1.1", url: "https://example/v0.1.1" }));
   fireEvent.click(screen.getByRole("button", { name: /Có bản mới v0\.1\.1/ }));
-  expect(browser.OpenURL).toHaveBeenCalledWith("https://example/v0.1.1");
+  expect(useGhost.getState().updateModalOpen).toBe(true);
 });
 
 test("a release remembered from an earlier check shows after restart", () => {
