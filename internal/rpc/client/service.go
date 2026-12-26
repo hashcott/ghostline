@@ -82,15 +82,6 @@ func (c *Conn) SetQuit(fn func()) {
 	c.mu.Unlock()
 }
 
-func (c *Conn) quit() {
-	c.mu.Lock()
-	fn := c.onQuit
-	c.mu.Unlock()
-	if fn != nil {
-		fn()
-	}
-}
-
 // Close drops the connection.
 func (c *Conn) Close() error {
 	c.mu.Lock()

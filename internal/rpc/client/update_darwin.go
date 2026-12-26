@@ -27,6 +27,15 @@ const (
 	cancelCallTimeout  = 10 * time.Second
 )
 
+func (c *Conn) quit() {
+	c.mu.Lock()
+	fn := c.onQuit
+	c.mu.Unlock()
+	if fn != nil {
+		fn()
+	}
+}
+
 // darwinSwapper encapsulates the macOS GUI's atomic /Applications/Ghostline.app
 // swap and osascript administrator fallback. System calls are struct fields so
 // unit tests run without root or touching /Applications.

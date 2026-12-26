@@ -128,7 +128,7 @@ func download(ctx context.Context, c *http.Client, url, path string, want []byte
 	if err != nil {
 		return err
 	}
-	var src io.Reader = io.LimitReader(resp.Body, maxInstaller)
+	src := io.LimitReader(resp.Body, maxInstaller)
 	if onProgress != nil {
 		src = &progressReader{r: src, total: resp.ContentLength, fn: onProgress}
 	}
