@@ -1,8 +1,8 @@
 # Ghostline user guide
 
-This guide is for anyone running Windows 10/11, Linux or macOS; no technical background is needed. Sections 1–3 are enough to get started. The rest covers fine-tuning and troubleshooting.
+[← Documentation Index](README.md) · [Tiếng Việt](huong-dan-su-dung.md)
 
-[Tiếng Việt](huong-dan-su-dung.md)
+This guide is for anyone running Windows 10/11, Linux or macOS; no technical background is needed. Sections 1–3 are enough to get started. The rest covers fine-tuning and troubleshooting.
 
 ## Contents
 
@@ -84,7 +84,7 @@ Compare the result with the matching line in `SHA256SUMS` on the Releases page. 
 
 **Antivirus.** zapret2 and GoodbyeDPI use the **WinDivert** driver, which antivirus products often flag by mistake. Ghostline checks the engine's hash before every start. If zapret2 is blocked, Ghostline runs GoodbyeDPI for now and the DPI page shows the `bin\zapret2` folder to add to Windows Defender's exclusions.
 
-**Updating.** You never need to uninstall first. When a new version is out, Ghostline shows **Update to vX** on the main screen, in Settings and in the tray. With the installer build, press it and confirm: Ghostline downloads the installer, checks it against the release's signed `SHA256SUMS`, closes, installs the new version and opens again, connecting again if it was connected. If the download or the check fails, the button opens the release page instead. The portable build always opens the release page: unzip the new version over the old folder, `data\` is kept. Your settings, rules and server choices survive every update.
+**Updating.** You never need to uninstall first. When a new version is out, Ghostline opens an in-app **Update Modal** (and also lists the update in Settings, the main screen, and the tray). With the installer build, click **Update Now**: Ghostline downloads the installer with live progress, verifies `ed25519`-signed `SHA256SUMS.sig` + SHA-256, closes, installs the new version and opens again, reconnecting if it was protected. On error, the modal offers Retry and a manual GitHub download link. The portable build shows a direct `.zip` download link: unzip over the old folder (`data\` is kept). Your settings, rules and server choices survive every update.
 
 ### Linux
 
@@ -94,7 +94,7 @@ Pick the file for your distribution on the Releases page (see the table in the R
 - **Who may control it.** Members of `wheel`, `sudo`, `admin` or `ghostline`. For another account: `sudo usermod -aG ghostline <user>`, then log in again. Others see "your account may not control Ghostline".
 - **The service is not running.** The window says so and offers **start the service** (deb, rpm, Arch) or **install the service** (AppImage, tar.gz); both ask for your password through the system's dialog. In a terminal: `sudo systemctl enable --now ghostline`.
 - **Start with the system.** In Settings, *Start with the system* connects at boot (with *Connect on launch*) and opens Ghostline in the tray when you log in.
-- **Updating.** Run the install line again, or install the new `.deb` or `.rpm` yourself. If you built `ghostline-bin`, rebuild it from the new `PKGBUILD`. If you installed the service from the AppImage, open the new AppImage: it finds the older service and updates it once you enter your password, and reconnects if you were protected. If you cancel, the banner at the top keeps an **update the service** button. From the tar.gz, unpack the new one and run `sudo ./install.sh` once: it replaces the service and restarts it.
+- **Updating.** When a newer version is available, Ghostline's in-app **Update Modal** detects your package type (`.deb`, `.rpm`, `tar.gz`, `AppImage`, or `PKGBUILD`), shows a direct download button, and provides a 1-line copyable update command for your terminal. You can also re-run the install line above, or install the new `.deb`/`.rpm` manually. If you installed the service from the AppImage, opening the new AppImage updates the older service once you enter your password.
 
 ### Steam Deck (SteamOS) — not verified yet
 
@@ -128,7 +128,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0
 - **Two parts.** Like Linux, Ghostline on macOS has a background LaunchDaemon (`io.github.hashcott.ghostline`, run as root by `launchd`) that changes DNS, manages the system proxy and Application Firewall, and keeps protecting with the window closed and after a reboot, and the window, which runs as your user (administrator account required).
 - **The service is not installed or running.** If you dragged `Ghostline.app` from the DMG or skipped the `sudo` prompt during install, the window offers **Install the service** or **Start the service** and asks for your administrator password through the macOS prompt.
 - **Start at login.** In Settings, *Start at login* keeps protection running at boot (with *Connect on launch*) and opens Ghostline in the menu bar when you log in (`~/Library/LaunchAgents/io.github.hashcott.ghostline.gui.plist`).
-- **Updating.** Re-run the one-line install command, or drag the new DMG over `/Applications/Ghostline.app` and click **Update the service** in the app. Your settings in `/Library/Application Support/Ghostline/data` are kept.
+- **Updating.** When `Ghostline.app` is installed in `/Applications` and `ghostlined` is running, Ghostline shows an in-app **Update Modal** — click **Update Now** to download with live progress, verify `ed25519` `SHA256SUMS.sig` + SHA-256 + `codesign`, atomically replace both `Ghostline.app` and `ghostlined`, restart, and auto-reconnect without re-downloading a DMG. You can also re-run the one-line install command anytime. Your settings in `/Library/Application Support/Ghostline/data` are kept.
 - **What is included on macOS (v1):** Encrypted DNS, leak verification (including mid-session VPN detection), **DPI bypass via SpoofDPI v1.8.2 in selective TUN mode (`utunN`)** with preset domain groups (Steam, Discord, YouTube, X), local & system proxy (with automatic web fragmentation), Application Firewall rules, rules/lists, diagnostic tools, and backup/restore work. **Not included in v1 on macOS:** Fake SNI and the DNS server for LAN devices (no macOS Keychain certificate store), auto-hostlist, and "all sites" DPI scope (macOS DPI is blacklist-only so game traffic stays off the TUN).
 
 ## 3. Quick start: one button
@@ -330,7 +330,7 @@ Switches and choices are saved at once, text boxes when you click outside them; 
 
 | Setting | Meaning |
 | --- | --- |
-| Language | VI or EN (also switchable with the VI/EN button at the top) |
+| Language | 14 languages (English, Tiếng Việt, 简体中文, 繁體中文, Español, Deutsch, 日本語, 한국어, Français, Русский, Türkçe, Português (Brasil), Українська, العربية with RTL); also switchable from the title bar |
 | Start with Windows / Start with the system / Start at login | Windows: open Ghostline when you sign in, without a UAC prompt. Linux & macOS: connect at boot (with *Connect on launch*) and open Ghostline in the tray / menu bar when you log in |
 | Connect on launch | Connect as soon as the app opens |
 | Close → minimise to tray / keep in menu bar | Clicking ✕ hides the window to the tray or menu bar instead of quitting. Ghostline keeps protecting you in the background. On a Linux desktop without a tray (GNOME without an extension), open Ghostline again from the app menu to bring the window back; on macOS, click the Dock icon or menu bar icon |

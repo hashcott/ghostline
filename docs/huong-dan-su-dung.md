@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng Ghostline
 
-[English](user-guide.md)
+[← Mục lục tài liệu](vi/README.md) · [English](user-guide.md)
 
 Hướng dẫn này dành cho người dùng Windows 10/11, Linux và macOS, không cần biết về kỹ thuật. Bạn chỉ cần đọc phần 1–3 là dùng được ngay; các phần sau dành cho khi bạn muốn tinh chỉnh hoặc gặp sự cố.
 
@@ -84,7 +84,7 @@ So mã hiện ra với dòng tương ứng trong file `SHA256SUMS` trên trang R
 
 **Phần mềm diệt virus.** zapret2 và GoodbyeDPI dùng driver **WinDivert**, hay bị antivirus báo nhầm. Ghostline kiểm tra mã băm của engine trước mỗi lần chạy. Nếu zapret2 bị chặn, Ghostline tạm dùng GoodbyeDPI và trang Vượt DPI hiện đường dẫn thư mục `bin\zapret2` để bạn thêm vào danh sách loại trừ (exclusions) của Windows Defender.
 
-**Cập nhật.** Không bao giờ cần gỡ ra trước. Khi có bản mới, Ghostline hiện nút **Cập nhật lên vX** ở màn hình chính, trong Cài đặt và trên khay. Với bản cài đặt, bấm nút rồi xác nhận: Ghostline tải installer, kiểm tra với file `SHA256SUMS` có chữ ký của bản phát hành, tự đóng, cài bản mới rồi mở lại, và kết nối lại nếu trước đó đang kết nối. Nếu tải hoặc kiểm tra không được, nút chuyển thành mở trang phát hành. Bản portable luôn mở trang phát hành: giải nén bản mới đè lên thư mục cũ, thư mục `data\` được giữ. Cài đặt, rules và lựa chọn máy chủ của bạn còn nguyên sau mỗi lần cập nhật.
+**Cập nhật.** Không bao giờ cần gỡ ra trước. Khi có bản mới, Ghostline tự mở **popup Cập nhật** trong app (đồng thời có lối mở lại ở màn hình chính, Cài đặt và khay hệ thống). Với bản cài đặt, bấm **Cập nhật ngay**: Ghostline tải bộ cài kèm thanh tiến trình thực, xác thực chữ ký `ed25519` `SHA256SUMS.sig` + SHA-256, tự đóng, cài bản mới rồi mở lại và tự kết nối lại nếu trước đó đang bảo vệ. Nếu có lỗi, popup cho phép Thử lại hoặc mở trang tải thủ công. Bản portable hiện nút tải trực tiếp file `.zip`: giải nén đè lên thư mục cũ (`data\` được giữ nguyên). Mọi cài đặt, rules và lựa chọn máy chủ còn nguyên sau mỗi lần cập nhật.
 
 ### Linux
 
@@ -94,7 +94,7 @@ Chọn file cho bản phân phối của bạn ở trang Releases (xem bảng tr
 - **Ai được điều khiển.** Thành viên các nhóm `wheel`, `sudo`, `admin` hoặc `ghostline`. Cho tài khoản khác: `sudo usermod -aG ghostline <tài khoản>` rồi đăng nhập lại. Tài khoản khác sẽ thấy "Tài khoản của bạn không có quyền điều khiển Ghostline".
 - **Dịch vụ chưa chạy.** Cửa sổ báo điều đó và có nút **khởi động dịch vụ** (deb, rpm, Arch) hoặc **cài dịch vụ** (AppImage, tar.gz); cả hai hỏi mật khẩu qua hộp thoại của hệ thống. Trong terminal: `sudo systemctl enable --now ghostline`.
 - **Khởi động cùng hệ thống.** Trong Cài đặt, *Khởi động cùng hệ thống* tự kết nối lúc bật máy (khi bật *Tự kết nối khi mở*) và mở Ghostline ở khay khi bạn đăng nhập.
-- **Cập nhật.** Chạy lại lệnh cài ở đầu mục này, hoặc tự cài gói `.deb` hay `.rpm` mới. Nếu bạn đã build `ghostline-bin`, hãy build lại từ `PKGBUILD` mới. Nếu bạn cài dịch vụ từ AppImage, mở AppImage mới: app thấy dịch vụ cũ hơn và cập nhật nó sau khi bạn nhập mật khẩu, rồi kết nối lại nếu trước đó đang bảo vệ. Nếu bạn huỷ, thanh thông báo ở trên vẫn có nút **cập nhật dịch vụ**. Với tar.gz, giải nén bản mới rồi chạy `sudo ./install.sh` một lần: lệnh này thay dịch vụ và khởi động lại nó.
+- **Cập nhật.** Khi có bản mới, **popup Cập nhật** trong app tự nhận diện kiểu gói cài đặt (`.deb`, `.rpm`, `tar.gz`, `AppImage` hoặc `PKGBUILD`), hiện nút tải trực tiếp và ô lệnh 1 dòng có nút Copy để dán vào terminal. Bạn cũng có thể chạy lại lệnh cài một dòng ở đầu mục này hoặc tự cài gói `.deb`/`.rpm` mới. Với AppImage, mở bản mới lên app sẽ tự cập nhật dịch vụ nền sau khi bạn nhập mật khẩu.
 
 ### Steam Deck (SteamOS) — chưa kiểm chứng
 
@@ -128,7 +128,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0
 - **Hai phần.** Giống Linux, Ghostline trên macOS gồm LaunchDaemon chạy nền (`io.github.hashcott.ghostline`, do `launchd` chạy bằng root) đổi DNS, quản lý proxy hệ thống và tường lửa Application Firewall, vẫn bảo vệ khi đã đóng cửa sổ hay sau khi khởi động lại máy; và cửa sổ app chạy bằng tài khoản của bạn (cần tài khoản quản trị).
 - **Dịch vụ chưa cài hoặc chưa chạy.** Nếu bạn kéo `Ghostline.app` từ DMG hoặc bỏ qua bước `sudo` khi cài, cửa sổ sẽ hiện nút **Cài dịch vụ** hoặc **Khởi động dịch vụ** và hỏi mật khẩu quản trị qua hộp thoại của macOS.
 - **Khởi động khi đăng nhập.** Trong Cài đặt, *Khởi động khi đăng nhập* giữ việc bảo vệ chạy lúc khởi động máy (khi bật *Tự kết nối khi mở*) và mở Ghostline trên thanh menu khi bạn đăng nhập (`~/Library/LaunchAgents/io.github.hashcott.ghostline.gui.plist`).
-- **Cập nhật.** Chạy lại lệnh cài một dòng ở trên, hoặc kéo bản DMG mới đè lên `/Applications/Ghostline.app` rồi bấm **Cập nhật dịch vụ** trong app. Cài đặt trong `/Library/Application Support/Ghostline/data` được giữ nguyên.
+- **Cập nhật.** Khi `Ghostline.app` nằm trong `/Applications` và `ghostlined` đang chạy, Ghostline tự hiện **popup Cập nhật** — chỉ cần bấm **Cập nhật ngay** để tải kèm thanh tiến trình thực, xác thực `ed25519` `SHA256SUMS.sig` + SHA-256 + `codesign`, thay nguyên tử cả `Ghostline.app` lẫn `ghostlined`, tự mở lại và tự kết nối lại mà không cần tải DMG thủ công. Bạn cũng có thể chạy lại lệnh cài một dòng bất kỳ lúc nào. Cài đặt trong `/Library/Application Support/Ghostline/data` được giữ nguyên.
 - **Phạm vi bản macOS (v1).** Hỗ trợ DNS mã hoá, xác minh rò rỉ (gồm phát hiện VPN chiếm DNS giữa phiên), **vượt DPI bằng SpoofDPI v1.8.2 ở chế độ TUN chọn lọc (`utunN`)** kèm các nhóm trang có sẵn (Steam, Discord, YouTube, X), proxy cục bộ và proxy hệ thống (kèm fragment web tự động), tường lửa Application Firewall, rules/danh sách, công cụ chẩn đoán và sao lưu/khôi phục. **Chưa có ở bản v1 trên macOS:** Fake SNI và DNS server cho thiết bị LAN (do chưa có kho chứng chỉ Keychain cho macOS), tự phát hiện trang bị chặn (auto-hostlist), và phạm vi DPI "mọi trang" (vượt DPI chỉ dùng danh sách đen để lưu lượng game không đi qua TUN).
 
 ## 3. Bắt đầu nhanh: một nút bấm
@@ -330,7 +330,7 @@ Công tắc và lựa chọn được lưu ngay, ô nhập được lưu khi b�
 
 | Mục | Ý nghĩa |
 | --- | --- |
-| Ngôn ngữ | VI hoặc EN (cũng đổi được bằng nút VI/EN ở góc trên) |
+| Ngôn ngữ | 14 ngôn ngữ (Tiếng Việt, English, 简体中文, 繁體中文, Español, Deutsch, 日本語, 한국어, Français, Русский, Türkçe, Português (Brasil), Українська, العربية có hỗ trợ RTL); có thể đổi nhanh trên thanh tiêu đề |
 | Khởi động cùng Windows / cùng hệ thống / khi đăng nhập | Windows: tự mở Ghostline khi đăng nhập, không hỏi UAC. Linux & macOS: tự kết nối lúc bật máy (khi bật *Tự kết nối khi mở*) và mở Ghostline ở khay / thanh menu khi đăng nhập |
 | Tự kết nối khi mở | Bấm kết nối ngay khi app mở |
 | Đóng cửa sổ thì thu xuống khay / ở lại thanh menu | Bấm ✕ thì ẩn xuống khay hoặc thanh menu thay vì thoát. Ghostline vẫn bảo vệ ở chế độ nền. Trên Linux không có khay (GNOME chưa cài extension), mở lại Ghostline từ menu ứng dụng để hiện cửa sổ; trên macOS, bấm icon trên Dock hoặc thanh menu |

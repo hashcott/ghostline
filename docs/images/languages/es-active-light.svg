@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="89" height="32" viewBox="0 0 89 32" role="img" aria-label="Español">
+  <defs><linearGradient id="bg-es-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ecfdf5"/><stop offset="100%" stop-color="#d1fae5"/></linearGradient></defs>
+  <rect x="0.75" y="0.75" width="87.50" height="30.50" rx="7" fill="url(#bg-es-light)" stroke="#10b981" stroke-width="1.2"/>
+  <rect x="1.75" y="1.75" width="85.50" height="28.50" rx="6" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.8"/>
+  <circle cx="14.0" cy="15.0" r="4.8" fill="none" stroke="#059669" stroke-width="1.5"/>
+  <circle cx="14.0" cy="15.0" r="1.7" fill="#059669"/>
+  <rect x="35.50" y="27.6" width="18.0" height="2.6" rx="1.3" fill="#059669"/>
+  <text x="25.0" y="19.5" fill="#065f46" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','PingFang TC','Hiragino Sans','Apple SD Gothic Neo','Noto Sans Arabic',sans-serif" font-size="12.5" font-weight="600">Español</text>
+</svg>

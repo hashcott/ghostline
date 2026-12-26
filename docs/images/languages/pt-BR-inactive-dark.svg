@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="32" viewBox="0 0 162 32" role="img" aria-label="Português (Brasil)">
+  <line x1="6" y1="30.5" x2="156" y2="30.5" stroke="#30363d" stroke-width="1" stroke-opacity="0.75"/>
+  <circle cx="14.0" cy="15.0" r="4.5" fill="none" stroke="#6e7681" stroke-width="1.2" stroke-opacity="0.75"/>
+  <circle cx="14.0" cy="15.0" r="1.4" fill="#8b949e" fill-opacity="0.75"/>
+  <text x="25.0" y="19.5" fill="#b8c4ce" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','PingFang TC','Hiragino Sans','Apple SD Gothic Neo','Noto Sans Arabic',sans-serif" font-size="12.5" font-weight="500">Português (Brasil)</text>
+</svg>
