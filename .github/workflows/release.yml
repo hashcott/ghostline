@@ -131,6 +131,7 @@ jobs:
             echo "Signing secrets not configured; using ad-hoc signing"
             exit 0
           fi
+          umask 077
           keychain="$RUNNER_TEMP/ghostline-signing.keychain-db"
           cert="$RUNNER_TEMP/ghostline-signing.p12"
           kc_pass="$(uuidgen)"

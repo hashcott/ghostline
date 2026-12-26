@@ -60,6 +60,10 @@ esac
 [ -f "$DAEMON_BIN" ] || die "missing daemon binary: $DAEMON_BIN"
 [ -f "$ICON_PNG" ] || die "missing icon PNG: $ICON_PNG"
 
+if [ -z "$APPLE_SIGNING_IDENTITY" ] && { [ -n "$APPLE_NOTARY_APPLE_ID" ] || [ -n "$APPLE_NOTARY_TEAM_ID" ] || [ -n "$APPLE_NOTARY_PASSWORD" ]; }; then
+	die "notarization requires APPLE_SIGNING_IDENTITY"
+fi
+
 short_version="${VERSION%%[-+]*}"
 if ! [[ "$short_version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
 	short_version="0.0.0"
@@ -123,7 +127,7 @@ if [ -n "$APPLE_SIGNING_IDENTITY" ]; then
 	/usr/bin/codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$tmp_dmg"
 fi
 
-if [ -n "$APPLE_NOTARY_APPLE_ID" ] && [ -n "$APPLE_NOTARY_TEAM_ID" ] && [ -n "$APPLE_NOTARY_PASSWORD" ]; then
+if [ -n "$APPLE_SIGNING_IDENTITY" ] && [ -n "$APPLE_NOTARY_APPLE_ID" ] && [ -n "$APPLE_NOTARY_TEAM_ID" ] && [ -n "$APPLE_NOTARY_PASSWORD" ]; then
 	/usr/bin/xcrun notarytool submit "$tmp_dmg" \
 		--apple-id "$APPLE_NOTARY_APPLE_ID" \
 		--team-id "$APPLE_NOTARY_TEAM_ID" \

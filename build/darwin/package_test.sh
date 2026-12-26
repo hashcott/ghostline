@@ -96,3 +96,25 @@ verify_package() {
 verify_package "0.9.0" "0.9.0" "0.9.0"
 verify_package "0.9.0-beta.1" "0.9.0" "0.9.0-beta.1"
 verify_package "dev" "0.0.0" "0.0.0"
+
+# Guard: notarization env vars without APPLE_SIGNING_IDENTITY must fail fast.
+mkdir -p "$tmp/out-guard"
+guard_err=""
+if guard_err=$(VERSION="0.9.0" \
+	APP_BIN="$tmp/src/Ghostline" \
+	DAEMON_BIN="$tmp/src/ghostlined" \
+	ICON_PNG="$icon_png" \
+	OUT_DIR="$tmp/out-guard" \
+	APPLE_SIGNING_IDENTITY="" \
+	APPLE_NOTARY_APPLE_ID="user@example.com" \
+	APPLE_NOTARY_TEAM_ID="TEAM123456" \
+	APPLE_NOTARY_PASSWORD="secret" \
+	bash "$package_sh" 2>&1); then
+	fail "expected failure when notarization env vars are set without APPLE_SIGNING_IDENTITY"
+fi
+case "$guard_err" in
+	*"notarization requires APPLE_SIGNING_IDENTITY"*) ;;
+	*) fail "unexpected error message for notarization guard: $guard_err" ;;
+esac
+[ ! -e "$tmp/out-guard/Ghostline-0.9.0-macos-arm64.dmg" ] || fail "DMG should not be created when notarization guard rejects input"
+echo "ok   notarization guard"
