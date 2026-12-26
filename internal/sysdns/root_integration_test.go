@@ -14,7 +14,7 @@ import (
 
 // These change the machine's real DNS and put it back. Run as root:
 //
-//	sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./cmd/ghostlined/
+//	sudo -E env "PATH=$PATH" go test -p 1 -tags integration_root ./internal/sysdns/ ./cmd/ghostlined/
 
 func needRoot(t *testing.T) {
 	t.Helper()

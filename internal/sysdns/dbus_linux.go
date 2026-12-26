@@ -337,8 +337,12 @@ func setLink[T any](resolved, networkd func(int32, T) error, ifindex int, v T) e
 // linkErr is errNoSuchLink when err says the link is gone, else err.
 func linkErr(err error) error {
 	var de dbus.Error
-	if errors.As(err, &de) && de.Name == "org.freedesktop.resolve1.NoSuchLink" {
-		return errNoSuchLink
+	if errors.As(err, &de) {
+		switch de.Name {
+		case "org.freedesktop.resolve1.NoSuchLink",
+			"org.freedesktop.DBus.Error.UnknownObject": // gone since GetLink
+			return errNoSuchLink
+		}
 	}
 	return err
 }
