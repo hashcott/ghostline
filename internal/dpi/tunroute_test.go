@@ -8,6 +8,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"testing"
 	"testing/fstest"
@@ -190,7 +191,9 @@ func TestTunRouter_PrepareRejectsVPNDefaultRoute(t *testing.T) {
 
 		fi, err := os.Stat(exePath)
 		require.NoError(t, err)
-		require.Equal(t, os.FileMode(0o755), fi.Mode().Perm())
+		if runtime.GOOS != "windows" {
+			require.Equal(t, os.FileMode(0o755), fi.Mode().Perm())
+		}
 	})
 
 	t.Run("parse_darwin_route_output", func(t *testing.T) {
