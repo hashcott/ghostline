@@ -176,9 +176,9 @@ This downloads `Ghostline-<version>-macos-arm64.dmg`, verifies its SHA-256 again
 curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=0.9.0-beta.1 sh
 ```
 
-**DMG install:** download `Ghostline-<version>-macos-arm64.dmg` from the [Releases](https://github.com/hashcott/ghostline/releases) page (verify with `shasum -a 256 -c SHA256SUMS --ignore-missing`), open it, and drag `Ghostline.app` into `Applications`. While releases are ad-hoc signed, if you downloaded the DMG from a browser and macOS blocks opening it, go to **System Settings → Privacy & Security → Open Anyway**. When Ghostline opens, click **Install service** if prompted and enter your administrator password.
+**DMG install:** download `Ghostline-<version>-macos-arm64.dmg` from the [Releases](https://github.com/hashcott/ghostline/releases) page (verify with `shasum -a 256 -c SHA256SUMS --ignore-missing`), open it, and drag `Ghostline.app` into `Applications`. While releases are ad-hoc signed, if you downloaded the DMG from a browser and macOS blocks opening it, go to **System Settings → Privacy & Security → Open Anyway**. When Ghostline opens, click **Install the service** if prompted and enter your administrator password.
 
-**Update:** re-run the install command above, or drag the new DMG over `/Applications/Ghostline.app` and click **Update service** in the app.
+**Update:** re-run the install command above, or drag the new DMG over `/Applications/Ghostline.app` and click **Update the service** in the app.
 
 **Uninstall:** **dragging `Ghostline.app` to Trash does NOT remove the background LaunchDaemon.** First click **Uninstall service** in **Settings**, or run in Terminal:
 

@@ -244,6 +244,50 @@ else
 	expect "copy failure keeps existing app" "$install_log" 1 "left untouched"
 fi
 
+# 9b. mv failure and interrupted swap both restore existing app
+setup_mv_stub() {
+	local real_mv
+	real_mv=$(command -v mv)
+	rm "$tmp/bin/mv"
+	stub mv "case \"\$1\" in
+\"$tmp/apps/Ghostline.app\")
+	'$real_mv' \"\$@\"
+	[ -z \"\${FAKE_MV_INT:-}\" ] || kill -TERM \$PPID
+	;;
+\"$tmp/apps/.Ghostline.app.new.\"*)
+	[ -z \"\${FAKE_MV_FAIL:-}\" ] || exit 1
+	'$real_mv' \"\$@\"
+	;;
+*)
+	'$real_mv' \"\$@\"
+	;;
+esac"
+}
+
+setup
+make_app "$tmp/apps/Ghostline.app" "old"
+setup_mv_stub
+run FAKE_MV_FAIL=1
+if ! assert_marker "old"; then
+	echo "FAIL mv failure restores existing app: existing app was not restored"
+	sed 's/^/     | /' "$tmp/out" | head -8
+	fail=1; rm -rf "$tmp"; tmp=
+else
+	expect "mv failure restores existing app" "$install_log" 1 "previous app was restored"
+fi
+
+setup
+make_app "$tmp/apps/Ghostline.app" "old"
+setup_mv_stub
+run FAKE_MV_INT=1
+if ! assert_marker "old"; then
+	echo "FAIL interrupted swap restores existing app: existing app was not restored"
+	sed 's/^/     | /' "$tmp/out" | head -8
+	fail=1; rm -rf "$tmp"; tmp=
+else
+	expect "interrupted swap restores existing app" "$install_log" 1
+fi
+
 # 10. sudo declined keeps app
 setup
 want_sudo=$(sudo_line)

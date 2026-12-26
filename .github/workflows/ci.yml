@@ -246,7 +246,8 @@ jobs:
           test -s "$mnt/Ghostline.app/Contents/Resources/appicon.icns"
           test -f "$mnt/Ghostline.app/Contents/Info.plist"
           test -L "$mnt/Applications"
+          test "$(readlink "$mnt/Applications")" = "/Applications"
           plutil -lint "$mnt/Ghostline.app/Contents/Info.plist"
           codesign --verify --deep --strict "$mnt/Ghostline.app"
       - name: Install, connect, kill, stop, update and uninstall
-        run: bash build/darwin/ci/smoke.sh
+        run: bash build/darwin/ci/smoke.sh bin/darwin/ghostlined

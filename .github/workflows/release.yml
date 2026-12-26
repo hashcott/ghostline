@@ -147,9 +147,9 @@ jobs:
             kc="${kc#"${kc%%[![:space:]]*}"}"
             kc="${kc#\"}"
             kc="${kc%\"}"
-            [ -n "$kc" ] && existing_keychains+=("$kc")
+            if [ -n "$kc" ]; then existing_keychains+=("$kc"); fi
           done < <(security list-keychains -d user)
-          security list-keychains -d user -s "$keychain" "${existing_keychains[@]}"
+          security list-keychains -d user -s "$keychain" ${existing_keychains[@]+"${existing_keychains[@]}"}
           rm -f "$cert"
           echo "HAS_SIGNING_CERT=1" >> "$GITHUB_ENV"
       - name: Package

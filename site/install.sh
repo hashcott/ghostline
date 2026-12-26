@@ -123,6 +123,9 @@ install_linux() {
 }
 
 cleanup_macos() {
+	if [ -n "${backup_app:-}" ] && [ ! -e "$target_app" ] && [ ! -L "$target_app" ] && [ -e "$backup_app" ]; then
+		mv "$backup_app" "$target_app" >/dev/null 2>&1 || true
+	fi
 	if [ -n "${mnt:-}" ]; then
 		hdiutil detach "$mnt" -quiet >/dev/null 2>&1 || hdiutil detach "$mnt" -force -quiet >/dev/null 2>&1 || true
 		mnt=
@@ -161,6 +164,7 @@ install_macos() {
 	tmp=
 	mnt=
 	stage_app=
+	backup_app=
 	tmp=$(mktemp -d "${TMPDIR:-/tmp}/ghostline.XXXXXX")
 	trap 'cleanup_macos' EXIT
 	trap 'exit 1' HUP INT TERM
@@ -181,27 +185,31 @@ install_macos() {
 	[ "$got" = "$want" ] || fail "checksum mismatch: the download is damaged, and nothing was installed. Run the line again."
 
 	mnt=$tmp/mnt
-	hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$tmp/$name" >/dev/null || fail "could not open $name. Run the line again."
+	hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$tmp/$name" </dev/null >/dev/null || fail "could not open $name. Run the line again."
 	[ -d "$mnt/Ghostline.app" ] || fail "the disk image $name does not contain Ghostline.app."
 
 	target_app=$apps/Ghostline.app
 	stage_app=$apps/.Ghostline.app.new.$$
 	backup_app=$apps/.Ghostline.app.old.$$
 	rm -rf "$stage_app" "$backup_app"
-	ditto "$mnt/Ghostline.app" "$stage_app" || fail "could not copy Ghostline.app into $apps. Any existing app was left untouched."
+	ditto "$mnt/Ghostline.app" "$stage_app" </dev/null || fail "could not copy Ghostline.app into $apps. Any existing app was left untouched."
 	[ -d "$stage_app" ] || fail "could not copy Ghostline.app into $apps. Any existing app was left untouched."
 
 	if [ -e "$target_app" ] || [ -L "$target_app" ]; then
 		mv "$target_app" "$backup_app" || fail "could not replace the existing $target_app. It was left untouched."
 		if ! mv "$stage_app" "$target_app"; then
 			mv "$backup_app" "$target_app" || true
+			backup_app=
 			fail "could not move the new Ghostline.app into place. The previous app was restored."
 		fi
 		stage_app=
-		rm -rf "$backup_app" || true
+		old_app=$backup_app
+		backup_app=
+		rm -rf "$old_app" || true
 	else
 		mv "$stage_app" "$target_app" || fail "could not move Ghostline.app into $apps."
 		stage_app=
+		backup_app=
 	fi
 
 	if hdiutil detach "$mnt" -quiet >/dev/null 2>&1 || hdiutil detach "$mnt" -force -quiet >/dev/null 2>&1; then
@@ -218,9 +226,15 @@ install_macos() {
 		fi
 	else
 		say "Ghostline.app is installed in $target_app."
-		say "Installing the background service requires your administrator password (sudo)."
 		sudo=sudo
-		if has sudo && as_root "$target_app/Contents/MacOS/ghostlined" --install-system; then
+		installed_service=0
+		if has sudo; then
+			say "Installing the background service requires your administrator password (sudo)."
+			if as_root "$target_app/Contents/MacOS/ghostlined" --install-system; then
+				installed_service=1
+			fi
+		fi
+		if [ "$installed_service" -eq 1 ]; then
 			say "Ghostline $version is installed. Open it from Applications."
 		else
 			say "Skipped installing the background service. Ghostline.app is still installed in $target_app."
