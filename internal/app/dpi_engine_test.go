@@ -424,6 +424,17 @@ func TestSaveSettings_FailedDPIRestartKeepsOldOptions(t *testing.T) {
 	require.Equal(t, "z-split", sn.Preset)
 }
 
+// Custom with no args is refused before the running engine is touched.
+func TestSaveSettings_EmptyCustomLeavesEngineRunning(t *testing.T) {
+	s := zapretSvc(t)
+	stops := countOf(s.r.list(), "dpi.stop")
+	st := s.box.Get()
+	st.DPI.Zapret2.Strategy, st.DPI.Zapret2.CustomArgs = "custom", " "
+	requireCode(t, s.svc.SaveSettings(st), CodeDPICustomRejected)
+	require.Equal(t, stops, countOf(s.r.list(), "dpi.stop"))
+	require.True(t, s.o.Snapshot().DPI.Running)
+}
+
 func TestSaveSettings_FailedDPIRestartBothWays(t *testing.T) {
 	s := zapretSvc(t)
 	s.dpi.failOn = map[string]error{"zapret2": dpi.ErrStartFailed}
