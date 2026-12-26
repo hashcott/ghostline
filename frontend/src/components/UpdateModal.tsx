@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Browser } from "@wailsio/runtime";
 import { Service } from "../app/api";
@@ -51,6 +51,7 @@ export function UpdateModal() {
 
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const inFlightRef = useRef(false);
 
   const visible = Boolean(update && (modalOpen || dismissedTag !== update.tag));
   const activeProgress =
@@ -60,16 +61,21 @@ export function UpdateModal() {
   const isInstalling = !isError && (busy || ACTIVE_STAGES.has(stage));
 
   useEffect(() => {
+    inFlightRef.current = false;
     setLocalError(null);
     setBusy(false);
   }, [update?.tag]);
 
   useEffect(() => {
-    if (stage === "error") setBusy(false);
+    if (stage === "error") {
+      inFlightRef.current = false;
+      setBusy(false);
+    }
   }, [stage]);
 
   const handleClose = useCallback(() => {
     if (isInstalling) return;
+    inFlightRef.current = false;
     setLocalError(null);
     setBusy(false);
     dismissUpdateModal();
@@ -94,11 +100,13 @@ export function UpdateModal() {
   const noteLines = parseNotes(update.notes);
 
   const startInstall = () => {
-    if (isInstalling) return;
+    if (isInstalling || inFlightRef.current) return;
+    inFlightRef.current = true;
     setLocalError(null);
     setUpdateProgress(null);
     setBusy(true);
     void Service.InstallUpdate().catch((e) => {
+      inFlightRef.current = false;
       setBusy(false);
       setLocalError(describeError(e));
     });

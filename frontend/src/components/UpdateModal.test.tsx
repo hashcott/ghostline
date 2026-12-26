@@ -363,4 +363,29 @@ describe("UpdateModal", () => {
     expect(screen.getByRole("button", { name: "↑ CẬP NHẬT NGAY" })).toBeInTheDocument();
     await initI18n("en");
   });
+
+  test("ignores duplicate synchronous clicks in the same tick, and allows Retry after an error", async () => {
+    useGhost.getState().setInfo({
+      version: "0.9.0",
+      portable: false,
+      updateTag: "v0.9.1",
+      updateUrl: "https://example/v0.9.1",
+      selfUpdate: true,
+    } as any);
+    svc.InstallUpdate
+      .mockRejectedValueOnce(new Error("UPDATE_INSTALL_FAILED: network drop"))
+      .mockReturnValueOnce(new Promise(() => {}));
+
+    render(<UpdateModal />);
+    const updateBtn = screen.getByRole("button", { name: /UPDATE NOW/i });
+    act(() => {
+      fireEvent.click(updateBtn);
+      fireEvent.click(updateBtn);
+    });
+    expect(svc.InstallUpdate).toHaveBeenCalledTimes(1);
+
+    const retryBtn = await screen.findByRole("button", { name: /RETRY UPDATE/i });
+    fireEvent.click(retryBtn);
+    expect(svc.InstallUpdate).toHaveBeenCalledTimes(2);
+  });
 });

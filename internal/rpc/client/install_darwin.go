@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/hashcott/ghostline/internal/app"
@@ -35,6 +36,7 @@ type installer struct {
 	swVers       func() []byte
 	goarch       string
 	swapper      *darwinSwapper
+	inFlight     atomic.Bool
 }
 
 func newInstaller() *installer {

@@ -87,6 +87,11 @@ func (sw *darwinSwapper) resolved() *darwinSwapper {
 }
 
 func (s *Service) installUpdate() error {
+	if !s.inst.inFlight.CompareAndSwap(false, true) {
+		return errors.New("update: installation already in progress")
+	}
+	defer s.inst.inFlight.Store(false)
+
 	pctx, cancel := context.WithTimeout(context.Background(), prepareCallTimeout)
 	defer cancel()
 

@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"testing"
 
@@ -31,6 +32,7 @@ type fakeUpdateRPC struct {
 	prepareErr   error
 	commitErr    error
 	cancelErr    error
+	onPrepare    func()
 	onCommitCall func()
 }
 
@@ -41,11 +43,15 @@ func (f *fakeUpdateRPC) handle(_ context.Context, method string, _ []json.RawMes
 	prepareErr := f.prepareErr
 	commitErr := f.commitErr
 	cancelErr := f.cancelErr
+	onPrepare := f.onPrepare
 	onCommit := f.onCommitCall
 	f.mu.Unlock()
 
 	switch method {
 	case "PrepareUpdate":
+		if onPrepare != nil {
+			onPrepare()
+		}
 		if prepareErr != nil {
 			return nil, prepareErr
 		}
@@ -614,4 +620,86 @@ func TestDarwinSwap_DefaultAdminPreservesStderr(t *testing.T) {
 	err := inst.swapper.runAdmin("/bin/sh", "-c", "echo 'User canceled. (-128)' >&2; exit 1")
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "User canceled. (-128)")
+}
+
+func TestDarwinSwap_ConcurrentInstallRejected(t *testing.T) {
+	appsDir := t.TempDir()
+	stageDir := t.TempDir()
+	targetApp := filepath.Join(appsDir, brand.AppName+".app")
+	stagedApp := filepath.Join(stageDir, brand.AppName+".app")
+	makeFakeAppBundle(t, targetApp, "old")
+	makeFakeAppBundle(t, stagedApp, "new")
+
+	var prepareCalls atomic.Int32
+	var stageResetWhileInSwap atomic.Bool
+	var inSwap atomic.Bool
+	rpcFake := &fakeUpdateRPC{
+		staged: updater.StagedUpdate{Tag: "v0.9.0-beta.6", AppPath: stagedApp},
+		onPrepare: func() {
+			prepareCalls.Add(1)
+			if inSwap.Load() {
+				stageResetWhileInSwap.Store(true)
+				_ = os.RemoveAll(stageDir)
+			}
+		},
+	}
+	sock := startUpdateRPCServer(t, rpcFake)
+	s, conn := New(sock, quiet(), nil)
+	defer conn.Close()
+
+	var quitCount atomic.Int32
+	conn.SetQuit(func() { quitCount.Add(1) })
+
+	enteredSwap := make(chan struct{})
+	releaseSwap := make(chan struct{})
+	var dittoCalls atomic.Int32
+	s.inst.swapper = &darwinSwapper{
+		appsDir: appsDir,
+		pid:     3131,
+		ditto: func(ctx context.Context, src, dst string) error {
+			n := dittoCalls.Add(1)
+			if n == 1 {
+				inSwap.Store(true)
+				close(enteredSwap)
+				<-releaseSwap
+				inSwap.Store(false)
+			}
+			return copyDirFakeDitto(ctx, src, dst)
+		},
+		codesignVerify: func(context.Context, string) error { return nil },
+		rename:         os.Rename,
+		removeAll:      os.RemoveAll,
+		runAdmin: func(string, ...string) error {
+			t.Fatal("unexpected admin call")
+			return nil
+		},
+	}
+
+	firstErrCh := make(chan error, 1)
+	go func() {
+		firstErrCh <- s.InstallUpdate()
+	}()
+
+	<-enteredSwap
+
+	// Concurrent second call must fail immediately without calling PrepareUpdate,
+	// touching StageDir, or calling CancelStagedUpdate.
+	err := s.InstallUpdate()
+	require.ErrorContains(t, err, "already in progress")
+	require.Equal(t, int32(1), prepareCalls.Load())
+	require.Equal(t, int32(1), dittoCalls.Load())
+	require.False(t, stageResetWhileInSwap.Load())
+	require.Equal(t, []string{"PrepareUpdate"}, rpcFake.recorded())
+
+	close(releaseSwap)
+	require.NoError(t, <-firstErrCh)
+	require.Equal(t, []string{"PrepareUpdate", "CommitUpdate"}, rpcFake.recorded())
+	require.Equal(t, int32(1), quitCount.Load())
+	require.Equal(t, "new", readAppMarker(t, targetApp))
+
+	// A subsequent call after the first finishes must succeed normally.
+	require.NoError(t, s.InstallUpdate())
+	require.Equal(t, int32(2), prepareCalls.Load())
+	require.Equal(t, []string{"PrepareUpdate", "CommitUpdate", "PrepareUpdate", "CommitUpdate"}, rpcFake.recorded())
+	require.Equal(t, int32(2), quitCount.Load())
 }
