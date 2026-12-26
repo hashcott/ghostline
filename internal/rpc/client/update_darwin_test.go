@@ -3,9 +3,11 @@
 package client
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net"
 	"os"
 	"os/exec"
@@ -266,6 +268,7 @@ func TestDarwinSwap_EPERMFallsBackToOsascript(t *testing.T) {
 		s.inst.swapper = &darwinSwapper{
 			appsDir:        appsDir,
 			pid:            7777,
+			uid:            501,
 			ditto:          copyDirFakeDitto,
 			codesignVerify: func(context.Context, string) error { return nil },
 			rename: func(oldpath, newpath string) error {
@@ -288,6 +291,8 @@ func TestDarwinSwap_EPERMFallsBackToOsascript(t *testing.T) {
 		require.Contains(t, script, shellQuote(stagedApp))
 		require.Contains(t, script, shellQuote(targetApp))
 		require.Contains(t, script, shellQuote(backupApp))
+		require.Contains(t, script, darwinChownPath+" -R 501 "+shellQuote(backupApp))
+		require.Contains(t, script, shellQuote(filepath.Join(appsDir, ".Ghostline.app.old."))+"[0-9]*")
 		require.Equal(t, []string{"PrepareUpdate", "CommitUpdate"}, rpcFake.recorded())
 		require.True(t, quitCalled)
 		require.Equal(t, "new", readAppMarker(t, targetApp))
@@ -519,11 +524,94 @@ func TestDarwinSwap_ElevatedScriptsValidShellSyntax(t *testing.T) {
 	backup := filepath.Join(appsDir, ".Ghostline.app.old.42")
 
 	for _, script := range []string{
-		elevatedSwapScript(appsDir, staged, target, newApp, backup),
+		elevatedSwapScript(appsDir, staged, target, newApp, backup, 501),
+		elevatedSwapScript(appsDir, staged, target, newApp, backup, 0),
 		elevatedRollbackScript(target, newApp, backup, true),
 		elevatedRollbackScript(target, newApp, backup, false),
 	} {
 		out, err := exec.Command("/bin/sh", "-n", "-c", script).CombinedOutput()
 		require.NoError(t, err, "sh -n failed for script %q: %s", script, string(out))
 	}
+}
+
+func TestDarwinSwap_ElevatedSwapSweepsStaleBackups(t *testing.T) {
+	appsDir := t.TempDir()
+	staleDir := filepath.Join(appsDir, ".Ghostline.app.old.1111")
+	keepDir := filepath.Join(appsDir, "Other.app")
+	symlinkTarget := t.TempDir()
+	staleLink := filepath.Join(appsDir, ".Ghostline.app.old.2222")
+	require.NoError(t, os.MkdirAll(filepath.Join(staleDir, "Contents"), 0o755))
+	require.NoError(t, os.MkdirAll(keepDir, 0o755))
+	require.NoError(t, os.Symlink(symlinkTarget, staleLink))
+
+	stalePrefix := shellQuote(filepath.Join(appsDir, "."+brand.AppName+".app.old."))
+	sweepCmd := `set -e; for stale in ` + stalePrefix + `[0-9]*; do if [ -e "$stale" ] && [ ! -L "$stale" ]; then rm -rf "$stale"; fi; done`
+	out, err := exec.Command("/bin/sh", "-c", sweepCmd).CombinedOutput()
+	require.NoError(t, err, string(out))
+
+	_, err = os.Lstat(staleDir)
+	require.True(t, os.IsNotExist(err), "stale backup directory should be removed")
+	_, err = os.Lstat(keepDir)
+	require.NoError(t, err, "unrelated app must remain intact")
+	_, err = os.Lstat(staleLink)
+	require.NoError(t, err, "symlink must not be followed or removed")
+	_, err = os.Stat(symlinkTarget)
+	require.NoError(t, err, "symlink target must remain intact")
+}
+
+func TestDarwinSwap_LogsBackupRemoveError(t *testing.T) {
+	appsDir := t.TempDir()
+	stageDir := t.TempDir()
+	targetApp := filepath.Join(appsDir, brand.AppName+".app")
+	stagedApp := filepath.Join(stageDir, brand.AppName+".app")
+	makeFakeAppBundle(t, targetApp, "old")
+	makeFakeAppBundle(t, stagedApp, "new")
+
+	rpcFake := &fakeUpdateRPC{
+		staged: updater.StagedUpdate{Tag: "v0.9.0-beta.6", AppPath: stagedApp},
+	}
+	sock := startUpdateRPCServer(t, rpcFake)
+
+	var logBuf bytes.Buffer
+	logger := slog.New(slog.NewTextHandler(&logBuf, &slog.HandlerOptions{Level: slog.LevelDebug}))
+	s, conn := New(sock, logger, nil)
+	defer conn.Close()
+
+	quitCalled := false
+	conn.SetQuit(func() { quitCalled = true })
+
+	backupApp := filepath.Join(appsDir, ".Ghostline.app.old.6060")
+	s.inst.swapper = &darwinSwapper{
+		appsDir:        appsDir,
+		pid:            6060,
+		uid:            501,
+		ditto:          copyDirFakeDitto,
+		codesignVerify: func(context.Context, string) error { return nil },
+		rename:         os.Rename,
+		removeAll: func(p string) error {
+			if p == backupApp {
+				if _, err := os.Lstat(p); err == nil {
+					return os.ErrPermission
+				}
+			}
+			return os.RemoveAll(p)
+		},
+		runAdmin: func(string, ...string) error { return nil },
+	}
+
+	require.NoError(t, s.InstallUpdate())
+	require.True(t, quitCalled)
+	logged := logBuf.String()
+	require.Contains(t, logged, "WARN")
+	require.Contains(t, logged, "remove backup app")
+	require.Contains(t, logged, backupApp)
+	require.Contains(t, strings.ToLower(logged), "permission")
+}
+
+func TestDarwinSwap_DefaultAdminPreservesStderr(t *testing.T) {
+	inst := newInstaller()
+	require.NotNil(t, inst.swapper)
+	err := inst.swapper.runAdmin("/bin/sh", "-c", "echo 'User canceled. (-128)' >&2; exit 1")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "User canceled. (-128)")
 }

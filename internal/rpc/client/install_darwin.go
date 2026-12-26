@@ -38,13 +38,12 @@ type installer struct {
 }
 
 func newInstaller() *installer {
-	// No short timeout: the user may take time entering their password or Touch ID.
-	run := func(name string, args ...string) error { return exec.Command(name, args...).Run() }
 	return &installer{
 		exists:       func(p string) bool { _, err := os.Stat(p); return err == nil },
 		executable:   os.Executable,
 		evalSymlinks: filepath.EvalSymlinks,
-		run:          run,
+		// No short timeout: the user may take time entering their password or Touch ID.
+		run: func(name string, args ...string) error { return exec.Command(name, args...).Run() },
 		swVers: func() []byte {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
@@ -52,7 +51,7 @@ func newInstaller() *installer {
 			return b
 		},
 		goarch:  runtime.GOARCH,
-		swapper: newDarwinSwapper(run),
+		swapper: newDarwinSwapper(),
 	}
 }
 

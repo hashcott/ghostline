@@ -21,6 +21,7 @@ const (
 	darwinAppsDir      = "/Applications"
 	darwinDittoPath    = "/usr/bin/ditto"
 	darwinCodesignPath = "/usr/bin/codesign"
+	darwinChownPath    = "/usr/sbin/chown"
 
 	prepareCallTimeout = 15 * time.Minute
 	cancelCallTimeout  = 10 * time.Second
@@ -32,6 +33,7 @@ const (
 type darwinSwapper struct {
 	appsDir        string
 	pid            int
+	uid            int
 	ditto          func(ctx context.Context, src, dst string) error
 	codesignVerify func(ctx context.Context, appPath string) error
 	rename         func(oldpath, newpath string) error
@@ -39,24 +41,22 @@ type darwinSwapper struct {
 	runAdmin       func(name string, args ...string) error
 }
 
-func newDarwinSwapper(run func(name string, args ...string) error) *darwinSwapper {
-	if run == nil {
-		run = func(name string, args ...string) error { return exec.Command(name, args...).Run() }
-	}
+func newDarwinSwapper() *darwinSwapper {
 	return &darwinSwapper{
 		appsDir:        darwinAppsDir,
 		pid:            os.Getpid(),
+		uid:            os.Getuid(),
 		ditto:          defaultDarwinDitto,
 		codesignVerify: defaultDarwinCodesignVerify,
 		rename:         os.Rename,
 		removeAll:      os.RemoveAll,
-		runAdmin:       run,
+		runAdmin:       defaultDarwinAdmin,
 	}
 }
 
 func (sw *darwinSwapper) resolved() *darwinSwapper {
 	if sw == nil {
-		return newDarwinSwapper(nil)
+		return newDarwinSwapper()
 	}
 	out := *sw
 	if out.appsDir == "" {
@@ -64,6 +64,9 @@ func (sw *darwinSwapper) resolved() *darwinSwapper {
 	}
 	if out.pid == 0 {
 		out.pid = os.Getpid()
+	}
+	if out.uid == 0 {
+		out.uid = os.Getuid()
 	}
 	if out.ditto == nil {
 		out.ditto = defaultDarwinDitto
@@ -78,7 +81,7 @@ func (sw *darwinSwapper) resolved() *darwinSwapper {
 		out.removeAll = os.RemoveAll
 	}
 	if out.runAdmin == nil {
-		out.runAdmin = func(name string, args ...string) error { return exec.Command(name, args...).Run() }
+		out.runAdmin = defaultDarwinAdmin
 	}
 	return &out
 }
@@ -113,7 +116,9 @@ func (s *Service) installUpdate() error {
 	}
 
 	if hadTarget {
-		_ = sw.removeAll(backupApp)
+		if err := sw.removeAll(backupApp); err != nil && s.log != nil {
+			s.log.Warn("update: remove backup app", "path", backupApp, "err", err)
+		}
 	}
 	s.conn.quit()
 	return nil
@@ -202,7 +207,7 @@ func (sw *darwinSwapper) swapAppBundle(ctx context.Context, stagedApp string) (h
 	}
 
 	if needElevate {
-		script := elevatedSwapScript(sw.appsDir, stagedApp, targetApp, newApp, backupApp)
+		script := elevatedSwapScript(sw.appsDir, stagedApp, targetApp, newApp, backupApp, sw.uid)
 		if err := sw.runOsascript(script); err != nil {
 			return hadTarget, false, backupApp, targetApp, newApp, fmt.Errorf("update: administrator app swap failed: %w", err)
 		}
@@ -264,31 +269,40 @@ func isPermErr(err error) bool {
 	return strings.Contains(msg, "operation not permitted") || strings.Contains(msg, "permission denied")
 }
 
-func elevatedSwapScript(appsDir, stagedApp, targetApp, newApp, backupApp string) string {
+func elevatedSwapScript(appsDir, stagedApp, targetApp, newApp, backupApp string, guiUID int) string {
 	qApps := shellQuote(appsDir)
 	qStaged := shellQuote(stagedApp)
 	qTarget := shellQuote(targetApp)
 	qNew := shellQuote(newApp)
 	qBackup := shellQuote(backupApp)
+	stalePrefix := shellQuote(filepath.Join(appsDir, "."+brand.AppName+".app.old."))
+	chownBackup := ""
+	if guiUID > 0 {
+		chownBackup = fmt.Sprintf(`%s -R %d %s || true; `, darwinChownPath, guiUID, qBackup)
+	}
 	return fmt.Sprintf(
 		`set -e; `+
 			`[ ! -L %s ] && [ -d %s ] && [ ! -L %s ] && [ ! -L %s ] && [ -d %s ]; `+
+			`for stale in %s[0-9]*; do if [ -e "$stale" ] && [ ! -L "$stale" ]; then rm -rf "$stale"; fi; done; `+
 			`rm -rf %s %s; `+
 			`%s %s %s; `+
 			`%s --verify --deep --strict %s || { rm -rf %s; exit 1; }; `+
 			`if [ -e %s ]; then `+
 			`mv %s %s; `+
 			`if ! mv %s %s; then mv %s %s || true; rm -rf %s; exit 1; fi; `+
+			`%s`+
 			`else `+
 			`mv %s %s; `+
 			`fi`,
 		qApps, qApps, qTarget, qStaged, qStaged,
+		stalePrefix,
 		qNew, qBackup,
 		darwinDittoPath, qStaged, qNew,
 		darwinCodesignPath, qNew, qNew,
 		qTarget,
 		qTarget, qBackup,
 		qNew, qTarget, qBackup, qTarget, qNew,
+		chownBackup,
 		qNew, qTarget,
 	)
 }
@@ -312,6 +326,11 @@ func defaultDarwinDitto(ctx context.Context, src, dst string) error {
 
 func defaultDarwinCodesignVerify(ctx context.Context, appPath string) error {
 	return runDarwinCmd(ctx, darwinCodesignPath, "--verify", "--deep", "--strict", appPath)
+}
+
+func defaultDarwinAdmin(name string, args ...string) error {
+	// No short timeout: the user may take time entering Touch ID or password.
+	return runDarwinCmd(context.Background(), name, args...)
 }
 
 func runDarwinCmd(ctx context.Context, name string, args ...string) error {
