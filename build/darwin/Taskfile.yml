@@ -1,0 +1,24 @@
+version: '3'
+
+includes:
+  common: ../Taskfile.yml
+
+vars:
+  VERSION: '{{.VERSION | default "dev"}}'
+  LDFLAGS: '-s -w -X github.com/hashcott/ghostline/internal/brand.Version={{.VERSION}}'
+
+tasks:
+  build:
+    summary: Builds the window (Cocoa/WKWebView, cgo) and ghostlined (static) for macOS arm64
+    deps:
+      - task: common:build:frontend
+    cmds:
+      - mkdir -p bin/darwin
+      - CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 go build -tags production -trimpath -buildvcs=false -ldflags="{{.LDFLAGS}}" -o bin/darwin/Ghostline .
+      - CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags="{{.LDFLAGS}}" -o bin/darwin/ghostlined ./cmd/ghostlined
+
+  package:
+    summary: Builds bin/Ghostline-<ver>-macos-arm64.dmg containing Ghostline.app
+    deps: [build]
+    cmds:
+      - VERSION={{.VERSION}} APP_BIN=bin/darwin/Ghostline DAEMON_BIN=bin/darwin/ghostlined ICON_PNG=build/appicon.png OUT_DIR=bin bash build/darwin/package.sh

@@ -226,5 +226,23 @@ jobs:
           # Pinned: a new release adds checks and must not fail a tag build.
           version: v2.15.0
           args: ./...
+      - name: Packaging script tests
+        run: bash build/darwin/package_test.sh
+      - name: Package macOS DMG
+        run: wails3 task darwin:package VERSION=0.0.0-ci
+      - name: Verify macOS DMG contents
+        run: |
+          dmg="bin/Ghostline-0.0.0-ci-macos-arm64.dmg"
+          test -f "$dmg"
+          mnt="$(mktemp -d)"
+          trap 'hdiutil detach "$mnt" -quiet 2>/dev/null || hdiutil detach "$mnt" -force -quiet 2>/dev/null || true; rm -rf "$mnt"' EXIT
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
+          test -x "$mnt/Ghostline.app/Contents/MacOS/Ghostline"
+          test -x "$mnt/Ghostline.app/Contents/MacOS/ghostlined"
+          test -s "$mnt/Ghostline.app/Contents/Resources/appicon.icns"
+          test -f "$mnt/Ghostline.app/Contents/Info.plist"
+          test -L "$mnt/Applications"
+          plutil -lint "$mnt/Ghostline.app/Contents/Info.plist"
+          codesign --verify --deep --strict "$mnt/Ghostline.app"
       - name: Install, connect, kill, stop, update and uninstall
         run: bash build/darwin/ci/smoke.sh

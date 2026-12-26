@@ -99,10 +99,86 @@ jobs:
             bin/*.AppImage
             bin/*.tar.gz
 
+  # macOS .app bundle and DMG (ad-hoc unless Developer ID secrets are configured).
+  macos:
+    needs: ci
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Install wails3
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.27
+      - name: Frontend deps
+        working-directory: frontend
+        run: npm ci
+      - name: Generate bindings
+        run: wails3 generate bindings -clean=true -ts -i
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+      - name: Import signing certificate
+        env:
+          APPLE_SIGNING_CERT_P12: ${{ secrets.APPLE_SIGNING_CERT_P12 }}
+          APPLE_SIGNING_CERT_PASSWORD: ${{ secrets.APPLE_SIGNING_CERT_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          if [ -z "$APPLE_SIGNING_CERT_P12" ] || [ -z "$APPLE_SIGNING_CERT_PASSWORD" ] || [ -z "$APPLE_SIGNING_IDENTITY" ]; then
+            echo "Signing secrets not configured; using ad-hoc signing"
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/ghostline-signing.keychain-db"
+          cert="$RUNNER_TEMP/ghostline-signing.p12"
+          kc_pass="$(uuidgen)"
+          echo "SIGNING_KEYCHAIN_PATH=$keychain" >> "$GITHUB_ENV"
+          printf '%s' "$APPLE_SIGNING_CERT_P12" | /usr/bin/base64 --decode > "$cert"
+          security create-keychain -p "$kc_pass" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$kc_pass" "$keychain"
+          security import "$cert" -P "$APPLE_SIGNING_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kc_pass" "$keychain"
+          existing_keychains=()
+          while IFS= read -r kc; do
+            kc="${kc#"${kc%%[![:space:]]*}"}"
+            kc="${kc#\"}"
+            kc="${kc%\"}"
+            [ -n "$kc" ] && existing_keychains+=("$kc")
+          done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$keychain" "${existing_keychains[@]}"
+          rm -f "$cert"
+          echo "HAS_SIGNING_CERT=1" >> "$GITHUB_ENV"
+      - name: Package
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_NOTARY_APPLE_ID: ${{ secrets.APPLE_NOTARY_APPLE_ID }}
+          APPLE_NOTARY_TEAM_ID: ${{ secrets.APPLE_NOTARY_TEAM_ID }}
+          APPLE_NOTARY_PASSWORD: ${{ secrets.APPLE_NOTARY_PASSWORD }}
+        run: |
+          if [ "${HAS_SIGNING_CERT:-}" != "1" ]; then
+            unset APPLE_SIGNING_IDENTITY APPLE_NOTARY_APPLE_ID APPLE_NOTARY_TEAM_ID APPLE_NOTARY_PASSWORD
+          fi
+          wails3 task darwin:package VERSION="${GITHUB_REF_NAME#v}"
+      - name: Clean up signing keychain
+        if: always()
+        run: |
+          if [ -n "${SIGNING_KEYCHAIN_PATH:-}" ] && [ -f "$SIGNING_KEYCHAIN_PATH" ]; then
+            security delete-keychain "$SIGNING_KEYCHAIN_PATH" || true
+          fi
+          rm -f "$RUNNER_TEMP/ghostline-signing.p12"
+      - name: Keep the macOS files for publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: bin/*-macos-arm64.dmg
+
   # One SHA256SUMS for every file (signed: the app checks it before it
   # installs an update), the PKGBUILD filled in, the release.
   publish:
-    needs: [windows, linux]
+    needs: [windows, linux, macos]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -113,7 +189,7 @@ jobs:
       # 0.0.0-ci tarball into the same run.
       - uses: actions/download-artifact@v4
         with:
-          pattern: "{windows,linux}"
+          pattern: "{windows,linux,macos}"
           path: dist
           merge-multiple: true
       - name: Nothing but this release's files
@@ -131,7 +207,7 @@ jobs:
           sh build/linux/aur/render.sh "$v" "dist/ghostline-$v-linux-amd64.tar.gz" > dist/PKGBUILD
           cp build/linux/aur/ghostline.install dist/
           cd dist
-          sha256sum -- *installer.exe *portable.zip *.deb *.rpm *.AppImage *.tar.gz > SHA256SUMS
+          sha256sum -- *installer.exe *portable.zip *.deb *.rpm *.AppImage *.tar.gz *.dmg > SHA256SUMS
           cat SHA256SUMS
       # The one-click update installs only an installer listed in a
       # SHA256SUMS signed with the server-list key (internal/updater).
