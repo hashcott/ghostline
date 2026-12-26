@@ -15,7 +15,7 @@ Phần Windows chạy trên Windows 11 x64, terminal **admin**; phần Linux ở
 - [ ] `go test ./...` và `cd frontend && npm test` xanh
 - [ ] `go test -tags integration ./internal/sysdns/... ./internal/startup/... ./internal/sysproxy/...` xanh (admin)
 - [ ] CI trên `main` xanh cả năm job: `test` (Windows), `install-ps1` (cài bằng một lệnh trên Windows), `linux` (gồm test root, đóng gói, cài/gỡ deb, tar.gz và cài bằng một lệnh trên runner), `pkgbuild`, `macos` (gồm build DMG, test root `sysdns`/`dpi`/`ghostlined`, `package_test.sh`, `install_test.sh` và `smoke.sh`)
-- [ ] Linux, bằng root: `sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/` xanh
+- [ ] Linux, bằng root: `sudo -E env "PATH=$PATH" go test -p 1 -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/` xanh
 - [ ] macOS (Apple Silicon, macOS 26+), bằng root: `CGO_ENABLED=0 go build -o /tmp/ghostlined ./cmd/ghostlined && go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/dpi.test ./internal/dpi && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined && sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo /tmp/dpi.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN=/tmp/ghostlined /tmp/ghostlined.test -test.v -test.run TestRoot` xanh
 
 ## Kiểm tra thủ công (spec §11)

@@ -130,7 +130,8 @@ jobs:
       - name: Root integration (system DNS, nftables queue + nfqws2 fail-open, kill -9 recovery)
         run: |
           sudo modprobe nfnetlink_queue nft_queue || true
-          sudo -E env "PATH=$PATH" go test -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/
+          # One package at a time: they change the same system DNS.
+          sudo -E env "PATH=$PATH" go test -p 1 -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/
       - name: Go race tests (rules, proxy, app)
         env:
           CGO_ENABLED: "1"
