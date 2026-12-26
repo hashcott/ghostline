@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -137,14 +138,17 @@ func TestRunDaemon_SecondInstanceDoesNothing(t *testing.T) {
 	require.Eventually(t, func() bool { _, err := os.Stat(sock); return err == nil }, 5*time.Second, 20*time.Millisecond)
 
 	logFile := filepath.Join(data, "log", "ghostline.log")
-	before, err := os.Stat(logFile)
+	_, err := os.Stat(logFile)
 	require.NoError(t, err)
 	other := testutil.SockPath(t)
 	err = runDaemon(context.Background(), Args{Command: "daemon", DataDir: data, Socket: other, AllowUID: os.Getuid()})
 	require.ErrorContains(t, err, "another ghostlined is running")
-	after, err := os.Stat(logFile)
+	// Check the log's contents rather than file size: the first daemon's
+	// background loops (update/list checks) may append to the same log file.
+	logData, err := os.ReadFile(logFile)
 	require.NoError(t, err)
-	require.Equal(t, before.Size(), after.Size(), "the second instance wrote nothing")
+	require.Equal(t, 1, strings.Count(string(logData), "msg=start"), "only the first daemon logged start")
+	require.NotContains(t, string(logData), other, "the second instance wrote nothing")
 	_, err = os.Stat(other)
 	require.True(t, os.IsNotExist(err))
 
