@@ -961,6 +961,7 @@
       "phishing-army": "汇总自多个来源的钓鱼域名。",
       "hagezi-nsfw": "成人内容。",
       "stevenblack-porn": "成人内容（hosts 格式）。",
+      "netapi-adult": "由 NetAPI 爬虫检测的成人网站，每日更新。",
       "hagezi-gambling-mini": "赌博站点（精简版）。",
       "stevenblack-gambling": "赌博站点（hosts 格式）。",
       "stevenblack-social": "社交网络（Facebook、Instagram、TikTok、X 等），适合家长控制等场景。",

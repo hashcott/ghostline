@@ -961,6 +961,7 @@
       "phishing-army": "彙整自多個來源的網路釣魚網域。",
       "hagezi-nsfw": "成人內容。",
       "stevenblack-porn": "成人內容（hosts 格式）。",
+      "netapi-adult": "由 NetAPI 爬蟲偵測的成人網站，每日更新。",
       "hagezi-gambling-mini": "賭博網站（精簡版）。",
       "stevenblack-gambling": "賭博網站（hosts 格式）。",
       "stevenblack-social": "社群網路（Facebook、Instagram、TikTok、X…），例如用於家長監護。",

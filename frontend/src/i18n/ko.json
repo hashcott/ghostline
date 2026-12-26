@@ -961,6 +961,7 @@
       "phishing-army": "여러 피드에서 수집한 피싱 도메인.",
       "hagezi-nsfw": "성인 콘텐츠.",
       "stevenblack-porn": "성인 콘텐츠 (hosts 형식).",
+      "netapi-adult": "NetAPI 크롤러가 탐지한 성인 사이트, 매일 업데이트됩니다.",
       "hagezi-gambling-mini": "도박 사이트 (압축판).",
       "stevenblack-gambling": "도박 사이트 (hosts 형식).",
       "stevenblack-social": "소셜 네트워크 (Facebook, Instagram, TikTok, X…), 자녀 보호 등에 유용.",
