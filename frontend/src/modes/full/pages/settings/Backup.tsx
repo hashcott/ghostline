@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Service, type ImportPreview } from "../../../../app/api";
 import { useGhost } from "../../../../app/store";
-import { describeError, initI18n } from "../../../../i18n";
+import { describeError, initI18n, normalizeLang } from "../../../../i18n";
 import { Dialog } from "../../Dialog";
 import css from "../../full.module.css";
 import tc from "../tools/tools.module.css";
@@ -103,7 +103,7 @@ function ImportDialog({ p, onClose }: { p: ImportPreview; onClose: (done: string
       const s = await Service.GetSettings();
       if (s) {
         useGhost.getState().setSettings(s);
-        void initI18n(s.language === "en" ? "en" : "vi");
+        void initI18n(normalizeLang(s.language));
       }
       useGhost.getState().bumpRules();
       onClose(t("settings.backup.imported"));

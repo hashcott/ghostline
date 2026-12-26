@@ -5,7 +5,7 @@ import { Service, type Adapter, type Cert, type InstallInfo } from "../../../app
 import { useGhost } from "../../../app/store";
 import { useUpdate } from "../../../app/format";
 import { saveSettings } from "../../../app/settings";
-import { describeError, initI18n } from "../../../i18n";
+import { describeError, initI18n, LANG_LABEL, LANGS } from "../../../i18n";
 import { Toggle } from "../../../components/neon/Toggle";
 import { NumberField } from "../../../components/neon/NumberField";
 import { Chip } from "../../../components/neon/Chip";
@@ -112,9 +112,9 @@ export function Settings() {
         <div className={css.setting}>
           <span>{t("settings.language")}</span>
           <span className={css.row}>
-            {(["vi", "en"] as const).map((l) => (
+            {LANGS.map((l) => (
               <Chip key={l} active={settings.language === l} onClick={() => void initI18n(l).then(() => save((s) => ({ ...s, language: l })))}>
-                {l.toUpperCase()}
+                {LANG_LABEL[l]}
               </Chip>
             ))}
           </span>

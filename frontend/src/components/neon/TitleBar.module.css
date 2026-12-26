@@ -51,9 +51,15 @@
 .controls .lang {
   min-height: 24px;
   border: 1px solid var(--line-strong);
+  background: var(--bg);
   padding: 0 6px;
   margin-right: 4px;
   color: var(--green) !important;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+}
+.controls .lang:hover {
+  border-color: var(--green);
 }
 
 /* Simple / Full: the original row, made easier to spot. */

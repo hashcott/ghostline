@@ -26,10 +26,10 @@ func (engine) ValidateCustom(s string) error { _, err := validateCustom(s); retu
 
 func (engine) Strategies() []dpi.Strategy {
 	return []dpi.Strategy{
-		{ID: "s-split", Name: map[string]string{"vi": "Nhẹ", "en": "Light"}},
-		{ID: "s-disorder", Name: map[string]string{"vi": "Vừa", "en": "Medium"}},
-		{ID: "s-fake", Name: map[string]string{"vi": "Mạnh", "en": "Strong"}},
-		{ID: "s-fake-disorder", Name: map[string]string{"vi": "Rất mạnh", "en": "Extreme"}},
+		{ID: "s-split", Name: map[string]string{"vi": "Nhẹ", "en": "Light", "zh": "轻度", "ru": "Лёгкий"}},
+		{ID: "s-disorder", Name: map[string]string{"vi": "Vừa", "en": "Medium", "zh": "中度", "ru": "Средний"}},
+		{ID: "s-fake", Name: map[string]string{"vi": "Mạnh", "en": "Strong", "zh": "强力", "ru": "Сильный"}},
+		{ID: "s-fake-disorder", Name: map[string]string{"vi": "Rất mạnh", "en": "Extreme", "zh": "极强", "ru": "Максимальный"}},
 	}
 }
 

@@ -19,22 +19,22 @@ type DomainGroup struct {
 var domainGroups = []DomainGroup{
 	{
 		ID:      "steam",
-		Name:    map[string]string{"vi": "Steam", "en": "Steam"},
+		Name:    map[string]string{"vi": "Steam", "en": "Steam", "zh": "Steam", "ru": "Steam"},
 		Domains: []string{"steampowered.com", "steamcommunity.com", "steamstatic.com", "steam-chat.com", "s.team"},
 	},
 	{
 		ID:      "discord",
-		Name:    map[string]string{"vi": "Discord", "en": "Discord"},
+		Name:    map[string]string{"vi": "Discord", "en": "Discord", "zh": "Discord", "ru": "Discord"},
 		Domains: []string{"discord.com", "discordapp.com", "discordapp.net", "discord.gg", "discord.media"},
 	},
 	{
 		ID:      "youtube",
-		Name:    map[string]string{"vi": "YouTube", "en": "YouTube"},
+		Name:    map[string]string{"vi": "YouTube", "en": "YouTube", "zh": "YouTube", "ru": "YouTube"},
 		Domains: []string{"youtube.com", "youtu.be", "googlevideo.com", "ytimg.com", "ggpht.com", "youtube-nocookie.com"},
 	},
 	{
 		ID:      "x",
-		Name:    map[string]string{"vi": "X (Twitter)", "en": "X (Twitter)"},
+		Name:    map[string]string{"vi": "X (Twitter)", "en": "X (Twitter)", "zh": "X (Twitter)", "ru": "X (Twitter)"},
 		Domains: []string{"x.com", "twitter.com", "t.co", "twimg.com"},
 	},
 }

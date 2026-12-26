@@ -1,12 +1,25 @@
 import { describe, expect, test } from "vitest";
 import vi from "./vi.json";
 import en from "./en.json";
+import zh from "./zh.json";
+import ru from "./ru.json";
 import { initI18n, tCode } from "./index";
 
 const keys = (o: Record<string, unknown>, p = ""): string[] =>
   Object.entries(o).flatMap(([k, v]) =>
     v && typeof v === "object" ? keys(v as Record<string, unknown>, p + k + ".") : [p + k],
   );
+
+const leafMap = (o: Record<string, unknown>, p = ""): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(o)) {
+    if (v && typeof v === "object") Object.assign(out, leafMap(v as Record<string, unknown>, p + k + "."));
+    else out[p + k] = String(v);
+  }
+  return out;
+};
+
+const placeholders = (s: string) => Array.from(s.matchAll(/\{\{[^}]+\}\}/g), (m) => m[0]).sort();
 
 const goCodes = [
   "NOT_ADMIN", "PORT53_BUSY", "NO_SERVERS", "ENGINE_SELFTEST_FAILED", "DNS_INTERCEPTED", "SET_DNS_FAILED", "VERIFY_LEAK", "VPN_OWNS_DNS",
@@ -20,8 +33,21 @@ const goCodes = [
 ];
 
 describe("i18n", () => {
-  test("vi and en have identical keys", () => {
-    expect(keys(en).sort()).toEqual(keys(vi).sort());
+  test("vi, en, zh and ru have identical keys", () => {
+    const enKeys = keys(en).sort();
+    expect(enKeys).toEqual(keys(vi).sort());
+    expect(enKeys).toEqual(keys(zh).sort());
+    expect(enKeys).toEqual(keys(ru).sort());
+  });
+
+  test("zh and ru preserve all interpolation placeholders from en", () => {
+    const enLeaves = leafMap(en);
+    for (const [lang, bundle] of [["zh", zh], ["ru", ru]] as const) {
+      const leaves = leafMap(bundle);
+      for (const [k, v] of Object.entries(enLeaves)) {
+        expect(placeholders(leaves[k]), `${lang}:${k}`).toEqual(placeholders(v));
+      }
+    }
   });
 
   test("every DNS interceptor in internal/app/intercept.go has a hint", () => {

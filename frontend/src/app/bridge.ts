@@ -1,7 +1,7 @@
 import { Events } from "@wailsio/runtime";
 import { Service } from "./api";
 import { useGhost } from "./store";
-import { applyPlatform, initI18n } from "../i18n";
+import { applyPlatform, initI18n, normalizeLang } from "../i18n";
 
 const DAEMON_ERROR_CODES = new Set(["DAEMON_UNREACHABLE", "DAEMON_PROTOCOL_MISMATCH", "NOT_AUTHORIZED"]);
 
@@ -64,7 +64,7 @@ export function startBridge(): () => void {
   void Service.GetSnapshot().then(handleSnapshot);
   void Service.GetSettings().then((st) => {
     s.setSettings(st);
-    void initI18n(st.language === "en" ? "en" : "vi");
+    void initI18n(normalizeLang(st.language));
   });
   void Service.GetLogs().then((l) => s.setLogs(l ?? []));
   refreshInfo();

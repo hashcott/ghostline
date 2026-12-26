@@ -9,17 +9,23 @@ import (
 )
 
 func TestTrayText_FollowsLanguage(t *testing.T) { // review I10
-	vi, en := trayText("vi"), trayText("en")
+	vi, en, zh, ru := trayText("vi"), trayText("en"), trayText("zh"), trayText("ru")
 	require.Equal(t, "Thoát", vi.quit)
 	require.Equal(t, "Quit", en.quit)
+	require.Equal(t, "退出", zh.quit)
+	require.Equal(t, "Выход", ru.quit)
 	require.Equal(t, "Connect", en.connect)
 	require.Equal(t, "Disconnect", en.disconnect)
 	require.Equal(t, "Protected", en.status[app.StatusProtected])
 	require.Equal(t, "Đã bảo vệ", vi.status[app.StatusProtected])
+	require.Equal(t, "已受保护", zh.status[app.StatusProtected])
+	require.Equal(t, "Защищено", ru.status[app.StatusProtected])
 	require.Equal(t, en, trayText("fr"), "unknown languages fall back to English")
 	for _, s := range []app.Status{app.StatusDisconnected, app.StatusConnecting, app.StatusProtected, app.StatusDegraded, app.StatusDisconnecting, app.StatusError} {
 		require.NotEmpty(t, vi.status[s])
 		require.NotEmpty(t, en.status[s])
+		require.NotEmpty(t, zh.status[s])
+		require.NotEmpty(t, ru.status[s])
 	}
 }
 

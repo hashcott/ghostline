@@ -5,11 +5,14 @@ import { initI18n } from "../../i18n";
 
 beforeAll(() => initI18n("vi"));
 
-test("language toggle calls onLang with the other language", () => {
+test("language selector calls onLang with chosen language", () => {
   const onLang = vi.fn();
   render(<TitleBar mode="simple" onMode={() => {}} lang="vi" onLang={onLang} />);
-  fireEvent.click(screen.getByRole("button", { name: /EN/ }));
-  expect(onLang).toHaveBeenCalledWith("en");
+  const select = screen.getByRole("combobox", { name: /Ngôn ngữ/ });
+  fireEvent.change(select, { target: { value: "zh" } });
+  expect(onLang).toHaveBeenCalledWith("zh");
+  fireEvent.change(select, { target: { value: "ru" } });
+  expect(onLang).toHaveBeenCalledWith("ru");
 });
 
 test("mode tabs sit on their own row and call onMode", () => {
@@ -22,11 +25,11 @@ test("mode tabs sit on their own row and call onMode", () => {
   expect(container.querySelector("[data-drag]")!.contains(simple), "below the title bar, not in it").toBe(false);
 });
 
-test("drag region and no-drag buttons", () => {
+test("drag region and no-drag controls", () => {
   const { container } = render(<TitleBar mode="simple" onMode={() => {}} lang="vi" onLang={() => {}} />);
   const bar = container.querySelector("[data-drag]") as HTMLElement;
   expect(bar.style.getPropertyValue("--wails-draggable")).toBe("drag");
-  for (const b of Array.from(bar.querySelectorAll("button"))) {
-    expect((b as HTMLElement).style.getPropertyValue("--wails-draggable")).toBe("no-drag");
+  for (const el of Array.from(bar.querySelectorAll("button, select"))) {
+    expect((el as HTMLElement).style.getPropertyValue("--wails-draggable")).toBe("no-drag");
   }
 });

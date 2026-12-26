@@ -10,7 +10,7 @@ import { FakeSniBanner } from "./components/FakeSniBanner";
 import { ServiceError } from "./components/ConnectError";
 import { ServiceOutdated } from "./components/ServiceOutdated";
 import { Terms } from "./components/Terms";
-import i18n, { initI18n, type Lang } from "./i18n";
+import i18n, { initI18n, normalizeLang, type Lang } from "./i18n";
 import css from "./App.module.css";
 
 function App() {
@@ -30,7 +30,7 @@ function App() {
   }, [ready]);
 
   const mode: Mode = settings?.mode === "full" ? "full" : "simple";
-  const lang: Lang = (i18n.language as Lang) === "en" ? "en" : "vi";
+  const lang: Lang = normalizeLang(i18n.language);
 
   const onMode = (m: Mode) => {
     if (settings) setSettings({ ...settings, mode: m });

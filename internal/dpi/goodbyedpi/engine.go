@@ -31,10 +31,10 @@ func (engine) Files() map[string]string { return Pinned }
 
 func (engine) Strategies() []dpi.Strategy {
 	return []dpi.Strategy{
-		{ID: "light", Name: map[string]string{"vi": "Nhẹ", "en": "Light"}},
-		{ID: "medium", Name: map[string]string{"vi": "Vừa", "en": "Medium"}},
-		{ID: "high", Name: map[string]string{"vi": "Mạnh", "en": "Strong"}},
-		{ID: "extreme", Name: map[string]string{"vi": "Rất mạnh", "en": "Extreme"}},
+		{ID: "light", Name: map[string]string{"vi": "Nhẹ", "en": "Light", "zh": "轻度", "ru": "Лёгкий"}},
+		{ID: "medium", Name: map[string]string{"vi": "Vừa", "en": "Medium", "zh": "中度", "ru": "Средний"}},
+		{ID: "high", Name: map[string]string{"vi": "Mạnh", "en": "Strong", "zh": "强力", "ru": "Сильный"}},
+		{ID: "extreme", Name: map[string]string{"vi": "Rất mạnh", "en": "Extreme", "zh": "极强", "ru": "Максимальный"}},
 	}
 }
 

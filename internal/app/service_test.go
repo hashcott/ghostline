@@ -138,12 +138,14 @@ func TestService_SaveSettingsValidates(t *testing.T) {
 		mut(&st)
 		require.Error(t, s.svc.SaveSettings(st), "case %d", i)
 	}
-	st := store.DefaultSettings()
-	st.Language = "en"
-	require.NoError(t, s.svc.SaveSettings(st))
-	require.Equal(t, "en", s.svc.GetSettings().Language)
-	onDisk, _, _ := store.LoadSettings(s.paths.Settings)
-	require.Equal(t, "en", onDisk.Language)
+	for _, lang := range []string{"en", "zh", "ru", "vi"} {
+		st := store.DefaultSettings()
+		st.Language = lang
+		require.NoError(t, s.svc.SaveSettings(st))
+		require.Equal(t, lang, s.svc.GetSettings().Language)
+		onDisk, _, _ := store.LoadSettings(s.paths.Settings)
+		require.Equal(t, lang, onDisk.Language)
+	}
 }
 
 func TestService_AddServers(t *testing.T) {

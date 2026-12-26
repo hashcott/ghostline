@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "startWithWindows": "随系统启动",
+    "stopServiceConfirm": "系统服务 {{name}} 占用了 53 端口。停止它可能导致依赖它的功能（如本地 DNS 缓存、容器网络）无法正常使用，直到重新启动为止。是否继续？",
+    "certs": {
+      "none": "此系统中没有 Ghostline 证书"
+    },
+    "backup": {
+      "warn": {
+        "flag_off": {
+          "startWithWindows": "“随系统启动”将被关闭。"
+        }
+      }
+    }
+  },
+  "errors": {
+    "DPI_BLOCKED_BY_AV": {
+      "message": "无法启动 DPI 绕过引擎",
+      "action": "请检查 /var/lib/ghostline/bin 未被修改且未以 noexec 方式挂载，然后重试"
+    },
+    "SYSPROXY_FAILED": {
+      "message": "无法设置桌面系统代理"
+    },
+    "SYSPROXY_RESTORE_FAILED": {
+      "message": "无法恢复桌面系统代理",
+      "action": "请打开桌面环境的网络或代理设置，并关闭手动代理"
+    },
+    "CERT_INSTALL_FAILED": {
+      "message": "无法将根证书添加到系统受信任证书中"
+    },
+    "CERT_REMOVE_FAILED": {
+      "message": "尚无法从系统中移除某个 Ghostline 证书"
+    },
+    "FAKESNI_SELFTEST_FAILED": {
+      "message": "系统不信任 Fake SNI 证书"
+    }
+  },
+  "proxy": {
+    "lan": {
+      "public": "本机防火墙阻止了其他设备连接（例如处于公共区域，或存在默认丢弃规则），因此其他设备无法接入。请在防火墙中放行代理端口后再共享。"
+    }
+  },
+  "fakesni": {
+    "warning": {
+      "p5": "安装在此系统中的 Ghostline 根证书仅能签发您规则中的域名，且在断开连接时会自动移除。"
+    }
+  }
+}

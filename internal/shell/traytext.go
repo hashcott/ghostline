@@ -40,6 +40,26 @@ var trayLangs = map[string]trayStrings{
 			app.StatusDegraded: "Degraded", app.StatusDisconnecting: "Disconnecting", app.StatusError: "Error",
 		},
 	},
+	"zh": {
+		connect: "连接", disconnect: "断开连接", dpi: "绕过 DPI", open: "打开 Ghostline", quit: "退出",
+		update: "新版本 %s ↗", install: "更新至 %s…", proxyOn: "代理：开启", proxyOff: "代理：关闭", fakeSNIOn: "Fake SNI：开启",
+		checkUpdate: "检查更新", upToDate: "已是最新版本", checkFailed: "无法检查更新",
+		disconnectQ: "局域网中有 %d 台设备正在使用本机 DNS，断开后它们将断网。仍要断开连接吗？",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "未受保护", app.StatusConnecting: "正在连接", app.StatusProtected: "已受保护",
+			app.StatusDegraded: "性能下降", app.StatusDisconnecting: "正在断开", app.StatusError: "错误",
+		},
+	},
+	"ru": {
+		connect: "Подключить", disconnect: "Отключить", dpi: "Обход DPI", open: "Открыть Ghostline", quit: "Выход",
+		update: "Новая версия %s ↗", install: "Обновить до %s…", proxyOn: "Прокси: вкл.", proxyOff: "Прокси: выкл.", fakeSNIOn: "Fake SNI: вкл.",
+		checkUpdate: "Проверить обновления", upToDate: "Установлена последняя версия", checkFailed: "Не удалось проверить обновления",
+		disconnectQ: "Устройств в сети, использующих DNS этого ПК: %d. Они потеряют доступ в интернет. Всё равно отключить?",
+		status: map[app.Status]string{
+			app.StatusDisconnected: "Не защищено", app.StatusConnecting: "Подключение", app.StatusProtected: "Защищено",
+			app.StatusDegraded: "Снижено", app.StatusDisconnecting: "Отключение", app.StatusError: "Ошибка",
+		},
+	},
 }
 
 func trayText(lang string) trayStrings {

@@ -226,8 +226,10 @@ func (s *Service) SaveSettings(n store.Settings) error { return s.saveSettings(n
 // validateSettings checks the fields every save (and every import) must
 // pass.
 func (s *Service) validateSettings(n store.Settings) error {
-	if n.Language != "vi" && n.Language != "en" {
-		return fmt.Errorf("settings: language must be vi or en")
+	switch n.Language {
+	case "vi", "en", "zh", "ru":
+	default:
+		return fmt.Errorf("settings: language must be vi, en, zh or ru")
 	}
 	if n.MaxUpstreams < 1 || n.MaxUpstreams > 10 {
 		return fmt.Errorf("settings: maxUpstreams must be 1..10")
