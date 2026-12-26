@@ -63,7 +63,15 @@ verify_package() {
 	[ -f "$dmg" ] || fail "expected DMG not created: $dmg"
 
 	mnt=$(mktemp -d "$tmp/mnt.XXXXXX")
-	/usr/bin/hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
+	attached=0
+	for _ in 1 2 3 4 5; do
+		if /usr/bin/hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null 2>&1; then
+			attached=1
+			break
+		fi
+		sleep 1
+	done
+	[ "$attached" -eq 1 ] || /usr/bin/hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
 
 	local app="$mnt/Ghostline.app"
 	[ -x "$app/Contents/MacOS/Ghostline" ] || fail "missing executable Ghostline ($ver)"

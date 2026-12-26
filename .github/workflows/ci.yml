@@ -242,7 +242,15 @@ jobs:
           test -f "$dmg"
           mnt="$(mktemp -d)"
           trap 'hdiutil detach "$mnt" -quiet 2>/dev/null || hdiutil detach "$mnt" -force -quiet 2>/dev/null || true; rm -rf "$mnt"' EXIT
-          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
+          attached=0
+          for _ in 1 2 3 4 5; do
+            if hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null 2>&1; then
+              attached=1
+              break
+            fi
+            sleep 1
+          done
+          [ "$attached" -eq 1 ] || hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
           test -x "$mnt/Ghostline.app/Contents/MacOS/Ghostline"
           test -x "$mnt/Ghostline.app/Contents/MacOS/ghostlined"
           test -s "$mnt/Ghostline.app/Contents/Resources/appicon.icns"
