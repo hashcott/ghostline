@@ -22,7 +22,16 @@ func (engine) ID() string                    { return "zapret2" }
 func (engine) Exe() string                   { return exeName }
 func (engine) HotReloadsLists() bool         { return true }
 func (engine) Files() map[string]string      { return Pinned }
-func (engine) ValidateCustom(s string) error { _, err := ValidateCustom(s); return err }
+func (engine) ValidateCustom(s string) error { _, err := customArgs(s); return err }
+
+// customArgs is ValidateCustom for the custom strategy, which needs args.
+func customArgs(s string) ([]string, error) {
+	args, err := ValidateCustom(s)
+	if err == nil && len(args) == 0 {
+		err = errors.New("zapret2: custom args are empty")
+	}
+	return args, err
+}
 
 func (e engine) Strategies() []dpi.Strategy {
 	var out []dpi.Strategy
@@ -58,10 +67,7 @@ func (e engine) Args(p dpi.Plan) ([]string, error) {
 
 func (e engine) profiles(p dpi.Plan) (tcp, quic []string, err error) {
 	if p.Strategy == "custom" {
-		tcp, err = ValidateCustom(p.Custom)
-		if err == nil && len(tcp) == 0 {
-			err = errors.New("zapret2: custom args are empty")
-		}
+		tcp, err = customArgs(p.Custom)
 		return tcp, nil, err
 	}
 	for _, s := range e.list().Zapret2 {

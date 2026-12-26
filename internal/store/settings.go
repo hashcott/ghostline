@@ -395,6 +395,15 @@ func MigrateSettings(b []byte) (Settings, error) {
 	if s.DPI.Engine != EngineGoodbyeDPI && s.DPI.Engine != EngineZapret2 && s.DPI.Engine != EngineSpoofDPI {
 		s.DPI.Engine = EngineZapret2
 	}
+	// Older versions could save the custom strategy with no args, which
+	// these engines refuse at every start (GoodbyeDPI runs without args).
+	def := DefaultSettings().DPI
+	if z := &s.DPI.Zapret2; z.Strategy == "custom" && strings.TrimSpace(z.CustomArgs) == "" {
+		z.Strategy, z.CustomArgs = def.Zapret2.Strategy, ""
+	}
+	if sp := &s.DPI.SpoofDPI; sp.Strategy == "custom" && strings.TrimSpace(sp.CustomArgs) == "" {
+		*sp = def.SpoofDPI
+	}
 	s.Version = 5
 	if s.DNSServer.DoHPort == 0 {
 		s.DNSServer.DoHPort = 443
