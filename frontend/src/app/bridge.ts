@@ -87,9 +87,9 @@ export function startBridge(): () => void {
       if (!ev.data?.running) void Service.GetSettings().then((st) => st && useGhost.getState().setSettings(st));
     }),
     Events.On("update", (ev: any) => {
-      const prevTag = useGhost.getState().update?.tag ?? useGhost.getState().info?.updateTag ?? "";
+      const infoTag = useGhost.getState().info?.updateTag ?? "";
       useGhost.getState().setUpdate(ev.data);
-      if (ev.data?.tag && ev.data.tag !== prevTag) refreshInfo(true);
+      if (ev.data?.tag && ev.data.tag !== infoTag) refreshInfo(true);
     }),
     Events.On("update:progress", (ev: any) => useGhost.getState().setUpdateProgress(ev.data)),
     Events.On("ui:showUpdate", () => useGhost.getState().openUpdateModal()),

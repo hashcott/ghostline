@@ -231,3 +231,32 @@ test("update event with a new tag refreshes AppInfo to sync platform download me
   expect(svc.AppInfo).toHaveBeenCalledTimes(2);
   expect(useGhost.getState().info?.updateKind).toBe("deb");
 });
+
+test("update event still refreshes AppInfo when setUpdate already ran before the event (CheckUpdateNow race)", async () => {
+  svc.GetSnapshot.mockResolvedValue(liveSnap);
+  svc.AppInfo.mockResolvedValueOnce(liveInfo).mockResolvedValueOnce({
+    ...liveInfo,
+    updateTag: "v0.9.2",
+    updateUrl: "https://example/v0.9.2",
+    updateKind: "deb",
+    updateDownloadUrl: "https://example/ghostline_0.9.2_amd64.deb",
+    updateCommand: "curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh",
+  });
+
+  stop = startBridge();
+  await flush();
+  expect(svc.AppInfo).toHaveBeenCalledTimes(1);
+
+  // Simulate CheckUpdateNow() resolving in Settings.tsx before the "update" event arrives.
+  useGhost.getState().setUpdate({ tag: "v0.9.2", url: "https://example/v0.9.2" });
+
+  handlers.get("update")?.({ data: { tag: "v0.9.2", url: "https://example/v0.9.2", notes: "- Fix" } });
+  await flush();
+
+  expect(svc.AppInfo).toHaveBeenCalledTimes(2);
+  expect(useGhost.getState().info?.updateKind).toBe("deb");
+  expect(useGhost.getState().info?.updateCommand).toBe(
+    "curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh",
+  );
+  expect(useGhost.getState().info?.updateDownloadUrl).toBe("https://example/ghostline_0.9.2_amd64.deb");
+});
