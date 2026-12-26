@@ -63,6 +63,9 @@ func runDaemon(ctx context.Context, a Args) error {
 	slog.SetDefault(log)
 	log.Info("start", "version", brand.Version, "socket", socket)
 
+	daemonCtx, stopDaemon := context.WithCancel(ctx)
+	defer stopDaemon()
+
 	var extra []int
 	if a.AllowUID >= 0 {
 		extra = []int{a.AllowUID}
@@ -74,7 +77,8 @@ func runDaemon(ctx context.Context, a Args) error {
 
 	c, err := core.New(core.Options{
 		Platform: p, Log: log, Emitter: srv,
-		Remote: true, // GUIs of other users drive this root process
+		Remote:            true, // GUIs of other users drive this root process
+		SelfUpdateCapable: selfUpdateCapable(a),
 		// The GUI relabels its tray from this; it is not a frontend event.
 		OnSettingsChanged: func(_, n store.Settings) { srv.Emit("settings", n) },
 		OpenFile: func(ctx context.Context, title string) (string, []byte, error) {
@@ -94,7 +98,9 @@ func runDaemon(ctx context.Context, a Args) error {
 	if err != nil {
 		return err
 	}
-	handler = rpc.ServiceHandler(c.Svc)
+	upd := newDaemonUpdater(a, p, c, stopDaemon, log)
+	upd.cleanStale()
+	handler = upd.wrapHandler(rpc.ServiceHandler(c.Svc))
 
 	l, err := listen(socket)
 	if err != nil {
@@ -104,11 +110,15 @@ func runDaemon(ctx context.Context, a Args) error {
 	wait := c.Start(runCtx)
 	defer func() { stopRun(); wait() }() // every loop is done before we return
 	go func() { _ = srv.Serve(l) }()
-	if s := c.Settings.Get(); s.StartWithWindows && s.AutoConnect {
+	afterUpdate := c.ReconnectAfterUpdate()
+	if s := c.Settings.Get(); afterUpdate || (s.StartWithWindows && s.AutoConnect) {
 		go func() { _ = c.Orch.AutoConnect(context.Background(), app.AutoConnectDelays) }()
 	}
+	if uid := c.TakeReopenGUIUID(); uid > 0 {
+		go reopenGUI(uid, log)
+	}
 
-	<-ctx.Done()
+	<-daemonCtx.Done()
 	log.Info("stopping")
 	sctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
