@@ -9,6 +9,7 @@ const svc = vi.hoisted(() => ({
   GetSettings: vi.fn(),
   GetLogs: vi.fn(),
   AppInfo: vi.fn(),
+  SetMode: vi.fn(() => Promise.resolve()),
 }));
 
 const applyPlatform = vi.hoisted(() => vi.fn());
@@ -146,4 +147,19 @@ test("re-fetches AppInfo when a live state arrives while info has no repoUrl", a
   await flush();
   expect(svc.AppInfo).toHaveBeenCalledTimes(2);
   expect(useGhost.getState().info).toEqual(liveInfo);
+});
+
+test("ui:navigate opens full mode and switches to settings page", async () => {
+  svc.GetSnapshot.mockResolvedValue(liveSnap);
+  svc.GetSettings.mockResolvedValue({ language: "vi", mode: "simple", dpi: { enabled: false } });
+  svc.AppInfo.mockResolvedValue(liveInfo);
+
+  stop = startBridge();
+  await flush();
+  expect(useGhost.getState().settings?.mode).toBe("simple");
+
+  handlers.get("ui:navigate")?.({ data: "settings" });
+  expect(useGhost.getState().page).toBe("settings");
+  expect(useGhost.getState().settings?.mode).toBe("full");
+  expect(svc.SetMode).toHaveBeenCalledWith("full");
 });

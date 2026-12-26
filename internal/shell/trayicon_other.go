@@ -22,3 +22,10 @@ var statusColour = map[app.Status]color.RGBA{
 func setTrayIcon(tray *application.SystemTray, status app.Status) {
 	tray.SetIcon(icon.Ring(statusColour[status], trayIconSize()))
 }
+
+// bindTrayClicks opens the window on left-click and the menu on right-click
+// (standard Windows and Linux system tray behaviour).
+func bindTrayClicks(tray *application.SystemTray, show func()) {
+	tray.OnClick(show)
+	tray.OnRightClick(tray.OpenMenu) // works around tray menu issue #6161
+}

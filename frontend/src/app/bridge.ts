@@ -1,9 +1,12 @@
 import { Events } from "@wailsio/runtime";
 import { Service } from "./api";
-import { useGhost } from "./store";
+import { useGhost, type Page } from "./store";
 import { applyPlatform, initI18n, normalizeLang } from "../i18n";
 
 const DAEMON_ERROR_CODES = new Set(["DAEMON_UNREACHABLE", "DAEMON_PROTOCOL_MISMATCH", "NOT_AUTHORIZED"]);
+const NAV_PAGES: ReadonlySet<string> = new Set([
+  "overview", "servers", "dpi", "proxy", "rules", "dnsserver", "fakesni", "tools", "logs", "settings",
+]);
 
 function isDaemonError(snap: any): boolean {
   return snap?.status === "error" && DAEMON_ERROR_CODES.has(snap?.error?.code);
@@ -38,8 +41,26 @@ export function startBridge(): () => void {
       refreshInfo();
     }
   };
+  const navigateTo = (target: unknown) => {
+    if (typeof target !== "string" || !NAV_PAGES.has(target)) return;
+    const state = useGhost.getState();
+    state.setPage(target as Page);
+    if (state.settings && state.settings.mode !== "full") {
+      state.setSettings({ ...state.settings, mode: "full" });
+      void Service.SetMode("full");
+    }
+  };
+  let initialNav = "";
+  if (typeof window !== "undefined" && window.location.hash.startsWith("#")) {
+    const h = window.location.hash.slice(1);
+    if (NAV_PAGES.has(h)) {
+      initialNav = h;
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }
   const offs = [
     Events.On("state", (ev: any) => handleSnapshot(ev.data)),
+    Events.On("ui:navigate", (ev: any) => navigateTo(ev.data)),
     Events.On("stats", (ev: any) => useGhost.getState().pushStats(ev.data)),
     Events.On("log", (ev: any) => useGhost.getState().pushLog(ev.data)),
     Events.On("query", (ev: any) => useGhost.getState().pushQuery(ev.data)),
@@ -63,7 +84,15 @@ export function startBridge(): () => void {
   ];
   void Service.GetSnapshot().then(handleSnapshot);
   void Service.GetSettings().then((st) => {
-    s.setSettings(st);
+    if (initialNav) {
+      const next = st.mode === "full" ? st : { ...st, mode: "full" };
+      s.setSettings(next);
+      s.setPage(initialNav as Page);
+      if (st.mode !== "full") void Service.SetMode("full");
+      initialNav = "";
+    } else {
+      s.setSettings(st);
+    }
     void initI18n(normalizeLang(st.language));
   });
   void Service.GetLogs().then((l) => s.setLogs(l ?? []));

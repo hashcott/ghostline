@@ -10,18 +10,18 @@ import (
 // trayStrings is the tray menu copy for one language (the tray lives in Go,
 // outside the React i18n).
 type trayStrings struct {
-	connect, disconnect, dpi, open, quit, update string // update: "%s" is the tag
-	install                                      string // "%s" is the tag; builds that update themselves
-	proxyOn, proxyOff                            string
-	fakeSNIOn                                    string
-	checkUpdate, upToDate, checkFailed           string
-	disconnectQ                                  string // "%d" is the LAN device count
-	status                                       map[app.Status]string
+	connect, disconnect, dpi, open, settings, quit, update string // update: "%s" is the tag
+	install                                                string // "%s" is the tag; builds that update themselves
+	proxyOn, proxyOff                                      string
+	fakeSNIOn                                              string
+	checkUpdate, upToDate, checkFailed                     string
+	disconnectQ                                            string // "%d" is the LAN device count
+	status                                                 map[app.Status]string
 }
 
 var trayLangs = map[string]trayStrings{
 	"vi": {
-		connect: "Kết nối", disconnect: "Ngắt kết nối", dpi: "Vượt DPI", open: "Mở Ghostline", quit: "Thoát",
+		connect: "Kết nối", disconnect: "Ngắt kết nối", dpi: "Vượt DPI", open: "Mở Ghostline", settings: "Cài đặt…", quit: "Thoát",
 		update: "Có bản mới %s ↗", install: "Cập nhật lên %s…", proxyOn: "Proxy: bật", proxyOff: "Proxy: tắt", fakeSNIOn: "Fake SNI: bật",
 		checkUpdate: "Kiểm tra cập nhật", upToDate: "Đã là bản mới nhất", checkFailed: "Không kiểm tra được cập nhật",
 		disconnectQ: "%d thiết bị trong mạng đang dùng DNS của máy này và sẽ mất mạng. Vẫn ngắt kết nối?",
@@ -31,7 +31,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"en": {
-		connect: "Connect", disconnect: "Disconnect", dpi: "DPI bypass", open: "Open Ghostline", quit: "Quit",
+		connect: "Connect", disconnect: "Disconnect", dpi: "DPI bypass", open: "Open Ghostline", settings: "Settings…", quit: "Quit",
 		update: "New version %s ↗", install: "Update to %s…", proxyOn: "Proxy: on", proxyOff: "Proxy: off", fakeSNIOn: "Fake SNI: on",
 		checkUpdate: "Check for updates", upToDate: "Up to date", checkFailed: "Could not check for updates",
 		disconnectQ: "Devices on your network using this PC's DNS: %d. They will lose the internet. Disconnect anyway?",
@@ -41,7 +41,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"zh": {
-		connect: "连接", disconnect: "断开连接", dpi: "绕过 DPI", open: "打开 Ghostline", quit: "退出",
+		connect: "连接", disconnect: "断开连接", dpi: "绕过 DPI", open: "打开 Ghostline", settings: "设置…", quit: "退出",
 		update: "新版本 %s ↗", install: "更新至 %s…", proxyOn: "代理：开启", proxyOff: "代理：关闭", fakeSNIOn: "Fake SNI：开启",
 		checkUpdate: "检查更新", upToDate: "已是最新版本", checkFailed: "无法检查更新",
 		disconnectQ: "局域网中有 %d 台设备正在使用本机 DNS，断开后它们将断网。仍要断开连接吗？",
@@ -51,7 +51,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"ru": {
-		connect: "Подключить", disconnect: "Отключить", dpi: "Обход DPI", open: "Открыть Ghostline", quit: "Выход",
+		connect: "Подключить", disconnect: "Отключить", dpi: "Обход DPI", open: "Открыть Ghostline", settings: "Настройки…", quit: "Выход",
 		update: "Новая версия %s ↗", install: "Обновить до %s…", proxyOn: "Прокси: вкл.", proxyOff: "Прокси: выкл.", fakeSNIOn: "Fake SNI: вкл.",
 		checkUpdate: "Проверить обновления", upToDate: "Установлена последняя версия", checkFailed: "Не удалось проверить обновления",
 		disconnectQ: "Устройств в сети, использующих DNS этого ПК: %d. Они потеряют доступ в интернет. Всё равно отключить?",
@@ -61,7 +61,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"zh-TW": {
-		connect: "連線", disconnect: "中斷連線", dpi: "繞過 DPI", open: "開啟 Ghostline", quit: "結束",
+		connect: "連線", disconnect: "中斷連線", dpi: "繞過 DPI", open: "開啟 Ghostline", settings: "設定…", quit: "結束",
 		update: "新版本 %s ↗", install: "更新至 %s…", proxyOn: "代理伺服器：開啟", proxyOff: "代理伺服器：關閉", fakeSNIOn: "Fake SNI：開啟",
 		checkUpdate: "檢查更新", upToDate: "已是最新版本", checkFailed: "無法檢查更新",
 		disconnectQ: "區域網路中有 %d 台裝置正在使用本機 DNS，中斷後它們將失去網路連線。仍要中斷連線嗎？",
@@ -71,7 +71,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"es": {
-		connect: "Conectar", disconnect: "Desconectar", dpi: "Evasión DPI", open: "Abrir Ghostline", quit: "Salir",
+		connect: "Conectar", disconnect: "Desconectar", dpi: "Evasión DPI", open: "Abrir Ghostline", settings: "Configuración…", quit: "Salir",
 		update: "Nueva versión %s ↗", install: "Actualizar a %s…", proxyOn: "Proxy: activado", proxyOff: "Proxy: desactivado", fakeSNIOn: "Fake SNI: activado",
 		checkUpdate: "Buscar actualizaciones", upToDate: "Actualizado", checkFailed: "No se pudieron buscar actualizaciones",
 		disconnectQ: "Dispositivos en tu red que usan el DNS de este equipo: %d. Perderán el acceso a internet. ¿Desconectar de todos modos?",
@@ -81,7 +81,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"de": {
-		connect: "Verbinden", disconnect: "Trennen", dpi: "DPI-Umgehung", open: "Ghostline öffnen", quit: "Beenden",
+		connect: "Verbinden", disconnect: "Trennen", dpi: "DPI-Umgehung", open: "Ghostline öffnen", settings: "Einstellungen…", quit: "Beenden",
 		update: "Neue Version %s ↗", install: "Auf %s aktualisieren…", proxyOn: "Proxy: ein", proxyOff: "Proxy: aus", fakeSNIOn: "Fake SNI: ein",
 		checkUpdate: "Nach Updates suchen", upToDate: "Auf dem neuesten Stand", checkFailed: "Update-Prüfung fehlgeschlagen",
 		disconnectQ: "Geräte im Netzwerk, die das DNS dieses PCs nutzen: %d. Sie verlieren den Internetzugang. Trotzdem trennen?",
@@ -91,7 +91,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"ja": {
-		connect: "接続", disconnect: "切断", dpi: "DPI 回避", open: "Ghostline を開く", quit: "終了",
+		connect: "接続", disconnect: "切断", dpi: "DPI 回避", open: "Ghostline を開く", settings: "設定…", quit: "終了",
 		update: "新バージョン %s ↗", install: "%s に更新…", proxyOn: "プロキシ: オン", proxyOff: "プロキシ: オフ", fakeSNIOn: "Fake SNI: オン",
 		checkUpdate: "アップデートを確認", upToDate: "最新バージョンです", checkFailed: "アップデートを確認できませんでした",
 		disconnectQ: "この PC の DNS を使用しているネットワーク上のデバイス: %d 台。切断するとインターネットに接続できなくなります。切断しますか？",
@@ -101,7 +101,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"ko": {
-		connect: "연결", disconnect: "연결 해제", dpi: "DPI 우회", open: "Ghostline 열기", quit: "종료",
+		connect: "연결", disconnect: "연결 해제", dpi: "DPI 우회", open: "Ghostline 열기", settings: "설정…", quit: "종료",
 		update: "새 버전 %s ↗", install: "%s(으)로 업데이트…", proxyOn: "프록시: 켜짐", proxyOff: "프록시: 꺼짐", fakeSNIOn: "Fake SNI: 켜짐",
 		checkUpdate: "업데이트 확인", upToDate: "최신 버전입니다", checkFailed: "업데이트를 확인할 수 없습니다",
 		disconnectQ: "이 PC의 DNS를 사용 중인 네트워크 기기: %d대. 연결을 해제하면 인터넷이 끊깁니다. 그래도 해제하시겠습니까?",
@@ -111,7 +111,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"fr": {
-		connect: "Connecter", disconnect: "Déconnecter", dpi: "Contournement DPI", open: "Ouvrir Ghostline", quit: "Quitter",
+		connect: "Connecter", disconnect: "Déconnecter", dpi: "Contournement DPI", open: "Ouvrir Ghostline", settings: "Paramètres…", quit: "Quitter",
 		update: "Nouvelle version %s ↗", install: "Mettre à jour vers %s…", proxyOn: "Proxy : activé", proxyOff: "Proxy : désactivé", fakeSNIOn: "Fake SNI : activé",
 		checkUpdate: "Vérifier les mises à jour", upToDate: "À jour", checkFailed: "Impossible de vérifier les mises à jour",
 		disconnectQ: "Appareils du réseau utilisant le DNS de cet ordinateur : %d. Ils perdront l'accès à Internet. Déconnecter quand même ?",
@@ -121,7 +121,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"tr": {
-		connect: "Bağlan", disconnect: "Bağlantıyı kes", dpi: "DPI aşma", open: "Ghostline'ı aç", quit: "Çıkış",
+		connect: "Bağlan", disconnect: "Bağlantıyı kes", dpi: "DPI aşma", open: "Ghostline'ı aç", settings: "Ayarlar…", quit: "Çıkış",
 		update: "Yeni sürüm %s ↗", install: "%s sürümüne güncelle…", proxyOn: "Proxy: açık", proxyOff: "Proxy: kapalı", fakeSNIOn: "Fake SNI: açık",
 		checkUpdate: "Güncellemeleri denetle", upToDate: "Güncel", checkFailed: "Güncellemeler denetlenemedi",
 		disconnectQ: "Ağınızda bu bilgisayarın DNS'ini kullanan cihazlar: %d. İnternet bağlantıları kesilecek. Yine de bağlantı kesilsin mi?",
@@ -131,7 +131,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"pt-BR": {
-		connect: "Conectar", disconnect: "Desconectar", dpi: "Contorno de DPI", open: "Abrir Ghostline", quit: "Sair",
+		connect: "Conectar", disconnect: "Desconectar", dpi: "Contorno de DPI", open: "Abrir Ghostline", settings: "Configurações…", quit: "Sair",
 		update: "Nova versão %s ↗", install: "Atualizar para %s…", proxyOn: "Proxy: ativado", proxyOff: "Proxy: desativado", fakeSNIOn: "Fake SNI: ativado",
 		checkUpdate: "Verificar atualizações", upToDate: "Atualizado", checkFailed: "Não foi possível verificar atualizações",
 		disconnectQ: "Dispositivos na sua rede usando o DNS deste computador: %d. Eles perderão acesso à internet. Desconectar mesmo assim?",
@@ -141,7 +141,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"uk": {
-		connect: "Підключити", disconnect: "Відключити", dpi: "Обхід DPI", open: "Відкрити Ghostline", quit: "Вийти",
+		connect: "Підключити", disconnect: "Відключити", dpi: "Обхід DPI", open: "Відкрити Ghostline", settings: "Налаштування…", quit: "Вийти",
 		update: "Нова версія %s ↗", install: "Оновити до %s…", proxyOn: "Проксі: увімк.", proxyOff: "Проксі: вимк.", fakeSNIOn: "Fake SNI: увімк.",
 		checkUpdate: "Перевірити оновлення", upToDate: "Встановлено останню версію", checkFailed: "Не вдалося перевірити оновлення",
 		disconnectQ: "Пристроїв у мережі, що використовують DNS цього ПК: %d. Вони втратять доступ до інтернету. Все одно відключити?",
@@ -151,7 +151,7 @@ var trayLangs = map[string]trayStrings{
 		},
 	},
 	"ar": {
-		connect: "اتصال", disconnect: "قطع الاتصال", dpi: "تجاوز DPI", open: "فتح Ghostline", quit: "إنهاء",
+		connect: "اتصال", disconnect: "قطع الاتصال", dpi: "تجاوز DPI", open: "فتح Ghostline", settings: "الإعدادات…", quit: "إنهاء",
 		update: "إصدار جديد %s ↗", install: "التحديث إلى %s…", proxyOn: "الوكيل: مُفعَّل", proxyOff: "الوكيل: مُعطَّل", fakeSNIOn: "Fake SNI: مُفعَّل",
 		checkUpdate: "التحقق من التحديثات", upToDate: "مُحدَّث لآخر إصدار", checkFailed: "تعذّر التحقق من التحديثات",
 		disconnectQ: "عدد الأجهزة على شبكتك التي تستخدم DNS هذا الجهاز: %d. ستفقد الاتصال بالإنترنت. هل تريد قطع الاتصال على أي حال؟",
@@ -176,6 +176,21 @@ func (t trayStrings) installLabel(tag string) string { return fmt.Sprintf(t.inst
 
 // disconnectAsk asks before a disconnect that cuts n LAN devices off.
 func (t trayStrings) disconnectAsk(n int) string { return fmt.Sprintf(t.disconnectQ, n) }
+
+func (t trayStrings) statusLabel(status app.Status) string {
+	dot := "○"
+	switch status {
+	case app.StatusProtected:
+		dot = "●"
+	case app.StatusDegraded:
+		dot = "◐"
+	case app.StatusConnecting, app.StatusDisconnecting:
+		dot = "◌"
+	case app.StatusError:
+		dot = "✕"
+	}
+	return dot + " " + brand.AppName + " · " + t.status[status]
+}
 
 // tooltip is the tray tooltip: status, a pending update, and Fake SNI
 // while it decrypts traffic (spec 2B 9.2).

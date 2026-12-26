@@ -47,14 +47,16 @@ type ui struct {
 	// touched on the main thread (or before the app runs).
 	win         *application.WebviewWindow
 	showing     reentryGuard // main thread only, like win
-	tray        *application.SystemTray
-	connItem    *application.MenuItem
-	dpiItem     *application.MenuItem
-	proxyItem   *application.MenuItem
-	checkItem   *application.MenuItem
-	openItem    *application.MenuItem
-	quitItem    *application.MenuItem
-	updItem     *application.MenuItem
+	tray         *application.SystemTray
+	statusItem   *application.MenuItem
+	connItem     *application.MenuItem
+	dpiItem      *application.MenuItem
+	proxyItem    *application.MenuItem
+	checkItem    *application.MenuItem
+	openItem     *application.MenuItem
+	settingsItem *application.MenuItem
+	quitItem     *application.MenuItem
+	updItem      *application.MenuItem
 	lastState   app.Status
 	lastFakeSNI bool
 	lastDPI     bool
@@ -72,6 +74,10 @@ type ui struct {
 // (and its WebView2 processes, ~150 MB) rather than hiding it; show()
 // creates a new one.
 func (u *ui) createWindow() {
+	u.createWindowWithURL("/", false)
+}
+
+func (u *ui) createWindowWithURL(url string, forceFull bool) {
 	// The initial size must match the saved mode: resizing a window that
 	// has not been shown yet is ignored.
 	s := u.b.GetSettings()
@@ -83,10 +89,10 @@ func (u *ui) createWindow() {
 		DisableResize:       true,
 		MaximiseButtonState: application.ButtonDisabled,
 		BackgroundColour:    application.NewRGB(5, 7, 10),
-		URL:                 "/",
+		URL:                 url,
 	}
 	applyWindowPlatformOptions(&opts)
-	if s.Mode == store.ModeFull {
+	if forceFull || s.Mode == store.ModeFull {
 		opts.Width, opts.Height = max(s.FullWindow.Width, minFullW), max(s.FullWindow.Height, minFullH)
 		opts.MinWidth, opts.MinHeight = minFullW, minFullH
 		opts.DisableResize = false
@@ -117,6 +123,24 @@ func (u *ui) show() {
 				centre(u.win)
 			} else {
 				u.win.Show()
+			}
+			u.win.Focus()
+		})
+	})
+}
+
+// openSettings brings the window up and navigates straight to the Settings
+// page in Full mode.
+func (u *ui) openSettings() {
+	application.InvokeSync(func() {
+		u.showing.run(func() {
+			if u.win == nil {
+				u.createWindowWithURL("/#settings", true)
+				u.win.Show()
+				centre(u.win)
+			} else {
+				u.win.Show()
+				u.app.Event.Emit("ui:navigate", "settings")
 			}
 			u.win.Focus()
 		})
@@ -172,20 +196,11 @@ func (u *ui) createTray() {
 	tt := trayText(s.Language)
 	u.tray.SetTooltip(brand.AppName + " · " + tt.status[app.StatusDisconnected])
 	menu := application.NewMenu()
-	u.updItem = menu.Add("").SetHidden(true).OnClick(func(*application.Context) {
-		u.mu.Lock()
-		url := u.updURL
-		u.mu.Unlock()
-		if u.selfUpdate {
-			u.show() // the update button asks before it installs
-			return
-		}
-		if url != "" {
-			if err := u.app.Browser.OpenURL(url); err != nil {
-				u.log.Warn("tray: opening the release page failed", "err", err)
-			}
-		}
-	})
+	u.statusItem = menu.Add(tt.statusLabel(app.StatusDisconnected)).SetEnabled(false)
+	menu.AddSeparator()
+	u.openItem = menu.Add(tt.open).OnClick(func(*application.Context) { u.show() })
+	u.settingsItem = menu.Add(tt.settings).OnClick(func(*application.Context) { u.openSettings() })
+	menu.AddSeparator()
 	u.connItem = menu.Add(tt.connect).OnClick(func(*application.Context) {
 		go func() {
 			if err := trayToggle(u.b, func(n int) bool { return u.confirmDisconnect(tt, n) }); err != nil {
@@ -204,14 +219,26 @@ func (u *ui) createTray() {
 		}()
 	})
 	menu.AddSeparator()
+	u.updItem = menu.Add("").SetHidden(true).OnClick(func(*application.Context) {
+		u.mu.Lock()
+		url := u.updURL
+		u.mu.Unlock()
+		if u.selfUpdate {
+			u.show() // the update button asks before it installs
+			return
+		}
+		if url != "" {
+			if err := u.app.Browser.OpenURL(url); err != nil {
+				u.log.Warn("tray: opening the release page failed", "err", err)
+			}
+		}
+	})
 	u.checkItem = menu.Add(tt.checkUpdate).OnClick(func(*application.Context) { go u.checkUpdate() })
-	u.openItem = menu.Add(tt.open).OnClick(func(*application.Context) { u.show() })
 	menu.Add("Ghostline " + brand.Version).SetEnabled(false)
 	menu.AddSeparator()
 	u.quitItem = menu.Add(tt.quit).OnClick(func(*application.Context) { u.app.Quit() })
 	u.tray.SetMenu(menu)
-	u.tray.OnClick(u.show)
-	u.tray.OnRightClick(u.tray.OpenMenu) // works around tray menu issue #6161
+	bindTrayClicks(u.tray, u.show)
 }
 
 func (u *ui) initDPIItem(menu *application.Menu, label string, s store.Settings) {
@@ -314,6 +341,9 @@ func (u *ui) relabel(status app.Status) {
 		u.updItem.SetHidden(true) // withdrawn (channel switched to stable)
 	}
 	u.tray.SetTooltip(tt.tooltip(status, tag, fakeSNI))
+	if u.statusItem != nil {
+		u.statusItem.SetLabel(tt.statusLabel(status))
+	}
 	if status == app.StatusProtected || status == app.StatusDegraded {
 		u.connItem.SetLabel(tt.disconnect)
 	} else {
@@ -325,6 +355,9 @@ func (u *ui) relabel(status app.Status) {
 	u.proxyItem.SetLabel(tt.proxyLabel(u.b.GetSettings().Proxy.Enabled))
 	u.checkItem.SetLabel(tt.checkUpdate)
 	u.openItem.SetLabel(tt.open)
+	if u.settingsItem != nil {
+		u.settingsItem.SetLabel(tt.settings)
+	}
 	u.quitItem.SetLabel(tt.quit)
 }
 
