@@ -170,7 +170,8 @@ func TestKillProcessIfExe(t *testing.T) {
 	// Matching executable path MUST kill the process.
 	require.NoError(t, KillProcessIfExe(pid, "/bin/sleep"))
 	select {
-	case <-done:
+	case err := <-done:
+		require.Error(t, err)
 	case <-time.After(3 * time.Second):
 		t.Fatal("process was not killed when exe matched")
 	}

@@ -16,7 +16,9 @@ func TestNew_FillsEveryField(t *testing.T) {
 	v := reflect.ValueOf(d)
 	for i := 0; i < v.NumField(); i++ {
 		name := v.Type().Field(i).Name
-		if name == "SecureDir" || name == "OwnedByAdmins" || name == "UsesDaemon" || name == "WatchResume" || name == "WatchSessions" {
+		switch name {
+		case "SecureDir", "OwnedByAdmins", "UsesDaemon", "WatchResume", "WatchSessions",
+			"DPIDNSResponse", "DPIRouteCheck", "SetDPIUpstreamIPs", "KillDPIPID":
 			continue // documented as optional
 		}
 		f := v.Field(i)
