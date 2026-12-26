@@ -4,17 +4,21 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"net"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/AdguardTeam/dnsproxy/upstream"
 	"github.com/hashcott/ghostline/internal/app"
 	"github.com/hashcott/ghostline/internal/certstore"
 	"github.com/hashcott/ghostline/internal/dpi"
 	"github.com/hashcott/ghostline/internal/dpi/zapret2"
 	"github.com/hashcott/ghostline/internal/dpi/zapret2/strategies"
+	"github.com/hashcott/ghostline/internal/engine"
 	"github.com/hashcott/ghostline/internal/firewall"
 	"github.com/hashcott/ghostline/internal/netid"
 	"github.com/hashcott/ghostline/internal/platform"
@@ -25,6 +29,7 @@ import (
 	"github.com/hashcott/ghostline/internal/store"
 	"github.com/hashcott/ghostline/internal/sysdns"
 	"github.com/hashcott/ghostline/internal/sysproxy"
+	"github.com/miekg/dns"
 	"github.com/stretchr/testify/require"
 )
 
@@ -241,4 +246,67 @@ func TestNew_AppInfoCapabilities(t *testing.T) {
 	require.True(t, info2.Certs)
 	require.True(t, info2.DPI)
 	require.False(t, info2.NativeWindowControls)
+}
+
+func TestNew_DarwinFreshDefaultsWithoutMutatingExisting(t *testing.T) {
+	// Fresh macOS install (no settings.json): includes store.steampowered.com and sets spoofdpi.
+	p := testDeps(t)
+	p.Name = "darwin"
+	p.NoCerts = true
+	c := newCore(t, p, Options{})
+	got := c.Svc.GetSettings()
+	require.Equal(t, store.EngineSpoofDPI, got.DPI.Engine)
+	require.Equal(t, "s-split", got.DPI.SpoofDPI.Strategy)
+	require.Contains(t, got.ProbeSites, "store.steampowered.com")
+
+	// Existing settings.json on macOS: kept intact without mutating ProbeSites or DPI.Engine.
+	p2 := testDeps(t)
+	p2.Name = "darwin"
+	p2.NoCerts = true
+	require.NoError(t, os.MkdirAll(p2.Paths.DataDir, 0o755))
+	existing := store.DefaultSettings()
+	existing.ProbeSites = []string{"example.com"}
+	existing.DPI.Engine = store.EngineZapret2
+	require.NoError(t, store.SaveSettings(p2.Paths.Settings, existing))
+	c2 := newCore(t, p2, Options{})
+	got2 := c2.Svc.GetSettings()
+	require.Equal(t, []string{"example.com"}, got2.ProbeSites)
+	require.Equal(t, store.EngineZapret2, got2.DPI.Engine)
+}
+
+type dualStackUpstream struct{}
+
+func (dualStackUpstream) Address() string { return "fake://dualstack" }
+func (dualStackUpstream) Close() error    { return nil }
+func (dualStackUpstream) Exchange(_ context.Context, req *dns.Msg) (*dns.Msg, error) {
+	res := new(dns.Msg).SetReply(req)
+	q := req.Question[0]
+	switch q.Qtype {
+	case dns.TypeA:
+		res.Answer = []dns.RR{&dns.A{
+			Hdr: dns.RR_Header{Name: q.Name, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: 60},
+			A:   net.IPv4(93, 184, 216, 34),
+		}}
+	case dns.TypeAAAA:
+		res.Answer = []dns.RR{&dns.AAAA{
+			Hdr:  dns.RR_Header{Name: q.Name, Rrtype: dns.TypeAAAA, Class: dns.ClassINET, Ttl: 60},
+			AAAA: net.ParseIP("2606:2800:220:1:248:1893:25c8:1946"),
+		}}
+	}
+	return res, nil
+}
+
+func TestProbeResolver_EngineProberReturnsIPv4Only(t *testing.T) {
+	eng := engine.New(nil)
+	ctx := context.Background()
+	require.NoError(t, eng.Start(ctx, engine.Config{
+		ListenV4:  netip.MustParseAddrPort("127.0.0.1:0"),
+		Upstreams: []upstream.Upstream{dualStackUpstream{}},
+	}))
+	defer func() { _ = eng.Stop(ctx) }()
+
+	resolve := probeResolver(platform.Deps{EngineProber: true}, eng)
+	ips, err := resolve(ctx, "example.com")
+	require.NoError(t, err)
+	require.Equal(t, []netip.Addr{netip.MustParseAddr("93.184.216.34")}, ips)
 }

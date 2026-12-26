@@ -5,6 +5,7 @@ import (
 
 	"github.com/hashcott/ghostline/internal/firewall"
 	"github.com/hashcott/ghostline/internal/netid"
+	"github.com/hashcott/ghostline/internal/store"
 	"github.com/stretchr/testify/require"
 )
 
@@ -29,6 +30,27 @@ func TestNew_DarwinLayout(t *testing.T) {
 	require.NotNil(t, d.NetID)
 	_, nidUnsupported := d.NetID.(netid.Unsupported)
 	require.False(t, nidUnsupported)
+
+	// SpoofDPI selective TUN wiring.
+	require.Equal(t, store.EngineSpoofDPI, d.DefaultDPIEngine)
+	require.True(t, d.DPIBlacklistOnly)
+	require.True(t, d.StrictAutotuneTLS)
+	require.True(t, d.EngineProber)
+	require.NotNil(t, d.DPIDNSResponse)
+	require.NotNil(t, d.DPIRouteCheck)
+	require.NotNil(t, d.SetDPIUpstreamIPs)
+	require.NotNil(t, d.KillDPIPID)
+
+	engines := d.DPIEngines(nil)
+	require.Len(t, engines, 1)
+	require.Equal(t, store.EngineSpoofDPI, engines[0].Engine.ID())
+	require.NotNil(t, engines[0].Assets)
+
+	icInfo := d.DPIInterceptor.Info()
+	require.Equal(t, "Selective TUN (utun)", icInfo.Mechanism)
+	require.True(t, icInfo.ScopeLocked)
+	require.False(t, icInfo.AVExclusions)
+	require.False(t, icInfo.HasAutoHostlist)
 }
 
 func TestNewDev_DarwinLayout(t *testing.T) {

@@ -5,10 +5,13 @@ package core
 
 import (
 	"context"
+	"errors"
+	"io/fs"
 	"log/slog"
 	"math/rand"
 	"net"
 	"net/netip"
+	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -89,9 +92,20 @@ func New(o Options) (*Core, error) {
 	p, log := o.Platform, o.Log
 	paths := p.Paths
 
+	_, statErr := os.Stat(paths.Settings)
+	freshSettings := errors.Is(statErr, fs.ErrNotExist)
 	initial, settingsReset, err := store.LoadSettings(paths.Settings)
 	if err != nil {
 		log.Warn("settings", "path", paths.Settings, "err", err)
+	}
+	if freshSettings && p.Name == "darwin" {
+		if !slices.Contains(initial.ProbeSites, "store.steampowered.com") {
+			initial.ProbeSites = append(initial.ProbeSites, "store.steampowered.com")
+		}
+		initial.DPI.Engine = store.EngineSpoofDPI
+		if initial.DPI.SpoofDPI.Strategy == "" {
+			initial.DPI.SpoofDPI.Strategy = "s-split"
+		}
 	}
 	box := app.NewSettingsBox(paths.Settings, initial)
 
@@ -167,10 +181,8 @@ func New(o Options) (*Core, error) {
 		Engine:   eng, DNS: p.DNS, DPI: dpiMgr, Safety: safety{startup: p.Startup, startWatchdog: p.StartWatchdog}, System: system{procs: p.Procs},
 		Picker: picker, Scans: picker, Builder: build, Resolver: net.DefaultResolver,
 		Prober: probe.Prober{
-			Resolve: func(ctx context.Context, host string) ([]netipAddr, error) {
-				return net.DefaultResolver.LookupNetIP(ctx, "ip4", host)
-			},
-			Dial: (&net.Dialer{}).DialContext, Timeout: 5 * time.Second,
+			Resolve: probeResolver(p, eng),
+			Dial:    (&net.Dialer{}).DialContext, Timeout: 5 * time.Second,
 		},
 		Recover:      func() (watchdog.Outcome, error) { return restore(recoverDeps) },
 		Sink:         bus,
@@ -198,9 +210,21 @@ func New(o Options) (*Core, error) {
 		LANAddrs:     netid.LocalLANAddrs,
 		SetMITM:      pw.mitm.set,
 		MITMSelfTest: pw.mitm.selfTest,
-		LeakWatch:    p.LeakWatch,
-		Online:       func() bool { return online(net.Dial) },
+		LeakWatch:         p.LeakWatch,
+		Online:            func() bool { return online(net.Dial) },
+		DefaultDPIEngine:  p.DefaultDPIEngine,
+		DPIBlacklistOnly:  p.DPIBlacklistOnly,
+		StrictAutotuneTLS: p.StrictAutotuneTLS,
+		DPIRouteCheck:     p.DPIRouteCheck,
+		DPIDNSResponse:    p.DPIDNSResponse,
+		DPIStatus: func() (string, int) {
+			st := dpiMgr.Status()
+			return st.TUN, st.Routes
+		},
 	})
+	if p.SetDPIUpstreamIPs != nil {
+		p.SetDPIUpstreamIPs(orch.ActiveUpstreamIPs)
+	}
 	// A test domain most servers fail on is ignored; say so until it is fixed.
 	picker.BrokenTestDomains = func(ds []string) {
 		if len(ds) == 0 {
@@ -451,6 +475,32 @@ func certDeps(p platform.Deps, dw app.DNSServer, cw app.Certs) (app.DNSServer, a
 		return nil, nil
 	}
 	return dw, cw
+}
+
+// probeResolver returns the hostname resolver used by the post-connect and
+// autotune prober. On macOS (EngineProber), probes resolve through Ghostline's
+// own loopback DNS engine (IPv4 only) so SpoofDPI's selective TUN installs the
+// host route before the probe dials TLS.
+func probeResolver(p platform.Deps, eng *engine.Engine) func(context.Context, string) ([]netipAddr, error) {
+	if p.EngineProber {
+		return func(ctx context.Context, host string) ([]netipAddr, error) {
+			ips, err := eng.Resolve(ctx, host)
+			if err != nil {
+				return nil, err
+			}
+			out := make([]netipAddr, 0, len(ips))
+			for _, ip := range ips {
+				ip = ip.Unmap()
+				if ip.Is4() {
+					out = append(out, ip)
+				}
+			}
+			return out, nil
+		}
+	}
+	return func(ctx context.Context, host string) ([]netipAddr, error) {
+		return net.DefaultResolver.LookupNetIP(ctx, "ip4", host)
+	}
 }
 
 // retryRestore returns a function that runs recover on each call until it

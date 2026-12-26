@@ -53,6 +53,8 @@ type Orchestrator struct {
 	sni sniState
 	// leak is the leak watch state; guarded by opMu.
 	leak leakState
+	// dpi is the DPI lifecycle state (route watch, VPN pause, crash limit); guarded by opMu.
+	dpi dpiState
 	// session counts the connections ended, so a leak check that outlives
 	// one records nothing; guarded by mu.
 	session uint64
@@ -258,6 +260,7 @@ func (o *Orchestrator) Connect(ctx context.Context) error {
 		s.Servers = serverNames(o.servers)
 	})
 	o.log("ok", "CONNECTED", "servers", len(o.servers))
+	o.dpi = dpiState{}
 	_ = o.startProxyPhase(context.WithoutCancel(ctx))
 	_ = o.startDNSPhase(context.WithoutCancel(ctx))
 	_ = o.startSNIPhase(context.WithoutCancel(ctx))
@@ -398,7 +401,7 @@ func (o *Orchestrator) connectSteps() []step {
 				return appErr(CodeEngineSelfTest, err)
 			}
 			cfg := engine.Config{ListenV4: o.d.ListenV4, Upstreams: ups, CacheEnabled: true,
-				Rules: o.d.Rules, BlockMode: o.d.Settings().DNSBlockMode}
+				Rules: o.d.Rules, BlockMode: o.d.Settings().DNSBlockMode, OnResponse: o.d.DPIDNSResponse}
 			if v6 {
 				cfg.ListenV6 = o.d.ListenV6
 			}
@@ -583,6 +586,7 @@ func (o *Orchestrator) disconnectLocked(ctx context.Context) []sysdns.RestoreErr
 	if st, err := o.d.States.Load(); o.d.DPI.Running() || (err == nil && st.DPI.Running) {
 		warnIgnored("dpi stop", o.d.DPI.Stop())
 	}
+	o.dpi = dpiState{}
 	warnIgnored("engine stop", o.d.Engine.Stop(ctx))
 	warnIgnored("state reset", o.d.States.Update(func(s *store.State) error {
 		*s = store.CleanState()
@@ -634,7 +638,7 @@ func (o *Orchestrator) Disconnect(ctx context.Context) error {
 	}
 	o.update(func(s *Snapshot) {
 		s.Status, s.Error, s.Since, s.Servers, s.BlockedSites, s.LatencyMs, s.Queries = StatusDisconnected, nil, time.Time{}, nil, nil, 0, 0
-		s.DPI.Running, s.DPI.Engine, s.DPI.Fallback = false, "", false
+		s.DPI.Running, s.DPI.Engine, s.DPI.Fallback, s.DPI.TUN, s.DPI.Routes, s.DPI.Error = false, "", false, "", 0, nil
 		s.Reasons = nil
 	})
 	o.log("system", "DISCONNECTED")
@@ -663,6 +667,40 @@ func (o *Orchestrator) cancelBackground() {
 	}
 	o.bgCtx, o.bgCancel = context.WithCancel(context.Background())
 	o.mu.Unlock()
+}
+
+// ActiveUpstreamIPs returns the IP addresses of the currently active encrypted
+// DNS servers and configured bootstrap resolvers so selective TUN routing
+// never routes Ghostline's own DNS traffic into the TUN.
+func (o *Orchestrator) ActiveUpstreamIPs() []netip.Addr {
+	o.mu.Lock()
+	servers := slices.Clone(o.servers)
+	o.mu.Unlock()
+	var out []netip.Addr
+	add := func(a netip.Addr) {
+		a = a.Unmap()
+		if a.IsValid() && !slices.Contains(out, a) {
+			out = append(out, a)
+		}
+	}
+	for _, sv := range servers {
+		for _, raw := range sv.IPs {
+			if a, err := netip.ParseAddr(raw); err == nil {
+				add(a)
+			}
+		}
+		if u, err := url.Parse(sv.Address); err == nil && u.Hostname() != "" {
+			if a, err := netip.ParseAddr(u.Hostname()); err == nil {
+				add(a)
+			}
+		}
+	}
+	for _, b := range o.d.Settings().Bootstrap {
+		if ap, err := netip.ParseAddrPort(b); err == nil {
+			add(ap.Addr())
+		}
+	}
+	return out
 }
 
 // recordDPI persists GoodbyeDPI's state while DNS is redirected, so the

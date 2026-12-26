@@ -4,6 +4,7 @@
 package platform
 
 import (
+	"net/netip"
 	"time"
 
 	"github.com/hashcott/ghostline/internal/certstore"
@@ -17,6 +18,7 @@ import (
 	"github.com/hashcott/ghostline/internal/store"
 	"github.com/hashcott/ghostline/internal/sysdns"
 	"github.com/hashcott/ghostline/internal/sysproxy"
+	"github.com/miekg/dns"
 )
 
 // Deps is everything OS-specific Ghostline uses.
@@ -73,4 +75,26 @@ type Deps struct {
 	// every network change (macOS, where another location's DNS can only be
 	// restored once the user switches back to it).
 	RetryRestore bool
+
+	// DefaultDPIEngine is the default DPI engine for this OS ("" means zapret2).
+	DefaultDPIEngine string
+	// DPIBlacklistOnly forces selective blacklist scope without mutating
+	// s.DPI.Scope (macOS selective TUN).
+	DPIBlacklistOnly bool
+	// StrictAutotuneTLS requires every probed site to pass DNS, TCP and TLS
+	// during autotune (macOS).
+	StrictAutotuneTLS bool
+	// EngineProber resolves probe sites through the loopback DNS engine
+	// (IPv4 only) instead of the OS resolver (macOS).
+	EngineProber bool
+	// DPIDNSResponse hooks loopback DNS answers (macOS selective TUN).
+	DPIDNSResponse func(qname string, msg *dns.Msg)
+	// DPIRouteCheck queries the OS default IPv4 route for DPI lifecycle checks.
+	DPIRouteCheck func() (iface, gw string, isVPN bool, err error)
+	// SetDPIUpstreamIPs wires the active DNS upstream IP lookup into the DPI
+	// interceptor once the orchestrator is constructed.
+	SetDPIUpstreamIPs func(fn func() []netip.Addr)
+	// KillDPIPID kills an orphaned DPI engine PID recorded in state.json
+	// during recovery after verifying its executable path (macOS).
+	KillDPIPID func(pid int, engine string) error
 }

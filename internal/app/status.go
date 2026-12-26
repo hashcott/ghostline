@@ -21,11 +21,14 @@ const (
 
 // DPIStatus summarises the DPI engine for the UI.
 type DPIStatus struct {
-	Enabled  bool   `json:"enabled"`
-	Running  bool   `json:"running"`
-	Engine   string `json:"engine"`   // engine actually running, "" when stopped
-	Preset   string `json:"preset"`   // strategy/preset actually running
-	Fallback bool   `json:"fallback"` // GoodbyeDPI runs because zapret2 could not
+	Enabled  bool      `json:"enabled"`
+	Running  bool      `json:"running"`
+	Engine   string    `json:"engine"`   // engine actually running, "" when stopped
+	Preset   string    `json:"preset"`   // strategy/preset actually running
+	Fallback bool      `json:"fallback"` // GoodbyeDPI runs because zapret2 could not
+	TUN      string    `json:"tun,omitempty"`
+	Routes   int       `json:"routes"`
+	Error    *AppError `json:"error,omitempty"`
 }
 
 // ReasonDPIFallback marks the connection degraded while GoodbyeDPI stands
@@ -97,6 +100,11 @@ func (s Snapshot) clone() Snapshot {
 	if s.Error != nil {
 		e := *s.Error
 		c.Error = &e
+	}
+	if s.DPI.Error != nil {
+		e := *s.DPI.Error
+		e.Params = maps.Clone(e.Params)
+		c.DPI.Error = &e
 	}
 	if s.FakeSNI.Error != nil {
 		e := *s.FakeSNI.Error

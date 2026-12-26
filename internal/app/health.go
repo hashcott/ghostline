@@ -109,6 +109,7 @@ func (o *Orchestrator) healthLoop(ctx context.Context, ticks <-chan time.Time) {
 		o.checkProxyHealth(ctx)
 		o.checkDNSHealth(ctx)
 		o.checkSNIHealth(ctx)
+		o.checkDPIHealth(ctx, now)
 		failing := o.d.Engine.SelfTest(ctx) != nil || o.upstreamsFailing(o.d.Engine.Stats())
 		if !failing {
 			failingSince = time.Time{}
@@ -231,6 +232,7 @@ func (o *Orchestrator) OnNetworkChange(ctx context.Context) {
 			o.checkLeakAfterChange(bg)
 		}()
 	}
+	o.reconcileDPIRoute(ctx)
 	// Another network has its own ranking: use it, or build one.
 	go func() {
 		if st, ok := o.d.Picker.(interface{ Stale() bool }); ok && st.Stale() && o.refresh != nil {
@@ -278,6 +280,11 @@ func (o *Orchestrator) OnResume(ctx context.Context) {
 	}
 	if o.d.Engine.SelfTest(ctx) != nil || o.upstreamsFailing(o.d.Engine.Stats()) {
 		o.heal(ctx)
+	}
+	if o.d.DPIBlacklistOnly && o.d.DPI.Running() {
+		if err := o.RestartDPI(ctx); err != nil {
+			o.logCodedErr("dpi", err)
+		}
 	}
 }
 

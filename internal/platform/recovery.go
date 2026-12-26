@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"errors"
 	"log/slog"
 
 	"github.com/hashcott/ghostline/internal/certs"
@@ -13,10 +14,27 @@ import (
 // headless --restore, --watchdog and --remove-certs modes all use it (and
 // the daemon), so none of them can miss a cleanup step.
 func (d Deps) Recovery(states *store.StateStore, stopDPI func() error, log *slog.Logger) watchdog.Deps {
+	stop := stopDPI
+	if d.KillDPIPID != nil {
+		orig := stopDPI
+		stop = func() error {
+			var kerr error
+			if states != nil {
+				if st, err := states.Load(); err == nil && st.DPI.PID > 0 {
+					kerr = d.KillDPIPID(st.DPI.PID, st.DPI.Engine)
+				}
+			}
+			var serr error
+			if orig != nil {
+				serr = orig()
+			}
+			return errors.Join(kerr, serr)
+		}
+	}
 	return watchdog.Deps{
 		States:          states,
 		DNS:             d.DNS,
-		StopDPI:         stopDPI,
+		StopDPI:         stop,
 		Alive:           d.Procs.Alive,
 		Log:             log,
 		RestoreSysProxy: d.SysProxy.RestoreIfOurs,

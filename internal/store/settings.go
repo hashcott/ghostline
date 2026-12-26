@@ -217,15 +217,17 @@ func ValidateProxy(p ProxySettings) error {
 }
 
 // DPISettings configures the DPI bypass engine. Preset and CustomArgs are
-// GoodbyeDPI's (kept at this level for older files); zapret2 has its own.
+// GoodbyeDPI's (kept at this level for older files); zapret2 and spoofdpi
+// each have their own nested settings.
 type DPISettings struct {
-	Enabled        bool            `json:"enabled"`
-	Engine         string          `json:"engine"` // "goodbyedpi" | "zapret2"
-	Preset         string          `json:"preset"`
-	CustomArgs     string          `json:"customArgs"`
-	Scope          string          `json:"scope"`
-	Zapret2        Zapret2Settings `json:"zapret2"`
-	HideEngineHint bool            `json:"hideEngineHint"`
+	Enabled        bool             `json:"enabled"`
+	Engine         string           `json:"engine"` // "goodbyedpi" | "zapret2" | "spoofdpi"
+	Preset         string           `json:"preset"`
+	CustomArgs     string           `json:"customArgs"`
+	Scope          string           `json:"scope"`
+	Zapret2        Zapret2Settings  `json:"zapret2"`
+	SpoofDPI       SpoofDPISettings `json:"spoofdpi"`
+	HideEngineHint bool             `json:"hideEngineHint"`
 }
 
 // Zapret2Settings is the zapret2 engine's part of DPISettings.
@@ -235,10 +237,17 @@ type Zapret2Settings struct {
 	AutoHostlist bool   `json:"autoHostlist"`
 }
 
+// SpoofDPISettings is the spoofdpi engine's part of DPISettings (macOS).
+type SpoofDPISettings struct {
+	Strategy   string `json:"strategy"`
+	CustomArgs string `json:"customArgs"`
+}
+
 // DPI engine IDs.
 const (
 	EngineGoodbyeDPI = "goodbyedpi"
 	EngineZapret2    = "zapret2"
+	EngineSpoofDPI   = "spoofdpi"
 )
 
 type FragmentSettings struct {
@@ -383,7 +392,7 @@ func MigrateSettings(b []byte) (Settings, error) {
 	if head.Version < 3 {
 		s.DPI.Engine = EngineGoodbyeDPI
 	}
-	if s.DPI.Engine != EngineGoodbyeDPI && s.DPI.Engine != EngineZapret2 {
+	if s.DPI.Engine != EngineGoodbyeDPI && s.DPI.Engine != EngineZapret2 && s.DPI.Engine != EngineSpoofDPI {
 		s.DPI.Engine = EngineZapret2
 	}
 	s.Version = 5

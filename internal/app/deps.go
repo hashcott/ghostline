@@ -20,6 +20,7 @@ import (
 	"github.com/hashcott/ghostline/internal/store"
 	"github.com/hashcott/ghostline/internal/sysdns"
 	"github.com/hashcott/ghostline/internal/watchdog"
+	"github.com/miekg/dns"
 )
 
 // Engine is the loopback DNS server.
@@ -220,4 +221,20 @@ type Deps struct {
 	// Online reports whether there is a network, so that a failed check
 	// without one is not called a leak; nil means always.
 	Online func() bool
+	// DefaultDPIEngine is the DPI engine used when the saved one is not
+	// installed on this OS (defaults to store.EngineZapret2 when empty).
+	DefaultDPIEngine string
+	// DPIBlacklistOnly forces selective blacklist scope without mutating
+	// s.DPI.Scope (macOS selective TUN).
+	DPIBlacklistOnly bool
+	// StrictAutotuneTLS requires every probed site to reach StageOK or
+	// StageHTTP during autotune (rejecting StageDNS and StageTCP too).
+	StrictAutotuneTLS bool
+	// DPIRouteCheck returns the OS default IPv4 route for selective TUN
+	// network-change and VPN monitoring; nil disables route watching.
+	DPIRouteCheck func() (iface, gw string, isVPN bool, err error)
+	// DPIDNSResponse hooks loopback DNS answers in engine.Config.OnResponse.
+	DPIDNSResponse func(qname string, msg *dns.Msg)
+	// DPIStatus reports live TUN interface and host route count.
+	DPIStatus func() (tun string, routes int)
 }

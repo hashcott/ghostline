@@ -93,3 +93,39 @@ func TestRecovery_WiresEveryCleanup(t *testing.T) {
 	require.False(t, roots.Has(certstore.Thumbprint(session)))
 	require.True(t, roots.Has(certstore.Thumbprint(lan)))
 }
+
+func TestRecovery_KillsOrphanedDPIPIDBeforeStopDPI(t *testing.T) {
+	dir := t.TempDir()
+	stPath := filepath.Join(dir, "state.json")
+	states := store.NewStateStore(stPath, nil)
+	require.NoError(t, store.WriteJSONAtomic(stPath, store.State{
+		Version: 5,
+		Phase:   store.PhaseDNSSet,
+		DPI:     store.DPIState{Running: true, PID: 4321, Engine: store.EngineSpoofDPI},
+	}))
+
+	var order []string
+	var gotPID int
+	var gotEngine string
+	p := Deps{
+		DNS:      sysdns.UnsupportedBackend{},
+		SysProxy: sysproxy.Unsupported{},
+		Certs:    certstore.Unsupported{},
+		Firewall: firewall.Unsupported{},
+		Procs:    &recProcs{},
+		KillDPIPID: func(pid int, engine string) error {
+			gotPID, gotEngine = pid, engine
+			order = append(order, "kill")
+			return nil
+		},
+	}
+	d := p.Recovery(states, func() error {
+		order = append(order, "stop")
+		return nil
+	}, slog.Default())
+
+	require.NoError(t, d.StopDPI())
+	require.Equal(t, 4321, gotPID)
+	require.Equal(t, store.EngineSpoofDPI, gotEngine)
+	require.Equal(t, []string{"kill", "stop"}, order)
+}

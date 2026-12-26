@@ -281,7 +281,7 @@ func (s *Service) saveSettings(n store.Settings, owned bool) error {
 	if n.FakeSNI.Enabled && n.FakeSNI.AckVersion < FakeSNIWarningVersion {
 		return appErr(CodeFakeSNINotAcked, nil)
 	}
-	if n.DPI.Scope == string(dpi.ScopeBlacklist) && old.DPI.Scope != n.DPI.Scope {
+	if !s.o.d.DPIBlacklistOnly && n.DPI.Scope == string(dpi.ScopeBlacklist) && old.DPI.Scope != n.DPI.Scope {
 		if txt, _ := s.GetDPIBlacklist(); dpi.BlacklistEntries(txt) == 0 {
 			return appErr(CodeDPIBlacklistEmpty, nil)
 		}
@@ -579,11 +579,12 @@ func (s *Service) GetDPIBlacklist() (string, error) {
 	return string(b), err
 }
 
-// SaveDPIBlacklist writes the blacklist file and applies it now: zapret2
-// re-reads it by itself, GoodbyeDPI is restarted. An empty list is refused:
-// the engine would then bypass nothing.
+// SaveDPIBlacklist writes the blacklist file and applies it now: zapret2 and
+// spoofdpi re-read it by themselves, GoodbyeDPI is restarted. An empty list is
+// refused on Windows/Linux (the engine would bypass nothing), but allowed on
+// selective TUN (macOS) where it cleanly clears all routes.
 func (s *Service) SaveDPIBlacklist(text string) error {
-	if dpi.BlacklistEntries(text) == 0 {
+	if !s.o.d.DPIBlacklistOnly && dpi.BlacklistEntries(text) == 0 {
 		return appErr(CodeDPIBlacklistEmpty, nil)
 	}
 	if err := os.MkdirAll(s.x.Paths.DataDir, 0o755); err != nil {
@@ -597,7 +598,7 @@ func (s *Service) SaveDPIBlacklist(text string) error {
 
 // validateDPI checks the engine and each engine's custom args.
 func (s *Service) validateDPI(d store.DPISettings) error {
-	if d.Engine != store.EngineGoodbyeDPI && d.Engine != store.EngineZapret2 {
+	if d.Engine != store.EngineGoodbyeDPI && d.Engine != store.EngineZapret2 && d.Engine != store.EngineSpoofDPI {
 		return fmt.Errorf("settings: unknown DPI engine %q", d.Engine)
 	}
 	check := func(engine, custom string, used bool) error {
@@ -616,13 +617,16 @@ func (s *Service) validateDPI(d store.DPISettings) error {
 	if err := check(store.EngineGoodbyeDPI, d.CustomArgs, d.Preset == "custom"); err != nil {
 		return err
 	}
-	return check(store.EngineZapret2, d.Zapret2.CustomArgs, d.Zapret2.Strategy == "custom")
+	if err := check(store.EngineZapret2, d.Zapret2.CustomArgs, d.Zapret2.Strategy == "custom"); err != nil {
+		return err
+	}
+	return check(store.EngineSpoofDPI, d.SpoofDPI.CustomArgs, d.SpoofDPI.Strategy == "custom")
 }
 
 // dpiChanged reports a change that a running engine must restart for.
 func dpiChanged(a, b store.DPISettings) bool {
 	return a.Engine != b.Engine || a.Preset != b.Preset || a.CustomArgs != b.CustomArgs || a.Scope != b.Scope ||
-		a.Zapret2 != b.Zapret2
+		a.Zapret2 != b.Zapret2 || a.SpoofDPI != b.SpoofDPI
 }
 
 // DPIStrategies lists an engine's strategies in autotune order.
@@ -679,6 +683,9 @@ func (s *Service) SaveDPIAutoHostlist(domains []string) error {
 // DPIEngineDir is the folder an engine runs from, for antivirus exclusions.
 func (s *Service) DPIEngineDir(engine string) string { return filepath.Join(s.x.Paths.BinDir, engine) }
 
+// RetryDPI clears crash backoff and restarts DPI with the configured engine.
+func (s *Service) RetryDPI() error { return s.o.RetryDPI(context.Background()) }
+
 // RetryZapret2 restarts DPI with the configured engine after a fallback.
 func (s *Service) RetryZapret2() error { return s.o.RestartDPI(context.Background()) }
 
@@ -732,12 +739,22 @@ type DPIEngineInfo struct {
 	Exe string `json:"exe"`
 }
 
+// DPIDomainGroup is a curated set of domains for selective TUN routing.
+type DPIDomainGroup struct {
+	ID      string            `json:"id"`
+	Name    map[string]string `json:"name"`
+	Domains []string          `json:"domains"`
+}
+
 // DPIInfo is what the DPI page shows about this OS: its engines, how
 // packets reach them, and whether antivirus exclusions matter.
 type DPIInfo struct {
-	Engines      []DPIEngineInfo `json:"engines"`
-	Mechanism    string          `json:"mechanism"`
-	AVExclusions bool            `json:"avExclusions"`
+	Engines         []DPIEngineInfo  `json:"engines"`
+	Mechanism       string           `json:"mechanism"`
+	AVExclusions    bool             `json:"avExclusions"`
+	ScopeLocked     bool             `json:"scopeLocked"`
+	HasAutoHostlist bool             `json:"hasAutoHostlist"`
+	Groups          []DPIDomainGroup `json:"groups,omitempty"`
 }
 
 // DPIInfo describes this OS's DPI engines (empty when unknown).
@@ -855,7 +872,18 @@ func RunStats(s *Service, ctx context.Context, ticks <-chan time.Time) {
 		}
 		st := s.o.d.Engine.Stats()
 		ev := StatsEvent{Queries: st.Queries, LatencyMs: int(st.AvgLatency / time.Millisecond)}
-		s.o.update(func(sn *Snapshot) { sn.Queries, sn.LatencyMs = ev.Queries, ev.LatencyMs })
+		var tun string
+		var routes int
+		hasDPIStatus := s.o.d.DPIStatus != nil
+		if hasDPIStatus {
+			tun, routes = s.o.d.DPIStatus()
+		}
+		s.o.update(func(sn *Snapshot) {
+			sn.Queries, sn.LatencyMs = ev.Queries, ev.LatencyMs
+			if hasDPIStatus && sn.DPI.Running {
+				sn.DPI.TUN, sn.DPI.Routes = tun, routes
+			}
+		})
 		s.x.Bus.Emit(EventStats, ev)
 	}
 }

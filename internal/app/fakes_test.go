@@ -13,6 +13,7 @@ import (
 	builtinStrategies "github.com/hashcott/ghostline/assets/strategies"
 	"github.com/hashcott/ghostline/internal/dpi"
 	"github.com/hashcott/ghostline/internal/dpi/goodbyedpi"
+	"github.com/hashcott/ghostline/internal/dpi/spoofdpi"
 	"github.com/hashcott/ghostline/internal/dpi/zapret2"
 	"github.com/hashcott/ghostline/internal/dpi/zapret2/strategies"
 	"github.com/hashcott/ghostline/internal/engine"
@@ -212,6 +213,7 @@ type dpiStart struct {
 
 var testEngines = map[string]dpi.Engine{
 	"goodbyedpi": goodbyedpi.New(),
+	"spoofdpi":   spoofdpi.New(),
 	"zapret2": zapret2.New(func() strategies.List {
 		l, err := strategies.Parse(builtinStrategies.BuiltinJSON, zapret2.ValidateArgs)
 		if err != nil {

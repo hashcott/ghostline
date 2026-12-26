@@ -34,6 +34,9 @@ const (
 	CodeDPIBlockedByAV       = "DPI_BLOCKED_BY_AV"
 	CodeDPIKernelUnsupported = "DPI_KERNEL_UNSUPPORTED"
 	CodeDPIDriverBusy        = "DPI_DRIVER_BUSY"
+	CodeDPIVPNActive         = "DPI_VPN_ACTIVE"
+	CodeDPIRouteFailed       = "DPI_ROUTE_FAILED"
+	CodeDPICrashed           = "DPI_ENGINE_CRASHED"
 	// CodeSessionPending: the system proxy waits for a user's desktop
 	// session (Linux, before login).
 	CodeSessionPending = "SESSION_PENDING"

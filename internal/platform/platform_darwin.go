@@ -1,12 +1,16 @@
 package platform
 
 import (
+	"net/netip"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
+	spoofdpiFiles "github.com/hashcott/ghostline/assets/spoofdpi"
 	"github.com/hashcott/ghostline/internal/certstore"
 	"github.com/hashcott/ghostline/internal/dpi"
+	"github.com/hashcott/ghostline/internal/dpi/spoofdpi"
 	"github.com/hashcott/ghostline/internal/dpi/zapret2/strategies"
 	"github.com/hashcott/ghostline/internal/firewall"
 	"github.com/hashcott/ghostline/internal/netid"
@@ -25,8 +29,8 @@ const (
 	daemonRunDir  = "/var/run/ghostline"
 )
 
-// New wires the macOS daemon. DNS, system proxy, firewall, network identity
-// and processes are real; certificates and the DPI engine are not offered yet.
+// New wires the macOS daemon. DNS, system proxy, firewall, network identity,
+// processes and SpoofDPI selective TUN are real; certificates stay disabled.
 func New(exe string) (Deps, error) {
 	return newDarwin(exe, daemonDataDir, daemonLogDir, daemonRunDir)
 }
@@ -50,6 +54,20 @@ func newDarwin(exe, dataDir, logDir, runDir string) (Deps, error) {
 	paths := store.PathsIn(dataDir, logDir)
 	paths.BinDir = filepath.Join(filepath.Dir(dataDir), "bin") // outside data/ (0700)
 	secretKey := secrets.NewFileKey(filepath.Join(dataDir, "secret.key"))
+
+	var upstreamMu sync.RWMutex
+	var upstreamFn func() []netip.Addr
+	tr, runner := dpi.NewDarwinTunInterceptor(func() []netip.Addr {
+		upstreamMu.RLock()
+		fn := upstreamFn
+		upstreamMu.RUnlock()
+		if fn == nil {
+			return nil
+		}
+		return fn()
+	})
+	spoofdpiExe := filepath.Join(paths.BinDir, "spoofdpi", "spoofdpi")
+
 	return Deps{
 		Name:   "darwin",
 		Paths:  paths,
@@ -61,9 +79,38 @@ func newDarwin(exe, dataDir, logDir, runDir string) (Deps, error) {
 		Certs:    certstore.Unsupported{},
 		Firewall: firewall.NewMacOS(exe, paths.DataDir),
 
-		DPIRunner:      dpi.UnsupportedRunner{},
-		DPIInterceptor: dpi.NoInterceptor{},
-		DPIEngines:     func(func() strategies.List) []dpi.Installed { return nil },
+		DPIRunner:      runner,
+		DPIInterceptor: tr,
+		DPIEngines: func(func() strategies.List) []dpi.Installed {
+			return []dpi.Installed{{Engine: spoofdpi.New(), Assets: spoofdpiFiles.FS}}
+		},
+		DefaultDPIEngine:  store.EngineSpoofDPI,
+		DPIBlacklistOnly:  true,
+		StrictAutotuneTLS: true,
+		EngineProber:      true,
+		DPIDNSResponse:    tr.HandleDNS,
+		DPIRouteCheck: func() (string, string, bool, error) {
+			rt, err := tr.DefaultRoute()
+			if err != nil {
+				return "", "", false, err
+			}
+			gw := ""
+			if rt.Gateway.IsValid() {
+				gw = rt.Gateway.String()
+			}
+			return rt.Interface, gw, rt.IsVPN, nil
+		},
+		SetDPIUpstreamIPs: func(fn func() []netip.Addr) {
+			upstreamMu.Lock()
+			upstreamFn = fn
+			upstreamMu.Unlock()
+		},
+		KillDPIPID: func(pid int, engine string) error {
+			if engine != "" && engine != store.EngineSpoofDPI {
+				return nil
+			}
+			return dpi.KillProcessIfExe(pid, spoofdpiExe)
+		},
 
 		// launchd runs the daemon and restarts it, so Connect's safety step
 		// has nothing to start.

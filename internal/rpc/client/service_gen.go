@@ -102,6 +102,7 @@ func init() {
 	application.RegisterBindingMethodID((*Service).RestoreDNSNow, 2705699194)
 	application.RegisterBindingMethodID((*Service).RestoreSystemProxy, 432049994)
 	application.RegisterBindingMethodID((*Service).RetryCertRemoval, 1075076607)
+	application.RegisterBindingMethodID((*Service).RetryDPI, 1311166310)
 	application.RegisterBindingMethodID((*Service).RetryFakeSNI, 1057487630)
 	application.RegisterBindingMethodID((*Service).RetryProxy, 1163466545)
 	application.RegisterBindingMethodID((*Service).RetryZapret2, 2380369949)
@@ -550,6 +551,10 @@ func (s *Service) RestoreSystemProxy() error {
 
 func (s *Service) RetryCertRemoval() error {
 	return s.call(context.Background(), "RetryCertRemoval", nil)
+}
+
+func (s *Service) RetryDPI() error {
+	return s.call(context.Background(), "RetryDPI", nil)
 }
 
 func (s *Service) RetryFakeSNI() error {
