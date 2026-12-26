@@ -214,11 +214,13 @@ jobs:
           CGO_ENABLED: "0"
         run: go build -o ghostlined ./cmd/ghostlined
       # Compiled as this user: root never writes to the Go cache.
-      - name: Root integration (system DNS, kill -9 recovery)
+      - name: Root integration (system DNS, selective TUN DPI, kill -9 recovery)
         run: |
           go test -c -tags integration_root -o "$RUNNER_TEMP/sysdns.test" ./internal/sysdns
+          go test -c -tags integration_root -o "$RUNNER_TEMP/dpi.test" ./internal/dpi
           go test -c -tags integration_root -o "$RUNNER_TEMP/ghostlined.test" ./cmd/ghostlined
           sudo "$RUNNER_TEMP/sysdns.test" -test.v -test.run TestRoot
+          sudo "$RUNNER_TEMP/dpi.test" -test.v -test.run TestRoot
           sudo GHOSTLINED_BIN="$PWD/ghostlined" "$RUNNER_TEMP/ghostlined.test" -test.v -test.run TestRoot
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
