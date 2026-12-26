@@ -9,7 +9,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 package_sh="$here/package.sh"
 plist_tmpl="$here/Info.plist.tmpl"
-icon_png="$repo/build/appicon.png"
+icon_png="$repo/build/darwin/appicon.png"
 
 tmp=$(mktemp -d)
 mnt=""

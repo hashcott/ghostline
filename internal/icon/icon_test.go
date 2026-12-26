@@ -66,3 +66,40 @@ func TestRingTemplate(t *testing.T) {
 		}
 	}
 }
+
+func TestAppIcon(t *testing.T) {
+	img, err := png.Decode(bytes.NewReader(icon.AppIcon(128)))
+	require.NoError(t, err)
+	require.Equal(t, 128, img.Bounds().Dx())
+	require.Equal(t, 128, img.Bounds().Dy())
+
+	// Rounded squircle leaves outer corners transparent.
+	_, _, _, cornerA := img.At(0, 0).RGBA()
+	require.Zero(t, cornerA)
+
+	// Dark obsidian interior between centre dot and outer ring gives high contrast.
+	r, g, b, a := img.At(64, 42).RGBA()
+	require.Equal(t, uint32(0xffff), a)
+	require.Less(t, r, uint32(0x3000))
+	require.Less(t, g, uint32(0x6000))
+	require.Less(t, b, uint32(0x5000))
+
+	// Centre dot is bright neon green.
+	_, gDot, _, aDot := img.At(64, 64).RGBA()
+	require.Equal(t, uint32(0xffff), aDot)
+	require.Greater(t, gDot, uint32(0xf000))
+}
+
+func TestAppIconSquare(t *testing.T) {
+	img, err := png.Decode(bytes.NewReader(icon.AppIconSquare(128)))
+	require.NoError(t, err)
+	require.Equal(t, 128, img.Bounds().Dx())
+	require.Equal(t, 128, img.Bounds().Dy())
+
+	// Full-bleed square has opaque dark corners so macOS clips cleanly without a grey plate.
+	r, g, b, a := img.At(0, 0).RGBA()
+	require.Equal(t, uint32(0xffff), a)
+	require.Less(t, r, uint32(0x2000))
+	require.Less(t, g, uint32(0x3000))
+	require.Less(t, b, uint32(0x3000))
+}

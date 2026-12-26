@@ -21,4 +21,4 @@ tasks:
     summary: Builds bin/Ghostline-<ver>-macos-arm64.dmg containing Ghostline.app
     deps: [build]
     cmds:
-      - VERSION="{{.VERSION}}" APP_BIN=bin/darwin/Ghostline DAEMON_BIN=bin/darwin/ghostlined ICON_PNG=build/appicon.png OUT_DIR=bin bash build/darwin/package.sh
+      - VERSION="{{.VERSION}}" APP_BIN=bin/darwin/Ghostline DAEMON_BIN=bin/darwin/ghostlined ICON_PNG=build/darwin/appicon.png OUT_DIR=bin bash build/darwin/package.sh

@@ -8,7 +8,7 @@
 #   VERSION                  (default: dev)
 #   APP_BIN                  (default: bin/darwin/Ghostline)
 #   DAEMON_BIN               (default: bin/darwin/ghostlined)
-#   ICON_PNG                 (default: build/appicon.png)
+#   ICON_PNG                 (default: build/darwin/appicon.png)
 #   OUT_DIR                  (default: bin)
 #   APPLE_SIGNING_IDENTITY   (optional; empty = ad-hoc --sign -)
 #   APPLE_NOTARY_APPLE_ID    (optional; requires team id + password)
@@ -22,7 +22,7 @@ plist_tmpl="$here/Info.plist.tmpl"
 VERSION="${VERSION:-dev}"
 APP_BIN="${APP_BIN:-bin/darwin/Ghostline}"
 DAEMON_BIN="${DAEMON_BIN:-bin/darwin/ghostlined}"
-ICON_PNG="${ICON_PNG:-build/appicon.png}"
+ICON_PNG="${ICON_PNG:-build/darwin/appicon.png}"
 OUT_DIR="${OUT_DIR:-bin}"
 APPLE_SIGNING_IDENTITY="${APPLE_SIGNING_IDENTITY:-}"
 APPLE_NOTARY_APPLE_ID="${APPLE_NOTARY_APPLE_ID:-}"
