@@ -10,7 +10,7 @@
 <link rel="icon" href="appicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <style>
   /* The page's one idea: Earth at night. Questions leave home as light and
@@ -56,14 +56,270 @@
   .cap { position: absolute; z-index: 3; right: var(--side); bottom: 22px; margin: 0; max-width: 25em; font-size: 15px; line-height: 1.5; text-align: right; text-shadow: 0 1px 8px var(--bg); }
   #stop { background: none; border: 0; padding: 4px 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
-  /* One button: the app is the only colour here */
-  .button { --glow: 62% 40px; display: grid; grid-template-columns: 5fr 3fr 5fr; column-gap: var(--side); align-items: end; }
+  /* One button: live HTML replica of Ghostline — sharp at any DPI, same physics as the app. */
+  .button {
+    --glow: 62% 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 4.2fr) minmax(272px, 3.4fr) minmax(320px, 4.4fr);
+    column-gap: clamp(20px, 3.4vw, 56px);
+    align-items: end;
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 720px;
+  }
   .button > div { align-self: start; }
   .button .say { margin-top: 24px; }
-  .button figure { margin: 0; }
-  .button img { display: block; width: 100%; height: auto; }
-  .button figcaption { margin-top: 14px; font-size: 16px; font-weight: 600; }
-  .button .on { max-width: 475px; justify-self: end; width: 100%; }
+  .button .on { max-width: 440px; justify-self: end; width: 100%; }
+  .button .off { max-width: 364px; justify-self: end; width: 100%; }
+  .demo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 20px; }
+  .demo-pause {
+    background: none; border: 1px solid var(--edge); border-radius: 6px;
+    padding: 8px 14px; font: 600 14px var(--sans); color: var(--dim); cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .demo-pause:hover { border-color: var(--text); color: var(--text); }
+  .demo-try-hint { margin: 0; font-size: 14px; color: var(--dim); }
+
+  .button figure { margin: 0; min-width: 0; }
+  .button figcaption { margin-top: 14px; font-size: 16px; font-weight: 600; line-height: 1.45; }
+  /* Authentic Ghostline desktop window rendered in crisp HTML/CSS/SVG */
+  .gl-win {
+    --gl-bg: #05070a;
+    --gl-panel: rgba(0, 0, 0, 0.56);
+    --gl-green: #00ffa3;
+    --gl-cyan: #00d0ff;
+    --gl-text: #b8ffe4;
+    --gl-strong: #e6fff6;
+    --gl-dim: rgba(184, 255, 228, 0.62);
+    --gl-line: rgba(0, 255, 163, 0.18);
+    --gl-line-strong: rgba(0, 255, 163, 0.36);
+    --gl-grid: rgba(0, 255, 163, 0.055);
+    --gl-corners: conic-gradient(at 9px 9px, transparent 75%, #000 0) 0 0 / calc(100% - 9px) calc(100% - 9px);
+    container-type: inline-size;
+    display: flex; flex-direction: column;
+    min-height: 472px;
+    background: var(--gl-bg); color: var(--gl-text);
+    font: 400 clamp(10.5px, 2.75cqi, 12px)/1.45 var(--mono);
+    border: 1px solid var(--gl-line-strong); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.03);
+    user-select: none; -webkit-font-smoothing: antialiased;
+  }
+  .gl-win.is-featured {
+    min-height: 556px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 42px rgba(0, 255, 163, 0.09), 0 0 0 1px rgba(0, 255, 163, 0.12);
+  }
+  .gl-top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; border-bottom: 1px solid var(--gl-line);
+    color: var(--gl-green); font-size: clamp(10px, 2.65cqi, 11.5px); letter-spacing: 0.08em;
+  }
+  .gl-brand { font-weight: 700; white-space: nowrap; }
+  .gl-ctrl { display: flex; align-items: center; gap: 6px; }
+  .gl-lang-pill {
+    border: 1px solid var(--gl-line-strong); padding: 2px 7px; font-size: clamp(9.5px, 2.4cqi, 11px);
+    color: var(--gl-green); letter-spacing: 0.03em; background: rgba(0, 255, 163, 0.04);
+  }
+  .gl-winbtn { color: var(--gl-dim); font-size: 11px; padding: 0 3px; line-height: 1; }
+  .gl-tabs {
+    display: flex; align-items: flex-end; gap: 4px; padding: 4px 12px 0;
+    border-bottom: 1px solid var(--gl-line); font-size: clamp(10.5px, 2.75cqi, 12px);
+  }
+  .gl-tab {
+    padding: 6px 9px; margin-bottom: -1px; color: var(--gl-text); letter-spacing: 0.06em;
+    border: 0; border-bottom: 2px solid transparent; background: none; font: inherit;
+  }
+  .gl-tab.is-on { color: var(--gl-green); font-weight: 700; border-bottom-color: var(--gl-green); }
+  .gl-tab-full { cursor: pointer; transition: color 0.15s; }
+  .gl-tab-full:hover { color: var(--gl-green); }
+
+  .gl-body {
+    position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    background-image:
+      radial-gradient(circle at 50% 30%, transparent 25%, var(--gl-bg) 75%),
+      linear-gradient(var(--gl-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--gl-grid) 1px, transparent 1px);
+    background-size: auto, 22px 22px, 22px 22px;
+  }
+  /* Connecting radar scan line sweeping down over the grid */
+  .gl-body[data-status="busy"]::before {
+    content: ""; position: absolute; inset: 0; border-top: 1px solid var(--gl-cyan);
+    background: linear-gradient(rgba(0, 208, 255, 0.14), transparent 56px);
+    pointer-events: none; opacity: 0;
+  }
+  .gl-hero {
+    display: flex; flex-direction: column; align-items: center;
+    gap: clamp(10px, 3.2cqi, 15px); padding: clamp(24px, 7.5cqi, 34px) 12px clamp(12px, 3cqi, 16px);
+  }
+  /* PowerButton: exact 60-tick dial + orbiting neon comet + inner counter-rotating gyro ring */
+  .gl-power {
+    --c: var(--gl-green); --orbit: var(--gl-cyan); --size: clamp(96px, 29cqi, 126px);
+    position: relative; width: var(--size); height: var(--size); border-radius: 50%;
+    border: 2px solid var(--c); display: grid; place-items: center; color: var(--c); cursor: pointer;
+    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 14%, transparent) 0%, rgba(5, 7, 10, 0.88) 72%);
+    box-shadow: 0 0 30px color-mix(in srgb, var(--c) 34%, transparent), inset 0 0 26px color-mix(in srgb, var(--c) 16%, transparent);
+    transition: box-shadow 0.28s ease, border-color 0.28s ease, color 0.28s ease, transform 0.16s ease;
+    padding: 0;
+  }
+  .gl-power svg {
+    position: relative; z-index: 2; width: 36%; height: 36%;
+    filter: drop-shadow(0 0 8px var(--c)); transition: transform 0.25s ease, filter 0.28s ease;
+  }
+  .gl-power::before {
+    content: ""; position: absolute; inset: -13px; border-radius: 50%; pointer-events: none;
+    background: repeating-conic-gradient(from -0.6deg, var(--tick, var(--gl-cyan)) 0 1.2deg, transparent 0 6deg);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+    opacity: 0.55;
+  }
+  .gl-orbit {
+    position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 0deg, transparent 0deg, transparent 235deg, color-mix(in srgb, var(--orbit) 45%, transparent) 305deg, var(--c) 354deg, #fff 360deg);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    filter: drop-shadow(0 0 6px var(--c)); opacity: 0.85; transition: opacity 0.3s ease;
+  }
+  .gl-inner {
+    position: absolute; inset: 7px; border-radius: 50%; pointer-events: none;
+    background: repeating-conic-gradient(from 12deg, color-mix(in srgb, var(--c) 75%, transparent) 0 28deg, transparent 28deg 90deg);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    opacity: 0.5; transition: opacity 0.3s ease;
+  }
+  .gl-power[data-state="on"]::before { --tick: var(--gl-green); }
+  .gl-power[data-state="on"]::after {
+    content: ""; position: absolute; inset: -2px; border-radius: 50%;
+    border: 1px solid var(--c); opacity: 0; pointer-events: none;
+  }
+  .gl-power[data-state="off"] {
+    --c: rgba(0, 255, 163, 0.55);
+    box-shadow: 0 0 18px rgba(0, 255, 163, 0.12), inset 0 0 18px rgba(0, 255, 163, 0.06);
+  }
+  .gl-power[data-state="off"]::before { opacity: 0.28; }
+  .gl-power[data-state="off"] .gl-orbit { opacity: 0.38; }
+  .gl-power[data-state="off"] .gl-inner { opacity: 0.22; }
+  .gl-power[data-state="busy"] {
+    --c: var(--gl-cyan); --orbit: var(--gl-green);
+    box-shadow: 0 0 34px color-mix(in srgb, var(--gl-cyan) 45%, transparent), inset 0 0 28px color-mix(in srgb, var(--gl-cyan) 22%, transparent);
+  }
+  .gl-power[data-state="busy"]::before { --tick: var(--gl-cyan); opacity: 0.72; }
+  .gl-power[data-state="busy"] .gl-orbit {
+    background: conic-gradient(from 0deg, transparent 0deg, transparent 120deg, color-mix(in srgb, var(--gl-cyan) 50%, transparent) 240deg, var(--gl-cyan) 352deg, #fff 360deg);
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    opacity: 1;
+  }
+  .gl-power[data-state="busy"] .gl-inner { opacity: 0.85; }
+  .gl-power:hover {
+    box-shadow: 0 0 42px color-mix(in srgb, var(--c) 58%, transparent), inset 0 0 30px color-mix(in srgb, var(--c) 24%, transparent);
+  }
+  .gl-power:hover svg { transform: scale(1.07); filter: drop-shadow(0 0 12px var(--c)); }
+  .gl-power:hover .gl-orbit { opacity: 1; }
+  .gl-power:hover .gl-inner { opacity: 0.82; }
+  .gl-power:active { transform: scale(0.95); }
+  .gl-power:focus-visible { outline: 2px solid var(--gl-cyan); outline-offset: 8px; }
+
+  .gl-status {
+    font-size: clamp(12.5px, 3.5cqi, 15px); font-weight: 700; letter-spacing: 0.14em;
+    color: var(--gl-green); text-shadow: 0 0 10px rgba(0, 255, 163, 0.55); margin-top: 6px;
+  }
+  .gl-status[data-status="off"] { color: var(--gl-dim); text-shadow: none; }
+  .gl-status[data-status="busy"] { color: var(--gl-cyan); text-shadow: 0 0 10px rgba(0, 208, 255, 0.55); }
+  .gl-sub {
+    font-size: clamp(10px, 2.65cqi, 11.5px); color: var(--gl-dim);
+    margin-top: -6px; text-align: center; min-height: 1.3em;
+  }
+  .gl-levels {
+    display: inline-flex; flex-wrap: nowrap; justify-content: center;
+    border: 1px solid var(--gl-line-strong); max-width: 100%; overflow: hidden;
+  }
+  .gl-level {
+    min-height: 24px; padding: 3px clamp(4px, 1.5cqi, 8px);
+    font: 400 clamp(8.5px, 2.35cqi, 11px)/1.3 var(--mono);
+    white-space: nowrap;
+    color: var(--gl-text); background: none; border: 0; cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+  }
+  .gl-level + .gl-level { border-left: 1px solid var(--gl-line); }
+  .gl-level:hover:not(:disabled) { color: var(--gl-green); }
+  .gl-level[aria-checked="true"] { background: rgba(0, 255, 163, 0.16); color: var(--gl-green); font-weight: 700; }
+  .gl-level:disabled { opacity: 0.45; cursor: not-allowed; }
+  .gl-level-note {
+    font-size: clamp(9.5px, 2.5cqi, 11px); color: var(--gl-dim); text-align: center;
+    line-height: 1.45; min-height: 2.9em; max-width: 34ch;
+  }
+
+  .gl-bottom { display: grid; gap: 8px; padding: 0 12px 12px; margin-top: auto; }
+  .gl-graph[hidden] { display: none; }
+  .gl-graph { display: grid; gap: 4px; }
+  .gl-spark-meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: clamp(9.5px, 2.5cqi, 11px); color: var(--gl-dim); font-variant-numeric: tabular-nums;
+  }
+  .gl-spark-val.is-active { color: var(--gl-green); font-weight: 700; }
+  .gl-spark-svg { display: block; width: 100%; height: clamp(32px, 10cqi, 44px); overflow: visible; cursor: crosshair; }
+
+  .gl-term {
+    position: relative; border: 1px solid rgba(0, 255, 163, 0.2); background: var(--gl-panel);
+    padding: 8px 11px; line-height: 1.9; font-size: clamp(10px, 2.7cqi, 12px);
+    font-variant-numeric: tabular-nums;
+  }
+  .gl-term::after {
+    content: ""; position: absolute; inset: -1px; border: 1px solid var(--gl-cyan);
+    -webkit-mask: var(--gl-corners); mask: var(--gl-corners); pointer-events: none;
+  }
+  .gl-row { display: flex; justify-content: space-between; gap: 8px; }
+  .gl-k { color: var(--gl-dim); white-space: nowrap; }
+  .gl-k::before { content: "> "; color: var(--gl-cyan); }
+  .gl-v { color: var(--gl-strong); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gl-v[data-tone="ok"] { color: var(--gl-green); }
+  .gl-v[data-tone="dim"] { color: var(--gl-dim); }
+  .gl-steps { display: grid; gap: 1px; line-height: 1.55; }
+  .gl-step { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gl-step.is-done { color: var(--gl-strong); }
+  .gl-step.is-done .gl-mark { color: var(--gl-green); }
+  .gl-step.is-cur { color: var(--gl-cyan); }
+  .gl-step.is-todo { color: var(--gl-dim); }
+  .gl-mark { white-space: pre; }
+
+  /* Opt in to ambient motion only when prefers-reduced-motion is no-preference */
+  @media (prefers-reduced-motion: no-preference) {
+    .gl-power::before { animation: gl-spin 36s linear infinite; }
+    .gl-orbit { animation: gl-spin 4.2s linear infinite; }
+    .gl-inner { animation: gl-spin-rev 14s linear infinite; }
+    .gl-power[data-state="on"]::before { animation-duration: 24s; }
+    .gl-power[data-state="on"]::after { animation: gl-ripple 3.6s ease-out infinite; }
+    .gl-power[data-state="off"]::before { animation-duration: 54s; }
+    .gl-power[data-state="off"] .gl-orbit { animation-duration: 9s; }
+    .gl-power[data-state="off"] .gl-inner { animation-duration: 24s; }
+    .gl-power[data-state="busy"]::before { animation-duration: 6s; }
+    .gl-power[data-state="busy"] .gl-orbit { animation-duration: 1.15s; }
+    .gl-power[data-state="busy"] .gl-inner { animation-duration: 2.1s; }
+    .gl-body[data-status="busy"]::before { animation: gl-scan 2.4s ease-in-out infinite; }
+    .gl-status.is-typing { animation: gl-type 0.36s steps(14); }
+    .gl-cursor { animation: gl-blink 1s steps(1) infinite; }
+  }
+  .button.is-paused .gl-power::before,
+  .button.is-paused .gl-power::after,
+  .button.is-paused .gl-orbit,
+  .button.is-paused .gl-inner,
+  .button.is-paused .gl-body::before,
+  .button.is-paused .gl-cursor { animation-play-state: paused !important; }
+
+  @keyframes gl-spin { to { transform: rotate(360deg); } }
+  @keyframes gl-spin-rev { to { transform: rotate(-360deg); } }
+  @keyframes gl-ripple {
+    0% { transform: scale(1); opacity: 0.6; }
+    65%, 100% { transform: scale(1.28); opacity: 0; }
+  }
+  @keyframes gl-scan {
+    0% { transform: translateY(0); opacity: 0; }
+    15%, 80% { opacity: 0.72; }
+    100% { transform: translateY(100%); opacity: 0; }
+  }
+  @keyframes gl-type {
+    from { clip-path: inset(-12px 100% -12px 0); }
+    to { clip-path: inset(-12px 0 -12px 0); }
+  }
+  @keyframes gl-blink { 50% { opacity: 0; } }
 
   /* The same question, open and encrypted; follows what you type */
   .try { --glow: 62% calc(100% + 40px); }
@@ -119,14 +375,60 @@
   .limits { display: grid; grid-template-columns: 5fr 6fr; gap: 28px var(--side); }
   .limits .say + .say { margin-top: 18px; }
 
-  /* The full interface */
+  /* The full interface: razor-sharp 2x Retina showcase with smooth view transitions & 1:1 inspect */
   .full-top { display: flex; flex-wrap: wrap; gap: 20px var(--side); align-items: end; justify-content: space-between; }
   .views { display: flex; flex-wrap: wrap; gap: 8px; }
   .views button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
   .full figure { margin: 32px 0 0; }
+  .full-stage {
+    position: relative; max-width: 1250px; margin-inline: auto;
+    border-radius: 8px; border: 1px solid rgba(0, 255, 163, 0.24);
+    background: #05070a;
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.76), 0 0 60px rgba(0, 255, 163, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
   .full .pan { overflow-x: auto; }
-  .full img { display: block; width: 100%; max-width: 1250px; height: auto; margin-inline: auto; }
-  .full figcaption { max-width: 1250px; margin: 16px auto 0; font-size: 18px; color: var(--dim); }
+  .full img {
+    display: block; width: 100%; max-width: 1250px; height: auto; margin-inline: auto;
+    transition: opacity 0.22s ease;
+  }
+  .full img.is-loading { opacity: 0.72; }
+  .full-cap-row {
+    max-width: 1250px; margin: 16px auto 0; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 12px 24px;
+  }
+  .full figcaption { margin: 0; font-size: 18px; color: var(--dim); }
+  .zoom-btn {
+    flex: none; background: none; border: 1px solid var(--edge); border-radius: 6px;
+    padding: 8px 14px; font: 600 14px var(--sans); color: var(--text); cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .zoom-btn:hover { border-color: var(--text); background: var(--text); color: var(--bg); }
+  /* Native 1:1 screenshot lightbox */
+  dialog.shot-modal {
+    max-width: min(96vw, 1520px); max-height: 94vh; padding: 0; margin: auto;
+    background: #05070a; color: var(--text); border: 1px solid rgba(0, 255, 163, 0.32);
+    border-radius: 8px; box-shadow: 0 36px 120px rgba(0, 0, 0, 0.9); overflow: hidden;
+  }
+  dialog.shot-modal::backdrop { background: rgba(5, 5, 6, 0.84); backdrop-filter: blur(6px); }
+  .shot-modal-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 16px; border-bottom: 1px solid rgba(0, 255, 163, 0.16); font-size: 14px; color: var(--dim);
+  }
+  .shot-modal-close {
+    background: none; border: 1px solid var(--edge); border-radius: 5px; color: var(--text);
+    padding: 5px 12px; font: 600 14px var(--sans); cursor: pointer;
+  }
+  .shot-modal-close:hover { border-color: var(--text); background: var(--text); color: var(--bg); }
+  .shot-modal-body { overflow: auto; max-height: calc(94vh - 52px); }
+  .shot-modal-body img { display: block; width: 100%; height: auto; }
+  ::view-transition-old(full-shot),
+  ::view-transition-new(full-shot) { animation-duration: 0.24s; height: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) { animation: none !important; }
+  }
 
   /* Install */
   .install { display: grid; grid-template-columns: 5fr 6fr; gap: 40px var(--side); border-top: 1px solid var(--line); }
@@ -158,6 +460,11 @@
   .updates p strong { color: var(--text); font-weight: 600; }
   footer { margin-top: 0; }
 
+  @media (max-width: 980px) {
+    .button { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
+    .button > div { grid-column: 1 / -1; }
+    .button .off, .button .on { max-width: 420px; justify-self: center; }
+  }
   @media (max-width: 860px) {
     /* The globe rises from the bottom, under the words. */
     .hero { margin-top: -110px; min-height: 0; padding-bottom: 112vw; }
@@ -165,14 +472,13 @@
     .words { padding-top: 142px; padding-bottom: 0; }
     .run p span { flex-basis: 100%; }
     .cap { left: var(--side); text-align: left; }
-    .button { grid-template-columns: 2fr 3fr; gap: 36px 20px; }
-    .button > div { grid-column: 1 / -1; }
     .try-head, .dpi-top, .limits, .install, .updates { grid-template-columns: minmax(0, 1fr); }
     .cuts > div { grid-template-columns: minmax(0, 1fr); }
     .cut { gap: 14px; font-size: clamp(18px, 6vw, 44px); }
     .back dl > div { grid-template-columns: minmax(0, 1fr); }
     .av { grid-column: 1; }
-    .full .pan { margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); }
+    .full-stage { border-radius: 6px; }
+    .full .pan { margin-inline: 0; padding-inline: 0; }
     .full img { width: 760px; max-width: none; }
     /* One download per block: name and note, then the file. */
     thead { display: none; }
@@ -181,6 +487,10 @@
     td + td { margin-top: 6px; }
     td code { overflow-wrap: anywhere; }
     td.size { display: none; }
+  }
+  @media (max-width: 680px) {
+    .button { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .button .off, .button .on { max-width: 400px; width: 100%; justify-self: center; }
   }
   @media (max-width: 760px) { .pages { margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); } }
   @media (prefers-reduced-motion: reduce) { .get { transition: none; } }
@@ -233,9 +543,19 @@
     <div>
       <h2 id="h-btn" data-t="btnTitle">Bấm nút nguồn, thấy vòng tròn xanh là xong</h2>
       <p class="say" data-t="btnSay">Lần đầu trên một mạng, Ghostline đo khoảng 900 máy chủ để chọn máy nhanh nhất, mất 30–60 giây. Những lần sau chỉ vài giây.</p>
+      <div class="demo-actions">
+        <button type="button" class="demo-pause" id="demo-pause">Tạm dừng hiệu ứng</button>
+        <p class="demo-try-hint" data-t="demoHint">Bấm nút nguồn ngay trên cửa sổ bên cạnh để thử.</p>
+      </div>
     </div>
-    <figure><img id="shot-off" src="state-off-vi.webp" width="475" height="725" loading="lazy" alt=""><figcaption data-t="btnOff">Trước khi bấm</figcaption></figure>
-    <figure class="on"><img id="shot" src="simple-vi.png" width="475" height="725" loading="lazy" alt="Cửa sổ Ghostline: nút nguồn và dòng chữ Đã bảo vệ"><figcaption data-t="btnOn">Mọi câu hỏi DNS của máy đã được mã hoá</figcaption></figure>
+    <figure class="off">
+      <div class="gl-win" id="demo-off" data-gl-demo data-initial="off" role="region" aria-label="Ghostline — Trước khi bấm"></div>
+      <figcaption id="cap-off" data-t="btnOff">Trước khi bấm</figcaption>
+    </figure>
+    <figure class="on">
+      <div class="gl-win is-featured" id="demo-live" data-gl-demo data-initial="on" role="region" aria-label="Ghostline — Đã bảo vệ"></div>
+      <figcaption id="cap-on" data-t="btnOn">Mọi câu hỏi DNS của máy đã được mã hoá</figcaption>
+    </figure>
   </section>
 
   <section class="dpi" aria-labelledby="h-dpi">
@@ -277,7 +597,7 @@
     </div>
   </section>
 
-  <section class="full" aria-labelledby="h-full">
+  <section class="full" id="full" aria-labelledby="h-full">
     <div class="full-top">
       <h2 id="h-full" data-t="fullTitle">Muốn tự chỉnh, mở giao diện Đầy đủ</h2>
       <div class="views" id="views" role="group" aria-labelledby="h-full">
@@ -291,9 +611,21 @@
       </div>
     </div>
     <figure>
-      <div class="pan" tabindex="0" role="group" aria-labelledby="view-cap"><img id="view-img" src="docs/screenshots/servers-vi.png" width="1250" height="825" loading="lazy" alt=""></div>
-      <figcaption id="view-cap" aria-live="polite">Xem độ trễ và giao thức của từng máy chủ, rồi ghim những máy bạn tin.</figcaption>
+      <div class="full-stage">
+        <div class="pan" tabindex="0" role="group" aria-labelledby="view-cap"><img id="view-img" src="docs/screenshots/servers-vi.png" width="1250" height="825" loading="lazy" decoding="async" alt=""></div>
+      </div>
+      <div class="full-cap-row">
+        <figcaption id="view-cap" aria-live="polite">Xem độ trễ và giao thức của từng máy chủ, rồi ghim những máy bạn tin.</figcaption>
+        <button type="button" class="zoom-btn" id="zoom-btn" data-t="zoomBtn">Xem ảnh gốc 2x</button>
+      </div>
     </figure>
+    <dialog class="shot-modal" id="shot-modal" aria-labelledby="shot-modal-title">
+      <div class="shot-modal-bar">
+        <span id="shot-modal-title"></span>
+        <button type="button" class="shot-modal-close" id="shot-modal-close" data-t="closeBtn">Đóng</button>
+      </div>
+      <div class="shot-modal-body"><img id="shot-modal-img" src="" alt=""></div>
+    </dialog>
   </section>
 
   <section class="install" aria-labelledby="h-steps">
@@ -335,6 +667,7 @@
 <script src="site.js"></script>
 <script src="lights.js" defer></script>
 <script src="globe.js" defer></script>
+<script src="demo.js" defer></script>
 <script>
 (() => {
   const REPO = "hashcott/ghostline";
@@ -413,6 +746,7 @@
       agree: "By downloading you agree to the <a href=\"disclaimer.html\">disclaimer</a> and the <a href=\"https://github.com/hashcott/ghostline/blob/main/LICENSE\">GPL-3.0 license</a>.",
       btnTitle: "Press the power button and wait for the green circle",
       btnSay: "The first time on a network, Ghostline measures about 900 servers to pick the fastest, which takes 30–60 seconds. After that it takes a few seconds.",
+      demoHint: "Click the power button on either preview window to try it live.",
       btnOff: "Before you press it",
       btnOn: "Every DNS question from this computer is encrypted",
       tryTitle: "The same question, and your provider can no longer read it",
@@ -439,6 +773,7 @@
       privSay: "Ghostline has no accounts, sends no statistics, never writes the sites you open to disk, and speaks 14 languages. Check the <a href=\"https://github.com/hashcott/ghostline\">source code</a> or read the <a href=\"disclaimer.html#privacy\">privacy policy</a>.",
       fullTitle: "To adjust things yourself, open the Full view",
       vServers: "Servers", vDpi: "DPI bypass", vProxy: "Proxy", vRules: "Rules", vLan: "Other devices", vLookup: "DNS lookup", vSettings: "Settings",
+      zoomBtn: "View full 2x screenshot", closeBtn: "Close",
       getWin: "Download for Windows", getMac: "Download for macOS", getLinux: "See the Linux downloads", getOther: "See all downloads",
       getPkg: { deb: "Download for Ubuntu, Mint, Debian", rpm: "Download for Fedora", tar: "Download for Arch Linux", appimage: "Download for Linux" },
       metaWin: "Windows 10 and 11, 64-bit. Free and open source.",
@@ -618,16 +953,68 @@
   });
 
   let view = "servers";
+  let viewSeq = 0;
+  const preloaded = new Set();
+  function preloadShot(v) {
+    const src = `docs/screenshots/${v}-${lang}.png`;
+    if (preloaded.has(src)) return;
+    preloaded.add(src);
+    const img = new Image();
+    img.src = src;
+  }
+  $("views").addEventListener("pointerenter", (e) => {
+    const b = e.target.closest("button");
+    if (b) preloadShot(b.dataset.view);
+  }, true);
+  $("views").addEventListener("focusin", (e) => {
+    const b = e.target.closest("button");
+    if (b) preloadShot(b.dataset.view);
+  });
   $("views").addEventListener("click", (e) => {
     const b = e.target.closest("button");
-    if (b) { view = b.dataset.view; views(); }
+    if (b && b.dataset.view !== view) { view = b.dataset.view; views(true); }
   });
-  function views() {
+  function views(animate = false) {
     document.querySelectorAll("#views button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+    const img = $("view-img");
     const src = `docs/screenshots/${view}-${lang}.png`;
-    if ($("view-img").getAttribute("src") !== src) $("view-img").src = src;
-    $("view-cap").textContent = T[lang].views[view];
+    const cap = T[lang].views[view];
+    const apply = () => {
+      if (img.getAttribute("src") !== src) img.src = src;
+      img.alt = cap;
+      img.classList.remove("is-loading");
+      $("view-cap").textContent = cap;
+    };
+    if (!animate || img.getAttribute("src") === src) { apply(); return; }
+    const seq = ++viewSeq;
+    const loader = new Image();
+    loader.src = src;
+    img.classList.add("is-loading");
+    const finish = () => {
+      if (seq !== viewSeq) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduced && document.startViewTransition) {
+        img.style.viewTransitionName = "full-shot";
+        const vt = document.startViewTransition(apply);
+        vt.finished.finally(() => { img.style.viewTransitionName = ""; });
+      } else {
+        apply();
+      }
+    };
+    if (loader.decode) loader.decode().then(finish, finish);
+    else { loader.onload = finish; loader.onerror = finish; }
   }
+
+  // Native 2x screenshot inspection modal
+  const shotModal = $("shot-modal");
+  $("zoom-btn").addEventListener("click", () => {
+    $("shot-modal-img").src = `docs/screenshots/${view}-${lang}.png`;
+    $("shot-modal-img").alt = T[lang].views[view];
+    $("shot-modal-title").textContent = T[lang].views[view];
+    shotModal.showModal();
+  });
+  $("shot-modal-close").addEventListener("click", () => shotModal.close());
+  shotModal.addEventListener("click", (e) => { if (e.target === shotModal) shotModal.close(); });
 
   function render() {
     const t = T[lang];
@@ -636,10 +1023,7 @@
       const v = t[el.dataset.t];
       if (typeof v === "string") el.innerHTML = v;
     });
-    $("shot").src = `simple-${lang}.png`;
-    $("shot").alt = t.shotAlt;
-    $("shot-off").src = `state-off-${lang}.webp`;
-    views();
+    views(false);
     run();
     if ($("site-err").textContent) $("site-err").textContent = t.tryErr;
 
