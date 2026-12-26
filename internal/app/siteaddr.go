@@ -15,13 +15,18 @@ const reprobeTicks = 10
 // rerouteSites looks for a working address for each test site that failed
 // every round at TLS, or at any stage when it already uses a replacement: a
 // server that hangs looks just like DPI, but another address gets past it.
+// It also asks every DNS server about a name that did not resolve, as the one
+// that answered may filter it. Sites the user blocks are left alone.
 // It returns the sites it fixed.
 func (o *Orchestrator) rerouteSites(ctx context.Context, rounds [][]probe.Result) map[string]bool {
 	failed := map[string]int{}
 	for _, round := range rounds {
 		for _, r := range round {
 			replaced := o.d.Engine.SiteAddr(r.Site).IsValid()
-			if r.Stage == probe.StageTLS || (replaced && r.Stage != probe.StageOK) {
+			if o.d.Engine.Blocks(r.Site) {
+				continue
+			}
+			if r.Stage == probe.StageTLS || r.Stage == probe.StageDNS || (replaced && r.Stage != probe.StageOK) {
 				failed[r.Site]++
 			}
 		}

@@ -322,7 +322,7 @@
     "adapters": "Adapters",
     "adaptersManual": "Manual",
     "dnsBackend": "System DNS",
-    "testDomain": "Test domain",
+    "testDomain": "DNS server test domain",
     "bootstrap": "Bootstrap (ip:port, one per line)",
     "maxUpstreams": "Max servers",
     "updateServerList": "Update server list",
@@ -398,6 +398,8 @@
       "sniDrop": "Import but drop these rules"
     },
     "testDomainHint": "One domain per line. A server passes when it answers every one correctly, the first one twice, within 3 seconds (1 more second for each other domain), with a public IP. Pick sites that always work. Applies from the next scan.",
+    "testDomainUse": "Ghostline uses it to choose DNS servers. It rarely needs changing.",
+    "testDomainSite": "A site does not open?",
     "testDomainMany": "Many domains are not recommended: {{count}} domains make every scan slower and can drop good servers. Use 1–2 (at most 5).",
     "group": {
       "rescue": "No internet?",

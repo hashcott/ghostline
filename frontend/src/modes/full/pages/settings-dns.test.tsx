@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Settings } from "./Settings";
+import { Sites } from "../Sites";
 import { useGhost } from "../../../app/store";
 import { initI18n } from "../../../i18n";
 
@@ -45,5 +46,14 @@ test("settings that arrive after the first render do not break the page", () => 
   useGhost.setState({ settings: null });
   render(<Settings />);
   act(() => useGhost.setState({ settings: st }));
-  expect(screen.getByText("Tên miền thử")).toBeInTheDocument();
+  expect(screen.getByText("Tên miền thử máy chủ DNS")).toBeInTheDocument();
+});
+
+test("the test domain panel sends people with a broken site to the right place", async () => {
+  useGhost.getState().setPage("settings");
+  render(<><Settings /><Sites /></>);
+  expect(screen.getByText(/Có trang không vào được\?/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Thêm trang bạn muốn vào ›" }));
+  expect(useGhost.getState().page).toBe("dpi");
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "Dán link hoặc tên trang" })).toHaveFocus());
 });

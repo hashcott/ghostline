@@ -9,6 +9,7 @@ import { describeError, initI18n, LANG_LABEL, LANGS } from "../../../i18n";
 import { Toggle } from "../../../components/neon/Toggle";
 import { NumberField } from "../../../components/neon/NumberField";
 import { Chip } from "../../../components/neon/Chip";
+import { openSites } from "../Sites";
 import css from "../full.module.css";
 import { Backup } from "./settings/Backup";
 import { Dialog } from "../Dialog";
@@ -208,7 +209,15 @@ export function Settings() {
               onChange={(e) => setTestDomain(e.target.value)}
               onBlur={() => testDomain !== (settings.testDomain ?? "") && void save((s) => ({ ...s, testDomain }))}
             />
-            <div id="test-domain-hint" className={css.passRule}>{t("settings.testDomainHint")}</div>
+            <div id="test-domain-hint" className={css.passRule}>
+              {t("settings.testDomainUse")} {t("settings.testDomainHint")}
+            </div>
+            {info?.dpi !== false && (
+              <div className={css.passRule}>
+                {t("settings.testDomainSite")}{" "}
+                <button className={css.linkBtn} onClick={openSites}>{t("fix.add")} ›</button>
+              </div>
+            )}
           </div>
         {domainCount > 2 && (
           <div role="status" className={css.passRuleWarn}>

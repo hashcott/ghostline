@@ -305,7 +305,7 @@ The sites Ghostline checks after connecting and every few minutes (default: yout
 | Opens | Nothing to do |
 | Opens, moved to … | The address DNS gave hangs, so Ghostline uses another one, until you disconnect |
 | Does not open | Click **Fix** |
-| Site is down | The name does not resolve or the server does not answer; try later |
+| Site is down | No DNS server in use gave an address that works, or the server does not answer; try later |
 | Maybe blocked, no way through yet | No address or strategy worked. A block by IP address needs a VPN |
 | Maybe blocked, DPI bypass is off | Click **Turn on and fix** |
 | Blocked by your lists | A rule or block list of yours blocks it |
@@ -345,7 +345,7 @@ Switches and choices are saved at once, text boxes when you click outside them; 
 | Adapters | Windows: **Auto** protects every adapter in use (recommended), **Manual** only the adapters you pick. Linux shows the DNS system Ghostline drives instead (NetworkManager, systemd-resolved or `/etc/resolv.conf`). macOS shows `networksetup` (active network services) |
 | Max servers | How many servers to use in parallel (default 5). More is steadier but uses slightly more bandwidth |
 | Bootstrap | Plain DNS servers used only to look up the addresses of DoH servers at startup (default `1.1.1.1:53`, `8.8.8.8:53`). This is the only unencrypted DNS traffic, and it is only used to look up DoH server names |
-| Test domain | The domains the server scan asks for, one per line (default `www.google.com`); a server must answer every one. Use 1–2 sites that always work: each extra domain makes every scan slower (at most 5). A new domain is checked when you save it: one without an IPv4 address (for example `steam.com`; use `store.steampowered.com`) is refused. If a domain later fails on most servers, scans ignore it and a warning asks you to fix it. Applies from the next scan |
+| DNS server test domain | Only for choosing DNS servers; it does not fix a site (use **Sites you want to open**). The domains the server scan asks for, one per line (default `www.google.com`); a server must answer every one. Use 1–2 sites that always work: each extra domain makes every scan slower (at most 5). A new domain is checked when you save it: one without an IPv4 address (for example `steam.com`; use `store.steampowered.com`) is refused. If a domain later fails on most servers, scans ignore it and a warning asks you to fix it. Applies from the next scan |
 | No internet? › ⚠ Restore DNS now | Put this PC's DNS back as it was before connecting. Use it when the internet is down after Ghostline stopped unexpectedly, or when DNS looks wrong |
 | Certificates | The Ghostline certificates installed and when they expire. **Remove all Ghostline certificates** also turns off the DNS server and Fake SNI |
 | Backup and move to another PC | Export and import settings, see [section 4.11](#411-backup-and-moving-to-another-pc) |

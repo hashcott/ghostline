@@ -322,7 +322,7 @@
     "adapters": "Bağdaştırıcılar",
     "adaptersManual": "Elle",
     "dnsBackend": "Sistem DNS'i",
-    "testDomain": "Test alan adı",
+    "testDomain": "DNS sunucusu test alan adı",
     "bootstrap": "Bootstrap (ip:port, her satıra bir tane)",
     "maxUpstreams": "En fazla sunucu",
     "updateServerList": "Sunucu listesini güncelle",
@@ -398,6 +398,8 @@
       "sniDrop": "İçe aktar ama bu kuralları atla"
     },
     "testDomainHint": "Her satıra bir alan adı. Bir sunucu, her birine (ilkine iki kez) 3 saniye içinde (diğer her alan adı için +1 saniye) herkese açık bir IP ile doğru yanıt verirse geçer. Her zaman çalışan siteler seçin. Sonraki taramadan itibaren geçerlidir.",
+    "testDomainUse": "Ghostline DNS sunucularını bununla seçer. Genellikle değiştirmek gerekmez.",
+    "testDomainSite": "Açılmayan bir site mi var?",
     "testDomainMany": "Çok fazla alan adı önerilmez: {{count}} alan adı her taramayı yavaşlatır ve iyi sunucuları eleyebilir. 1–2 (en fazla 5) kullanın.",
     "group": {
       "rescue": "İnternet yok mu?",

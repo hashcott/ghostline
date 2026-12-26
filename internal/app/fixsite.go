@@ -106,8 +106,6 @@ func (o *Orchestrator) fixSite(ctx context.Context, host string, show func(step 
 		return "fine"
 	case o.d.Engine.Blocks(host):
 		return "rule"
-	case stage == probe.StageDNS:
-		return "down"
 	}
 	show(FixAddress)
 	if ip := o.workingAddr(ctx, host); ip.IsValid() && ctx.Err() == nil {
@@ -181,7 +179,10 @@ func (o *Orchestrator) siteStates(rounds [][]probe.Result, fixed map[string]bool
 				tls++
 			}
 		}
-		if state != "ok" && tls == len(rounds) {
+		if state != "ok" && o.d.Engine.Blocks(r.Site) {
+			state = "rule"
+		}
+		if state == "down" && tls == len(rounds) {
 			state = "bad"
 		}
 		out = append(out, o.siteStatus(r.Site, state))

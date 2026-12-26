@@ -322,7 +322,7 @@
     "adapters": "Adapter",
     "adaptersManual": "Manuell",
     "dnsBackend": "System-DNS",
-    "testDomain": "Test-Domain",
+    "testDomain": "Test-Domain für DNS-Server",
     "bootstrap": "Bootstrap (ip:port, eine pro Zeile)",
     "maxUpstreams": "Max. Server",
     "updateServerList": "Serverliste aktualisieren",
@@ -398,6 +398,8 @@
       "sniDrop": "Importieren, aber diese Regeln verwerfen"
     },
     "testDomainHint": "Eine Domain pro Zeile. Ein Server besteht, wenn er jede korrekt (die erste zweimal) innerhalb von 3 Sekunden (+1 Sekunde pro weiterer Domain) mit einer öffentlichen IP beantwortet. Wählen Sie stets erreichbare Websites. Gilt ab dem nächsten Scan.",
+    "testDomainUse": "Damit wählt Ghostline DNS-Server aus. Eine Änderung ist selten nötig.",
+    "testDomainSite": "Eine Website öffnet nicht?",
     "testDomainMany": "Viele Domains werden nicht empfohlen: {{count}} Domains verlangsamen jeden Scan und können gute Server aussortieren. Verwenden Sie 1–2 (höchstens 5).",
     "group": {
       "rescue": "Kein Internet?",

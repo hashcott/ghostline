@@ -12,6 +12,14 @@ import own from "./Sites.module.css";
 
 const ignore = () => {}; // the panel on the DPI page shows why it failed
 
+const ADD_ID = "add-site";
+
+/** openSites shows the DPI page with the field for adding a site focused. */
+export function openSites() {
+  useGhost.getState().setPage("dpi");
+  requestAnimationFrame(() => document.getElementById(ADD_ID)?.focus());
+}
+
 /** SiteBanner tells Overview about a site that does not open, and nothing else. */
 export function SiteBanner() {
   const { t } = useTranslation();
@@ -93,6 +101,7 @@ export function Sites() {
         }}
       >
         <input
+          id={ADD_ID}
           aria-label={t("fix.placeholder")}
           placeholder={t("fix.placeholder")}
           value={text}

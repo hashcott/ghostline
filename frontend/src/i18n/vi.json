@@ -322,7 +322,7 @@
     "adapters": "Card mạng",
     "adaptersManual": "Chọn tay",
     "dnsBackend": "DNS hệ thống",
-    "testDomain": "Tên miền thử",
+    "testDomain": "Tên miền thử máy chủ DNS",
     "bootstrap": "Bootstrap (ip:port, mỗi dòng một)",
     "maxUpstreams": "Số máy chủ tối đa",
     "updateServerList": "Cập nhật danh sách máy chủ",
@@ -398,6 +398,8 @@
       "sniDrop": "Nhập nhưng bỏ các rule này"
     },
     "testDomainHint": "Mỗi dòng một tên miền. Máy chủ đạt khi trả lời đúng mọi tên miền này, 2 lần với tên miền đầu, trong 3 giây (thêm 1 giây cho mỗi tên miền sau), bằng IP công cộng. Chọn trang luôn mở được. Áp dụng từ lần quét sau.",
+    "testDomainUse": "Ghostline dùng tên miền này để chọn máy chủ DNS. Thường không cần đổi.",
+    "testDomainSite": "Có trang không vào được?",
     "testDomainMany": "Không nên dùng nhiều tên miền: {{count}} tên miền làm mỗi lượt quét lâu hơn và dễ loại nhầm máy chủ tốt. Nên dùng 1–2 (tối đa 5).",
     "group": {
       "rescue": "Mất mạng?",

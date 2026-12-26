@@ -322,7 +322,7 @@
     "adapters": "网络适配器",
     "adaptersManual": "手动",
     "dnsBackend": "系统 DNS",
-    "testDomain": "测试域名",
+    "testDomain": "DNS 服务器测试域名",
     "bootstrap": "Bootstrap（ip:port，每行一个）",
     "maxUpstreams": "最大服务器数",
     "updateServerList": "更新服务器列表",
@@ -398,6 +398,8 @@
       "sniDrop": "导入但丢弃这些规则"
     },
     "testDomainHint": "每行一个域名。服务器需在 3 秒内（每增加一个域名多 1 秒）正确解析所有域名（首个域名测两次），且返回公网 IP，才算通过。请选择始终可访问的站点。将在下次扫描时生效。",
+    "testDomainUse": "Ghostline 用它来挑选 DNS 服务器，通常无需更改。",
+    "testDomainSite": "有网站打不开？",
     "testDomainMany": "不建议填写过多域名：{{count}} 个域名会拖慢每次扫描，并可能误筛掉可用服务器。建议使用 1–2 个（最多 5 个）。",
     "group": {
       "rescue": "无法上网？",

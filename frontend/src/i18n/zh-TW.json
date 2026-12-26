@@ -322,7 +322,7 @@
     "adapters": "網路介面卡",
     "adaptersManual": "手動",
     "dnsBackend": "系統 DNS",
-    "testDomain": "測試網域",
+    "testDomain": "DNS 伺服器測試網域",
     "bootstrap": "Bootstrap（ip:port，每行一個）",
     "maxUpstreams": "最大伺服器數量",
     "updateServerList": "更新伺服器清單",
@@ -398,6 +398,8 @@
       "sniDrop": "匯入但捨棄這些規則"
     },
     "testDomainHint": "每行一個網域。伺服器須在 3 秒內（每增加一個網域多 1 秒）正確回應所有網域（第一個網域測試兩次）且回傳公開 IP，才算通過。請選擇永遠可正常連線的網站。將於下次掃描起生效。",
+    "testDomainUse": "Ghostline 用它來挑選 DNS 伺服器，通常無需更改。",
+    "testDomainSite": "有網站打不開？",
     "testDomainMany": "不建議設定過多網域：{{count}} 個網域會讓每次掃描變慢，並可能排除掉正常的伺服器。建議使用 1–2 個（最多 5 個）。",
     "group": {
       "rescue": "無法上網？",

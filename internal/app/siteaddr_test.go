@@ -135,3 +135,44 @@ func TestSiteAddr_RecheckedEveryFiveMinutes(t *testing.T) {
 	require.Eventually(t, func() bool { return h.prober.count() == n+probeAttempts }, time.Second, 5*time.Millisecond)
 	require.NoError(t, h.o.Disconnect(context.Background()))
 }
+
+// A DNS server that filters a site, or fails, must not decide for the others.
+func TestSiteAddr_NameOneServerDoesNotResolve(t *testing.T) {
+	lost := func(t *testing.T) *harness {
+		h := hungHarness(t, func(ip netip.Addr) bool { return ip == goodIP })
+		h.prober.stage = func(site string, _ int) probe.Stage {
+			if site == hung && h.eng.SiteAddr(hung) != goodIP {
+				return probe.StageDNS
+			}
+			return probe.StageOK
+		}
+		return h
+	}
+	t.Run("the regular check asks the others", func(t *testing.T) {
+		h := lost(t)
+		require.NoError(t, h.o.Connect(context.Background()))
+		waitProbed(t, h)
+		require.Equal(t, goodIP, h.eng.SiteAddr(hung))
+		require.Equal(t, SiteStatus{Host: hung, State: "moved", Addr: goodIP.String()}, siteState(h, hung))
+	})
+	t.Run("so does fixing it", func(t *testing.T) {
+		h := lost(t)
+		h.eng.alts = nil
+		require.NoError(t, h.o.Connect(context.Background()))
+		waitProbed(t, h)
+		require.Equal(t, "down", siteState(h, hung).State, "no server knows it")
+		h.eng.alts = []netip.Addr{goodIP}
+		h.o.FixSite(context.Background(), hung)
+		require.Equal(t, "address", h.o.Snapshot().Fix.Outcome)
+		require.Equal(t, goodIP, h.eng.SiteAddr(hung))
+	})
+	t.Run("a site the user blocks is left alone", func(t *testing.T) {
+		h := lost(t)
+		h.eng.ruled = hung
+		require.NoError(t, h.o.Connect(context.Background()))
+		waitProbed(t, h)
+		require.False(t, h.eng.SiteAddr(hung).IsValid())
+		require.Equal(t, "rule", siteState(h, hung).State)
+		require.Zero(t, timesLogged(h, "SITES_REROUTED"))
+	})
+}

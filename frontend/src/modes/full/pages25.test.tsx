@@ -169,7 +169,7 @@ test("dpi shows it is starting while connected", () => {
 
 test("settings: several test domains are allowed, with a warning past two", () => {
   render(<Settings />);
-  const box = screen.getByRole("textbox", { name: "Tên miền thử" });
+  const box = screen.getByRole("textbox", { name: "Tên miền thử máy chủ DNS" });
   fireEvent.change(box, { target: { value: "www.google.com\nyoutube.com" } });
   expect(screen.queryByRole("status")).toBeNull();
   fireEvent.change(box, { target: { value: "www.google.com\nyoutube.com\ndiscord.com" } });

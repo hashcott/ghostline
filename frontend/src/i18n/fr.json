@@ -322,7 +322,7 @@
     "adapters": "Interfaces réseau",
     "adaptersManual": "Manuel",
     "dnsBackend": "DNS système",
-    "testDomain": "Domaine de test",
+    "testDomain": "Domaine de test des serveurs DNS",
     "bootstrap": "Bootstrap (ip:port, un par ligne)",
     "maxUpstreams": "Serveurs max.",
     "updateServerList": "Mettre à jour la liste des serveurs",
@@ -398,6 +398,8 @@
       "sniDrop": "Importer en ignorant ces règles"
     },
     "testDomainHint": "Un domaine par ligne. Un serveur est validé s'il répond correctement à chacun (deux fois pour le premier) en moins de 3 secondes (+1 seconde par domaine supplémentaire), avec une IP publique. Choisissez des sites toujours accessibles. S'applique dès la prochaine analyse.",
+    "testDomainUse": "Ghostline s’en sert pour choisir les serveurs DNS. Il est rarement utile de le changer.",
+    "testDomainSite": "Un site ne s’ouvre pas ?",
     "testDomainMany": "Un grand nombre de domaines est déconseillé : {{count}} domaines ralentissent chaque analyse et risquent d'écarter de bons serveurs. Utilisez-en 1 à 2 (5 au maximum).",
     "group": {
       "rescue": "Plus d'Internet ?",

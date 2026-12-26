@@ -322,7 +322,7 @@
     "adapters": "Adaptadores",
     "adaptersManual": "Manual",
     "dnsBackend": "DNS del sistema",
-    "testDomain": "Dominio de prueba",
+    "testDomain": "Dominio para probar servidores DNS",
     "bootstrap": "Bootstrap (ip:puerto, uno por línea)",
     "maxUpstreams": "Máx. de servidores",
     "updateServerList": "Actualizar lista de servidores",
@@ -398,6 +398,8 @@
       "sniDrop": "Importar descartando estas reglas"
     },
     "testDomainHint": "Un dominio por línea. Un servidor aprueba si responde correctamente a todos, al primero dos veces, en menos de 3 segundos (1 segundo adicional por cada otro dominio), con una IP pública. Elige sitios que siempre funcionen. Se aplica desde el próximo escaneo.",
+    "testDomainUse": "Ghostline lo usa para elegir servidores DNS. Casi nunca hay que cambiarlo.",
+    "testDomainSite": "¿Un sitio no se abre?",
     "testDomainMany": "No se recomiendan demasiados dominios: {{count}} dominios ralentizan cada escaneo y pueden descartar buenos servidores. Usa 1–2 (como máximo 5).",
     "group": {
       "rescue": "¿Sin internet?",

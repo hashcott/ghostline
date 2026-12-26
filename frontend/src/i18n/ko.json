@@ -322,7 +322,7 @@
     "adapters": "어댑터",
     "adaptersManual": "수동",
     "dnsBackend": "시스템 DNS",
-    "testDomain": "테스트 도메인",
+    "testDomain": "DNS 서버 테스트 도메인",
     "bootstrap": "부트스트랩 (ip:port, 한 줄에 하나)",
     "maxUpstreams": "최대 서버 수",
     "updateServerList": "서버 목록 업데이트",
@@ -398,6 +398,8 @@
       "sniDrop": "이 규칙들을 제외하고 가져오기"
     },
     "testDomainHint": "한 줄에 도메인 하나씩 입력하세요. 서버가 모든 도메인에 대해(첫 번째 항목은 2회) 3초 이내(추가 도메인당 1초 추가)에 공인 IP로 올바르게 응답하면 통과합니다. 항상 정상 작동하는 사이트를 선택하세요. 다음 스캔부터 적용됩니다.",
+    "testDomainUse": "Ghostline이 DNS 서버를 고를 때 사용합니다. 보통 바꿀 필요가 없습니다.",
+    "testDomainSite": "열리지 않는 사이트가 있나요?",
     "testDomainMany": "도메인이 너무 많으면 권장하지 않습니다: {{count}}개의 도메인은 스캔 속도를 늦추고 정상 서버를 탈락시킬 수 있습니다. 1~2개(최대 5개)를 사용하세요.",
     "group": {
       "rescue": "인터넷이 안 되나요?",

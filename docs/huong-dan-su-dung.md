@@ -305,7 +305,7 @@ Các trang Ghostline kiểm tra sau khi kết nối và cứ vài phút một l�
 | Vào được | Không cần làm gì |
 | Vào được, đã đổi sang … | Địa chỉ DNS trả về bị treo nên Ghostline dùng địa chỉ khác, cho tới khi ngắt kết nối |
 | Không vào được | Bấm **Sửa** |
-| Trang đang hỏng | Không phân giải được tên hoặc máy chủ không trả lời; thử lại sau |
+| Trang đang hỏng | Không máy chủ DNS nào đang dùng có địa chỉ vào được, hoặc máy chủ không trả lời; thử lại sau |
 | Có thể bị chặn, chưa vượt được | Không địa chỉ hay chiến lược nào vào được. Chặn theo địa chỉ IP thì cần VPN |
 | Có thể bị chặn, đang tắt vượt DPI | Bấm **Bật và sửa** |
 | Bị danh sách của bạn chặn | Trang nằm trong Rules hoặc danh sách chặn của bạn |
@@ -345,7 +345,7 @@ Công tắc và lựa chọn được lưu ngay, ô nhập được lưu khi b�
 | Card mạng | Windows: **Tự động** bảo vệ mọi card mạng đang dùng (khuyến nghị), **Chọn tay** chỉ bảo vệ các card bạn chọn. Linux hiện hệ thống DNS mà Ghostline điều khiển (NetworkManager, systemd-resolved hoặc `/etc/resolv.conf`). macOS hiện `networksetup` (các dịch vụ mạng đang bật) |
 | Số máy chủ tối đa | Số máy chủ dùng song song (mặc định 5). Nhiều hơn thì ổn định hơn nhưng tốn băng thông hơn một chút |
 | Bootstrap | DNS thường dùng để tìm địa chỉ của các máy chủ DoH lúc khởi động (mặc định `1.1.1.1:53`, `8.8.8.8:53`). Đây là lưu lượng DNS không mã hoá duy nhất, và chỉ dùng để tra tên máy chủ DoH |
-| Tên miền thử | Các tên miền bộ quét máy chủ hỏi, mỗi dòng một tên (mặc định `www.google.com`); máy chủ phải trả lời đúng tất cả. Nên dùng 1–2 trang luôn mở được: mỗi tên miền thêm làm mọi lượt quét lâu hơn (tối đa 5). Tên miền mới được kiểm tra khi lưu: tên miền không có địa chỉ IPv4 (ví dụ `steam.com`; hãy dùng `store.steampowered.com`) sẽ bị từ chối. Nếu sau này một tên miền trượt ở hầu hết máy chủ, lượt quét bỏ qua nó và hiện cảnh báo nhờ bạn sửa. Áp dụng từ lần quét sau |
+| Tên miền thử máy chủ DNS | Chỉ dùng để chọn máy chủ DNS, không sửa trang bị lỗi (việc đó ở **Trang bạn muốn vào**). Các tên miền bộ quét máy chủ hỏi, mỗi dòng một tên (mặc định `www.google.com`); máy chủ phải trả lời đúng tất cả. Nên dùng 1–2 trang luôn mở được: mỗi tên miền thêm làm mọi lượt quét lâu hơn (tối đa 5). Tên miền mới được kiểm tra khi lưu: tên miền không có địa chỉ IPv4 (ví dụ `steam.com`; hãy dùng `store.steampowered.com`) sẽ bị từ chối. Nếu sau này một tên miền trượt ở hầu hết máy chủ, lượt quét bỏ qua nó và hiện cảnh báo nhờ bạn sửa. Áp dụng từ lần quét sau |
 | Mất mạng? › ⚠ Khôi phục DNS ngay | Đưa DNS của máy về như trước khi kết nối. Dùng khi mất mạng sau khi Ghostline dừng đột ngột, hoặc khi nghi ngờ DNS bị sai |
 | Chứng chỉ | Các chứng chỉ Ghostline đã cài và ngày hết hạn. **Gỡ tất cả chứng chỉ Ghostline** tắt luôn DNS server và Fake SNI |
 | Sao lưu và chuyển máy | Xuất và nhập cài đặt, xem [phần 4.11](#411-sao-lưu-và-chuyển-máy) |
