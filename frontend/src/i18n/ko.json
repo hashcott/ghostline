@@ -307,6 +307,7 @@
     "ADAPTER_ADDED": "새 어댑터 보호됨: {{adapter}}",
     "DNS_REAPPLIED": "시스템이 DNS를 변경하여 다시 설정함 ({{adapter}})",
     "SITES_BLOCKED": "테스트 사이트 {{count}}개가 TLS 단계에서 차단됨",
+    "SITES_REROUTED": "테스트 사이트 {{count}}개를 작동하는 주소로 전환함",
     "DPI_STARTED": "{{engine}} 시작됨 (프리셋 {{preset}})",
     "DPI_STOPPED": "DPI 우회 중지됨",
     "AUTOTUNE_TRY": "자동 조정: {{preset}} 시도 중",

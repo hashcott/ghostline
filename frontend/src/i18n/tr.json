@@ -307,6 +307,7 @@
     "ADAPTER_ADDED": "yeni bağdaştırıcı koruma altına alındı: {{adapter}}",
     "DNS_REAPPLIED": "sistem DNS'i değiştirdi; yeniden ayarlandı ({{adapter}})",
     "SITES_BLOCKED": "{{count}} test sitesi TLS aşamasında engellendi",
+    "SITES_REROUTED": "{{count}} test sitesi çalışan bir adrese geçirildi",
     "DPI_STARTED": "{{engine}} başlatıldı (ön ayar {{preset}})",
     "DPI_STOPPED": "DPI atlatma durduruldu",
     "AUTOTUNE_TRY": "otomatik ayar: {{preset}} deneniyor",

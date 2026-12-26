@@ -307,6 +307,7 @@
     "ADAPTER_ADDED": "تمت حماية محوّل جديد: {{adapter}}",
     "DNS_REAPPLIED": "غيّر النظام إعدادات DNS؛ أُعيد تطبيقها ({{adapter}})",
     "SITES_BLOCKED": "تم حجب {{count}} من مواقع الاختبار عند مرحلة TLS",
+    "SITES_REROUTED": "تم نقل {{count}} من مواقع الاختبار إلى عنوان يعمل",
     "DPI_STARTED": "بدأ {{engine}} (الإعداد المسبق {{preset}})",
     "DPI_STOPPED": "توقّف تجاوز DPI",
     "AUTOTUNE_TRY": "الضبط التلقائي: تجربة {{preset}}",

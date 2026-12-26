@@ -307,6 +307,7 @@
     "ADAPTER_ADDED": "已保护新网络适配器：{{adapter}}",
     "DNS_REAPPLIED": "系统修改了 DNS；已重新设置（{{adapter}}）",
     "SITES_BLOCKED": "{{count}} 个测试站点在 TLS 阶段被屏蔽",
+    "SITES_REROUTED": "{{count}} 个测试站点已切换到可用地址",
     "DPI_STARTED": "{{engine}} 已启动（预设 {{preset}}）",
     "DPI_STOPPED": "DPI 绕过已停止",
     "AUTOTUNE_TRY": "自动调优：正在尝试 {{preset}}",

@@ -64,7 +64,24 @@ type fEngine struct {
 	swaps   int
 	stats   engine.Stats
 	selfE   error
+	alts    []netip.Addr // what the servers answer for any site
+	addrs   map[string]netip.Addr
 	mu      sync.Mutex
+}
+
+func (e *fEngine) Alternates(context.Context, string) []netip.Addr { return e.alts }
+func (e *fEngine) SiteAddr(host string) netip.Addr {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.addrs[host]
+}
+func (e *fEngine) SetSiteAddr(host string, ip netip.Addr) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.addrs == nil {
+		e.addrs = map[string]netip.Addr{}
+	}
+	e.addrs[host] = ip
 }
 
 func (e *fEngine) Start(_ context.Context, cfg engine.Config) error {
@@ -472,8 +489,34 @@ type fProber struct {
 	r     *rec
 	block bool // wait for ctx cancellation
 	stage func(site string, call int) probe.Stage
-	calls int
-	mu    sync.Mutex
+	// at decides ProbeAt; call counts per address. nil fails at TLS.
+	at      func(site string, ip netip.Addr, call int) probe.Stage
+	calls   int
+	atCalls map[netip.Addr]int
+	mu      sync.Mutex
+}
+
+func (p *fProber) set(stage func(string, int) probe.Stage, at func(string, netip.Addr, int) probe.Stage) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.stage, p.at = stage, at
+}
+
+func (p *fProber) count() int { p.mu.Lock(); defer p.mu.Unlock(); return p.calls }
+
+func (p *fProber) ProbeAt(_ context.Context, site string, ip netip.Addr) probe.Result {
+	p.mu.Lock()
+	if p.atCalls == nil {
+		p.atCalls = map[netip.Addr]int{}
+	}
+	p.atCalls[ip]++
+	call, at := p.atCalls[ip], p.at
+	p.mu.Unlock()
+	st := probe.StageTLS
+	if at != nil {
+		st = at(site, ip, call)
+	}
+	return probe.Result{Site: site, Stage: st}
 }
 
 func (p *fProber) ProbeAll(ctx context.Context, sites []string) []probe.Result {

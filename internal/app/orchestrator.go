@@ -33,6 +33,7 @@ type Orchestrator struct {
 	stopWatchdog func() error
 	servers      []model.Server
 	healthStop   func()
+	probing      sync.Mutex // held by probeBlocked
 	// dirty: DNS may still point at loopback after a failed restore; the
 	// engine, watchdog, recovery task and snapshot are kept until a restore
 	// succeeds.

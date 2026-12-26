@@ -307,6 +307,7 @@
     "ADAPTER_ADDED": "защищён новый адаптер: {{adapter}}",
     "DNS_REAPPLIED": "система изменила DNS; применено повторно ({{adapter}})",
     "SITES_BLOCKED": "проверочных сайтов заблокировано на этапе TLS: {{count}}",
+    "SITES_REROUTED": "проверочных сайтов переведено на рабочий адрес: {{count}}",
     "DPI_STARTED": "{{engine}} запущен (пресет {{preset}})",
     "DPI_STOPPED": "обход DPI остановлен",
     "AUTOTUNE_TRY": "автоподбор: проверка {{preset}}",

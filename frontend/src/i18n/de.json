@@ -307,6 +307,7 @@
     "ADAPTER_ADDED": "neuer Adapter geschützt: {{adapter}}",
     "DNS_REAPPLIED": "System hat DNS geändert; erneut gesetzt ({{adapter}})",
     "SITES_BLOCKED": "{{count}} Test-Websites auf TLS-Ebene blockiert",
+    "SITES_REROUTED": "{{count}} Test-Websites auf eine funktionierende Adresse umgestellt",
     "DPI_STARTED": "{{engine}} gestartet (Voreinstellung {{preset}})",
     "DPI_STOPPED": "DPI-Bypass gestoppt",
     "AUTOTUNE_TRY": "Auto-Tuning: teste {{preset}}",

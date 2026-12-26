@@ -307,6 +307,7 @@
     "ADAPTER_ADDED": "已保護新的網路介面卡：{{adapter}}",
     "DNS_REAPPLIED": "系統變更了 DNS；已重新設定（{{adapter}}）",
     "SITES_BLOCKED": "{{count}} 個測試網站在 TLS 階段遭到封鎖",
+    "SITES_REROUTED": "{{count}} 個測試網站已切換到可用位址",
     "DPI_STARTED": "{{engine}} 已啟動（預設組態 {{preset}}）",
     "DPI_STOPPED": "DPI 繞過已停止",
     "AUTOTUNE_TRY": "自動調校：正在嘗試 {{preset}}",

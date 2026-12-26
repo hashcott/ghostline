@@ -32,6 +32,9 @@ type Engine interface {
 	ExpectVerify(string)
 	SawVerify(string) bool
 	Stats() engine.Stats
+	Alternates(ctx context.Context, host string) []netip.Addr
+	SiteAddr(host string) netip.Addr
+	SetSiteAddr(host string, ip netip.Addr)
 }
 
 // DNS changes the system's DNS (sysdns.Backend: adapters on Windows,
@@ -107,6 +110,7 @@ type Resolver interface {
 // Prober probes sites.
 type Prober interface {
 	ProbeAll(ctx context.Context, sites []string) []probe.Result
+	ProbeAt(ctx context.Context, site string, ip netip.Addr) probe.Result
 }
 
 // States persists the write-ahead connection state.

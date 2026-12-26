@@ -97,6 +97,12 @@ func (p Prober) Probe(ctx context.Context, site string) Result {
 	return r
 }
 
+// ProbeAt is Probe with ip as the site's address.
+func (p Prober) ProbeAt(ctx context.Context, site string, ip netip.Addr) Result {
+	p.Resolve = func(context.Context, string) ([]netip.Addr, error) { return []netip.Addr{ip}, nil }
+	return p.Probe(ctx, site)
+}
+
 // ProbeAll probes sites concurrently; results keep the input order.
 func (p Prober) ProbeAll(ctx context.Context, sites []string) []Result {
 	out := make([]Result, len(sites))

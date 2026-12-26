@@ -307,6 +307,7 @@
     "ADAPTER_ADDED": "新しいアダプターを保護しました: {{adapter}}",
     "DNS_REAPPLIED": "システムがDNSを変更したため再設定しました ({{adapter}})",
     "SITES_BLOCKED": "テストサイト {{count}}件がTLSでブロックされました",
+    "SITES_REROUTED": "テストサイト {{count}}件を接続できるアドレスに切り替えました",
     "DPI_STARTED": "{{engine}} を開始しました（プリセット {{preset}}）",
     "DPI_STOPPED": "DPI回避を停止しました",
     "AUTOTUNE_TRY": "自動調整: {{preset}} を試行中",
