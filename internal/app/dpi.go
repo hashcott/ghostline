@@ -218,6 +218,9 @@ func (o *Orchestrator) startDPI(ctx context.Context, s store.Settings) error {
 		o.dpi.vpnPaused = true
 		o.dpi.routePending = false
 		o.dpi.routeKnown = false
+	} else if isFatalDPIErr(first) {
+		o.dpi.routePending = false
+		o.dpi.expectRunning = false
 	}
 	o.update(func(sn *Snapshot) {
 		sn.DPI.Running, sn.DPI.Engine, sn.DPI.Fallback = false, "", false
@@ -263,6 +266,8 @@ func (o *Orchestrator) handleDPIVPN(s store.Settings) {
 
 func (o *Orchestrator) markDPIRetryPending(err error) {
 	if o.dpi.vpnPaused || isFatalDPIErr(err) {
+		o.dpi.routePending = false
+		o.dpi.expectRunning = false
 		return
 	}
 	o.dpi.expectRunning = true

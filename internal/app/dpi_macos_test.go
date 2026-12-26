@@ -717,4 +717,103 @@ func TestDPI_CrashRestartGatedAndSkipsFatalErrors(t *testing.T) {
 
 		require.NoError(t, h.o.Disconnect(context.Background()))
 	})
+
+	t.Run("fatal error during routePending or resumeDPI clears retry loop", func(t *testing.T) {
+		// Case A: transient ErrRouteFailed sets routePending, then next reconcile hits fatal ErrHashMismatch.
+		h := macOSHarness(t)
+		var mu sync.Mutex
+		curGW := "192.168.1.1"
+		h.o.d.DPIRouteCheck = func() (string, string, bool, error) {
+			mu.Lock()
+			defer mu.Unlock()
+			return "en0", curGW, false, nil
+		}
+		var ckMu sync.Mutex
+		curTime := time.Unix(1000, 0)
+		advance := func(d time.Duration) time.Time {
+			ckMu.Lock()
+			defer ckMu.Unlock()
+			curTime = curTime.Add(d)
+			return curTime
+		}
+		h.o.d.Now = func() time.Time { ckMu.Lock(); defer ckMu.Unlock(); return curTime }
+		ticks := make(chan time.Time)
+		h.o.d.Ticker = func(time.Duration) (<-chan time.Time, func()) { return ticks, func() {} }
+		h.setSettings(func(s *store.Settings) { s.DPI.Enabled = true })
+
+		require.NoError(t, h.o.Connect(context.Background()))
+		require.Len(t, h.dpi.starts, 1)
+
+		// Trigger routePending via transient ErrRouteFailed on gateway switch.
+		mu.Lock()
+		curGW = "10.0.0.1"
+		mu.Unlock()
+		h.dpi.mu.Lock()
+		h.dpi.failOn = map[string]error{store.EngineSpoofDPI: dpi.ErrRouteFailed}
+		h.dpi.mu.Unlock()
+		h.o.OnNetworkChange(context.Background())
+		require.Len(t, h.dpi.starts, 2)
+		require.Equal(t, CodeDPIRouteFailed, h.o.Snapshot().DPI.Error.Code)
+
+		// Next network change hits fatal ErrHashMismatch -> must clear routePending and stop retrying.
+		h.dpi.mu.Lock()
+		h.dpi.failOn = map[string]error{store.EngineSpoofDPI: dpi.ErrHashMismatch}
+		h.dpi.mu.Unlock()
+		h.o.OnNetworkChange(context.Background())
+		require.Len(t, h.dpi.starts, 3)
+		require.Equal(t, CodeDPIHashMismatch, h.o.Snapshot().DPI.Error.Code)
+
+		// Subsequent network changes and 30s health ticks must NOT loop on startDPI.
+		h.o.OnNetworkChange(context.Background())
+		for i := 0; i < 3; i++ {
+			ticks <- advance(30 * time.Second)
+		}
+		require.Never(t, func() bool {
+			h.dpi.mu.Lock()
+			defer h.dpi.mu.Unlock()
+			return len(h.dpi.starts) > 3
+		}, 50*time.Millisecond, 5*time.Millisecond)
+		require.Equal(t, CodeDPIHashMismatch, h.o.Snapshot().DPI.Error.Code)
+		require.NoError(t, h.o.Disconnect(context.Background()))
+
+		// Case B: process exits during sleep, OnResume sets routePending and hits fatal ErrBlockedByAV.
+		h2 := macOSHarness(t)
+		h2.o.d.DPIRouteCheck = func() (string, string, bool, error) {
+			return "en0", "192.168.1.1", false, nil
+		}
+		var ckMu2 sync.Mutex
+		curTime2 := time.Unix(2000, 0)
+		h2.o.d.Now = func() time.Time { ckMu2.Lock(); defer ckMu2.Unlock(); return curTime2 }
+		ticks2 := make(chan time.Time)
+		h2.o.d.Ticker = func(time.Duration) (<-chan time.Time, func()) { return ticks2, func() {} }
+		h2.setSettings(func(s *store.Settings) { s.DPI.Enabled = true })
+
+		require.NoError(t, h2.o.Connect(context.Background()))
+		require.Len(t, h2.dpi.starts, 1)
+
+		h2.dpi.setRunning("")
+		h2.dpi.mu.Lock()
+		h2.dpi.failOn = map[string]error{store.EngineSpoofDPI: dpi.ErrBlockedByAV}
+		h2.dpi.mu.Unlock()
+
+		h2.o.OnResume(context.Background())
+		require.Len(t, h2.dpi.starts, 2)
+		require.Equal(t, CodeDPIBlockedByAV, h2.o.Snapshot().DPI.Error.Code)
+
+		h2.o.OnNetworkChange(context.Background())
+		for i := 0; i < 3; i++ {
+			ckMu2.Lock()
+			curTime2 = curTime2.Add(30 * time.Second)
+			ts := curTime2
+			ckMu2.Unlock()
+			ticks2 <- ts
+		}
+		require.Never(t, func() bool {
+			h2.dpi.mu.Lock()
+			defer h2.dpi.mu.Unlock()
+			return len(h2.dpi.starts) > 2
+		}, 50*time.Millisecond, 5*time.Millisecond)
+		require.Equal(t, CodeDPIBlockedByAV, h2.o.Snapshot().DPI.Error.Code)
+		require.NoError(t, h2.o.Disconnect(context.Background()))
+	})
 }
