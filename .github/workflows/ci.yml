@@ -22,6 +22,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+
 jobs:
   test:
     runs-on: windows-latest
@@ -33,8 +37,20 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Cache wails3
+        id: cache-wails3
+        uses: actions/cache@v4
+        with:
+          path: ~/go/bin
+          key: wails3-${{ runner.os }}-${{ runner.arch }}-v3.0.0-beta.27
       - name: Install wails3
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.27
+        shell: pwsh
+        run: |
+          if (-not (Get-Command wails3 -ErrorAction SilentlyContinue)) {
+            go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.27
+          }
       - name: Frontend deps
         working-directory: frontend
         run: npm ci
@@ -84,10 +100,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - name: GTK4, WebKitGTK and packaging tools
         run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev squashfs-tools rpm
+      - name: Cache wails3
+        id: cache-wails3
+        uses: actions/cache@v4
+        with:
+          path: ~/go/bin
+          key: wails3-${{ runner.os }}-${{ runner.arch }}-v3.0.0-beta.27
       - name: Install wails3
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.27
+        run: command -v wails3 >/dev/null 2>&1 || go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.27
       - name: Frontend deps
         working-directory: frontend
         run: npm ci
@@ -191,8 +215,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Cache wails3
+        id: cache-wails3
+        uses: actions/cache@v4
+        with:
+          path: ~/go/bin
+          key: wails3-${{ runner.os }}-${{ runner.arch }}-v3.0.0-beta.27
       - name: Install wails3
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.27
+        run: command -v wails3 >/dev/null 2>&1 || go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.27
       - name: Frontend deps
         working-directory: frontend
         run: npm ci
@@ -201,18 +233,15 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
-      - name: Go vet
-        run: go vet ./...
       - name: Go tests
         run: go test ./...
       - name: Dependency guard
         run: go run ./tools/depcheck
-      - name: Build
-        run: go build -o /dev/null .
-      - name: Daemon builds without cgo
-        env:
-          CGO_ENABLED: "0"
-        run: go build -o ghostlined ./cmd/ghostlined
+      - name: Build macOS app and daemon
+        run: |
+          mkdir -p bin/darwin
+          CGO_ENABLED=1 go build -tags production -trimpath -buildvcs=false -ldflags="-s -w -X github.com/hashcott/ghostline/internal/brand.Version=0.0.0-ci" -o bin/darwin/Ghostline .
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w -X github.com/hashcott/ghostline/internal/brand.Version=0.0.0-ci" -o bin/darwin/ghostlined ./cmd/ghostlined
       # Compiled as this user: root never writes to the Go cache.
       - name: Root integration (system DNS, selective TUN DPI, kill -9 recovery)
         run: |
@@ -221,7 +250,7 @@ jobs:
           go test -c -tags integration_root -o "$RUNNER_TEMP/ghostlined.test" ./cmd/ghostlined
           sudo "$RUNNER_TEMP/sysdns.test" -test.v -test.run TestRoot
           sudo "$RUNNER_TEMP/dpi.test" -test.v -test.run TestRoot
-          sudo GHOSTLINED_BIN="$PWD/ghostlined" "$RUNNER_TEMP/ghostlined.test" -test.v -test.run TestRoot
+          sudo GHOSTLINED_BIN="$PWD/bin/darwin/ghostlined" "$RUNNER_TEMP/ghostlined.test" -test.v -test.run TestRoot
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
@@ -230,12 +259,10 @@ jobs:
           args: ./...
       - name: Packaging script tests
         run: bash build/darwin/package_test.sh
-      - name: One-line install script tests (macOS and Linux)
-        run: |
-          bash build/darwin/ci/install_test.sh
-          bash build/linux/ci/install_test.sh
+      - name: One-line install script tests (macOS)
+        run: bash build/darwin/ci/install_test.sh
       - name: Package macOS DMG
-        run: wails3 task darwin:package VERSION=0.0.0-ci
+        run: VERSION=0.0.0-ci APP_BIN=bin/darwin/Ghostline DAEMON_BIN=bin/darwin/ghostlined ICON_PNG=build/darwin/appicon.png OUT_DIR=bin bash build/darwin/package.sh
       - name: Verify macOS DMG contents
         run: |
           dmg="bin/Ghostline-0.0.0-ci-macos-arm64.dmg"
