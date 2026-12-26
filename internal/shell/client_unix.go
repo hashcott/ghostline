@@ -32,9 +32,13 @@ func runClient(o Options) error {
 	log.Info("start", "version", brand.Version, "socket", platform.ClientSocket())
 
 	ui := &ui{log: log}
-	svc, conn := client.New(platform.ClientSocket(), log, ui.setMode)
+	var settings *settingsCache
+	svc, conn := client.New(platform.ClientSocket(), log, func(mode string) {
+		settings.setMode(mode)
+		ui.setMode(mode)
+	})
 	defer conn.Close()
-	settings := newSettingsCache(svc)
+	settings = newSettingsCache(svc)
 	ui.b = settings
 	info := svc.AppInfo()
 	ui.setSelfUpdate(info.SelfUpdate)
@@ -48,9 +52,9 @@ func runClient(o Options) error {
 	autostart(settings.GetSettings())
 	ui.saveFullWindow = func(w, h int) {
 		go func() {
-			s := settings.GetSettings()
-			s.FullWindow.Width, s.FullWindow.Height = w, h
-			_ = settings.SaveSettings(s)
+			if err := settings.saveFullWindow(w, h); err != nil {
+				log.Warn("saving the window size", "err", err)
+			}
 		}()
 	}
 
@@ -80,6 +84,7 @@ func runClient(o Options) error {
 					go func() {
 						if info := svc.AppInfo(); info.RepoURL != "" {
 							ui.setSelfUpdate(info.SelfUpdate)
+							_, _ = settings.refresh() // it had no answer either
 						} else {
 							needsInfoRefresh.Store(true)
 						}
