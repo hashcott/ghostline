@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/hashcott/ghostline/internal/engine"
@@ -101,12 +102,15 @@ func (o *Orchestrator) upstreamsFailing(st engine.Stats) bool {
 
 func (o *Orchestrator) healthLoop(ctx context.Context, ticks <-chan time.Time) {
 	var failingSince time.Time
-	for {
+	for tick := 1; ; tick++ {
 		var now time.Time
 		select {
 		case <-ctx.Done():
 			return
 		case now = <-ticks:
+		}
+		if o.d.Prober != nil && tick%reprobeTicks == 0 {
+			go o.probeBlocked(ctx)
 		}
 		go o.checkLeak(ctx) // its lookup must not hold up healing
 		o.checkProxyHealth(ctx)
@@ -295,19 +299,35 @@ func (o *Orchestrator) ProbeNow(ctx context.Context) []probe.Result {
 	return o.d.Prober.ProbeAll(ctx, o.d.Settings().ProbeSites)
 }
 
+// probeBlocked checks the test sites, moves those whose address hangs to a
+// working one, and reports the rest as blocked.
 func (o *Orchestrator) probeBlocked(ctx context.Context) {
+	ctx, cancel := o.background(ctx)
+	defer cancel()
+	o.probing.Lock() // a check of the connection before may still be ending
+	defer o.probing.Unlock()
 	sites := o.d.Settings().ProbeSites
 	results := make([][]probe.Result, probeAttempts)
 	for i := range results {
 		results[i] = o.d.Prober.ProbeAll(ctx, sites)
 	}
-	blocked := probe.DPIBlocked(results[0], results[1])
+	if ctx.Err() != nil || !o.connected() {
+		return
+	}
+	fixed := o.rerouteSites(ctx, results)
+	blocked := slices.DeleteFunc(probe.DPIBlocked(results[0], results[1]), func(s string) bool { return fixed[s] })
+	if ctx.Err() != nil {
+		return
+	}
+	states := o.siteStates(results, fixed)
+	var same bool // as the last check found: nothing new to log
 	o.update(func(s *Snapshot) {
+		same = s.Probed && slices.Equal(s.BlockedSites, blocked)
 		if s.Status == StatusProtected || s.Status == StatusDegraded {
-			s.BlockedSites, s.Probed = blocked, true
+			s.BlockedSites, s.Probed, s.Sites = blocked, true, states
 		}
 	})
-	if len(blocked) == 0 {
+	if same || len(blocked) == 0 {
 		return
 	}
 	o.log("dpi", "SITES_BLOCKED", "count", len(blocked))

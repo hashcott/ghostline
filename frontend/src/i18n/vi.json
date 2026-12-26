@@ -67,8 +67,6 @@
     "uptime": "Thời gian",
     "lastScan": "Lần quét",
     "never": "Chưa quét",
-    "blocked": "{{count}}/{{total}} trang mẫu vẫn bị chặn",
-    "autotune": "Tự dò vượt DPI",
     "autotuning": "Đang dò: {{preset}} ({{index}}/{{total}})",
     "enableFragment": "Bật fragment DNS",
     "proxy": "Proxy",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ Thừa khi vượt DPI đang bật",
     "waiting": "Đã bật — sẽ chạy khi kết nối",
     "starting": "Đang khởi động…",
-    "probeSites": "Trang mẫu",
-    "probeEdit": "Sửa danh sách trang",
-    "probeNow": "Thử ngay",
     "probing": "Đang thử…",
-    "probeBlocked": "Bị chặn",
-    "probeNone": "Chưa thử",
-    "probeAgain": "Thử lại",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "Fragment web (trang Proxy) chỉ áp dụng cho ứng dụng đi qua proxy; vượt DPI ở đây áp dụng cho mọi ứng dụng.",
     "blacklistSuggested": "Gợi ý từ trang mẫu — sửa rồi bấm lưu để dùng",
     "blacklistSaved": "Đã lưu",
@@ -307,6 +292,7 @@
     "ADAPTER_ADDED": "đã bảo vệ card mạng mới: {{adapter}}",
     "DNS_REAPPLIED": "hệ thống đã đổi DNS; đặt lại ({{adapter}})",
     "SITES_BLOCKED": "{{count}} trang mẫu bị chặn ở tầng TLS",
+    "SITES_REROUTED": "{{count}} trang mẫu đã chuyển sang địa chỉ vào được",
     "DPI_STARTED": "{{engine}} đã chạy (preset {{preset}})",
     "DPI_STOPPED": "đã tắt vượt DPI",
     "AUTOTUNE_TRY": "tự dò: thử {{preset}}",
@@ -322,7 +308,8 @@
     "DNSSERVER_STARTED": "DNS server đang chạy trên {{addrs}} địa chỉ",
     "DNSSERVER_RESTART": "IP LAN đổi, đang khởi động lại DNS server",
     "FAKESNI_STARTED": "Fake SNI đang bật cho {{domains}} tên miền",
-    "FAKESNI_ROTATED": "đã thay CA Fake SNI ({{domains}} tên miền)"
+    "FAKESNI_ROTATED": "đã thay CA Fake SNI ({{domains}} tên miền)",
+    "SITE_FIX": "đã kiểm tra một trang ({{outcome}})"
   },
   "settings": {
     "restoreNote": "Dùng khi mất mạng sau khi Ghostline dừng đột ngột: đưa DNS của máy về như trước khi kết nối.",
@@ -335,7 +322,7 @@
     "adapters": "Card mạng",
     "adaptersManual": "Chọn tay",
     "dnsBackend": "DNS hệ thống",
-    "testDomain": "Tên miền thử",
+    "testDomain": "Tên miền thử máy chủ DNS",
     "bootstrap": "Bootstrap (ip:port, mỗi dòng một)",
     "maxUpstreams": "Số máy chủ tối đa",
     "updateServerList": "Cập nhật danh sách máy chủ",
@@ -411,6 +398,8 @@
       "sniDrop": "Nhập nhưng bỏ các rule này"
     },
     "testDomainHint": "Mỗi dòng một tên miền. Máy chủ đạt khi trả lời đúng mọi tên miền này, 2 lần với tên miền đầu, trong 3 giây (thêm 1 giây cho mỗi tên miền sau), bằng IP công cộng. Chọn trang luôn mở được. Áp dụng từ lần quét sau.",
+    "testDomainUse": "Ghostline dùng tên miền này để chọn máy chủ DNS. Thường không cần đổi.",
+    "testDomainSite": "Có trang không vào được?",
     "testDomainMany": "Không nên dùng nhiều tên miền: {{count}} tên miền làm mỗi lượt quét lâu hơn và dễ loại nhầm máy chủ tốt. Nên dùng 1–2 (tối đa 5).",
     "group": {
       "rescue": "Mất mạng?",
@@ -1265,6 +1254,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "Bản Portable",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "Thêm trang bạn muốn vào",
+    "sites": "Trang bạn muốn vào",
+    "placeholder": "Dán link hoặc tên trang",
+    "submit": "Thêm",
+    "note": "Các trang khác vẫn vào bình thường. Thêm trang ở đây để Ghostline kiểm tra và tự sửa khi không vào được.",
+    "invalid": "Chưa nhận ra tên trang. Ví dụ: discord.com",
+    "step": {
+      "1": "Kiểm tra trang",
+      "2": "Tìm địa chỉ khác của trang",
+      "3": "Thử cách vượt chặn"
+    },
+    "outcome": {
+      "fine": {
+        "title": "Vào được bình thường",
+        "text": "Ghostline sẽ tiếp tục theo dõi trang này cho bạn."
+      },
+      "address": {
+        "title": "Đã vào được",
+        "text": "Tải lại trang để xem."
+      },
+      "bypass": {
+        "title": "Đã vào được",
+        "text": "Tải lại trang để xem."
+      },
+      "down": {
+        "title": "Trang này đang hỏng",
+        "text": "Có vẻ lỗi ở phía trang, hoặc tên trang chưa đúng. Hãy thử lại sau."
+      },
+      "blocked": {
+        "title": "Chưa vào được",
+        "text": "Có thể nhà mạng đang chặn trang này. Ghostline chưa tìm được cách vượt qua."
+      },
+      "off": {
+        "title": "Trang này có thể bị nhà mạng chặn",
+        "text": "Bạn đang tắt vượt chặn. Bật lên để thử vào trang này?"
+      },
+      "rule": {
+        "title": "Bạn đang chặn trang này",
+        "text": "Trang nằm trong Rules hoặc danh sách chặn của bạn."
+      }
+    },
+    "done": "Xong",
+    "enable": "Bật và sửa",
+    "fix": "Sửa",
+    "remove": "Bỏ {{site}} khỏi danh sách",
+    "recheck": "Thử lại tất cả",
+    "cannotOpen": "Không vào được {{site}}",
+    "cannotOpenMore": "Không vào được {{site}} và {{more}} trang khác",
+    "state": {
+      "ok": "Vào được",
+      "moved": "Vào được, đã đổi sang {{addr}}",
+      "bad": "Không vào được",
+      "down": "Trang đang hỏng",
+      "blocked": "Có thể bị chặn, chưa vượt được",
+      "off": "Có thể bị chặn, đang tắt vượt DPI",
+      "rule": "Bị danh sách của bạn chặn",
+      "none": "Chưa kiểm tra"
     }
   }
 }

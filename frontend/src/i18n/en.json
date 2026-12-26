@@ -67,8 +67,6 @@
     "uptime": "Uptime",
     "lastScan": "Last scan",
     "never": "Never",
-    "blocked": "{{count}}/{{total}} test sites are still blocked",
-    "autotune": "Auto-tune DPI bypass",
     "autotuning": "Tuning: {{preset}} ({{index}}/{{total}})",
     "enableFragment": "Enable DNS fragment",
     "proxy": "Proxy",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ Redundant while DPI bypass is on",
     "waiting": "Enabled — starts when connected",
     "starting": "Starting…",
-    "probeSites": "Test sites",
-    "probeEdit": "Edit the site list",
-    "probeNow": "Test now",
     "probing": "Testing…",
-    "probeBlocked": "Blocked",
-    "probeNone": "Not tested",
-    "probeAgain": "Test again",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "Web fragment (Proxy page) only applies to apps that use the proxy; the DPI bypass here applies to every app.",
     "blacklistSuggested": "Suggested from the sample sites — edit, then save to use it",
     "blacklistSaved": "Saved",
@@ -307,6 +292,7 @@
     "ADAPTER_ADDED": "protected new adapter: {{adapter}}",
     "DNS_REAPPLIED": "the system changed DNS; set it again ({{adapter}})",
     "SITES_BLOCKED": "{{count}} test sites blocked at TLS",
+    "SITES_REROUTED": "{{count}} test sites moved to a working address",
     "DPI_STARTED": "{{engine}} started (preset {{preset}})",
     "DPI_STOPPED": "DPI bypass stopped",
     "AUTOTUNE_TRY": "auto-tune: trying {{preset}}",
@@ -322,7 +308,8 @@
     "DNSSERVER_STARTED": "DNS server running on {{addrs}} addresses",
     "DNSSERVER_RESTART": "LAN address changed, restarting the DNS server",
     "FAKESNI_STARTED": "Fake SNI on for {{domains}} domains",
-    "FAKESNI_ROTATED": "Fake SNI CA replaced ({{domains}} domains)"
+    "FAKESNI_ROTATED": "Fake SNI CA replaced ({{domains}} domains)",
+    "SITE_FIX": "checked one site ({{outcome}})"
   },
   "settings": {
     "restoreNote": "For when the internet is down after Ghostline stopped unexpectedly: puts this PC's DNS back as it was before connecting.",
@@ -335,7 +322,7 @@
     "adapters": "Adapters",
     "adaptersManual": "Manual",
     "dnsBackend": "System DNS",
-    "testDomain": "Test domain",
+    "testDomain": "DNS server test domain",
     "bootstrap": "Bootstrap (ip:port, one per line)",
     "maxUpstreams": "Max servers",
     "updateServerList": "Update server list",
@@ -411,6 +398,8 @@
       "sniDrop": "Import but drop these rules"
     },
     "testDomainHint": "One domain per line. A server passes when it answers every one correctly, the first one twice, within 3 seconds (1 more second for each other domain), with a public IP. Pick sites that always work. Applies from the next scan.",
+    "testDomainUse": "Ghostline uses it to choose DNS servers. It rarely needs changing.",
+    "testDomainSite": "A site does not open?",
     "testDomainMany": "Many domains are not recommended: {{count}} domains make every scan slower and can drop good servers. Use 1–2 (at most 5).",
     "group": {
       "rescue": "No internet?",
@@ -1265,6 +1254,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "Portable",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "Add a site you want to open",
+    "sites": "Sites you want to open",
+    "placeholder": "Paste a link or a site name",
+    "submit": "Add",
+    "note": "Other sites still open as usual. Add a site here to have Ghostline check it and fix it when it does not open.",
+    "invalid": "That is not a site name. Example: discord.com",
+    "step": {
+      "1": "Checking the site",
+      "2": "Looking for another address",
+      "3": "Trying ways around blocking"
+    },
+    "outcome": {
+      "fine": {
+        "title": "Opens normally",
+        "text": "Ghostline will keep an eye on this site for you."
+      },
+      "address": {
+        "title": "It opens now",
+        "text": "Reload the page to see it."
+      },
+      "bypass": {
+        "title": "It opens now",
+        "text": "Reload the page to see it."
+      },
+      "down": {
+        "title": "This site is down",
+        "text": "The problem seems to be the site itself, or the name is wrong. Try again later."
+      },
+      "blocked": {
+        "title": "Still does not open",
+        "text": "Your network may be blocking this site. Ghostline has not found a way through."
+      },
+      "off": {
+        "title": "Your network may be blocking this site",
+        "text": "Bypassing is off. Turn it on to try to open this site?"
+      },
+      "rule": {
+        "title": "You are blocking this site",
+        "text": "It is in your Rules or one of your block lists."
+      }
+    },
+    "done": "Done",
+    "enable": "Turn on and fix",
+    "fix": "Fix",
+    "remove": "Remove {{site}} from the list",
+    "recheck": "Check all again",
+    "cannotOpen": "{{site}} does not open",
+    "cannotOpenMore": "{{site}} and {{more}} more do not open",
+    "state": {
+      "ok": "Opens",
+      "moved": "Opens, moved to {{addr}}",
+      "bad": "Does not open",
+      "down": "Site is down",
+      "blocked": "Maybe blocked, no way through yet",
+      "off": "Maybe blocked, DPI bypass is off",
+      "rule": "Blocked by your lists",
+      "none": "Not checked yet"
     }
   }
 }

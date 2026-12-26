@@ -9,6 +9,7 @@ const svc = vi.hoisted(() => ({
   Disconnect: vi.fn(() => Promise.resolve()),
   CancelConnect: vi.fn(() => Promise.resolve()),
   StartAutotune: vi.fn(() => Promise.resolve()),
+  FixSite: vi.fn(() => Promise.resolve()),
   RestoreDNSNow: vi.fn(() => Promise.resolve()),
   DismissWarning: vi.fn(() => Promise.resolve()),
   SaveSettings: vi.fn(() => Promise.resolve()),
@@ -56,16 +57,16 @@ test("connecting: shows steps with current marker and click cancels", () => {
   expect(svc.CancelConnect).toHaveBeenCalled();
 });
 
-test("protected with blocked sites shows autotune banner; dismiss hides it", () => {
+test("a blocked site is named and can be fixed; dismiss hides it", () => {
   useGhost.getState().setSnapshot(snap({ status: "protected", servers: ["Cloudflare", "Quad9"], latencyMs: 24, blockedSites: ["youtube.com", "x.com"], since: new Date().toISOString() }));
   render(<SimpleView onOpenLogs={() => {}} />);
   expect(screen.getByText(/Đã bảo vệ/)).toBeInTheDocument();
   expect(screen.getByText("Cloudflare +1")).toBeInTheDocument();
-  expect(screen.getByText(/2\/3 trang mẫu vẫn bị chặn/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Tự dò vượt DPI" }));
-  expect(svc.StartAutotune).toHaveBeenCalled();
+  expect(screen.getByText(/Không vào được youtube\.com và 1 trang khác$/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Sửa" }));
+  expect(svc.FixSite).toHaveBeenCalledWith("youtube.com");
   fireEvent.click(screen.getByRole("button", { name: "Bỏ qua" }));
-  expect(screen.queryByText(/trang mẫu vẫn bị chặn/)).toBeNull();
+  expect(screen.queryByText(/Không vào được/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /Đã bảo vệ/ }));
   expect(svc.Disconnect).toHaveBeenCalled();
 });
@@ -228,7 +229,7 @@ test("connecting: a first scan says it is slow only this time", () => {
   expect(screen.queryByTestId("step-hint"), "from the ranking: nothing to explain").toBeNull();
 });
 
-test("hides DPI row and autotune banner when backend reports dpi=false", () => {
+test("hides DPI row when backend reports dpi=false", () => {
   useGhost.getState().setInfo({ version: "0.9.0", certs: false, dpi: false, nativeWindowControls: true } as any);
   useGhost.getState().setSnapshot(snap({}));
   const { rerender } = render(<SimpleView onOpenLogs={() => {}} />);
@@ -243,7 +244,6 @@ test("hides DPI row and autotune banner when backend reports dpi=false", () => {
   })));
   rerender(<SimpleView onOpenLogs={() => {}} />);
   expect(screen.queryByText("Vượt DPI")).toBeNull();
-  expect(screen.queryByRole("button", { name: "Tự dò vượt DPI" })).toBeNull();
 });
 
 test("a running spoofdpi strategy shows by name and autotune names SpoofDPI", async () => {

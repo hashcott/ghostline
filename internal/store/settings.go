@@ -288,7 +288,7 @@ func DefaultSettings() Settings {
 		MaxUpstreams: 5,
 		IncludeTags:  []string{"no-filter"},
 		Pinned:       []string{},
-		ProbeSites:   []string{"youtube.com", "discord.com", "x.com"},
+		ProbeSites:   []string{"youtube.com", "discord.com", "x.com", "store.steampowered.com"},
 		DPI:          DPISettings{Engine: EngineZapret2, Preset: "light", Scope: "all", Zapret2: Zapret2Settings{Strategy: "z-split"}},
 		FragmentDNS:  FragmentSettings{Chunks: 5, DelayMs: 5},
 		Updates:      UpdateSettings{CheckApp: true, UpdateServerList: true},
@@ -411,7 +411,7 @@ func MigrateSettings(b []byte) (Settings, error) {
 	if s.Proxy.Upstreams == nil {
 		s.Proxy.Upstreams = []UpstreamProxy{}
 	}
-	if slices.Equal(s.ProbeSites, oldProbeSites) {
+	if slices.ContainsFunc(oldProbeSites, func(old []string) bool { return slices.Equal(s.ProbeSites, old) }) {
 		s.ProbeSites = DefaultSettings().ProbeSites
 	}
 	if head.Version < 5 {
@@ -424,9 +424,13 @@ func MigrateSettings(b []byte) (Settings, error) {
 	return s, nil
 }
 
-// oldProbeSites is the default test-site list before v0.2.5. Files that
-// still hold it untouched move to the current default; edited lists stay.
-var oldProbeSites = []string{"youtube.com", "discord.com", "telegram.org", "x.com"}
+// oldProbeSites are the default test-site lists before v0.2.5 and before
+// v0.9. Files that still hold one untouched move to the current default;
+// edited lists stay.
+var oldProbeSites = [][]string{
+	{"youtube.com", "discord.com", "telegram.org", "x.com"},
+	{"youtube.com", "discord.com", "x.com"},
+}
 
 // SaveSettings writes settings atomically.
 func SaveSettings(path string, s Settings) error {

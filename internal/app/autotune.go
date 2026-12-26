@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/hashcott/ghostline/internal/dpi"
@@ -16,12 +17,23 @@ import (
 	"github.com/hashcott/ghostline/internal/store"
 )
 
+// skipTuning are strategies auto-tune leaves out: z-fake-ttl breaks sites
+// that are not blocked. The user can still choose them.
+var skipTuning = []string{"z-fake-ttl"}
+
 // Autotune tries the configured engine's strategies lightest first and keeps
-// the first one under which every blocked site passes the TLS stage (spec
-// §7.2). When zapret2 cannot start at all (antivirus, tampered files) it
-// tries GoodbyeDPI's presets instead and, on success, switches the engine:
-// the user asked for whatever works (zapret2 spec §8.3).
+// the first one under which every test site passes the TLS stage (spec §7.2),
+// or else the one that helps most sites, if it beats what ran before: one
+// dead site must not spoil the rest. When zapret2 cannot start at all
+// (antivirus, tampered files) it tries GoodbyeDPI's presets instead and, on
+// success, switches the engine: the user asked for whatever works (zapret2
+// spec §8.3).
 func (o *Orchestrator) Autotune(ctx context.Context, onProgress func(engine, preset string, i, n int)) error {
+	return o.tune(ctx, "", onProgress)
+}
+
+// tune is Autotune; extra, when set, is one more site known to be blocked.
+func (o *Orchestrator) tune(ctx context.Context, extra string, onProgress func(engine, preset string, i, n int)) error {
 	// Probing goes through Ghostline's DNS, so it only means something
 	// while connected.
 	if !o.connected() {
@@ -34,24 +46,32 @@ func (o *Orchestrator) Autotune(ctx context.Context, onProgress func(engine, pre
 	o.mu.Unlock()
 	o.opMu.Lock()
 	defer o.opMu.Unlock()
-	s := o.d.Settings()
-	before := s
-	sites := o.Snapshot().BlockedSites
-	if len(sites) == 0 {
-		sites = s.ProbeSites
+	before := o.d.Settings()
+	sites := slices.Clone(before.ProbeSites)
+	blocked := slices.DeleteFunc(o.Snapshot().BlockedSites, func(s string) bool { return !slices.Contains(sites, s) })
+	if extra != "" {
+		blocked = append(without(blocked, extra), extra)
+		sites = append(without(sites, extra), extra)
 	}
-	engine := o.effectiveDPIEngine(s)
+	engine := o.effectiveDPIEngine(before)
 	e, ok := o.d.DPI.Get(engine)
 	if !ok {
-		return appErr(CodeDPIStartFailed, dpi.ErrUnknownEngine, "engine", s.DPI.Engine)
+		return appErr(CodeDPIStartFailed, dpi.ErrUnknownEngine, "engine", before.DPI.Engine)
 	}
 
-	// On selective TUN (macOS), temporarily add the domain groups covering any
-	// unrouted probe sites so SpoofDPI actually intercepts them during probing.
-	// Restore the exact original file if autotune fails or is cancelled.
+	// A strategy only acts on listed sites when a list is in force: always on
+	// selective TUN (macOS), else with scope "blacklist". Add the sites that
+	// need it, and put the exact original file back if nothing works.
 	var restoreBlacklist func()
-	if o.d.DPIBlacklistOnly && o.d.BlacklistPath != "" {
-		restoreBlacklist = o.ensureAutotuneBlacklist(sites)
+	if o.d.BlacklistPath != "" {
+		switch {
+		case o.d.DPIBlacklistOnly && len(blocked) > 0:
+			restoreBlacklist = o.ensureAutotuneBlacklist(blocked)
+		case o.d.DPIBlacklistOnly:
+			restoreBlacklist = o.ensureAutotuneBlacklist(sites)
+		case extra != "" && blacklistScope(before):
+			restoreBlacklist = o.ensureAutotuneBlacklist([]string{extra})
+		}
 	}
 
 	// giveUp leaves DPI as auto-tune found it: running the saved engine and
@@ -68,8 +88,21 @@ func (o *Orchestrator) Autotune(ctx context.Context, onProgress func(engine, pre
 			o.logCodedErr("dpi", err)
 		}
 	}
+	start := func(p string) error {
+		if o.d.DPI.Running() {
+			o.stopDPI()
+		}
+		plan := o.planFor(before, engine)
+		plan.Strategy, plan.Custom = p, ""
+		err := o.startEngine(ctx, engine, plan)
+		if err == nil {
+			o.d.Sleep(dpiSettleDelay)
+		}
+		return err
+	}
 
-	steps, switched := e.Strategies(), false
+	steps, switched := tunable(e), false
+	best, bestFails, last := "", blocked, ""
 	for i := 0; i < len(steps); i++ {
 		p := steps[i].ID
 		if err := ctx.Err(); err != nil {
@@ -80,12 +113,7 @@ func (o *Orchestrator) Autotune(ctx context.Context, onProgress func(engine, pre
 			onProgress(engine, p, i+1, len(steps))
 		}
 		o.log("dpi", "AUTOTUNE_TRY", "engine", engine, "preset", p)
-		if o.d.DPI.Running() {
-			o.stopDPI()
-		}
-		plan := o.planFor(s, engine)
-		plan.Strategy, plan.Custom = p, ""
-		if err := o.startEngine(ctx, engine, plan); err != nil {
+		if err := start(p); err != nil {
 			if cerr := ctx.Err(); cerr != nil {
 				giveUp()
 				return cerr
@@ -97,7 +125,7 @@ func (o *Orchestrator) Autotune(ctx context.Context, onProgress func(engine, pre
 			case engine == store.EngineZapret2 && i == 0:
 				if g, ok := o.d.DPI.Get(store.EngineGoodbyeDPI); ok {
 					engine, switched = store.EngineGoodbyeDPI, true
-					steps, i = g.Strategies(), -1
+					steps, i = tunable(g), -1
 					continue
 				}
 			}
@@ -105,58 +133,90 @@ func (o *Orchestrator) Autotune(ctx context.Context, onProgress func(engine, pre
 			giveUp()
 			return ae // hash mismatch / AV: further presets will fail the same way
 		}
-		o.d.Sleep(dpiSettleDelay)
-		results := o.d.Prober.ProbeAll(ctx, sites)
+		last = p
+		fails := o.tuneFails(o.d.Prober.ProbeAll(ctx, sites))
 		if err := ctx.Err(); err != nil {
 			giveUp()
 			return err
 		}
-		ok := true
-		for _, r := range results {
-			if o.d.StrictAutotuneTLS {
-				if r.Stage != probe.StageOK && r.Stage != probe.StageHTTP {
-					ok = false
-				}
-			} else if r.Stage == probe.StageTLS {
-				ok = false
-			}
+		if len(fails) == 0 || len(fails) < len(bestFails) {
+			best, bestFails = p, fails
 		}
-		if !ok {
-			continue
+		if len(fails) == 0 {
+			break
 		}
-		s.DPI.Enabled, s.DPI.Engine = true, engine
-		switch engine {
-		case store.EngineZapret2:
-			s.DPI.Zapret2.Strategy = p
-		case store.EngineSpoofDPI:
-			s.DPI.SpoofDPI.Strategy = p
-		default:
-			s.DPI.Preset = p
-		}
-		if err := o.d.SaveSettings(s); err != nil {
-			slog.Warn("dpi: saving the autotune result failed", "err", err)
+	}
+	if best == "" {
+		giveUp()
+		return appErr(CodeAutotuneNoPreset, nil)
+	}
+	if last != best {
+		if err := start(best); err != nil {
+			giveUp()
 			return err
 		}
-		o.dpi.expectRunning = true
-		o.dpi.routePending = false
-		o.dpi.vpnPaused = false
-		o.dpi.crashTimes = nil
-		o.dpi.crashLocked = false
-		o.recordCurrentRoute()
-		tun, routes := o.dpiStatus()
-		o.update(func(sn *Snapshot) {
-			sn.DPI = DPIStatus{Enabled: true, Running: true, Engine: engine, Preset: p, TUN: tun, Routes: routes}
-			sn.BlockedSites = nil
-		})
-		o.clearReason(ReasonDPIFallback)
-		if switched {
-			o.log("dpi", CodeAutotuneEngineSwitched, "from", store.EngineZapret2, "to", engine, "preset", p)
-		}
-		o.log("ok", "AUTOTUNE_FOUND", "engine", engine, "preset", p)
-		return nil
 	}
-	giveUp()
-	return appErr(CodeAutotuneNoPreset, nil)
+
+	s := o.d.Settings() // as it is now: the site list may have changed meanwhile
+	s.DPI.Enabled, s.DPI.Engine = true, engine
+	switch engine {
+	case store.EngineZapret2:
+		s.DPI.Zapret2.Strategy = best
+	case store.EngineSpoofDPI:
+		s.DPI.SpoofDPI.Strategy = best
+	default:
+		s.DPI.Preset = best
+	}
+	if err := o.d.SaveSettings(s); err != nil {
+		slog.Warn("dpi: saving the autotune result failed", "err", err)
+		return err
+	}
+	o.dpi.expectRunning = true
+	o.dpi.routePending = false
+	o.dpi.vpnPaused = false
+	o.dpi.crashTimes = nil
+	o.dpi.crashLocked = false
+	o.recordCurrentRoute()
+	tun, routes := o.dpiStatus()
+	states := o.Snapshot().Sites
+	for i, x := range states {
+		switch failed := slices.Contains(bestFails, x.Host); {
+		case failed && (x.State == "ok" || x.State == "moved"):
+			states[i] = SiteStatus{Host: x.Host, State: "bad"}
+		case !failed && (x.State == "bad" || x.State == "blocked" || x.State == "off"):
+			states[i] = o.siteStatus(x.Host, "ok")
+		}
+	}
+	o.update(func(sn *Snapshot) {
+		sn.DPI = DPIStatus{Enabled: true, Running: true, Engine: engine, Preset: best, TUN: tun, Routes: routes}
+		sn.BlockedSites = without(bestFails, extra)
+		sn.Sites = states
+	})
+	o.clearReason(ReasonDPIFallback)
+	if switched {
+		o.log("dpi", CodeAutotuneEngineSwitched, "from", store.EngineZapret2, "to", engine, "preset", best)
+	}
+	o.log("ok", "AUTOTUNE_FOUND", "engine", engine, "preset", best)
+	return nil
+}
+
+// tunable lists the strategies auto-tune may try.
+func tunable(e dpi.Engine) []dpi.Strategy {
+	return slices.DeleteFunc(slices.Clone(e.Strategies()), func(s dpi.Strategy) bool { return slices.Contains(skipTuning, s.ID) })
+}
+
+// tuneFails lists the sites a strategy did not get through.
+func (o *Orchestrator) tuneFails(rs []probe.Result) (out []string) {
+	for _, r := range rs {
+		failed := r.Stage == probe.StageTLS
+		if o.d.StrictAutotuneTLS {
+			failed = r.Stage != probe.StageOK && r.Stage != probe.StageHTTP
+		}
+		if failed {
+			out = append(out, r.Site)
+		}
+	}
+	return out
 }
 
 // ensureAutotuneBlacklist appends domains for any probe site not currently

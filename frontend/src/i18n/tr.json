@@ -67,8 +67,6 @@
     "uptime": "Çalışma süresi",
     "lastScan": "Son tarama",
     "never": "Hiç",
-    "blocked": "{{count}}/{{total}} test sitesi hâlâ engelli",
-    "autotune": "DPI atlatmayı otomatik ayarla",
     "autotuning": "Ayarlanıyor: {{preset}} ({{index}}/{{total}})",
     "enableFragment": "DNS parçalamayı aç",
     "proxy": "Proxy",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ DPI atlatma açıkken gereksizdir",
     "waiting": "Etkin — bağlanıldığında başlar",
     "starting": "Başlatılıyor…",
-    "probeSites": "Test siteleri",
-    "probeEdit": "Site listesini düzenle",
-    "probeNow": "Şimdi test et",
     "probing": "Test ediliyor…",
-    "probeBlocked": "Engelli",
-    "probeNone": "Test edilmedi",
-    "probeAgain": "Tekrar test et",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "Web parçalama (Proxy sayfası) yalnızca proxy kullanan uygulamalar için geçerlidir; buradaki DPI atlatma tüm uygulamalar için geçerlidir.",
     "blacklistSuggested": "Örnek sitelerden önerildi — düzenleyin, ardından kullanmak için kaydedin",
     "blacklistSaved": "Kaydedildi",
@@ -307,6 +292,7 @@
     "ADAPTER_ADDED": "yeni bağdaştırıcı koruma altına alındı: {{adapter}}",
     "DNS_REAPPLIED": "sistem DNS'i değiştirdi; yeniden ayarlandı ({{adapter}})",
     "SITES_BLOCKED": "{{count}} test sitesi TLS aşamasında engellendi",
+    "SITES_REROUTED": "{{count}} test sitesi çalışan bir adrese geçirildi",
     "DPI_STARTED": "{{engine}} başlatıldı (ön ayar {{preset}})",
     "DPI_STOPPED": "DPI atlatma durduruldu",
     "AUTOTUNE_TRY": "otomatik ayar: {{preset}} deneniyor",
@@ -322,7 +308,8 @@
     "DNSSERVER_STARTED": "DNS sunucusu {{addrs}} adreslerinde çalışıyor",
     "DNSSERVER_RESTART": "LAN adresi değişti, DNS sunucusu yeniden başlatılıyor",
     "FAKESNI_STARTED": "{{domains}} alan adı için Fake SNI açık",
-    "FAKESNI_ROTATED": "Fake SNI CA yenilendi ({{domains}} alan adı)"
+    "FAKESNI_ROTATED": "Fake SNI CA yenilendi ({{domains}} alan adı)",
+    "SITE_FIX": "bir site denetlendi ({{outcome}})"
   },
   "settings": {
     "restoreNote": "Ghostline beklenmedik şekilde kapandıktan sonra internet kesildiyse: bu bilgisayarın DNS ayarını bağlanmadan önceki hâline döndürür.",
@@ -335,7 +322,7 @@
     "adapters": "Bağdaştırıcılar",
     "adaptersManual": "Elle",
     "dnsBackend": "Sistem DNS'i",
-    "testDomain": "Test alan adı",
+    "testDomain": "DNS sunucusu test alan adı",
     "bootstrap": "Bootstrap (ip:port, her satıra bir tane)",
     "maxUpstreams": "En fazla sunucu",
     "updateServerList": "Sunucu listesini güncelle",
@@ -411,6 +398,8 @@
       "sniDrop": "İçe aktar ama bu kuralları atla"
     },
     "testDomainHint": "Her satıra bir alan adı. Bir sunucu, her birine (ilkine iki kez) 3 saniye içinde (diğer her alan adı için +1 saniye) herkese açık bir IP ile doğru yanıt verirse geçer. Her zaman çalışan siteler seçin. Sonraki taramadan itibaren geçerlidir.",
+    "testDomainUse": "Ghostline DNS sunucularını bununla seçer. Genellikle değiştirmek gerekmez.",
+    "testDomainSite": "Açılmayan bir site mi var?",
     "testDomainMany": "Çok fazla alan adı önerilmez: {{count}} alan adı her taramayı yavaşlatır ve iyi sunucuları eleyebilir. 1–2 (en fazla 5) kullanın.",
     "group": {
       "rescue": "İnternet yok mu?",
@@ -1265,6 +1254,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "Taşınabilir",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "Açmak istediğiniz siteyi ekleyin",
+    "sites": "Açmak istediğiniz siteler",
+    "placeholder": "Bağlantı veya site adı yapıştırın",
+    "submit": "Ekle",
+    "note": "Diğer siteler her zamanki gibi açılır. Buraya eklediğiniz siteyi Ghostline denetler ve açılmazsa düzeltir.",
+    "invalid": "Bu bir site adı değil. Örnek: discord.com",
+    "step": {
+      "1": "Site denetleniyor",
+      "2": "Başka adres aranıyor",
+      "3": "Engeli aşma yolları deneniyor"
+    },
+    "outcome": {
+      "fine": {
+        "title": "Normal açılıyor",
+        "text": "Ghostline bu siteyi izlemeyi sürdürecek."
+      },
+      "address": {
+        "title": "Artık açılıyor",
+        "text": "Görmek için sayfayı yenileyin."
+      },
+      "bypass": {
+        "title": "Artık açılıyor",
+        "text": "Görmek için sayfayı yenileyin."
+      },
+      "down": {
+        "title": "Bu site çalışmıyor",
+        "text": "Sorun sitede görünüyor ya da ad yanlış. Daha sonra yeniden deneyin."
+      },
+      "blocked": {
+        "title": "Hâlâ açılmıyor",
+        "text": "Ağınız bu siteyi engelliyor olabilir. Ghostline henüz bir yol bulamadı."
+      },
+      "off": {
+        "title": "Ağınız bu siteyi engelliyor olabilir",
+        "text": "Engel aşma kapalı. Denemek için açılsın mı?"
+      },
+      "rule": {
+        "title": "Bu siteyi siz engelliyorsunuz",
+        "text": "Kurallarınızda veya engel listelerinizde."
+      }
+    },
+    "done": "Bitti",
+    "enable": "Aç ve düzelt",
+    "fix": "Düzelt",
+    "remove": "{{site}} sitesini listeden çıkar",
+    "recheck": "Tümünü yeniden denetle",
+    "cannotOpen": "{{site}} açılmıyor",
+    "cannotOpenMore": "{{site}} ve {{more}} site daha açılmıyor",
+    "state": {
+      "ok": "Açılıyor",
+      "moved": "Açılıyor, {{addr}} adresine geçti",
+      "bad": "Açılmıyor",
+      "down": "Site çalışmıyor",
+      "blocked": "Engelli olabilir, henüz aşılamadı",
+      "off": "Engelli olabilir, DPI aşma kapalı",
+      "rule": "Listeleriniz engelliyor",
+      "none": "Henüz denetlenmedi"
     }
   }
 }

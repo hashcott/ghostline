@@ -67,8 +67,6 @@
     "uptime": "運行時間",
     "lastScan": "上次掃描",
     "never": "從未",
-    "blocked": "仍有 {{count}}/{{total}} 個測試網站遭到封鎖",
-    "autotune": "自動調校 DPI 繞過",
     "autotuning": "正在調校：{{preset}}（{{index}}/{{total}}）",
     "enableFragment": "啟用 DNS 分段",
     "proxy": "代理伺服器",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ 開啟 DPI 繞過時此項為多餘設定",
     "waiting": "已啟用 — 連線時啟動",
     "starting": "正在啟動…",
-    "probeSites": "測試網站",
-    "probeEdit": "編輯網站清單",
-    "probeNow": "立即測試",
     "probing": "測試中…",
-    "probeBlocked": "已封鎖",
-    "probeNone": "未測試",
-    "probeAgain": "重新測試",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "網頁分段（代理伺服器頁面）僅套用於使用代理伺服器的應用程式；此處的 DPI 繞過會套用於所有應用程式。",
     "blacklistSuggested": "已依據範例網站產生建議 — 編輯並儲存後即可使用",
     "blacklistSaved": "已儲存",
@@ -307,6 +292,7 @@
     "ADAPTER_ADDED": "已保護新的網路介面卡：{{adapter}}",
     "DNS_REAPPLIED": "系統變更了 DNS；已重新設定（{{adapter}}）",
     "SITES_BLOCKED": "{{count}} 個測試網站在 TLS 階段遭到封鎖",
+    "SITES_REROUTED": "{{count}} 個測試網站已切換到可用位址",
     "DPI_STARTED": "{{engine}} 已啟動（預設組態 {{preset}}）",
     "DPI_STOPPED": "DPI 繞過已停止",
     "AUTOTUNE_TRY": "自動調校：正在嘗試 {{preset}}",
@@ -322,7 +308,8 @@
     "DNSSERVER_STARTED": "DNS 伺服器正在 {{addrs}} 個位址上執行",
     "DNSSERVER_RESTART": "LAN 位址已變更，正在重新啟動 DNS 伺服器",
     "FAKESNI_STARTED": "已為 {{domains}} 個網域啟用 Fake SNI",
-    "FAKESNI_ROTATED": "已更換 Fake SNI CA（{{domains}} 個網域）"
+    "FAKESNI_ROTATED": "已更換 Fake SNI CA（{{domains}} 個網域）",
+    "SITE_FIX": "已檢查一個網站（{{outcome}}）"
   },
   "settings": {
     "restoreNote": "當 Ghostline 意外停止導致無法上網時使用：將這部電腦的 DNS 還原為連線前的狀態。",
@@ -335,7 +322,7 @@
     "adapters": "網路介面卡",
     "adaptersManual": "手動",
     "dnsBackend": "系統 DNS",
-    "testDomain": "測試網域",
+    "testDomain": "DNS 伺服器測試網域",
     "bootstrap": "Bootstrap（ip:port，每行一個）",
     "maxUpstreams": "最大伺服器數量",
     "updateServerList": "更新伺服器清單",
@@ -411,6 +398,8 @@
       "sniDrop": "匯入但捨棄這些規則"
     },
     "testDomainHint": "每行一個網域。伺服器須在 3 秒內（每增加一個網域多 1 秒）正確回應所有網域（第一個網域測試兩次）且回傳公開 IP，才算通過。請選擇永遠可正常連線的網站。將於下次掃描起生效。",
+    "testDomainUse": "Ghostline 用它來挑選 DNS 伺服器，通常無需更改。",
+    "testDomainSite": "有網站打不開？",
     "testDomainMany": "不建議設定過多網域：{{count}} 個網域會讓每次掃描變慢，並可能排除掉正常的伺服器。建議使用 1–2 個（最多 5 個）。",
     "group": {
       "rescue": "無法上網？",
@@ -1265,6 +1254,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "可攜版",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "新增想造訪的網站",
+    "sites": "想造訪的網站",
+    "placeholder": "貼上連結或網站名稱",
+    "submit": "新增",
+    "note": "其他網站仍可正常開啟。在此新增網站，Ghostline 會檢查它，並在打不開時自動修復。",
+    "invalid": "無法辨識網站名稱。例如：discord.com",
+    "step": {
+      "1": "正在檢查網站",
+      "2": "正在尋找其他位址",
+      "3": "正在嘗試繞過封鎖"
+    },
+    "outcome": {
+      "fine": {
+        "title": "可以正常開啟",
+        "text": "Ghostline 會繼續為你留意這個網站。"
+      },
+      "address": {
+        "title": "現在可以開啟了",
+        "text": "重新載入頁面即可查看。"
+      },
+      "bypass": {
+        "title": "現在可以開啟了",
+        "text": "重新載入頁面即可查看。"
+      },
+      "down": {
+        "title": "此網站故障中",
+        "text": "問題似乎出在網站本身，或名稱有誤。請稍後再試。"
+      },
+      "blocked": {
+        "title": "仍然無法開啟",
+        "text": "你的網路可能封鎖了此網站，Ghostline 還沒找到繞過的方法。"
+      },
+      "off": {
+        "title": "你的網路可能封鎖了此網站",
+        "text": "繞過功能已關閉。要開啟並嘗試造訪嗎？"
+      },
+      "rule": {
+        "title": "你封鎖了此網站",
+        "text": "它在你的規則或封鎖清單中。"
+      }
+    },
+    "done": "完成",
+    "enable": "開啟並修復",
+    "fix": "修復",
+    "remove": "從清單移除 {{site}}",
+    "recheck": "全部重新檢查",
+    "cannotOpen": "無法開啟 {{site}}",
+    "cannotOpenMore": "無法開啟 {{site}} 和另外 {{more}} 個網站",
+    "state": {
+      "ok": "可開啟",
+      "moved": "可開啟，已切換到 {{addr}}",
+      "bad": "無法開啟",
+      "down": "網站故障",
+      "blocked": "可能被封鎖，尚未繞過",
+      "off": "可能被封鎖，DPI 繞過已關閉",
+      "rule": "被你的清單封鎖",
+      "none": "尚未檢查"
     }
   }
 }

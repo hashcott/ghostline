@@ -80,6 +80,9 @@ type Snapshot struct {
 	// Probed: the test sites were checked after connecting (DPI bypass
 	// already running), so BlockedSites is final.
 	Probed bool `json:"probed"`
+	// Sites is the last check of the user's sites (settings.probeSites).
+	Sites []SiteStatus `json:"sites"`
+	Fix   SiteFix      `json:"fix"`
 	// Reasons lists why the connection is degraded: "upstreams", "proxy".
 	Reasons   []string        `json:"reasons"`
 	Proxy     ProxyStatus     `json:"proxy"`
@@ -92,6 +95,7 @@ func (s Snapshot) clone() Snapshot {
 	c.Warnings = append([]AppError(nil), s.Warnings...)
 	c.Servers = append([]string(nil), s.Servers...)
 	c.BlockedSites = append([]string(nil), s.BlockedSites...)
+	c.Sites = append([]SiteStatus(nil), s.Sites...)
 	c.Reasons = append([]string(nil), s.Reasons...)
 	if s.Proxy.Error != nil {
 		e := *s.Proxy.Error

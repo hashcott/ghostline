@@ -67,8 +67,6 @@
     "uptime": "가동 시간",
     "lastScan": "마지막 스캔",
     "never": "없음",
-    "blocked": "테스트 사이트 {{total}}개 중 {{count}}개가 여전히 차단되어 있습니다",
-    "autotune": "DPI 우회 자동 조정",
     "autotuning": "조정 중: {{preset}} ({{index}}/{{total}})",
     "enableFragment": "DNS 분할 사용",
     "proxy": "프록시",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ DPI 우회가 켜져 있으면 중복됩니다",
     "waiting": "활성화됨 — 연결 시 시작",
     "starting": "시작 중…",
-    "probeSites": "테스트 사이트",
-    "probeEdit": "사이트 목록 편집",
-    "probeNow": "지금 테스트",
     "probing": "테스트 중…",
-    "probeBlocked": "차단됨",
-    "probeNone": "미테스트",
-    "probeAgain": "다시 테스트",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "웹 분할(프록시 페이지)은 프록시를 사용하는 앱에만 적용되지만, 여기의 DPI 우회는 모든 앱에 적용됩니다.",
     "blacklistSuggested": "샘플 사이트에서 제안됨 — 편집 후 저장하여 사용하세요",
     "blacklistSaved": "저장됨",
@@ -307,6 +292,7 @@
     "ADAPTER_ADDED": "새 어댑터 보호됨: {{adapter}}",
     "DNS_REAPPLIED": "시스템이 DNS를 변경하여 다시 설정함 ({{adapter}})",
     "SITES_BLOCKED": "테스트 사이트 {{count}}개가 TLS 단계에서 차단됨",
+    "SITES_REROUTED": "테스트 사이트 {{count}}개를 작동하는 주소로 전환함",
     "DPI_STARTED": "{{engine}} 시작됨 (프리셋 {{preset}})",
     "DPI_STOPPED": "DPI 우회 중지됨",
     "AUTOTUNE_TRY": "자동 조정: {{preset}} 시도 중",
@@ -322,7 +308,8 @@
     "DNSSERVER_STARTED": "주소 {{addrs}}개에서 DNS 서버 실행 중",
     "DNSSERVER_RESTART": "LAN 주소 변경됨, DNS 서버 재시작 중",
     "FAKESNI_STARTED": "도메인 {{domains}}개에 Fake SNI 켜짐",
-    "FAKESNI_ROTATED": "Fake SNI CA 교체됨 (도메인 {{domains}}개)"
+    "FAKESNI_ROTATED": "Fake SNI CA 교체됨 (도메인 {{domains}}개)",
+    "SITE_FIX": "사이트 1개 확인함 ({{outcome}})"
   },
   "settings": {
     "restoreNote": "Ghostline이 예기치 않게 종료된 후 인터넷이 되지 않을 때 사용하세요. 이 PC의 DNS를 연결 전 상태로 되돌립니다.",
@@ -335,7 +322,7 @@
     "adapters": "어댑터",
     "adaptersManual": "수동",
     "dnsBackend": "시스템 DNS",
-    "testDomain": "테스트 도메인",
+    "testDomain": "DNS 서버 테스트 도메인",
     "bootstrap": "부트스트랩 (ip:port, 한 줄에 하나)",
     "maxUpstreams": "최대 서버 수",
     "updateServerList": "서버 목록 업데이트",
@@ -411,6 +398,8 @@
       "sniDrop": "이 규칙들을 제외하고 가져오기"
     },
     "testDomainHint": "한 줄에 도메인 하나씩 입력하세요. 서버가 모든 도메인에 대해(첫 번째 항목은 2회) 3초 이내(추가 도메인당 1초 추가)에 공인 IP로 올바르게 응답하면 통과합니다. 항상 정상 작동하는 사이트를 선택하세요. 다음 스캔부터 적용됩니다.",
+    "testDomainUse": "Ghostline이 DNS 서버를 고를 때 사용합니다. 보통 바꿀 필요가 없습니다.",
+    "testDomainSite": "열리지 않는 사이트가 있나요?",
     "testDomainMany": "도메인이 너무 많으면 권장하지 않습니다: {{count}}개의 도메인은 스캔 속도를 늦추고 정상 서버를 탈락시킬 수 있습니다. 1~2개(최대 5개)를 사용하세요.",
     "group": {
       "rescue": "인터넷이 안 되나요?",
@@ -1265,6 +1254,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "포터블",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "열고 싶은 사이트 추가",
+    "sites": "열고 싶은 사이트",
+    "placeholder": "링크나 사이트 이름 붙여넣기",
+    "submit": "추가",
+    "note": "다른 사이트는 평소처럼 열립니다. 여기에 추가하면 Ghostline이 확인하고 열리지 않을 때 고칩니다.",
+    "invalid": "사이트 이름이 아닙니다. 예: discord.com",
+    "step": {
+      "1": "사이트 확인 중",
+      "2": "다른 주소 찾는 중",
+      "3": "차단 우회 시도 중"
+    },
+    "outcome": {
+      "fine": {
+        "title": "정상적으로 열립니다",
+        "text": "Ghostline이 이 사이트를 계속 지켜봅니다."
+      },
+      "address": {
+        "title": "이제 열립니다",
+        "text": "페이지를 새로 고치세요."
+      },
+      "bypass": {
+        "title": "이제 열립니다",
+        "text": "페이지를 새로 고치세요."
+      },
+      "down": {
+        "title": "이 사이트에 장애가 있습니다",
+        "text": "사이트 자체의 문제이거나 이름이 틀린 것 같습니다. 나중에 다시 시도하세요."
+      },
+      "blocked": {
+        "title": "아직 열리지 않습니다",
+        "text": "네트워크가 이 사이트를 차단하는 것 같습니다. 아직 우회 방법을 찾지 못했습니다."
+      },
+      "off": {
+        "title": "네트워크가 차단하는 것 같습니다",
+        "text": "우회가 꺼져 있습니다. 켜고 시도할까요?"
+      },
+      "rule": {
+        "title": "직접 차단한 사이트입니다",
+        "text": "규칙이나 차단 목록에 있습니다."
+      }
+    },
+    "done": "완료",
+    "enable": "켜고 고치기",
+    "fix": "고치기",
+    "remove": "목록에서 {{site}} 제거",
+    "recheck": "모두 다시 확인",
+    "cannotOpen": "{{site}} 열 수 없음",
+    "cannotOpenMore": "{{site}} 외 {{more}}개 열 수 없음",
+    "state": {
+      "ok": "열림",
+      "moved": "열림, {{addr}}(으)로 변경",
+      "bad": "열리지 않음",
+      "down": "사이트 장애",
+      "blocked": "차단된 듯함, 우회 못 함",
+      "off": "차단된 듯함, DPI 우회 꺼짐",
+      "rule": "내 목록에서 차단됨",
+      "none": "확인 전"
     }
   }
 }

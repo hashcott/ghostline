@@ -94,6 +94,9 @@ type Engine struct {
 	latSum  time.Duration
 	latN    uint64
 	per     map[string]UpstreamStat
+	ups     []upstream.Upstream // in use, closed by Swap and Stop
+	// siteAddrs replaces the address of single names (siteaddr.go).
+	siteAddrs map[string]netip.Addr
 
 	// DNS server for this PC and the LAN (serve.go).
 	serve        *proxy.Proxy
@@ -116,6 +119,7 @@ func (e *Engine) Start(ctx context.Context, cfg Config) error {
 		return errors.New("engine: already running")
 	}
 	e.cfg = cfg
+	e.siteAddrs = map[string]netip.Addr{}
 	e.queries, e.latSum, e.latN, e.per = 0, 0, 0, map[string]UpstreamStat{}
 	return e.startLocked(ctx, cfg.ListenV4, cfg.ListenV6, cfg.Upstreams)
 }
@@ -150,7 +154,7 @@ func (e *Engine) startLocked(ctx context.Context, v4, v6 netip.AddrPort, ups []u
 		slog.Warn("engine: starting the DNS proxy failed", "listen", v4, "listen6", v6, "err", err)
 		return fmt.Errorf("engine: %w", err)
 	}
-	e.p = p
+	e.p, e.ups = p, ups
 	// With port 0 the OS picks one per listener; remember the real UDP one.
 	if a, ok := p.Addr(proxy.ProtoUDP).(*net.UDPAddr); ok {
 		e.addr = a.AddrPort()
@@ -189,7 +193,7 @@ func (e *Engine) Stop(ctx context.Context) error {
 		return nil
 	}
 	err := e.p.Shutdown(ctx)
-	e.p = nil
+	e.p, e.ups, e.siteAddrs = nil, nil, nil
 	if err != nil {
 		slog.Warn("engine: shutdown failed", "err", err)
 	}
@@ -290,7 +294,11 @@ func (e *Engine) handleQuery(ctx context.Context, p *proxy.Proxy, d *proxy.DNSCo
 			d.Res = m
 			return nil
 		}
-		if m := e.applyRules(d.Req, name); m != nil {
+		m := e.applyRules(d.Req, name)
+		if m == nil {
+			m = e.applySiteAddr(d.Req, name)
+		}
+		if m != nil {
 			if runHook {
 				e.runOnResponse(name, m)
 			}

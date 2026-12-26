@@ -84,3 +84,15 @@ func TestDPIBlocked_RequiresBothAttempts(t *testing.T) {
 	second := []probe.Result{{Site: "a", Stage: probe.StageTLS}, {Site: "b", Stage: probe.StageOK}, {Site: "c", Stage: probe.StageTCP}}
 	require.Equal(t, []string{"a"}, probe.DPIBlocked(first, second))
 }
+
+func TestProbeAt_UsesTheGivenAddressAndChecksTheCertificate(t *testing.T) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer srv.Close()
+	roots := x509.NewCertPool()
+	roots.AddCert(srv.Certificate())
+	p := prober(srv.Listener.Addr().(*net.TCPAddr).Port, roots)
+	p.Resolve = func(context.Context, string) ([]netip.Addr, error) { return nil, errors.New("must not resolve") }
+	at := netip.MustParseAddr("127.0.0.1")
+	require.Equal(t, probe.StageOK, p.ProbeAt(context.Background(), "example.com", at).Stage)
+	require.Equal(t, probe.StageTLS, p.ProbeAt(context.Background(), "other.test", at).Stage)
+}

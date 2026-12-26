@@ -64,12 +64,10 @@ test("autotune progress renders preset steps", async () => {
   expect(await screen.findByText(/Đang dò: Vừa \(2\/4\)/)).toBeInTheDocument();
 });
 
-test("dpi toggle and probe", async () => {
+test("dpi toggle", async () => {
   render(<Dpi />);
   fireEvent.click(screen.getByRole("switch", { name: "Vượt DPI cho mọi ứng dụng" }));
   expect(svc.SetDPIEnabled).toHaveBeenCalledWith(true);
-  fireEvent.click(screen.getByRole("button", { name: "Thử ngay" }));
-  expect(await screen.findByText("✓")).toBeInTheDocument();
   expect(await screen.findByText(/goodbyedpi\.exe -p -r/)).toBeInTheDocument();
 });
 
@@ -171,7 +169,7 @@ test("dpi shows it is starting while connected", () => {
 
 test("settings: several test domains are allowed, with a warning past two", () => {
   render(<Settings />);
-  const box = screen.getByRole("textbox", { name: "Tên miền thử" });
+  const box = screen.getByRole("textbox", { name: "Tên miền thử máy chủ DNS" });
   fireEvent.change(box, { target: { value: "www.google.com\nyoutube.com" } });
   expect(screen.queryByRole("status")).toBeNull();
   fireEvent.change(box, { target: { value: "www.google.com\nyoutube.com\ndiscord.com" } });

@@ -50,7 +50,7 @@ func TestDefaultSettings_MatchSpec(t *testing.T) {
 	require.Equal(t, []string{"1.1.1.1:53", "8.8.8.8:53"}, s.Bootstrap)
 	require.Equal(t, 5, s.MaxUpstreams)
 	require.Equal(t, []string{"no-filter"}, s.IncludeTags)
-	require.Equal(t, []string{"youtube.com", "discord.com", "x.com"}, s.ProbeSites)
+	require.Equal(t, []string{"youtube.com", "discord.com", "x.com", "store.steampowered.com"}, s.ProbeSites)
 	require.Equal(t, store.DPISettings{Enabled: false, Engine: "zapret2", Preset: "light", CustomArgs: "", Scope: "all", Zapret2: store.Zapret2Settings{Strategy: "z-split"}}, s.DPI)
 	require.Equal(t, store.FragmentSettings{Enabled: false, Chunks: 5, DelayMs: 5}, s.FragmentDNS)
 	require.Equal(t, store.UpdateSettings{CheckApp: true, UpdateServerList: true}, s.Updates)
@@ -82,7 +82,7 @@ func TestLoadSettings_OldDefaultProbeSitesMoveToNewDefault(t *testing.T) {
 	require.NoError(t, os.WriteFile(path, []byte(`{"probeSites":["youtube.com","discord.com","telegram.org","x.com"]}`), 0o644))
 	s, _, err := store.LoadSettings(path)
 	require.NoError(t, err)
-	require.Equal(t, []string{"youtube.com", "discord.com", "x.com"}, s.ProbeSites)
+	require.Equal(t, []string{"youtube.com", "discord.com", "x.com", "store.steampowered.com"}, s.ProbeSites)
 }
 
 func TestLoadSettings_EditedProbeSitesAreKept(t *testing.T) {

@@ -67,8 +67,6 @@
     "uptime": "Tempo ativo",
     "lastScan": "Última verificação",
     "never": "Nunca",
-    "blocked": "{{count}}/{{total}} sites de teste continuam bloqueados",
-    "autotune": "Ajustar contorno de DPI automaticamente",
     "autotuning": "Ajustando: {{preset}} ({{index}}/{{total}})",
     "enableFragment": "Ativar fragmentação de DNS",
     "proxy": "Proxy",
@@ -222,20 +220,7 @@
     "redundant": "ⓘ Redundante enquanto o contorno de DPI estiver ativado",
     "waiting": "Ativado — inicia ao conectar",
     "starting": "Iniciando…",
-    "probeSites": "Sites de teste",
-    "probeEdit": "Editar lista de sites",
-    "probeNow": "Testar agora",
     "probing": "Testando…",
-    "probeBlocked": "Bloqueado",
-    "probeNone": "Não testado",
-    "probeAgain": "Testar novamente",
-    "stage": {
-      "ok": "✓",
-      "dns": "✕ DNS",
-      "tcp": "✕ TCP",
-      "tls": "✕ TLS",
-      "http": "✕ HTTP"
-    },
     "webFragmentNote": "A fragmentação web (página Proxy) se aplica apenas a aplicativos que usam o proxy; o contorno de DPI aqui se aplica a todos os aplicativos.",
     "blacklistSuggested": "Sugerida a partir dos sites de exemplo — edite e salve para usar",
     "blacklistSaved": "Salvo",
@@ -307,6 +292,7 @@
     "ADAPTER_ADDED": "novo adaptador protegido: {{adapter}}",
     "DNS_REAPPLIED": "o sistema alterou o DNS; configurado novamente ({{adapter}})",
     "SITES_BLOCKED": "{{count}} sites de teste bloqueados em TLS",
+    "SITES_REROUTED": "{{count}} sites de teste movidos para um endereço que funciona",
     "DPI_STARTED": "{{engine}} iniciado (predefinição {{preset}})",
     "DPI_STOPPED": "contorno de DPI parado",
     "AUTOTUNE_TRY": "ajuste automático: testando {{preset}}",
@@ -322,7 +308,8 @@
     "DNSSERVER_STARTED": "servidor DNS em execução em {{addrs}} endereços",
     "DNSSERVER_RESTART": "endereço da LAN alterado, reiniciando o servidor DNS",
     "FAKESNI_STARTED": "Fake SNI ativado para {{domains}} domínios",
-    "FAKESNI_ROTATED": "CA do Fake SNI substituída ({{domains}} domínios)"
+    "FAKESNI_ROTATED": "CA do Fake SNI substituída ({{domains}} domínios)",
+    "SITE_FIX": "um site verificado ({{outcome}})"
   },
   "settings": {
     "restoreNote": "Para quando a internet cair após o Ghostline parar inesperadamente: restaura o DNS deste PC para como estava antes de conectar.",
@@ -335,7 +322,7 @@
     "adapters": "Adaptadores",
     "adaptersManual": "Manual",
     "dnsBackend": "DNS do sistema",
-    "testDomain": "Domínio de teste",
+    "testDomain": "Domínio para testar servidores DNS",
     "bootstrap": "Bootstrap (ip:porta, um por linha)",
     "maxUpstreams": "Máximo de servidores",
     "updateServerList": "Atualizar lista de servidores",
@@ -411,6 +398,8 @@
       "sniDrop": "Importar descartando essas regras"
     },
     "testDomainHint": "Um domínio por linha. Um servidor é aprovado quando responde corretamente a todos, o primeiro duas vezes, em até 3 segundos (+1 segundo para cada domínio adicional), com um IP público. Escolha sites que sempre funcionem. Passa a valer na próxima verificação.",
+    "testDomainUse": "O Ghostline o usa para escolher servidores DNS. Raramente é preciso mudar.",
+    "testDomainSite": "Um site não abre?",
     "testDomainMany": "Muitos domínios não são recomendados: {{count}} domínios tornam cada verificação mais lenta e podem descartar bons servidores. Use 1–2 (no máximo 5).",
     "group": {
       "rescue": "Sem internet?",
@@ -1265,6 +1254,66 @@
       "aur": "Arch PKGBUILD",
       "portable": "Portátil",
       "dmg-manual": "macOS DMG"
+    }
+  },
+  "fix": {
+    "add": "Adicionar um site que você quer abrir",
+    "sites": "Sites que você quer abrir",
+    "placeholder": "Cole um link ou o nome do site",
+    "submit": "Adicionar",
+    "note": "Os outros sites abrem normalmente. Adicione um aqui para o Ghostline verificar e corrigir quando não abrir.",
+    "invalid": "Isso não é um nome de site. Exemplo: discord.com",
+    "step": {
+      "1": "Verificando o site",
+      "2": "Procurando outro endereço",
+      "3": "Tentando contornar o bloqueio"
+    },
+    "outcome": {
+      "fine": {
+        "title": "Abre normalmente",
+        "text": "O Ghostline continuará de olho neste site."
+      },
+      "address": {
+        "title": "Agora abre",
+        "text": "Recarregue a página para ver."
+      },
+      "bypass": {
+        "title": "Agora abre",
+        "text": "Recarregue a página para ver."
+      },
+      "down": {
+        "title": "Este site está fora do ar",
+        "text": "O problema parece ser do próprio site, ou o nome está errado. Tente mais tarde."
+      },
+      "blocked": {
+        "title": "Ainda não abre",
+        "text": "Sua rede pode estar bloqueando este site. O Ghostline ainda não achou uma saída."
+      },
+      "off": {
+        "title": "Sua rede pode estar bloqueando este site",
+        "text": "O contorno está desligado. Ligar para tentar abrir?"
+      },
+      "rule": {
+        "title": "Você bloqueia este site",
+        "text": "Ele está nas suas regras ou listas de bloqueio."
+      }
+    },
+    "done": "Concluir",
+    "enable": "Ligar e corrigir",
+    "fix": "Corrigir",
+    "remove": "Remover {{site}} da lista",
+    "recheck": "Verificar todos",
+    "cannotOpen": "{{site}} não abre",
+    "cannotOpenMore": "{{site}} e mais {{more}} não abrem",
+    "state": {
+      "ok": "Abre",
+      "moved": "Abre, mudou para {{addr}}",
+      "bad": "Não abre",
+      "down": "Site fora do ar",
+      "blocked": "Talvez bloqueado, ainda sem saída",
+      "off": "Talvez bloqueado, contorno de DPI desligado",
+      "rule": "Bloqueado pelas suas listas",
+      "none": "Ainda não verificado"
     }
   }
 }

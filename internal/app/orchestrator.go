@@ -33,6 +33,7 @@ type Orchestrator struct {
 	stopWatchdog func() error
 	servers      []model.Server
 	healthStop   func()
+	probing      sync.Mutex // held by probeBlocked
 	// dirty: DNS may still point at loopback after a failed restore; the
 	// engine, watchdog, recovery task and snapshot are kept until a restore
 	// succeeds.
@@ -212,6 +213,7 @@ func (o *Orchestrator) Connect(ctx context.Context) error {
 	cctx, cancel := context.WithCancel(ctx)
 	o.cancel = cancel
 	o.snap.Status, o.snap.Step, o.snap.Error, o.snap.BlockedSites, o.snap.Probed = StatusConnecting, 0, nil, nil, false
+	o.snap.Sites, o.snap.Fix = nil, SiteFix{}
 	o.mu.Unlock()
 	o.emit()
 	defer func() {
@@ -638,6 +640,7 @@ func (o *Orchestrator) Disconnect(ctx context.Context) error {
 	}
 	o.update(func(s *Snapshot) {
 		s.Status, s.Error, s.Since, s.Servers, s.BlockedSites, s.LatencyMs, s.Queries = StatusDisconnected, nil, time.Time{}, nil, nil, 0, 0
+		s.Sites, s.Fix = nil, SiteFix{}
 		s.DPI.Running, s.DPI.Engine, s.DPI.Fallback, s.DPI.TUN, s.DPI.Routes, s.DPI.Error = false, "", false, "", 0, nil
 		s.Reasons = nil
 	})
