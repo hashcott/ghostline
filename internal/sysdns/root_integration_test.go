@@ -4,6 +4,7 @@ package sysdns
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 	"time"
@@ -73,4 +74,43 @@ func TestRoot_ResolvConfWatchesRealFile(t *testing.T) {
 	require.Len(t, changes, 1)
 	require.NoError(t, b.Apply(toApply, false))
 	require.False(t, b.StillOurs(s).Empty())
+}
+
+// A full-tunnel VPN's link has the domain ~., which beats the global
+// servers: its queries must reach Ghostline while connected, and the link
+// gets its domains back. Six quick rounds also stay clear of systemd's
+// start limit (5 in 10 s) where resolved restarts instead of reloading.
+func TestRoot_ResolvedTakesOverCatchAllLink(t *testing.T) {
+	needRoot(t)
+	b := DetectLinux(t.TempDir())
+	if b.Name() != "resolved" {
+		t.Skip("backend is " + b.Name())
+	}
+	const link = "gltest0"
+	run := func(args ...string) string {
+		t.Helper()
+		out, err := exec.Command(args[0], args[1:]...).CombinedOutput()
+		require.NoError(t, err, "%v: %s", args, out)
+		return string(out)
+	}
+	run("ip", "link", "add", link, "type", "dummy")
+	defer func() { _ = exec.Command("ip", "link", "del", link).Run() }()
+	run("ip", "addr", "add", "192.0.2.2/24", "dev", link)
+	run("ip", "link", "set", link, "up")
+	run("resolvectl", "dns", link, "192.0.2.1")
+	run("resolvectl", "domain", link, "~.", "corp.example")
+	for range 6 {
+		s, err := b.Snapshot(Selection{})
+		require.NoError(t, err)
+		err = b.Apply(s, false)
+		during := run("resolvectl", "domain", link)
+		restored := b.Restore(s)
+		require.NoError(t, err)
+		require.Empty(t, restored)
+		require.NotContains(t, during, "~.")
+		require.Contains(t, during, "corp.example")
+		after := run("resolvectl", "domain", link)
+		require.Contains(t, after, "~.")
+		require.Contains(t, after, "corp.example")
+	}
 }

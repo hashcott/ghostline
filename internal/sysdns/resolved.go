@@ -19,7 +19,7 @@ const resolvedUnit = "systemd-resolved.service"
 
 // resolvedBackend points systemd-resolved at Ghostline with a runtime
 // drop-in (gone at reboot) and stops the links' own servers from also
-// answering (DefaultRoute off).
+// answering (DefaultRoute off, and no ~. domain).
 type resolvedBackend struct {
 	api    resolvedAPI
 	units  unitAPI
@@ -61,8 +61,8 @@ func dropInContent(v6 bool) []byte {
 		dns += " ::1"
 	}
 	// No Domains=~.: global servers already take every query no link's
-	// domain claims once the links' DefaultRoute is off, and resolved keeps
-	// a global ~. after the drop-in is removed and it reloads.
+	// domain claims once the links' DefaultRoute and ~. are off, and
+	// resolved keeps a global ~. after the drop-in is removed and it reloads.
 	return []byte(marker + "\n[Resolve]\nDNS=" + dns + "\n")
 }
 
@@ -82,6 +82,12 @@ func (b *resolvedBackend) Apply(s Snapshot, v6 bool) error {
 			if err := b.api.SetDefaultRoute(l.IfIndex, false); !errors.Is(err, errNoSuchLink) {
 				errs = append(errs, err)
 			}
+			if !l.CatchAll {
+				continue
+			}
+			if err := b.api.SetCatchAll(l.IfIndex, false); !errors.Is(err, errNoSuchLink) {
+				errs = append(errs, err)
+			}
 		}
 	}
 	return errors.Join(errs...)
@@ -93,8 +99,8 @@ func (b *resolvedBackend) haveDropIn() bool {
 }
 
 // Reconcile records links that appeared and finds links whose
-// DefaultRoute came back (networkd pushes it again); a missing drop-in
-// means everything needs applying.
+// DefaultRoute or ~. came back (networkd or a VPN pushes it again); a
+// missing drop-in means everything needs applying.
 func (b *resolvedBackend) Reconcile(s Snapshot, _ Selection) (Snapshot, Snapshot, []Change, error) {
 	links, err := b.api.Links()
 	if err != nil || s.Linux == nil {
@@ -104,15 +110,20 @@ func (b *resolvedBackend) Reconcile(s Snapshot, _ Selection) (Snapshot, Snapshot
 	lin := *s.Linux
 	lin.ResolvedLinks = slices.Clone(s.Linux.ResolvedLinks)
 	next.Linux = &lin
-	known := map[int]bool{}
-	for _, l := range lin.ResolvedLinks {
-		known[l.IfIndex] = true
+	known := map[int]int{} // index in lin.ResolvedLinks
+	for i, l := range lin.ResolvedLinks {
+		known[l.IfIndex] = i
 	}
 	var changes []Change
 	for _, l := range links {
+		i, ok := known[l.IfIndex]
 		switch {
-		case !known[l.IfIndex]:
+		case !ok:
 			lin.ResolvedLinks = append(lin.ResolvedLinks, l)
+			changes = append(changes, Change{Target: l.Name})
+		case l.CatchAll:
+			// Never Ghostline's doing, so it is the link's own to get back.
+			lin.ResolvedLinks[i].CatchAll = true
 			changes = append(changes, Change{Target: l.Name})
 		case l.DefaultRoute:
 			changes = append(changes, Change{Target: l.Name})
@@ -143,6 +154,12 @@ func (b *resolvedBackend) Restore(s Snapshot) []RestoreError {
 		for _, l := range s.Linux.ResolvedLinks {
 			// A link that went away has nothing left to restore.
 			if err := b.api.SetDefaultRoute(l.IfIndex, l.DefaultRoute); err != nil && !errors.Is(err, errNoSuchLink) {
+				out = append(out, RestoreError{Target: l.Name, Err: err})
+			}
+			if !l.CatchAll {
+				continue
+			}
+			if err := b.api.SetCatchAll(l.IfIndex, true); err != nil && !errors.Is(err, errNoSuchLink) {
 				out = append(out, RestoreError{Target: l.Name, Err: err})
 			}
 		}

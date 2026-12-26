@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
+	"slices"
 	"sort"
 	"time"
 
@@ -221,7 +222,7 @@ func (r *dbusResolved) Running() bool { return hasOwner(r.conn, resolvedName) }
 func (r *dbusResolved) mgr() dbus.BusObject { return r.conn.Object(resolvedName, resolvedPath) }
 
 // Links lists links that have DNS servers (Manager.DNS: a(iiay)), with
-// their DefaultRoute.
+// their DefaultRoute and whether they have ~. .
 func (r *dbusResolved) Links() ([]model.ResolvedLink, error) {
 	v, err := r.mgr().GetProperty(resolvedMgr + ".DNS")
 	if err != nil {
@@ -233,14 +234,19 @@ func (r *dbusResolved) Links() ([]model.ResolvedLink, error) {
 	}
 	links := linksFromDNS(rows, ifaceInfo)
 	for i := range links {
-		var path dbus.ObjectPath
-		if err := r.mgr().Call(resolvedMgr+".GetLink", 0, int32(links[i].IfIndex)).Store(&path); err != nil {
-			return nil, err
-		}
-		dr, err := r.conn.Object(resolvedName, path).GetProperty("org.freedesktop.resolve1.Link.DefaultRoute")
+		link, err := r.link(links[i].IfIndex)
 		if err != nil {
 			return nil, err
 		}
+		dr, err := link.GetProperty("org.freedesktop.resolve1.Link.DefaultRoute")
+		if err != nil {
+			return nil, err
+		}
+		domains, err := linkDomains(link)
+		if err != nil {
+			return nil, err
+		}
+		links[i].CatchAll = slices.Contains(domains, catchAll)
 		links[i].DefaultRoute, _ = dr.Value().(bool)
 	}
 	return links, nil
@@ -253,22 +259,86 @@ func (r *dbusResolved) SetDefaultRoute(ifindex int, on bool) error {
 	networkd := func(i int32, on bool) error {
 		return r.conn.Object(networkdName, networkdPath).Call(networkdMgr+".SetLinkDefaultRoute", 0, i, on).Err
 	}
-	return setLinkDefaultRoute(resolved, networkd, ifindex, on)
+	return setLink(resolved, networkd, ifindex, on)
 }
 
-// setLinkDefaultRoute asks resolved; a link systemd-networkd manages is
+// linkDomain is one entry of a link's Domains: (sb).
+type linkDomain struct {
+	Name      string
+	RouteOnly bool
+}
+
+// catchAll is ~. as resolved reports it.
+var catchAll = linkDomain{Name: ".", RouteOnly: true}
+
+// withCatchAll is domains with ~. added or removed, the others kept.
+func withCatchAll(domains []linkDomain, on bool) []linkDomain {
+	out := []linkDomain{}
+	for _, d := range domains {
+		if d != catchAll {
+			out = append(out, d)
+		}
+	}
+	if on {
+		out = append(out, catchAll)
+	}
+	return out
+}
+
+// link is resolved's object for a link.
+func (r *dbusResolved) link(ifindex int) (dbus.BusObject, error) {
+	var path dbus.ObjectPath
+	if err := r.mgr().Call(resolvedMgr+".GetLink", 0, int32(ifindex)).Store(&path); err != nil {
+		return nil, linkErr(err)
+	}
+	return r.conn.Object(resolvedName, path), nil
+}
+
+func linkDomains(link dbus.BusObject) ([]linkDomain, error) {
+	v, err := link.GetProperty("org.freedesktop.resolve1.Link.Domains")
+	if err != nil {
+		return nil, linkErr(err)
+	}
+	var out []linkDomain
+	err = v.Store(&out)
+	return out, err
+}
+
+func (r *dbusResolved) SetCatchAll(ifindex int, on bool) error {
+	link, err := r.link(ifindex)
+	if err != nil {
+		return err
+	}
+	domains, err := linkDomains(link)
+	if err != nil {
+		return err
+	}
+	resolved := func(i int32, d []linkDomain) error {
+		return r.mgr().Call(resolvedMgr+".SetLinkDomains", 0, i, d).Err
+	}
+	networkd := func(i int32, d []linkDomain) error {
+		return r.conn.Object(networkdName, networkdPath).Call(networkdMgr+".SetLinkDomains", 0, i, d).Err
+	}
+	return setLink(resolved, networkd, ifindex, withCatchAll(domains, on))
+}
+
+// setLink sets v on a link. It asks resolved; a link networkd manages is
 // refused there ("Link eth0 is managed.") and set through networkd, which
 // passes it on to resolved.
-func setLinkDefaultRoute(resolved, networkd func(int32, bool) error, ifindex int, on bool) error {
-	err := resolved(int32(ifindex), on)
+func setLink[T any](resolved, networkd func(int32, T) error, ifindex int, v T) error {
+	err := resolved(int32(ifindex), v)
 	var de dbus.Error
-	if errors.As(err, &de) {
-		switch de.Name {
-		case "org.freedesktop.resolve1.NoSuchLink":
-			return errNoSuchLink
-		case "org.freedesktop.resolve1.LinkBusy":
-			return networkd(int32(ifindex), on)
-		}
+	if errors.As(err, &de) && de.Name == "org.freedesktop.resolve1.LinkBusy" {
+		return networkd(int32(ifindex), v)
+	}
+	return linkErr(err)
+}
+
+// linkErr is errNoSuchLink when err says the link is gone, else err.
+func linkErr(err error) error {
+	var de dbus.Error
+	if errors.As(err, &de) && de.Name == "org.freedesktop.resolve1.NoSuchLink" {
+		return errNoSuchLink
 	}
 	return err
 }
@@ -317,10 +387,21 @@ func (u *dbusUnits) waitState(unit string, wait time.Duration, done func(string)
 // supports one, a restart otherwise (systemd-resolved before systemd 256,
 // e.g. Ubuntu 24.04: "Job type reload is not applicable").
 func (u *dbusUnits) Reload(unit string) error {
-	if err := u.mgr().Call(systemdMgr+".ReloadOrRestartUnit", 0, unit, "replace").Err; err != nil {
+	call := func(method string, args ...any) error {
+		return u.mgr().Call(systemdMgr+"."+method, 0, args...).Err
+	}
+	if err := reloadUnit(call, unit); err != nil {
 		return err
 	}
 	return u.waitState(unit, 5*time.Second, func(s string) bool { return s == "active" })
+}
+
+// reloadUnit clears the unit's start counter first: the restarts here are
+// asked for, not a crash loop, and a few quick connects would otherwise
+// reach systemd's start limit and leave the system without DNS.
+func reloadUnit(call func(method string, args ...any) error, unit string) error {
+	_ = call("ResetFailedUnit", unit) // only a precaution: the reload reports what matters
+	return call("ReloadOrRestartUnit", unit, "replace")
 }
 
 func (u *dbusUnits) Stop(unit string, wait time.Duration) error {

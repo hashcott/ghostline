@@ -35,6 +35,17 @@ func (f *fakeResolved) SetDefaultRoute(ifindex int, on bool) error {
 	}
 	return nil
 }
+func (f *fakeResolved) SetCatchAll(ifindex int, on bool) error {
+	if f.gone[ifindex] {
+		return errNoSuchLink
+	}
+	for i := range f.links {
+		if f.links[i].IfIndex == ifindex {
+			f.links[i].CatchAll = on
+		}
+	}
+	return nil
+}
 func (f *fakeResolved) FlushCaches() error           { f.flushes++; return nil }
 func (f *fakeResolved) Watch(func()) (func(), error) { return func() {}, nil }
 
@@ -172,4 +183,53 @@ func TestResolved_SnapshotNeverRecordsOwnDefaultRoute(t *testing.T) {
 	again, err := b.Snapshot(Selection{})
 	require.NoError(t, err)
 	require.True(t, again.Linux.ResolvedLinks[0].DefaultRoute)
+}
+
+// wg0 is a full-tunnel VPN: its domain ~. takes every query, whatever
+// DefaultRoute says.
+func wg0() model.ResolvedLink {
+	return model.ResolvedLink{IfIndex: 8, Name: "wg0", DefaultRoute: true, CatchAll: true, Servers: []string{"1.1.1.1"}}
+}
+
+func TestResolved_CatchAllLinkIsTakenOverAndRestored(t *testing.T) {
+	r := &fakeResolved{links: []model.ResolvedLink{eth0(), wg0()}}
+	b := newResolved(r, &fakeUnits{}, t.TempDir(), nil)
+	s, err := b.Snapshot(Selection{})
+	require.NoError(t, err)
+	require.NoError(t, b.Apply(s, false))
+	require.False(t, r.links[1].CatchAll, "wg0 would still get every query")
+	require.Empty(t, b.Restore(s))
+	require.Equal(t, []model.ResolvedLink{eth0(), wg0()}, r.links)
+}
+
+// A VPN that connects after Ghostline, and one that sets ~. only after its
+// link was already recorded.
+func TestResolved_ReconcileTakesOverCatchAll(t *testing.T) {
+	for name, before := range map[string][]model.ResolvedLink{
+		"new link":   {eth0()},
+		"known link": {eth0(), {IfIndex: 8, Name: "wg0", DefaultRoute: true, Servers: []string{"1.1.1.1"}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := &fakeResolved{links: before}
+			b := newResolved(r, &fakeUnits{}, t.TempDir(), nil)
+			s, err := b.Snapshot(Selection{})
+			require.NoError(t, err)
+			require.NoError(t, b.Apply(s, false))
+
+			vpn := wg0()
+			vpn.DefaultRoute = len(before) == 1 // Ghostline already turned a known link's off
+			r.links = append(r.links[:1:1], vpn)
+			next, toApply, changes, err := b.Reconcile(s, Selection{})
+			require.NoError(t, err)
+			require.Equal(t, []Change{{Target: "wg0"}}, changes)
+			require.NoError(t, b.Apply(toApply, false))
+			require.False(t, r.links[1].CatchAll)
+
+			_, _, changes, err = b.Reconcile(next, Selection{})
+			require.NoError(t, err)
+			require.Empty(t, changes, "settled")
+			require.Empty(t, b.Restore(next))
+			require.Equal(t, []model.ResolvedLink{eth0(), wg0()}, r.links)
+		})
+	}
 }

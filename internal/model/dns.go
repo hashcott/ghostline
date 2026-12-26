@@ -46,6 +46,7 @@ type ResolvedLink struct {
 	IfIndex      int      `json:"ifIndex"`
 	Name         string   `json:"name"`
 	DefaultRoute bool     `json:"defaultRoute"`
+	CatchAll     bool     `json:"catchAll,omitempty"` // has the domain ~. (a full-tunnel VPN): every query goes to it
 	Servers      []string `json:"servers,omitempty"`
 }
 
