@@ -26,11 +26,13 @@ type resolvedAPI interface {
 	Running() bool
 	Links() ([]model.ResolvedLink, error) // links that have DNS servers
 	SetDefaultRoute(ifindex int, on bool) error
+	// SetCatchAll adds or removes the link's domain ~., keeping its others.
+	SetCatchAll(ifindex int, on bool) error
 	FlushCaches() error
 	Watch(onChange func()) (stop func(), err error)
 }
 
-// errNoSuchLink is SetDefaultRoute on a link resolved no longer knows (a
+// errNoSuchLink is a setting on a link resolved no longer knows (a
 // VPN that went down): there is nothing left to restore on it.
 var errNoSuchLink = errors.New("resolved: no such link")
 
