@@ -43,24 +43,24 @@ type updateChecker struct {
 	current string
 	latest  func(ctx context.Context) (updater.Release, error)
 	now     func() time.Time
-	beta    func() bool           // pre-releases count; nil = stable only
-	onNewer func(tag, url string) // UI notice (event, tray); once per tag, "" withdraws it
+	beta    func() bool                  // pre-releases count; nil = stable only
+	onNewer func(tag, url, notes string) // UI notice (event, tray); once per tag, "" withdraws it
 
 	sf singleflight.Group
 }
 
 // announce tells the UI about a newer release it has not seen yet.
 func (c *updateChecker) announce(r updater.Release) {
-	if c.state.set(r.Tag, r.URL) && c.onNewer != nil {
-		c.onNewer(r.Tag, r.URL)
+	if c.state.set(r.Tag, r.URL, r.Notes) && c.onNewer != nil {
+		c.onNewer(r.Tag, r.URL, r.Notes)
 	}
 }
 
 // withdraw removes a notice that no longer applies (the channel went from
 // beta to stable, or the announced release is now installed).
 func (c *updateChecker) withdraw() {
-	if c.state.set("", "") && c.onNewer != nil {
-		c.onNewer("", "")
+	if c.state.set("", "", "") && c.onNewer != nil {
+		c.onNewer("", "", "")
 	}
 }
 
@@ -79,6 +79,28 @@ func (c *updateChecker) takeReconnect() bool {
 	return on
 }
 
+// takeReopenGUIUID reports, once, the console UID whose GUI should be reopened
+// after a daemon-driven in-app update (0 when none).
+func (c *updateChecker) takeReopenGUIUID() uint32 {
+	if c.meta.get().ReopenGUIUID == 0 {
+		return 0
+	}
+	var uid uint32
+	c.meta.update(func(m *store.Meta) {
+		uid, m.ReopenGUIUID = m.ReopenGUIUID, 0
+	})
+	return uid
+}
+
+// setPostUpdateState persists whether the updated app should reconnect and/or
+// reopen the GUI for reopenUID on its next start.
+func (c *updateChecker) setPostUpdateState(reconnect bool, reopenUID uint32) {
+	c.meta.update(func(m *store.Meta) {
+		m.ReconnectAfterUpdate = reconnect
+		m.ReopenGUIUID = reopenUID
+	})
+}
+
 // checkNow asks GitHub immediately (manual "check for updates").
 func (c *updateChecker) checkNow(ctx context.Context) (app.UpdateCheck, error) {
 	v, err, _ := c.sf.Do("release", func() (any, error) {
@@ -88,7 +110,7 @@ func (c *updateChecker) checkNow(ctx context.Context) (app.UpdateCheck, error) {
 		}
 		c.meta.update(func(m *store.Meta) {
 			m.LastUpdateCheck = c.now()
-			m.LatestTag, m.LatestURL = r.Tag, r.URL
+			m.LatestTag, m.LatestURL, m.LatestNotes = r.Tag, r.URL, r.Notes
 		})
 		return r, nil
 	})

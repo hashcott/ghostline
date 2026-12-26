@@ -17,24 +17,24 @@ import (
 )
 
 type updateState struct {
-	mu       sync.Mutex
-	tag, url string
+	mu              sync.Mutex
+	tag, url, notes string
 }
 
-func (u *updateState) get() (string, string) {
+func (u *updateState) get() (string, string, string) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	return u.tag, u.url
+	return u.tag, u.url, u.notes
 }
 
 // set records a newer release and reports whether it was not known yet.
-func (u *updateState) set(tag, url string) bool {
+func (u *updateState) set(tag, url, notes string) bool {
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	if u.tag == tag && u.url == url {
+	if u.tag == tag && u.url == url && u.notes == notes {
 		return false
 	}
-	u.tag, u.url = tag, url
+	u.tag, u.url, u.notes = tag, url, notes
 	return true
 }
 
@@ -52,13 +52,13 @@ func releaseCheck(meta *store.Meta, now time.Time, current string, startup, beta
 	if startup || meta.LatestTag == "" || now.Sub(meta.LastUpdateCheck) >= releaseInterval {
 		if r, err := latest(); err == nil {
 			meta.LastUpdateCheck = now
-			meta.LatestTag, meta.LatestURL = r.Tag, r.URL
+			meta.LatestTag, meta.LatestURL, meta.LatestNotes = r.Tag, r.URL, r.Notes
 		}
 	}
 	if meta.LatestTag == "" || !updater.Newer(current, meta.LatestTag) || (!beta && updater.IsPrerelease(meta.LatestTag)) {
 		return updater.Release{}, false
 	}
-	return updater.Release{Tag: meta.LatestTag, URL: meta.LatestURL}, true
+	return updater.Release{Tag: meta.LatestTag, URL: meta.LatestURL, Notes: meta.LatestNotes}, true
 }
 
 // betaChannel reports whether pre-releases are offered: when the setting is
@@ -79,8 +79,8 @@ func newUpdateChecker(meta *metaFile, st *updateState, box *app.SettingsBox, bus
 			}
 			return r, err
 		},
-		onNewer: func(tag, url string) {
-			bus.Emit(app.EventUpdate, app.UpdateInfo{Tag: tag, URL: url})
+		onNewer: func(tag, url, notes string) {
+			bus.Emit(app.EventUpdate, app.UpdateInfo{Tag: tag, URL: url, Notes: notes})
 			if onUpdate != nil {
 				onUpdate(tag, url)
 			}

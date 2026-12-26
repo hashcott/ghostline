@@ -71,12 +71,16 @@ func (b *SettingsBox) Save(s store.Settings) error {
 
 // AppInfo describes the running build.
 type AppInfo struct {
-	Version   string `json:"version"`
-	Portable  bool   `json:"portable"`
-	UpdateTag string `json:"updateTag"`
-	UpdateURL string `json:"updateUrl"`
+	Version           string `json:"version"`
+	Portable          bool   `json:"portable"`
+	UpdateTag         string `json:"updateTag"`
+	UpdateURL         string `json:"updateUrl"`
+	UpdateNotes       string `json:"updateNotes,omitempty"`
+	UpdateDownloadURL string `json:"updateDownloadUrl,omitempty"`
+	UpdateCommand     string `json:"updateCommand,omitempty"`
+	UpdateKind        string `json:"updateKind,omitempty"`
 	// SelfUpdate: the app can download and install UpdateTag itself
-	// (Windows installer builds); otherwise UpdateURL is the way.
+	// (Windows installer and macOS DMG builds); otherwise UpdateURL is the way.
 	SelfUpdate           bool   `json:"selfUpdate"`
 	Author               string `json:"author"`
 	RepoURL              string `json:"repoUrl"`

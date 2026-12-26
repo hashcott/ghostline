@@ -62,6 +62,10 @@ type Options struct {
 	// RunInstaller starts a downloaded, verified installer and quits the
 	// app; nil where the app cannot update itself (portable, Linux).
 	RunInstaller func(path string) error
+	// SelfUpdateCapable lets a host (e.g. the macOS daemon, which handles
+	// InstallUpdate via its own RPC override) report AppInfo.SelfUpdate=true
+	// even when RunInstaller is nil.
+	SelfUpdateCapable bool
 }
 
 // Core is a built Ghostline.
@@ -205,11 +209,11 @@ func New(o Options) (*Core, error) {
 		},
 		Rules: pw.holder.Load,
 
-		DNSServer:    dnsServer,
-		Certs:        certDep,
-		LANAddrs:     netid.LocalLANAddrs,
-		SetMITM:      pw.mitm.set,
-		MITMSelfTest: pw.mitm.selfTest,
+		DNSServer:         dnsServer,
+		Certs:             certDep,
+		LANAddrs:          netid.LocalLANAddrs,
+		SetMITM:           pw.mitm.set,
+		MITMSelfTest:      pw.mitm.selfTest,
 		LeakWatch:         p.LeakWatch,
 		Online:            func() bool { return online(net.Dial) },
 		DefaultDPIEngine:  p.DefaultDPIEngine,
@@ -251,10 +255,12 @@ func New(o Options) (*Core, error) {
 	var installUpdate func(ctx context.Context) error
 	if o.RunInstaller != nil {
 		connected := func() bool {
-			st := orch.Snapshot().Status
-			return st == app.StatusProtected || st == app.StatusDegraded || st == app.StatusConnecting
+			return isConnectedStatus(orch.Snapshot().Status)
 		}
-		installUpdate = newSelfUpdater(checker, paths, p.SecureDir, connected, o.RunInstaller).install
+		emitProgress := func(p app.UpdateProgress) {
+			bus.Emit(app.EventUpdateProgress, p)
+		}
+		installUpdate = newSelfUpdater(checker, paths, p.SecureDir, connected, o.RunInstaller, emitProgress).install
 	}
 	setMode := o.SetMode
 	if setMode == nil {
@@ -271,19 +277,25 @@ func New(o Options) (*Core, error) {
 		SetMode:      setMode,
 		RestoreNow:   func() error { return restoreNow(states, p.DNS) },
 		Info: func() app.AppInfo {
-			tag, url := update.get()
-			return app.AppInfo{
+			tag, url, notes := update.get()
+			info := app.AppInfo{
 				Version:              brand.Version,
 				Portable:             paths.Portable,
 				UpdateTag:            tag,
 				UpdateURL:            url,
-				SelfUpdate:           installUpdate != nil,
+				UpdateNotes:          notes,
+				SelfUpdate:           installUpdate != nil || o.SelfUpdateCapable,
 				Author:               brand.Author,
 				RepoURL:              brand.RepoURL,
 				Certs:                !p.NoCerts,
 				DPI:                  len(dpiMgr.Engines()) > 0,
 				NativeWindowControls: p.Name == "darwin",
 			}
+			if paths.Portable && tag != "" {
+				info.UpdateKind = "portable"
+				info.UpdateDownloadURL = brand.ReleaseDownloadURL(tag, brand.AppName+"-"+strings.TrimPrefix(tag, "v")+"-portable.zip")
+			}
+			return info
 		},
 		OnSettingsChanged: func(old, n store.Settings) {
 			if old.StartWithWindows != n.StartWithWindows {
@@ -567,6 +579,31 @@ func logResetErr(err error) error {
 	return err
 }
 
+func isConnectedStatus(st app.Status) bool {
+	return st == app.StatusProtected || st == app.StatusDegraded || st == app.StatusConnecting
+}
+
 // ReconnectAfterUpdate reports, once, that the previous run started an
 // installer while connected: the updated app should connect again.
 func (c *Core) ReconnectAfterUpdate() bool { return c.checker.takeReconnect() }
+
+// TakeReopenGUIUID reports, once, the console UID whose GUI should be reopened
+// after a daemon-driven in-app update (0 when none).
+func (c *Core) TakeReopenGUIUID() uint32 { return c.checker.takeReopenGUIUID() }
+
+// AnnouncedTag returns the currently announced newer release tag, or "".
+func (c *Core) AnnouncedTag() string {
+	tag, _, _ := c.checker.state.get()
+	return tag
+}
+
+// IsConnected reports whether protection is currently active or connecting.
+func (c *Core) IsConnected() bool {
+	return isConnectedStatus(c.Orch.Snapshot().Status)
+}
+
+// SetPostUpdateState persists whether the updated app should reconnect and/or
+// reopen the GUI for reopenUID on its next start.
+func (c *Core) SetPostUpdateState(reconnect bool, reopenUID uint32) {
+	c.checker.setPostUpdateState(reconnect, reopenUID)
+}

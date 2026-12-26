@@ -107,3 +107,19 @@ func TestReleaseCheck_RememberedBetaOnlyOnBetaChannel(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, "v0.3.0-beta.1", r.Tag)
 }
+
+func TestReleaseCheck_PersistsAndReturnsNotes(t *testing.T) {
+	var meta store.Meta
+	fetch := func() (updater.Release, error) {
+		return updater.Release{Tag: "v0.2.0", URL: "https://example/v0.2.0", Notes: "- Added self-update"}, nil
+	}
+	r, ok := releaseCheck(&meta, now, "0.1.0", true, false, fetch)
+	require.True(t, ok)
+	require.Equal(t, "- Added self-update", meta.LatestNotes)
+	require.Equal(t, "- Added self-update", r.Notes)
+
+	offline := func() (updater.Release, error) { return updater.Release{}, errors.New("offline") }
+	r2, ok := releaseCheck(&meta, now.Add(time.Hour), "0.1.0", false, false, offline)
+	require.True(t, ok)
+	require.Equal(t, "- Added self-update", r2.Notes)
+}

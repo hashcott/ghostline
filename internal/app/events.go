@@ -11,13 +11,14 @@ import (
 
 // UI event names.
 const (
-	EventState    = "state"
-	EventStats    = "stats"
-	EventLog      = "log"
-	EventQuery    = "query"
-	EventScan     = "scan:progress"
-	EventAutotune = "dpi:autotune"
-	EventUpdate   = "update"
+	EventState          = "state"
+	EventStats          = "stats"
+	EventLog            = "log"
+	EventQuery          = "query"
+	EventScan           = "scan:progress"
+	EventAutotune       = "dpi:autotune"
+	EventUpdate         = "update"
+	EventUpdateProgress = "update:progress"
 
 	EventProxyStats    = "proxy:stats"
 	EventProxyConn     = "proxy:conn"
@@ -73,8 +74,19 @@ type UpdateCheck struct {
 
 // UpdateInfo announces a newer release.
 type UpdateInfo struct {
-	Tag string `json:"tag"`
-	URL string `json:"url"`
+	Tag   string `json:"tag"`
+	URL   string `json:"url"`
+	Notes string `json:"notes,omitempty"`
+}
+
+// UpdateProgress reports in-app self-update progress.
+type UpdateProgress struct {
+	Stage      string `json:"stage"`
+	Tag        string `json:"tag"`
+	Downloaded int64  `json:"downloaded"`
+	Total      int64  `json:"total"`
+	Percent    int    `json:"percent"`
+	Error      string `json:"error,omitempty"`
 }
 
 // Emitter sends events to the UI.
