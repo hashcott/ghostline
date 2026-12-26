@@ -12,13 +12,13 @@ import (
 )
 
 // KillProcessIfExe sends SIGKILL to pid only if the running process's
-// executable path matches expectedExe (verified via /bin/ps -p <pid> -o comm=,
+// executable path matches expectedExe (verified via /bin/ps -ww -p <pid> -o comm=,
 // keeping CGO_ENABLED=0). Missing processes and mismatched PIDs are clean no-ops.
 func KillProcessIfExe(pid int, expectedExe string) error {
 	if pid <= 0 || expectedExe == "" {
 		return nil
 	}
-	out, err := exec.Command("/bin/ps", "-p", strconv.Itoa(pid), "-o", "comm=").Output()
+	out, err := exec.Command("/bin/ps", "-ww", "-p", strconv.Itoa(pid), "-o", "comm=").Output()
 	if err != nil {
 		// Process no longer exists (or exited before ps checked it).
 		return nil

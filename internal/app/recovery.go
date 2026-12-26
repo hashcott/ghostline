@@ -43,7 +43,7 @@ func (o *Orchestrator) RestoreNow(ctx context.Context, fallback func() error) er
 		}
 		o.update(func(s *Snapshot) {
 			s.Status, s.Error, s.Servers, s.BlockedSites, s.LatencyMs, s.Queries = StatusDisconnected, nil, nil, nil, 0, 0
-			s.DPI.Running, s.DPI.Engine, s.DPI.Fallback = false, "", false
+			s.DPI.Running, s.DPI.Engine, s.DPI.Fallback, s.DPI.TUN, s.DPI.Routes, s.DPI.Error = false, "", false, "", 0, nil
 		})
 		o.log("system", "DISCONNECTED")
 		return nil

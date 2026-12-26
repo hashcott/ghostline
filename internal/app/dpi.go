@@ -246,12 +246,18 @@ func (o *Orchestrator) stopDPI() {
 
 func (o *Orchestrator) handleDPIVPN(s store.Settings) {
 	wasPaused := o.dpi.vpnPaused
-	if o.d.DPI.Running() {
+	wasRunning := o.d.DPI.Running()
+	if wasRunning {
 		o.stopDPI()
 	}
 	o.dpi.vpnPaused = true
 	o.dpi.routePending = false
 	o.dpi.routeKnown = false
+	if wasPaused && !wasRunning {
+		if err := o.Snapshot().DPI.Error; err != nil && err.Code == CodeDPIVPNActive {
+			return
+		}
+	}
 	engine := o.effectiveDPIEngine(s)
 	ae := appErr(CodeDPIVPNActive, dpi.ErrVPNActive, "engine", engine)
 	o.update(func(sn *Snapshot) {

@@ -57,7 +57,7 @@ func TestRootSpoofDPI_SelectiveRoutingAndKill9Recovery(t *testing.T) {
 
 	var pid int
 	t.Cleanup(func() {
-		if pid > 0 {
+		if pid > 0 && m.Running() {
 			_ = syscall.Kill(pid, syscall.SIGKILL)
 		}
 		_ = m.Stop()
@@ -128,6 +128,7 @@ func TestRootSpoofDPI_SelectiveRoutingAndKill9Recovery(t *testing.T) {
 	require.NotEqual(t, utun, routeInterface(string(out)))
 
 	require.NoError(t, m.Stop())
+	require.NoError(t, m.Stop(), "second Stop must be idempotent")
 	require.Equal(t, dpi.InterceptorStatus{}, m.Status())
 }
 

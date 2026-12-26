@@ -203,7 +203,7 @@ export function SimpleView({
           {dpiEnabled && isConnected(status) && dpiError?.code && (
             <Banner
               tone={dpiError.code === "DPI_VPN_ACTIVE" ? "warn" : "err"}
-              actions={canRetryDpiError ? [{ label: t("dpi.retry"), onClick: () => void Service.RetryDPI(), primary: true }] : undefined}
+              actions={canRetryDpiError ? [{ label: t("dpi.retry"), onClick: () => void Service.RetryDPI().catch(() => {}), primary: true }] : undefined}
             >
               {tCode(`errors.${dpiError.code}.message`, dpiError.params ?? undefined)}
             </Banner>

@@ -21,11 +21,14 @@ const (
 )
 
 // afterConnect starts background work once protected: DPI (if enabled),
-// health checks and the post-connect site probe.
+// health checks and the post-connect site probe. Callers hold opMu.
 func (o *Orchestrator) afterConnect() {
 	s := o.d.Settings()
 	if s.DPI.Enabled {
 		if err := o.startDPI(context.Background(), s); err != nil {
+			if o.d.DPIBlacklistOnly || o.d.DPIRouteCheck != nil {
+				o.markDPIRetryPending(err)
+			}
 			o.logCodedErr("dpi", err)
 		}
 	}
@@ -179,7 +182,7 @@ func (o *Orchestrator) swapTo(ctx context.Context, picked []model.Server) {
 		}
 		o.update(func(s *Snapshot) {
 			s.Status, s.Error, s.Servers, s.LatencyMs, s.Queries = StatusError, &AppError{Code: CodeEngineSelfTest}, nil, 0, 0
-			s.DPI.Running, s.DPI.Engine, s.DPI.Fallback = false, "", false
+			s.DPI.Running, s.DPI.Engine, s.DPI.Fallback, s.DPI.TUN, s.DPI.Routes, s.DPI.Error = false, "", false, "", 0, nil
 		})
 		return
 	}

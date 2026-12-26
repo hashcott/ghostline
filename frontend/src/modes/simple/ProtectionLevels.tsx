@@ -68,7 +68,7 @@ export function ProtectionLevels({ onOpenFull, disabled }: { onOpenFull: () => v
         next = { ...next, simple: { ...base.simple, custom: had } } as Settings;
       }
     }
-    const fakeSniOff = had.fakeSni && !next.proxy?.enabled;
+    const fakeSniOff = certsEnabled && had.fakeSni && !next.proxy?.enabled;
     if (fakeSniOff && !window.confirm(t("simple.level.fakeSniOff"))) return stop();
 
     setPending(level);

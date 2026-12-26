@@ -62,6 +62,11 @@ type TunRouter struct {
 	os          TunOS
 	upstreamIPs func() []netip.Addr
 
+	// routeMu serializes OS route/interface mutations (ConfigureUTUN, AddRoute,
+	// DeleteRoute, FlushDNS) so they never run while mu is held.
+	// Lock order: always acquire routeMu before mu; never acquire routeMu while holding mu.
+	routeMu sync.Mutex
+
 	mu         sync.Mutex
 	active     bool
 	configured bool
@@ -191,14 +196,30 @@ func (r *TunRouter) ReadyErr() error {
 // pair and flushed the OS DNS cache.
 func (r *TunRouter) Ready(_ int) bool {
 	r.mu.Lock()
-	defer r.mu.Unlock()
-
 	if r.configured && r.active {
+		r.mu.Unlock()
 		return true
 	}
 	if r.readyErr != nil || r.utun == "" {
+		r.mu.Unlock()
 		return false
 	}
+	r.mu.Unlock()
+
+	r.routeMu.Lock()
+	defer r.routeMu.Unlock()
+
+	r.mu.Lock()
+	if r.configured && r.active {
+		r.mu.Unlock()
+		return true
+	}
+	if r.readyErr != nil || r.utun == "" {
+		r.mu.Unlock()
+		return false
+	}
+	utun := r.utun
+	r.mu.Unlock()
 
 	addrs, err := r.os.LocalAddrs()
 	if err != nil {
@@ -206,11 +227,28 @@ func (r *TunRouter) Ready(_ int) bool {
 	}
 	local, peer, err := pickTunPair(addrs)
 	if err != nil {
-		r.readyErr = fmt.Errorf("%w: %v", ErrRouteFailed, err)
+		r.mu.Lock()
+		if r.utun == utun {
+			r.readyErr = fmt.Errorf("%w: %v", ErrRouteFailed, err)
+		}
+		r.mu.Unlock()
 		return false
 	}
-	if err := r.os.ConfigureUTUN(r.utun, local, peer); err != nil {
-		r.readyErr = fmt.Errorf("%w: configure %s: %v", ErrRouteFailed, r.utun, err)
+	if err := r.os.ConfigureUTUN(utun, local, peer); err != nil {
+		r.mu.Lock()
+		if r.utun == utun {
+			r.readyErr = fmt.Errorf("%w: configure %s: %v", ErrRouteFailed, utun, err)
+		}
+		r.mu.Unlock()
+		return false
+	}
+	if err := r.os.FlushDNS(); err != nil {
+		slog.Warn("dpi: flush DNS after TUN ready failed", "err", err)
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.utun != utun {
 		return false
 	}
 	r.tunLocal = local
@@ -218,10 +256,6 @@ func (r *TunRouter) Ready(_ int) bool {
 	r.updateLocalIPsLocked(addrs)
 	r.localIPs[local] = struct{}{}
 	r.localIPs[peer] = struct{}{}
-
-	if err := r.os.FlushDNS(); err != nil {
-		slog.Warn("dpi: flush DNS after TUN ready failed", "err", err)
-	}
 	r.configured = true
 	r.active = true
 	return true
@@ -236,9 +270,10 @@ func (r *TunRouter) RefreshBlacklist(path string) error {
 	}
 	newDomains := parseBlacklist(string(b))
 
-	r.mu.Lock()
-	defer r.mu.Unlock()
+	r.routeMu.Lock()
+	defer r.routeMu.Unlock()
 
+	r.mu.Lock()
 	added := false
 	for d := range newDomains {
 		if _, existed := r.domains[d]; !existed {
@@ -249,9 +284,11 @@ func (r *TunRouter) RefreshBlacklist(path string) error {
 	r.domains = newDomains
 
 	if !r.active {
+		r.mu.Unlock()
 		return nil
 	}
 
+	var toDelete []netip.Addr
 	for e := r.order.Front(); e != nil; {
 		next := e.Next()
 		entry := e.Value.(*routeEntry)
@@ -263,11 +300,16 @@ func (r *TunRouter) RefreshBlacklist(path string) error {
 		if len(entry.owners) == 0 {
 			r.order.Remove(e)
 			delete(r.routes, entry.ip)
-			if err := r.os.DeleteRoute(entry.ip); err != nil {
-				slog.Warn("dpi: delete route after blacklist refresh failed", "ip", entry.ip, "err", err)
-			}
+			toDelete = append(toDelete, entry.ip)
 		}
 		e = next
+	}
+	r.mu.Unlock()
+
+	for _, ip := range toDelete {
+		if err := r.os.DeleteRoute(ip); err != nil {
+			slog.Warn("dpi: delete route after blacklist refresh failed", "ip", ip, "err", err)
+		}
 	}
 
 	if added {
@@ -281,9 +323,10 @@ func (r *TunRouter) RefreshBlacklist(path string) error {
 // Cleanup deactivates routing, removes all tracked host routes (ignoring
 // missing-route errors), and flushes the OS DNS cache. Safe to call twice.
 func (r *TunRouter) Cleanup() error {
-	r.mu.Lock()
-	defer r.mu.Unlock()
+	r.routeMu.Lock()
+	defer r.routeMu.Unlock()
 
+	r.mu.Lock()
 	r.active = false
 	r.configured = false
 	r.utun = ""
@@ -291,14 +334,19 @@ func (r *TunRouter) Cleanup() error {
 	r.tunLocal = netip.Addr{}
 	r.tunPeer = netip.Addr{}
 
+	ips := make([]netip.Addr, 0, r.order.Len())
 	for e := r.order.Front(); e != nil; e = e.Next() {
-		entry := e.Value.(*routeEntry)
-		if err := r.os.DeleteRoute(entry.ip); err != nil {
-			slog.Warn("dpi: cleanup delete route failed", "ip", entry.ip, "err", err)
-		}
+		ips = append(ips, e.Value.(*routeEntry).ip)
 	}
 	r.order.Init()
 	clear(r.routes)
+	r.mu.Unlock()
+
+	for _, ip := range ips {
+		if err := r.os.DeleteRoute(ip); err != nil {
+			slog.Warn("dpi: cleanup delete route failed", "ip", ip, "err", err)
+		}
+	}
 
 	if err := r.os.FlushDNS(); err != nil {
 		slog.Warn("dpi: flush DNS during cleanup failed", "err", err)
@@ -369,61 +417,103 @@ func (r *TunRouter) HandleDNS(qname string, msg *dns.Msg) {
 		return
 	}
 
-	var upstreams []netip.Addr
-	var upstreamsLoaded bool
-
+	// Fast path: update already-routed IPs under r.mu without touching routeMu.
 	r.mu.Lock()
-	defer r.mu.Unlock()
-	if !r.active || r.utun == "" {
+	if !r.active || r.utun == "" || !matchDomain(norm, r.domains) {
+		r.mu.Unlock()
 		return
 	}
-
+	var missing []netip.Addr
 	for _, ip := range candidates {
 		if elem, ok := r.routes[ip]; ok {
 			entry := elem.Value.(*routeEntry)
 			entry.owners[norm] = struct{}{}
 			r.order.MoveToFront(elem)
-			continue
+		} else {
+			missing = append(missing, ip)
 		}
-		if !upstreamsLoaded && r.upstreamIPs != nil {
-			// Release r.mu while invoking external callback to avoid lock inversion.
+	}
+	r.mu.Unlock()
+	if len(missing) == 0 {
+		return
+	}
+
+	// Fetch upstream DNS IPs outside all locks to avoid lock inversion.
+	var upstreams []netip.Addr
+	if r.upstreamIPs != nil {
+		upstreams = r.upstreamIPs()
+	}
+
+	r.routeMu.Lock()
+	defer r.routeMu.Unlock()
+
+	for _, ip := range missing {
+		r.mu.Lock()
+		if !r.active || r.utun == "" || !matchDomain(norm, r.domains) {
 			r.mu.Unlock()
-			upstreams = r.upstreamIPs()
-			upstreamsLoaded = true
-			r.mu.Lock()
-			if !r.active || r.utun == "" || !matchDomain(norm, r.domains) {
-				return
-			}
-			// Re-check in case another goroutine added ip while unlocked.
-			if elem, ok := r.routes[ip]; ok {
-				entry := elem.Value.(*routeEntry)
-				entry.owners[norm] = struct{}{}
-				r.order.MoveToFront(elem)
-				continue
-			}
+			return
+		}
+		if elem, ok := r.routes[ip]; ok {
+			entry := elem.Value.(*routeEntry)
+			entry.owners[norm] = struct{}{}
+			r.order.MoveToFront(elem)
+			r.mu.Unlock()
+			continue
 		}
 		if r.isForbiddenIPLocked(ip, upstreams) {
+			r.mu.Unlock()
 			continue
 		}
-		if err := r.os.AddRoute(ip, r.utun); err != nil {
-			slog.Warn("dpi: add host route failed", "ip", ip, "utun", r.utun, "domain", norm, "err", err)
+		utun := r.utun
+		r.mu.Unlock()
+
+		// Execute OS route mutation outside r.mu so non-blacklisted DNS
+		// queries and status readers never stall behind /sbin/route.
+		if err := r.os.AddRoute(ip, utun); err != nil {
+			slog.Warn("dpi: add host route failed", "ip", ip, "utun", utun, "domain", norm, "err", err)
 			continue
 		}
-		if len(r.routes) >= maxTunRoutes {
-			if oldest := r.order.Back(); oldest != nil {
-				oldEntry := oldest.Value.(*routeEntry)
-				r.order.Remove(oldest)
-				delete(r.routes, oldEntry.ip)
-				if err := r.os.DeleteRoute(oldEntry.ip); err != nil {
-					slog.Warn("dpi: evict oldest route failed", "ip", oldEntry.ip, "err", err)
+
+		var evictIP netip.Addr
+		var needEvict bool
+		var rollback bool
+
+		r.mu.Lock()
+		if !r.active || r.utun != utun || !matchDomain(norm, r.domains) {
+			rollback = true
+		} else if elem, ok := r.routes[ip]; ok {
+			entry := elem.Value.(*routeEntry)
+			entry.owners[norm] = struct{}{}
+			r.order.MoveToFront(elem)
+		} else {
+			if len(r.routes) >= maxTunRoutes {
+				if oldest := r.order.Back(); oldest != nil {
+					oldEntry := oldest.Value.(*routeEntry)
+					r.order.Remove(oldest)
+					delete(r.routes, oldEntry.ip)
+					evictIP = oldEntry.ip
+					needEvict = true
 				}
 			}
+			elem := r.order.PushFront(&routeEntry{
+				ip:     ip,
+				owners: map[string]struct{}{norm: {}},
+			})
+			r.routes[ip] = elem
 		}
-		elem := r.order.PushFront(&routeEntry{
-			ip:     ip,
-			owners: map[string]struct{}{norm: {}},
-		})
-		r.routes[ip] = elem
+		r.mu.Unlock()
+
+		if rollback {
+			if err := r.os.DeleteRoute(ip); err != nil {
+				slog.Warn("dpi: rollback host route failed", "ip", ip, "err", err)
+			}
+			return
+		}
+		if needEvict {
+			if err := r.os.DeleteRoute(evictIP); err != nil {
+				slog.Warn("dpi: evict oldest route failed", "ip", evictIP, "err", err)
+			}
+		}
 	}
 }
 

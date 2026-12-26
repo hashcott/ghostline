@@ -1,7 +1,6 @@
 package store_test
 
 import (
-	"os"
 	"path/filepath"
 	"testing"
 
@@ -60,5 +59,4 @@ func TestMigrateSettings_PreservesSpoofDPI(t *testing.T) {
 
 	// Ensure DefaultSettings Version stays 5.
 	require.Equal(t, 5, store.DefaultSettings().Version)
-	_ = os.ErrNotExist
 }

@@ -8,27 +8,30 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"sync"
 	"sync/atomic"
-	"syscall"
 )
 
 type darwinProc struct {
 	cmd    *exec.Cmd
 	exited atomic.Bool
+	killed atomic.Bool
 }
 
 func (p *darwinProc) PID() int     { return p.cmd.Process.Pid }
 func (p *darwinProc) Exited() bool { return p.exited.Load() }
 
-// Kill sends SIGKILL to the child process PID (not a process group, since
-// SpoofDPI intentionally shares ghostlined's process group so launchd cleans
-// up the whole group if the daemon dies).
+// Kill terminates the child process via os.Process.Kill (which synchronizes
+// with cmd.Wait so a reaped/reused PID is never signaled). SpoofDPI
+// intentionally shares ghostlined's process group so launchd cleans up the
+// whole group if the daemon dies.
 func (p *darwinProc) Kill() error {
+	p.killed.Store(true)
 	if p.cmd.Process == nil {
 		return nil
 	}
-	err := syscall.Kill(p.cmd.Process.Pid, syscall.SIGKILL)
-	if errors.Is(err, syscall.ESRCH) {
+	err := p.cmd.Process.Kill()
+	if errors.Is(err, os.ErrProcessDone) {
 		return nil
 	}
 	return err
@@ -36,6 +39,8 @@ func (p *darwinProc) Kill() error {
 
 type darwinRunner struct {
 	onUTUN func(string)
+	mu     sync.Mutex
+	gen    uint64
 }
 
 // NewDarwinRunner starts SpoofDPI in the daemon's own process group (no
@@ -62,9 +67,24 @@ func (r *darwinRunner) Start(exe string, args []string, dir string) (Process, er
 	}
 	_ = pw.Close()
 
-	go drainDarwinOutput(pr, r.onUTUN)
+	r.mu.Lock()
+	r.gen++
+	myGen := r.gen
+	r.mu.Unlock()
 
 	p := &darwinProc{cmd: cmd}
+	var onUTUN func(string)
+	if r.onUTUN != nil {
+		onUTUN = func(name string) {
+			r.mu.Lock()
+			defer r.mu.Unlock()
+			if r.gen == myGen && !p.killed.Load() {
+				r.onUTUN(name)
+			}
+		}
+	}
+	go drainDarwinOutput(pr, onUTUN)
+
 	go func() {
 		_ = cmd.Wait()
 		p.exited.Store(true)

@@ -86,6 +86,10 @@ func (o *Orchestrator) Autotune(ctx context.Context, onProgress func(engine, pre
 		plan := o.planFor(s, engine)
 		plan.Strategy, plan.Custom = p, ""
 		if err := o.startEngine(ctx, engine, plan); err != nil {
+			if cerr := ctx.Err(); cerr != nil {
+				giveUp()
+				return cerr
+			}
 			ae := err.(*AppError)
 			switch {
 			case ae.Code == CodeDPIStartFailed:
@@ -136,6 +140,7 @@ func (o *Orchestrator) Autotune(ctx context.Context, onProgress func(engine, pre
 		o.dpi.expectRunning = true
 		o.dpi.routePending = false
 		o.dpi.vpnPaused = false
+		o.dpi.crashTimes = nil
 		o.dpi.crashLocked = false
 		o.recordCurrentRoute()
 		tun, routes := o.dpiStatus()

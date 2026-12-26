@@ -211,3 +211,15 @@ test("while connecting, the scan shows once: in step 2, not under the levels", (
   expect(screen.getByText(/Chọn máy chủ 410\/906/)).toBeInTheDocument();
   expect(screen.getByTestId("level-description")).not.toHaveTextContent("Đang tìm máy chủ");
 });
+
+test("when certs=false (macOS), switching off proxy does not prompt or call SetFakeSNI", async () => {
+  useGhost.getState().setInfo({ version: "0.9.0", certs: false, dpi: true } as any);
+  useGhost.getState().setSettings(settings({ dpi: true, proxy: true, sys: true, fsni: true }));
+  const confirm = vi.spyOn(window, "confirm");
+  render(<SimpleView onOpenLogs={() => {}} />);
+  fireEvent.click(screen.getByRole("radio", { name: "Chỉ DNS" }));
+  await waitFor(() => expect(svc.SaveSettings).toHaveBeenCalled());
+  expect(confirm).not.toHaveBeenCalled();
+  expect(svc.SetFakeSNI).not.toHaveBeenCalled();
+  confirm.mockRestore();
+});

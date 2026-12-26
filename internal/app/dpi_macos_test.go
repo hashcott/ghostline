@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/hashcott/ghostline/internal/dpi"
+	"github.com/hashcott/ghostline/internal/dpi/spoofdpi"
 	"github.com/hashcott/ghostline/internal/probe"
 	"github.com/hashcott/ghostline/internal/store"
 	"github.com/stretchr/testify/require"
@@ -816,4 +817,89 @@ func TestDPI_CrashRestartGatedAndSkipsFatalErrors(t *testing.T) {
 		require.Equal(t, CodeDPIBlockedByAV, h2.o.Snapshot().DPI.Error.Code)
 		require.NoError(t, h2.o.Disconnect(context.Background()))
 	})
+}
+
+func TestAutotune_CancelDuringLastStrategyStartReturnsCanceledAndRestoresBlacklist(t *testing.T) {
+	h := macOSHarness(t)
+	prior := "discord.com\n"
+	require.NoError(t, os.WriteFile(h.o.d.BlacklistPath, []byte(prior), 0o644))
+
+	h.prober.setStage(func(site string, _ int) probe.Stage {
+		if site == "store.steampowered.com" {
+			return probe.StageTLS
+		}
+		return probe.StageOK
+	})
+	require.NoError(t, h.o.Connect(context.Background()))
+	require.Eventually(t, func() bool {
+		return len(h.o.Snapshot().BlockedSites) == 1
+	}, time.Second, 5*time.Millisecond)
+
+	total := len(spoofdpi.New().Strategies())
+	require.Greater(t, total, 1)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	var attempts int
+	h.dpi.onStart = func() {
+		attempts++
+		if attempts == total {
+			cancel()
+			h.dpi.mu.Lock()
+			h.dpi.startE = context.Canceled
+			h.dpi.mu.Unlock()
+		}
+	}
+	h.prober.setStage(func(string, int) probe.Stage { return probe.StageTLS })
+
+	err := h.o.Autotune(ctx, nil)
+	require.ErrorIs(t, err, context.Canceled)
+	var ae *AppError
+	require.False(t, errors.As(err, &ae), "must return context.Canceled, not AppError (%v)", err)
+	require.Equal(t, total, attempts)
+
+	after, rerr := os.ReadFile(h.o.d.BlacklistPath)
+	require.NoError(t, rerr)
+	require.Equal(t, prior, string(after), "blacklist must be restored on cancel during last strategy Start")
+}
+
+func TestDPI_ConnectTimeRouteFailureRecoversOnNetworkChange(t *testing.T) {
+	h := macOSHarness(t)
+	h.o.d.DPIRouteCheck = func() (string, string, bool, error) {
+		return "en0", "192.168.1.1", false, nil
+	}
+	h.setSettings(func(s *store.Settings) { s.DPI.Enabled = true })
+	h.dpi.failOn = map[string]error{store.EngineSpoofDPI: dpi.ErrRouteFailed}
+
+	require.NoError(t, h.o.Connect(context.Background()))
+	require.False(t, h.dpi.Running())
+	require.NotNil(t, h.o.Snapshot().DPI.Error)
+	require.Equal(t, CodeDPIRouteFailed, h.o.Snapshot().DPI.Error.Code)
+
+	h.dpi.mu.Lock()
+	h.dpi.failOn = nil
+	h.dpi.mu.Unlock()
+
+	h.o.OnNetworkChange(context.Background())
+	require.True(t, h.dpi.Running())
+	require.Nil(t, h.o.Snapshot().DPI.Error)
+}
+
+func TestDPI_HandleDPIVPNSkipsRedundantUpdates(t *testing.T) {
+	h := macOSHarness(t)
+	h.o.d.DPIRouteCheck = func() (string, string, bool, error) {
+		return "utun4", "", true, nil
+	}
+	h.setSettings(func(s *store.Settings) { s.DPI.Enabled = true })
+	require.NoError(t, h.o.Connect(context.Background()))
+
+	// First network change pauses DPI under VPN and emits DPI_VPN_ACTIVE.
+	h.o.OnNetworkChange(context.Background())
+	require.False(t, h.dpi.Running())
+	require.Equal(t, CodeDPIVPNActive, h.o.Snapshot().DPI.Error.Code)
+
+	beforeSnaps := len(h.sink.snapshots())
+	// Repeated checks while VPN remains active must not emit redundant snapshots.
+	h.o.OnNetworkChange(context.Background())
+	h.o.OnNetworkChange(context.Background())
+	require.Equal(t, beforeSnaps, len(h.sink.snapshots()))
 }

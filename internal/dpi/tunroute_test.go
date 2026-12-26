@@ -30,6 +30,9 @@ type fakeTunOS struct {
 	deleteErr    error
 	flushErr     error
 
+	onAddRoute    func(netip.Addr, string)
+	onDeleteRoute func(netip.Addr)
+
 	configuredUTUN  string
 	configuredLocal netip.Addr
 	configuredPeer  netip.Addr
@@ -58,6 +61,12 @@ func (f *fakeTunOS) ConfigureUTUN(name string, local, peer netip.Addr) error {
 
 func (f *fakeTunOS) AddRoute(ip netip.Addr, utun string) error {
 	f.mu.Lock()
+	hook := f.onAddRoute
+	f.mu.Unlock()
+	if hook != nil {
+		hook(ip, utun)
+	}
+	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.addedRoutes = append(f.addedRoutes, ip)
 	f.addedUTUNs = append(f.addedUTUNs, utun)
@@ -65,6 +74,12 @@ func (f *fakeTunOS) AddRoute(ip netip.Addr, utun string) error {
 }
 
 func (f *fakeTunOS) DeleteRoute(ip netip.Addr) error {
+	f.mu.Lock()
+	hook := f.onDeleteRoute
+	f.mu.Unlock()
+	if hook != nil {
+		hook(ip)
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.deletedRoutes = append(f.deletedRoutes, ip)
@@ -465,6 +480,146 @@ func TestTunRouter_CleanupIsIdempotent(t *testing.T) {
 	require.NoError(t, r.Cleanup())
 	require.Empty(t, osOps.deletedRoutes)
 	require.Equal(t, InterceptorStatus{}, r.Status())
+}
+
+func TestTunRouter_NonBlacklistedDNSNotBlockedBySlowRouteOps(t *testing.T) {
+	t.Run("slow_AddRoute", func(t *testing.T) {
+		entered := make(chan struct{})
+		release := make(chan struct{})
+		osOps := &fakeTunOS{
+			defaultRoute: RouteInfo{Interface: "en0", Gateway: netip.MustParseAddr("192.168.1.1")},
+			onAddRoute: func(netip.Addr, string) {
+				close(entered)
+				<-release
+			},
+		}
+		r := newActiveTestRouter(t, osOps, "example.com\n", nil)
+
+		slowDone := make(chan struct{})
+		go func() {
+			defer close(slowDone)
+			r.HandleDNS("example.com.", makeAResp("example.com", "23.45.67.89"))
+		}()
+
+		select {
+		case <-entered:
+		case <-time.After(2 * time.Second):
+			t.Fatal("timed out waiting for AddRoute")
+		}
+
+		// Non-blacklisted DNS query and Status() must not block behind AddRoute.
+		fastDone := make(chan struct{})
+		go func() {
+			defer close(fastDone)
+			r.HandleDNS("unlisted.org.", makeAResp("unlisted.org", "93.184.216.34"))
+			_ = r.Status()
+		}()
+		select {
+		case <-fastDone:
+		case <-time.After(500 * time.Millisecond):
+			close(release)
+			t.Fatal("non-blacklisted HandleDNS stalled while AddRoute was in-flight")
+		}
+
+		close(release)
+		select {
+		case <-slowDone:
+		case <-time.After(2 * time.Second):
+			t.Fatal("timed out waiting for slow HandleDNS to finish")
+		}
+		require.Equal(t, 1, r.Status().Routes)
+	})
+
+	t.Run("slow_Cleanup_DeleteRoute", func(t *testing.T) {
+		osOps := &fakeTunOS{
+			defaultRoute: RouteInfo{Interface: "en0", Gateway: netip.MustParseAddr("192.168.1.1")},
+		}
+		r := newActiveTestRouter(t, osOps, "example.com\n", nil)
+		r.HandleDNS("example.com.", makeAResp("example.com", "23.45.67.89"))
+		require.Equal(t, 1, r.Status().Routes)
+
+		entered := make(chan struct{})
+		release := make(chan struct{})
+		osOps.mu.Lock()
+		osOps.onDeleteRoute = func(netip.Addr) {
+			close(entered)
+			<-release
+		}
+		osOps.mu.Unlock()
+
+		cleanupDone := make(chan error, 1)
+		go func() { cleanupDone <- r.Cleanup() }()
+
+		select {
+		case <-entered:
+		case <-time.After(2 * time.Second):
+			t.Fatal("timed out waiting for Cleanup DeleteRoute")
+		}
+
+		// Both non-blacklisted and blacklisted HandleDNS must return immediately
+		// because Cleanup cleared r.active and unlocked r.mu before DeleteRoute.
+		fastDone := make(chan struct{})
+		go func() {
+			defer close(fastDone)
+			r.HandleDNS("unlisted.org.", makeAResp("unlisted.org", "93.184.216.34"))
+			r.HandleDNS("example.com.", makeAResp("example.com", "23.45.67.90"))
+		}()
+		select {
+		case <-fastDone:
+		case <-time.After(500 * time.Millisecond):
+			close(release)
+			t.Fatal("HandleDNS stalled while Cleanup DeleteRoute was in-flight")
+		}
+
+		close(release)
+		require.NoError(t, <-cleanupDone)
+		require.Equal(t, InterceptorStatus{}, r.Status())
+	})
+
+	t.Run("slow_RefreshBlacklist_DeleteRoute", func(t *testing.T) {
+		osOps := &fakeTunOS{
+			defaultRoute: RouteInfo{Interface: "en0", Gateway: netip.MustParseAddr("192.168.1.1")},
+		}
+		r := newActiveTestRouter(t, osOps, "example.com\n", nil)
+		r.HandleDNS("example.com.", makeAResp("example.com", "23.45.67.89"))
+
+		blPath := filepath.Join(t.TempDir(), "blacklist.txt")
+		require.NoError(t, os.WriteFile(blPath, []byte(""), 0o644))
+
+		entered := make(chan struct{})
+		release := make(chan struct{})
+		osOps.mu.Lock()
+		osOps.onDeleteRoute = func(netip.Addr) {
+			close(entered)
+			<-release
+		}
+		osOps.mu.Unlock()
+
+		refreshDone := make(chan error, 1)
+		go func() { refreshDone <- r.RefreshBlacklist(blPath) }()
+
+		select {
+		case <-entered:
+		case <-time.After(2 * time.Second):
+			t.Fatal("timed out waiting for RefreshBlacklist DeleteRoute")
+		}
+
+		fastDone := make(chan struct{})
+		go func() {
+			defer close(fastDone)
+			r.HandleDNS("unlisted.org.", makeAResp("unlisted.org", "93.184.216.34"))
+		}()
+		select {
+		case <-fastDone:
+		case <-time.After(500 * time.Millisecond):
+			close(release)
+			t.Fatal("non-blacklisted HandleDNS stalled while RefreshBlacklist DeleteRoute was in-flight")
+		}
+
+		close(release)
+		require.NoError(t, <-refreshDone)
+		require.Equal(t, 0, r.Status().Routes)
+	})
 }
 
 func TestParseUTUNLine_StripsANSI(t *testing.T) {
