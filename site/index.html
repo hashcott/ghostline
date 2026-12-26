@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tải Ghostline</title>
-<meta name="description" content="Tải Ghostline: mã hoá DNS, giữ truy vấn riêng tư và chống nhà mạng can thiệp kết nối (DPI) cho Windows và Linux, chỉ với một nút bấm. Miễn phí, mã nguồn mở.">
+<meta name="description" content="Tải Ghostline: mã hoá DNS, giữ truy vấn riêng tư và chống nhà mạng can thiệp kết nối (DPI) cho Windows, Linux và macOS, chỉ với một nút bấm. Miễn phí, mã nguồn mở.">
 <meta name="color-scheme" content="dark">
 <meta name="google-site-verification" content="GV7fKnHLmVdUuoMFdmkAu6sCeW4KJw4aZWJc7l84gvE">
 <link rel="icon" href="appicon.png">
@@ -198,9 +198,9 @@
       <a class="get" id="get" href="https://github.com/hashcott/ghostline/releases/latest/download/ghostline-amd64-installer.exe">Tải cho Windows</a>
       <p class="meta" id="meta">Windows 10 và 11, 64-bit. Miễn phí, mã nguồn mở.</p>
       <p class="beta" id="beta" hidden></p>
-      <!-- The same install in one line, for the two systems that have it. -->
+      <!-- The same install in one line, for the systems that have it. -->
       <div class="run" id="run" hidden>
-        <p><span id="how"></span><button type="button" data-os="win">Windows</button><button type="button" data-os="linux">Linux</button></p>
+        <p><span id="how"></span><button type="button" data-os="win">Windows</button><button type="button" data-os="mac">macOS</button><button type="button" data-os="linux">Linux</button></p>
         <div class="line"><code id="cmd"></code><button type="button" id="copy"></button></div>
         <span class="sr" id="said" role="status"></span>
       </div>
@@ -266,7 +266,7 @@
       <div><dt data-t="back3">Antivirus xoá mất Ghostline</dt><dd data-t="back3d">Một tác vụ của Windows trả DNS trong khoảng một phút, không cần tới app.</dd></div>
       <div><dt data-t="back4">Máy mất điện</dt><dd data-t="back4d">DNS được trả ở lần đăng nhập sau, kể cả khi bạn không mở Ghostline.</dd></div>
     </dl>
-    <p class="say" data-t="backLinux">Trên Linux, systemd trả DNS mỗi khi dịch vụ dừng hoặc bị crash, và một lần nữa lúc khởi động máy.</p>
+    <p class="say" data-t="backLinux">Trên Linux và macOS, systemd và launchd trả DNS mỗi khi dịch vụ dừng hoặc bị crash, và một lần nữa lúc khởi động máy.</p>
   </section>
 
   <section class="limits" aria-labelledby="h-vpn">
@@ -340,14 +340,20 @@
 
   const T = {
     vi: {
-      getWin: "Tải cho Windows", getLinux: "Xem các bản cho Linux", getOther: "Xem mọi bản tải",
+      getWin: "Tải cho Windows", getMac: "Tải cho macOS", getLinux: "Xem các bản cho Linux", getOther: "Xem mọi bản tải",
       getPkg: { deb: "Tải cho Ubuntu, Mint, Debian", rpm: "Tải cho Fedora", tar: "Tải cho Arch Linux", appimage: "Tải cho Linux" },
       metaWin: "Windows 10 và 11, 64-bit. Miễn phí, mã nguồn mở.",
       metaLinux: "Chọn gói hợp với bản Linux của bạn ở bảng bên dưới.",
       metaPkg: "Dùng bản Linux khác? Xem <a href=\"#all\">mọi bản tải</a>.",
-      metaMac: "Chưa có bản cho macOS: Ghostline hiện chạy trên Windows và Linux.",
-      metaOther: "Ghostline chạy trên Windows và Linux. Hãy mở trang này trên máy tính để tải.",
+      metaMac: "macOS 26 trở lên, Apple Silicon. Miễn phí, mã nguồn mở.",
+      metaOther: "Ghostline chạy trên Windows, Linux và macOS. Hãy mở trang này trên máy tính để tải.",
       rec: "đề xuất cho máy này",
+      macSteps: {
+        s1h: "Mở file .dmg vừa tải",
+        s1p: "Mở file <code>.dmg</code> và kéo <code>Ghostline.app</code> vào <code>Applications</code>.",
+        s2h: "Mở Ghostline",
+        s2p: "Bản phát hành chưa được ký số nên nếu macOS cảnh báo khi tải qua trình duyệt, mở <em>Cài đặt hệ thống</em> → <em>Quyền riêng tư &amp; Bảo mật</em> rồi chọn <em>Vẫn mở</em>. Sau đó mở Ghostline và nhập mật khẩu quản trị nếu được hỏi để cài dịch vụ nền.",
+      },
       linuxSteps: {
         s1h: "Cài gói vừa tải",
         s1p: {
@@ -362,7 +368,7 @@
       beta: (v) => `Có bản beta ${v} để dùng thử.`,
       shotAlt: "Cửa sổ Ghostline: nút nguồn và dòng chữ Đã bảo vệ",
       tryErr: "Nhập tên một trang, ví dụ vnexpress.net.",
-      how: { win: "Hoặc dán vào PowerShell:", linux: "Hoặc dán vào Terminal:" },
+      how: { win: "Hoặc dán vào PowerShell:", mac: "Hoặc dán vào Terminal:", linux: "Hoặc dán vào Terminal:" },
       copy: "Sao chép", copied: "Đã chép", copiedSay: "Đã chép lệnh.",
       press: "Nhấn Ctrl+C", pressSay: "Đã bôi đen lệnh, nhấn Ctrl+C để chép.",
       views: {
@@ -388,6 +394,7 @@
       rows: {
         installer: ["Windows 10 và 11", "Bản cài đặt, khuyên dùng. Cập nhật được ngay trong app."],
         portable: ["Windows, bản portable", "Giải nén rồi chạy, không cần cài."],
+        macos: ["macOS 26+ (Apple Silicon)", "File .dmg — kéo Ghostline.app vào Applications."],
         deb: ["Ubuntu, Debian, Linux Mint", "Gói .deb"],
         rpm: ["Fedora, openSUSE", "Gói .rpm"],
         appimage: ["Linux khác", "AppImage: tải về, cho phép chạy, mở."],
@@ -422,20 +429,26 @@
       back2: "The app is killed", back2d: "A watchdog process puts the DNS back within seconds.",
       back3: "Antivirus deletes Ghostline", back3d: "A Windows task puts the DNS back in about a minute, without the app.",
       back4: "The power goes out", back4d: "The DNS comes back at the next sign-in, even if you don’t open Ghostline.",
-      backLinux: "On Linux, systemd puts the DNS back whenever the service stops or crashes, and again at boot.",
+      backLinux: "On Linux and macOS, systemd and launchd put the DNS back whenever the service stops or crashes, and again at boot.",
       vpnTitle: "Ghostline is not a VPN",
       vpnSay: "Ghostline does not change your IP address or encrypt the content you visit. To hide your IP you need a VPN, and the two usually cannot run at the same time.",
       privSay: "Ghostline has no accounts, sends no statistics and never writes the sites you open to disk. You can check this in the <a href=\"https://github.com/hashcott/ghostline\">source code</a>.",
       fullTitle: "To adjust things yourself, open the Full view",
       vServers: "Servers", vDpi: "DPI bypass", vRules: "Rules", vLan: "Other devices", vLookup: "DNS lookup",
-      getWin: "Download for Windows", getLinux: "See the Linux downloads", getOther: "See all downloads",
+      getWin: "Download for Windows", getMac: "Download for macOS", getLinux: "See the Linux downloads", getOther: "See all downloads",
       getPkg: { deb: "Download for Ubuntu, Mint, Debian", rpm: "Download for Fedora", tar: "Download for Arch Linux", appimage: "Download for Linux" },
       metaWin: "Windows 10 and 11, 64-bit. Free and open source.",
       metaLinux: "Pick the package for your Linux in the table below.",
       metaPkg: "Another Linux? See <a href=\"#all\">all downloads</a>.",
-      metaMac: "There is no macOS version yet: Ghostline runs on Windows and Linux.",
-      metaOther: "Ghostline runs on Windows and Linux. Open this page on a computer to download it.",
+      metaMac: "macOS 26+, Apple Silicon. Free and open source.",
+      metaOther: "Ghostline runs on Windows, Linux and macOS. Open this page on a computer to download it.",
       rec: "recommended for this computer",
+      macSteps: {
+        s1h: "Open the downloaded .dmg",
+        s1p: "Open the <code>.dmg</code> and drag <code>Ghostline.app</code> into <code>Applications</code>.",
+        s2h: "Open Ghostline",
+        s2p: "Releases are not code-signed yet, so if macOS warns about an app downloaded from a browser, open <em>System Settings</em> → <em>Privacy &amp; Security</em> and choose <em>Open Anyway</em>. Then open Ghostline and enter your administrator password if prompted to install the background service.",
+      },
       linuxSteps: {
         s1h: "Install the package",
         s1p: {
@@ -450,7 +463,7 @@
       beta: (v) => `Beta ${v} is available to try.`,
       shotAlt: "The Ghostline window: the power button and the word Protected",
       tryErr: "Type a site name, for example wikipedia.org.",
-      how: { win: "Or paste this into PowerShell:", linux: "Or paste this into a terminal:" },
+      how: { win: "Or paste this into PowerShell:", mac: "Or paste this into Terminal:", linux: "Or paste this into a terminal:" },
       copy: "Copy", copied: "Copied", copiedSay: "Command copied.",
       press: "Press Ctrl+C", pressSay: "The command is selected. Press Ctrl+C to copy it.",
       views: {
@@ -476,6 +489,7 @@
       rows: {
         installer: ["Windows 10 and 11", "Installer, recommended. Updates from inside the app."],
         portable: ["Windows, portable", "Unzip and run, nothing to install."],
+        macos: ["macOS 26+ (Apple Silicon)", ".dmg image — drag Ghostline.app to Applications."],
         deb: ["Ubuntu, Debian, Linux Mint", ".deb package"],
         rpm: ["Fedora, openSUSE", ".rpm package"],
         appimage: ["Other Linux", "AppImage: download, allow it to run, open it."],
@@ -490,6 +504,7 @@
   const ROWS = [
     ["installer", (n) => n === "ghostline-amd64-installer.exe"],
     ["portable", (n) => n.endsWith("-portable.zip")],
+    ["macos", (n) => n.endsWith("-macos-arm64.dmg")],
     ["deb", (n) => n.endsWith(".deb")],
     ["rpm", (n) => n.endsWith(".rpm")],
     ["appimage", (n) => n.endsWith(".AppImage")],
@@ -514,7 +529,7 @@
     : /Fedora|Red Hat|CentOS|Rocky|Alma|SUSE/i.test(ua) ? "rpm"
     : /\bArch\b|Manjaro|CachyOS|EndeavourOS/i.test(ua) ? "tar"
     : "deb";
-  const recRow = os === "win" ? "installer" : pkg;
+  const recRow = os === "win" ? "installer" : os === "mac" ? "macos" : pkg;
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   let lang = Site.lang;
@@ -567,12 +582,13 @@
   // While typing, follow along; complain only on submit.
   $("site").addEventListener("input", () => { if (hostOf($("site").value.trim())) take(); });
 
-  // Install in one line. Offered where the scripts work: Windows and Linux.
+  // Install in one line. Offered where the scripts work: Windows, macOS and Linux.
   const RUN = {
     win: "irm https://hashcott.github.io/ghostline/install.ps1 | iex",
+    mac: "curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh",
     linux: "curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh",
   };
-  let runOs = os === "linux" ? "linux" : "win", copyTimer;
+  let runOs = os === "linux" ? "linux" : os === "mac" ? "mac" : "win", copyTimer;
   $("run").hidden = !(os in RUN);
   function run() {
     clearTimeout(copyTimer);
@@ -621,15 +637,21 @@
     run();
     if ($("site-err").textContent) $("site-err").textContent = t.tryErr;
 
-    // The main button: the installer on Windows, the table elsewhere.
+    // The main button: the installer on Windows, the .dmg on macOS, the table elsewhere.
     const get = $("get");
     const inst = release?.assets["ghostline-amd64-installer.exe"];
+    const dmgMatch = ROWS.find(([k]) => k === "macos")[1];
+    const dmgFile = os === "mac" && release ? Object.keys(release.assets).find(dmgMatch) : null;
     const pkgMatch = pkg && ROWS.find(([k]) => k === pkg)[1];
     const pkgFile = pkgMatch && release ? Object.keys(release.assets).find(pkgMatch) : null;
     if (os === "win") {
       get.href = inst?.url || `${LATEST}/download/ghostline-amd64-installer.exe`;
       get.textContent = t.getWin;
       $("meta").textContent = t.metaWin + (release ? " " + t.version(release.tag.replace(/^v/, ""), mb(inst?.size)) : "");
+    } else if (dmgFile) {
+      get.href = release.assets[dmgFile].url;
+      get.textContent = t.getMac;
+      $("meta").textContent = t.metaMac + " " + t.version(release.tag.replace(/^v/, ""), mb(release.assets[dmgFile].size));
     } else if (pkgFile) {
       // The package for this Linux, straight from the release.
       get.href = release.assets[pkgFile].url;
@@ -641,17 +663,23 @@
       $("meta").textContent = os === "linux" ? t.metaLinux : os === "mac" ? t.metaMac : t.metaOther;
     }
 
-    // Linux installs differently: the steps follow the package offered.
+    // Linux and macOS install differently: the steps follow the platform.
     if (pkgFile) {
       const st = t.linuxSteps;
       document.querySelector('[data-t="s1h"]').innerHTML = st.s1h;
       document.querySelector('[data-t="s1p"]').innerHTML = st.s1p[pkg](esc(pkgFile));
       document.querySelector('[data-t="s2h"]').innerHTML = st.s2h;
       document.querySelector('[data-t="s2p"]').innerHTML = st.s2p;
+    } else if (os === "mac") {
+      const st = t.macSteps;
+      document.querySelector('[data-t="s1h"]').innerHTML = st.s1h;
+      document.querySelector('[data-t="s1p"]').innerHTML = st.s1p;
+      document.querySelector('[data-t="s2h"]').innerHTML = st.s2h;
+      document.querySelector('[data-t="s2p"]').innerHTML = st.s2p;
     }
 
     // WinDivert is Windows only.
-    $("av").hidden = os === "linux";
+    $("av").hidden = os === "linux" || os === "mac";
 
     const b = $("beta");
     if (beta) {
