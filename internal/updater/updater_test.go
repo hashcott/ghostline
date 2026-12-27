@@ -202,6 +202,19 @@ func TestSummarizeNotes(t *testing.T) {
 	long := "- " + strings.Repeat("a", 700)
 	truncated := updater.SummarizeNotes(long)
 	require.LessOrEqual(t, len([]rune(truncated)), 600)
+
+	// Stops before ### Downloads and skips legacy > [!IMPORTANT] callout & Full Changelog.
+	withBoilerplate := "> [!IMPORTANT]\n" +
+		"> **Responsible use.** Boilerplate disclaimer.\n" +
+		"> - Should not appear in modal.\n\n" +
+		"### What's changed in 0.9.1\n\n" +
+		"- **Update dialog:** stop jumping while showing progress.\n\n" +
+		"### Downloads\n\n" +
+		"| Platform | File |\n" +
+		"| --- | --- |\n" +
+		"| Windows | `ghostline-amd64-installer.exe` |\n\n" +
+		"**Full Changelog**: https://github.com/hashcott/ghostline/compare/v0.9.0...v0.9.1\n"
+	require.Equal(t, "- Update dialog: stop jumping while showing progress.", updater.SummarizeNotes(withBoilerplate))
 }
 
 func TestLatest_PopulatesNotes(t *testing.T) {

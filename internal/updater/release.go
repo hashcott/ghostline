@@ -75,7 +75,9 @@ const (
 )
 
 // SummarizeNotes extracts a short plain-text summary (up to 6 non-empty lines
-// and <=600 runes) from a GitHub release markdown body.
+// and <=600 runes) from a GitHub release markdown body, stopping before the
+// Downloads section and skipping legacy top-of-release disclaimer callouts and
+// GitHub's Full Changelog footer.
 func SummarizeNotes(body string) string {
 	if strings.TrimSpace(body) == "" {
 		return ""
@@ -85,9 +87,27 @@ func SummarizeNotes(body string) string {
 	cleaned = strings.ReplaceAll(cleaned, "\r\n", "\n")
 
 	lines := make([]string, 0, maxNotesLines)
+	inDisclaimer := false
 	for _, raw := range strings.Split(cleaned, "\n") {
 		line := strings.TrimSpace(raw)
-		if line == "" || strings.HasPrefix(line, "#") || isRuleLine(line) {
+		if inDisclaimer {
+			if strings.HasPrefix(line, ">") {
+				continue
+			}
+			inDisclaimer = false
+		}
+		if strings.HasPrefix(line, "> [!IMPORTANT]") {
+			inDisclaimer = true
+			continue
+		}
+		if strings.HasPrefix(line, "#") {
+			heading := strings.TrimSpace(strings.TrimLeft(line, "#"))
+			if strings.EqualFold(heading, "downloads") {
+				break
+			}
+			continue
+		}
+		if line == "" || isRuleLine(line) || strings.HasPrefix(strings.ToLower(line), "**full changelog**:") {
 			continue
 		}
 		var isBullet bool

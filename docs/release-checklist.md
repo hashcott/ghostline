@@ -7,7 +7,11 @@ Phần Windows chạy trên Windows 11 x64, terminal **admin**; phần Linux ở
 - **Bản chính thức:** tag `vX.Y.Z`. Mọi người dùng được báo; trang tải và nút tải trên README trỏ tới nó.
 - **Bản beta:** tag có hậu tố, ví dụ `vX.Y.Z-beta.1`, `vX.Y.Z-rc.1`. CI tạo release dạng **pre-release**: `releases/latest`, trang tải và kênh mặc định trong app bỏ qua nó; chỉ ai bật *nhận bản beta* mới được báo. Thay đổi hằng ngày phát hành dạng beta, gom lại thành bản chính thức khi đã ổn.
 - Trang tải (workflow `pages`) chỉ deploy sau khi workflow `release` build và phát hành xong thành công. Sửa trang giữa hai lần phát hành thì chạy tay: Actions → pages → Run workflow.
-- Trang **Thay đổi** của site đọc ghi chú phát hành trên GitHub: viết phần thay đổi dưới `### What's changed in X.Y.Z`, rồi `### Downloads`; mọi thứ từ `### Downloads` trở xuống (bảng file, tuyên bố trách nhiệm) không hiện trên trang. Trang **Hướng dẫn**, **Hỏi đáp** (mục 9 của hướng dẫn) và **Miễn trừ trách nhiệm** (mục Disclaimer và Privacy của README) lấy thẳng từ repo lúc deploy.
+- Trang **Thay đổi** của site (`site/changelog.html`) và popup cập nhật trong app (`internal/updater.SummarizeNotes`) đọc trực tiếp ghi chú phát hành trên GitHub:
+  - Mở đầu thẳng bằng `### What's changed in X.Y.Z` (các bullet thay đổi gọn, không đặt khối disclaimer ở đầu bài).
+  - Sau đó là `### Downloads` với link tới trang tải / hướng dẫn cài, 1 bảng file gọn theo nền tảng (Windows, macOS 14+ Apple Silicon & Intel, Linux, `SHA256SUMS` + `.sig`), 1 dòng miễn trừ trách nhiệm dẫn tới `https://hashcott.github.io/ghostline/disclaimer.html` + `README.vi.md` + `LICENSE`, và dòng `**Full Changelog**`.
+  - Mọi thứ từ `### Downloads` trở xuống tự động bị cắt khỏi trang Changelog trên web và khỏi popup Update trong app.
+  - Trang **Hướng dẫn**, **Hỏi đáp** (mục 9 của hướng dẫn) và **Miễn trừ trách nhiệm** (mục Disclaimer và Privacy của README) lấy thẳng từ repo lúc deploy.
 - CI ký `SHA256SUMS` bằng secret `SERVERLIST_SIGNING_KEY` thành `SHA256SUMS.sig`. Thiếu secret thì job publish dừng; release thiếu `.sig` thì nút cập nhật trong app chuyển sang mở trang phát hành.
 
 ## Test tự động
@@ -16,7 +20,7 @@ Phần Windows chạy trên Windows 11 x64, terminal **admin**; phần Linux ở
 - [ ] `go test -tags integration ./internal/sysdns/... ./internal/startup/... ./internal/sysproxy/...` xanh (admin)
 - [ ] CI trên `main` xanh cả năm job: `test` (Windows), `install-ps1` (cài bằng một lệnh trên Windows), `linux` (gồm test root, đóng gói, cài/gỡ deb, tar.gz và cài bằng một lệnh trên runner), `pkgbuild`, `macos` (gồm build DMG, test root `sysdns`/`dpi`/`ghostlined`, `package_test.sh`, `install_test.sh` và `smoke.sh`)
 - [ ] Linux, bằng root: `sudo -E env "PATH=$PATH" go test -p 1 -tags integration_root ./internal/sysdns/ ./internal/dpi/ ./cmd/ghostlined/` xanh
-- [ ] macOS (Apple Silicon, macOS 26+), bằng root: `CGO_ENABLED=0 go build -o /tmp/ghostlined ./cmd/ghostlined && go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/dpi.test ./internal/dpi && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined && sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo /tmp/dpi.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN=/tmp/ghostlined /tmp/ghostlined.test -test.v -test.run TestRoot` xanh
+- [ ] macOS 14+ (Apple Silicon / Intel), bằng root: `CGO_ENABLED=0 go build -o /tmp/ghostlined ./cmd/ghostlined && go test -c -tags integration_root -o /tmp/sysdns.test ./internal/sysdns && go test -c -tags integration_root -o /tmp/dpi.test ./internal/dpi && go test -c -tags integration_root -o /tmp/ghostlined.test ./cmd/ghostlined && sudo /tmp/sysdns.test -test.v -test.run TestRoot && sudo /tmp/dpi.test -test.v -test.run TestRoot && sudo GHOSTLINED_BIN=/tmp/ghostlined /tmp/ghostlined.test -test.v -test.run TestRoot` xanh
 
 ## Kiểm tra thủ công (spec §11)
 
@@ -52,7 +56,7 @@ Làm trước khi đưa trang lên, mỗi khi `site/install.sh` hoặc `site/ins
 - [ ] **Ubuntu 24.04:** cài, mở app, Connect; chạy lại lệnh để cập nhật → dịch vụ vẫn chạy.
 - [ ] **Fedora 41+:** cài, mở app, Connect.
 - [ ] **Arch:** cài trên máy mới; chạy lại để cập nhật; gỡ bằng `sudo /usr/local/lib/ghostline/uninstall.sh` (từ bản sau 0.8.1).
-- [ ] **macOS 26+ (Apple Silicon), cài mới:** chạy `curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh` → tải `.dmg`, kiểm tra SHA-256, cài `/Applications/Ghostline.app`, hỏi `sudo` cài dịch vụ nền → mở Ghostline và Connect thành công.
+- [ ] **macOS 14+ (Apple Silicon & Intel), cài mới:** chạy `curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh` → tải đúng `.dmg` (`arm64` hoặc `amd64`), kiểm tra SHA-256, cài `/Applications/Ghostline.app`, hỏi `sudo` cài dịch vụ nền → mở Ghostline và Connect thành công.
 - [ ] **macOS, chọn bản beta:** chạy `curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<ver> sh` → cài đúng pre-release.
 - [ ] **macOS, cập nhật:** chạy lại lệnh cài khi Ghostline đang cài/kết nối → ngắt kết nối sạch, trả DNS, cài bản mới và khởi động lại dịch vụ.
 - [ ] **macOS, từ chối/huỷ `sudo`:** `Ghostline.app` vẫn được cài vào `/Applications`, script báo bỏ qua bước cài dịch vụ, mở app hiện nút **Cài dịch vụ** hoạt động qua hộp thoại admin.
@@ -128,7 +132,7 @@ CI đã cài, gỡ và purge gói deb và tar.gz trên runner, và chạy `makep
 
 CI đã chạy `package_test.sh`, `install_test.sh` (cho cả macOS và Linux), `smoke.sh` (cài, kết nối, `kill -9`, dừng, cập nhật, gỡ sạch) và kiểm tra cấu trúc DMG trên runner `macos-26`. Phần dưới cần máy Mac Apple Silicon cá nhân ở mạng nhà, tắt VPN:
 
-- [ ] **Yêu cầu phần cứng & hệ điều hành:** máy Apple Silicon (M1 trở lên) chạy macOS 26+; chạy thử `install.sh` trên máy Intel hoặc macOS cũ hơn bị từ chối với thông báo rõ ràng.
+- [ ] **Yêu cầu phần cứng & hệ điều hành:** máy Apple Silicon (M1 trở lên) hoặc Intel (`x86_64`) chạy macOS 14 (Sonoma) trở lên; chạy thử `install.sh` trên macOS 13 cũ hơn bị từ chối với thông báo rõ ràng.
 - [ ] **Mở DMG tải từ trình duyệt (Gatekeeper):** khi release ký ad-hoc, tải `Ghostline-<ver>-macos-arm64.dmg` bằng trình duyệt, kéo `Ghostline.app` vào `Applications` → gặp cảnh báo Gatekeeper → vào *Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở* → mở được app; bấm **Cài dịch vụ**, nhập mật khẩu qua hộp thoại `osascript` → LaunchDaemon cài và chạy thành công.
 - [ ] **Connect / Disconnect & đổi mạng / ngủ thức:** Connect thành công (`scutil --dns` trỏ về `127.0.0.1` / `::1`, không rò rỉ); đổi Wi-Fi hoặc gập máy ngủ rồi mở lại → dịch vụ cập nhật/phục hồi DNS sạch; Disconnect → `networksetup -getdnsservers` trên mọi dịch vụ trả về đúng ban đầu.
 - [ ] **Phục hồi sau `kill -9` và khởi động lại máy:** khi đang kết nối, chạy `sudo kill -9 $(pgrep ghostlined)` → `launchd` khởi động lại daemon và DNS được khôi phục; khởi động lại / tắt nguồn đột ngột khi đang kết nối → sau khi khởi động DNS trở về như cũ (hoặc tự kết nối lại nếu bật *Khởi động khi đăng nhập* + *Tự kết nối khi mở*).
