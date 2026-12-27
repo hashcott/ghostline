@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=2">
 <style>
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
@@ -281,8 +281,8 @@
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
-<script src="i18n.js"></script>
-<script src="site.js"></script>
+<script src="i18n.js?v=2"></script>
+<script src="site.js?v=2"></script>
 <script>
 (() => {
   const FILES = { vi: "docs/huong-dan-su-dung.md", en: "docs/user-guide.md" };
@@ -462,7 +462,10 @@
   }
 
   Site.onLang((lang) => {
-    const t = (window.SiteI18n && SiteI18n.pages.guide[lang]) || FALLBACK[Site.docLang] || FALLBACK.en;
+    const base = FALLBACK[Site.docLang] || FALLBACK.en;
+    const t = { ...base, ...((window.SiteI18n && SiteI18n.pages && SiteI18n.pages.guide && SiteI18n.pages.guide[lang]) || {}) };
+    if (typeof t.results !== "function") t.results = base.results;
+    if (typeof t.aiPrompt !== "function") t.aiPrompt = base.aiPrompt;
     applyStrings(t);
     $("toc-list").textContent = "";
     closeSearchResults();
