@@ -32,8 +32,8 @@ func TestRootSpoofDPI_SelectiveRoutingAndKill9Recovery(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("needs root")
 	}
-	if runtime.GOARCH != "arm64" {
-		t.Skip("spoofdpi embedded binary is darwin/arm64 only")
+	if runtime.GOARCH != "arm64" && runtime.GOARCH != "amd64" {
+		t.Skip("spoofdpi embedded binary is darwin/arm64 and darwin/amd64 only")
 	}
 
 	tun, runner := dpi.NewDarwinTunInterceptor(nil)

@@ -1,7 +1,10 @@
-//go:build darwin && !arm64
+//go:build darwin && !arm64 && !amd64
 
 package spoofdpi
 
-import "embed"
+import (
+	"embed"
+	"io/fs"
+)
 
-var FS embed.FS
+var FS fs.FS = embed.FS{}

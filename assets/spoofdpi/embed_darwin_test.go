@@ -15,12 +15,18 @@ import (
 )
 
 func TestEmbeddedFilesMatchPinnedHashes(t *testing.T) {
-	if runtime.GOARCH != "arm64" {
+	var wantPins map[string]string
+	switch runtime.GOARCH {
+	case "arm64":
+		wantPins = pins.Arm64Pins
+	case "amd64":
+		wantPins = pins.Amd64Pins
+	default:
 		_, err := fs.ReadFile(spoofdpi.FS, "spoofdpi")
 		require.Error(t, err)
 		return
 	}
-	for name, want := range pins.Arm64Pins {
+	for name, want := range wantPins {
 		b, err := fs.ReadFile(spoofdpi.FS, name)
 		require.NoError(t, err, name)
 		h := sha256.Sum256(b)

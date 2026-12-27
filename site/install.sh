@@ -8,7 +8,7 @@
 #   Debian, Ubuntu, Mint   the .deb, with apt
 #   Fedora                 the .rpm, with dnf
 #   Arch                   GTK and WebKitGTK with pacman, then the tar.gz
-#   macOS 26+ (arm64)      Ghostline.app from the .dmg, then ghostlined --install-system
+#   macOS 14+ (arm64/x64)  Ghostline.app from the .dmg, then ghostlined --install-system
 # An install made from the tar.gz stays one. Only the install step uses sudo.
 set -eu
 
@@ -160,15 +160,23 @@ install_macos() {
 	ver=$(sw_vers -productVersion 2>/dev/null) || ver=
 	major=${ver%%.*}
 	case $major in
-	"" | *[!0-9]*) fail "could not determine the macOS version. Ghostline requires macOS 26 or newer. See $site" ;;
+	"" | *[!0-9]*) fail "could not determine the macOS version. Ghostline requires macOS 14 (Sonoma) or newer. See $site" ;;
 	esac
-	[ "$major" -ge 26 ] || fail "Ghostline requires macOS 26 or newer (this Mac is running macOS $ver). See $site"
+	[ "$major" -ge 14 ] || fail "Ghostline requires macOS 14 (Sonoma) or newer (this Mac is running macOS $ver). See $site"
 
 	arch=$(uname -m)
-	if [ "$arch" != arm64 ]; then
+	case $arch in
+	arm64) suffix=-macos-arm64.dmg ;;
+	x86_64)
 		hw_arm64=$(sysctl -n hw.optional.arm64 2>/dev/null) || hw_arm64=0
-		[ "$hw_arm64" = 1 ] || fail "Ghostline for macOS requires Apple Silicon (arm64). Intel Macs are not supported. See $site"
-	fi
+		if [ "$hw_arm64" = 1 ]; then
+			suffix=-macos-arm64.dmg
+		else
+			suffix=-macos-amd64.dmg
+		fi
+		;;
+	*) fail "Ghostline for macOS supports Apple Silicon (arm64) and Intel (x86_64) only (detected $arch). See $site" ;;
+	esac
 
 	has curl || fail "curl is not installed. See $site"
 
@@ -187,12 +195,11 @@ install_macos() {
 	trap 'exit 1' HUP INT TERM
 
 	get SHA256SUMS
-	suffix=-macos-arm64.dmg
 	line=$(awk -v s="$suffix" 'length($2) >= length(s) && substr($2, length($2) - length(s) + 1) == s { print; exit }' "$tmp/SHA256SUMS")
 	want=${line%% *}
 	name=${line##*[ *]}
 	case $name in
-	"" | */*) fail "version $version has no macOS release yet. For beta builds, set GHOSTLINE_VERSION=<version> and run the line again. See $site" ;;
+	"" | */*) fail "version $version has no macOS release yet ($suffix). For beta builds, set GHOSTLINE_VERSION=<version> and run the line again. See $site" ;;
 	esac
 
 	say "Ghostline $version: $name"

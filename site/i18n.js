@@ -545,7 +545,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 和 11，64 位。免费开源。",
       metaLinux: "请在下方表格选择适合你发行版的安装包。",
       metaPkg: '使用其他 Linux？查看<a href="#all">全部下载</a>。',
-      metaMac: "macOS 26 及以上，Apple Silicon。免费开源。",
+      metaMac: "macOS 14 及以上，Apple Silicon 与 Intel。免费开源。",
       metaOther: "Ghostline 支持 Windows、Linux 和 macOS。请在电脑上打开此页面下载。",
       rec: "推荐用于此电脑",
       macSteps: {
@@ -596,7 +596,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 和 11", "安装版（推荐）。支持应用内一键更新。"],
         portable: ["Windows 便携版", "解压即用，无需安装。"],
-        macos: ["macOS 26+ (Apple Silicon)", ".dmg 镜像 — 将 Ghostline.app 拖入 Applications 即可应用内一键更新。"],
+        macos: ["macOS 14+ (Apple Silicon)", ".dmg 镜像 — 将 Ghostline.app 拖入 Applications 即可应用内一键更新。"],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Intel Mac .dmg 镜像 — 将 Ghostline.app 拖入 Applications 即可应用内一键更新。"],
         deb: ["Ubuntu、Debian、Linux Mint", ".deb 安装包"],
         rpm: ["Fedora、openSUSE", ".rpm 安装包"],
         appimage: ["其他 Linux", "AppImage：下载、赋予执行权限即可打开。"],
@@ -645,7 +646,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 與 11，64 位元。免費開源。",
       metaLinux: "請於下方表格選擇適合你發行版的套件。",
       metaPkg: '使用其他 Linux？檢視<a href="#all">全部下載</a>。',
-      metaMac: "macOS 26 以上，Apple Silicon。免費開源。",
+      metaMac: "macOS 14 以上，Apple Silicon 與 Intel。免費開源。",
       metaOther: "Ghostline 支援 Windows、Linux 與 macOS。請在電腦上開啟此頁下載。",
       rec: "推薦用於此電腦",
       macSteps: {
@@ -696,7 +697,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 與 11", "安裝版，建議使用。支援 App 內一鍵更新。"],
         portable: ["Windows 可攜版", "解壓即用，免安裝。"],
-        macos: ["macOS 26+ (Apple Silicon)", ".dmg 映像檔 — 拖入 Applications 即可 App 內一鍵更新。"],
+        macos: ["macOS 14+ (Apple Silicon)", ".dmg 映像檔 — 拖入 Applications 即可 App 內一鍵更新。"],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Intel Mac .dmg 映像檔 — 拖入 Applications 即可 App 內一鍵更新。"],
         deb: ["Ubuntu、Debian、Linux Mint", ".deb 套件"],
         rpm: ["Fedora、openSUSE", ".rpm 套件"],
         appimage: ["其他 Linux", "AppImage：下載、允許執行即可開啟。"],
@@ -745,7 +747,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 y 11, 64 bits. Gratis y de código abierto.",
       metaLinux: "Elige el paquete para tu Linux en la tabla de abajo.",
       metaPkg: '¿Otro Linux? Ver <a href="#all">todas las descargas</a>.',
-      metaMac: "macOS 26+, Apple Silicon. Gratis y de código abierto.",
+      metaMac: "macOS 14+ (Apple Silicon e Intel). Gratis y de código abierto.",
       metaOther: "Ghostline funciona en Windows, Linux y macOS. Abre esta página en un ordenador para descargarlo.",
       rec: "recomendado para este equipo",
       macSteps: {
@@ -796,7 +798,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 y 11", "Instalador recomendado. Actualizaciones en 1 clic desde la app."],
         portable: ["Windows portátil", "Descomprime y ejecuta, sin instalar."],
-        macos: ["macOS 26+ (Apple Silicon)", "Imagen .dmg — arrastra Ghostline.app a Applications para actualizar en 1 clic."],
+        macos: ["macOS 14+ (Apple Silicon)", "Imagen .dmg — arrastra Ghostline.app a Applications para actualizar en 1 clic."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Imagen .dmg para Mac Intel — arrastra Ghostline.app a Applications para actualizar en 1 clic."],
         deb: ["Ubuntu, Debian, Linux Mint", "Paquete .deb"],
         rpm: ["Fedora, openSUSE", "Paquete .rpm"],
         appimage: ["Otro Linux", "AppImage: descarga, da permiso de ejecución y abre."],
@@ -845,7 +848,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 und 11, 64-Bit. Kostenlos und Open Source.",
       metaLinux: "Wähle das passende Paket in der Tabelle unten.",
       metaPkg: 'Anderes Linux? Siehe <a href="#all">alle Downloads</a>.',
-      metaMac: "macOS 26+, Apple Silicon. Kostenlos und Open Source.",
+      metaMac: "macOS 14+ (Apple Silicon & Intel). Kostenlos und Open Source.",
       metaOther: "Ghostline läuft auf Windows, Linux und macOS. Öffne diese Seite zum Download auf einem Computer.",
       rec: "empfohlen für diesen Computer",
       macSteps: {
@@ -896,7 +899,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 und 11", "Installer, empfohlen. 1-Klick-Updates direkt in der App."],
         portable: ["Windows, portabel", "Entpacken und starten, ohne Installation."],
-        macos: ["macOS 26+ (Apple Silicon)", ".dmg-Image — Ghostline.app in Applications ziehen für 1-Klick-Updates."],
+        macos: ["macOS 14+ (Apple Silicon)", ".dmg-Image — Ghostline.app in Applications ziehen für 1-Klick-Updates."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", ".dmg-Image für Intel-Macs — Ghostline.app in Applications ziehen für 1-Klick-Updates."],
         deb: ["Ubuntu, Debian, Linux Mint", ".deb-Paket"],
         rpm: ["Fedora, openSUSE", ".rpm-Paket"],
         appimage: ["Anderes Linux", "AppImage: laden, ausführbar machen, öffnen."],
@@ -945,7 +949,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 / 11（64-bit）。無料・オープンソース。",
       metaLinux: "下の表からご利用のディストリビューション向けパッケージを選んでください。",
       metaPkg: '他の Linux をお使いですか？<a href="#all">すべてのダウンロード</a>を見る。',
-      metaMac: "macOS 26 以降、Apple Silicon。無料・オープンソース。",
+      metaMac: "macOS 14 以降（Apple Silicon・Intel）。無料・オープンソース。",
       metaOther: "Ghostline は Windows・Linux・macOS に対応しています。パソコンから開いてダウンロードしてください。",
       rec: "この PC におすすめ",
       macSteps: {
@@ -996,7 +1000,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 / 11", "インストーラー版（推奨）。アプリ内ワンクリック更新に対応。"],
         portable: ["Windows ポータブル版", "展開してそのまま実行。インストール不要。"],
-        macos: ["macOS 26+ (Apple Silicon)", ".dmg イメージ — Applications にドラッグでワンクリック更新対応。"],
+        macos: ["macOS 14+ (Apple Silicon)", ".dmg イメージ — Applications にドラッグでワンクリック更新対応。"],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Intel Mac 向け .dmg イメージ — Applications にドラッグでワンクリック更新対応。"],
         deb: ["Ubuntu、Debian、Linux Mint", ".deb パッケージ"],
         rpm: ["Fedora、openSUSE", ".rpm パッケージ"],
         appimage: ["その他の Linux", "AppImage：実行権限を付けて開くだけ。"],
@@ -1045,7 +1050,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 및 11, 64비트. 무료 오픈 소스.",
       metaLinux: "아래 표에서 사용 중인 배포판 패키지를 선택하세요.",
       metaPkg: '다른 Linux를 쓰시나요? <a href="#all">모든 다운로드</a> 보기.',
-      metaMac: "macOS 26+, Apple Silicon. 무료 오픈 소스.",
+      metaMac: "macOS 14+ (Apple Silicon 및 Intel). 무료 오픈 소스.",
       metaOther: "Ghostline은 Windows, Linux, macOS에서 실행됩니다. 컴퓨터에서 열어 다운로드하세요.",
       rec: "이 컴퓨터에 추천",
       macSteps: {
@@ -1096,7 +1101,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 및 11", "설치형(권장). 앱 내 원클릭 업데이트 지원."],
         portable: ["Windows 포터블", "압축 해제 후 바로 실행, 설치 불필요."],
-        macos: ["macOS 26+ (Apple Silicon)", ".dmg 이미지 — Applications로 옮기면 앱 내 원클릭 업데이트 지원."],
+        macos: ["macOS 14+ (Apple Silicon)", ".dmg 이미지 — Applications로 옮기면 앱 내 원클릭 업데이트 지원."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Intel Mac용 .dmg 이미지 — Applications로 옮기면 앱 내 원클릭 업데이트 지원."],
         deb: ["Ubuntu, Debian, Linux Mint", ".deb 패키지"],
         rpm: ["Fedora, openSUSE", ".rpm 패키지"],
         appimage: ["기타 Linux", "AppImage: 다운로드 후 실행 권한 부여."],
@@ -1145,7 +1151,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 et 11, 64 bits. Gratuit et open source.",
       metaLinux: "Choisissez le paquet correspondant à votre distribution ci-dessous.",
       metaPkg: 'Autre Linux ? Voir <a href="#all">tous les téléchargements</a>.',
-      metaMac: "macOS 26+, Apple Silicon. Gratuit et open source.",
+      metaMac: "macOS 14+ (Apple Silicon et Intel). Gratuit et open source.",
       metaOther: "Ghostline fonctionne sur Windows, Linux et macOS. Ouvrez cette page sur un ordinateur pour télécharger.",
       rec: "recommandé pour cet ordinateur",
       macSteps: {
@@ -1196,7 +1202,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 et 11", "Installateur recommandé. Mises à jour en 1 clic dans l’app."],
         portable: ["Windows, portable", "Décompressez et lancez, sans installation."],
-        macos: ["macOS 26+ (Apple Silicon)", "Image .dmg — glissez Ghostline.app dans Applications pour les mises à jour en 1 clic."],
+        macos: ["macOS 14+ (Apple Silicon)", "Image .dmg — glissez Ghostline.app dans Applications pour les mises à jour en 1 clic."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Image .dmg pour Mac Intel — glissez Ghostline.app dans Applications pour les mises à jour en 1 clic."],
         deb: ["Ubuntu, Debian, Linux Mint", "Paquet .deb"],
         rpm: ["Fedora, openSUSE", "Paquet .rpm"],
         appimage: ["Autre Linux", "AppImage : téléchargez, autorisez l’exécution, ouvrez."],
@@ -1245,7 +1252,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 и 11, 64-бит. Бесплатно и с открытым исходным кодом.",
       metaLinux: "Выберите пакет для вашего дистрибутива в таблице ниже.",
       metaPkg: 'Другой Linux? См. <a href="#all">все загрузки</a>.',
-      metaMac: "macOS 26+, Apple Silicon. Бесплатно и с открытым исходным кодом.",
+      metaMac: "macOS 14+ (Apple Silicon и Intel). Бесплатно и с открытым исходным кодом.",
       metaOther: "Ghostline работает на Windows, Linux и macOS. Откройте эту страницу на компьютере, чтобы скачать.",
       rec: "рекомендуется для этого ПК",
       macSteps: {
@@ -1296,7 +1303,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 и 11", "Установщик (рекомендуется). Обновление в 1 клик внутри приложения."],
         portable: ["Windows, портативная", "Распакуйте и запускайте без установки."],
-        macos: ["macOS 26+ (Apple Silicon)", "Образ .dmg — перетащите Ghostline.app в Applications для обновлений в 1 клик."],
+        macos: ["macOS 14+ (Apple Silicon)", "Образ .dmg — перетащите Ghostline.app в Applications для обновлений в 1 клик."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Образ .dmg для Intel Mac — перетащите Ghostline.app в Applications для обновлений в 1 клик."],
         deb: ["Ubuntu, Debian, Linux Mint", "Пакет .deb"],
         rpm: ["Fedora, openSUSE", "Пакет .rpm"],
         appimage: ["Другой Linux", "AppImage: скачайте, разрешите запуск и откройте."],
@@ -1345,7 +1353,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 ve 11, 64-bit. Ücretsiz ve açık kaynak.",
       metaLinux: "Aşağıdaki tablodan Linux dağıtımınıza uygun paketi seçin.",
       metaPkg: 'Başka bir Linux mu? <a href="#all">Tüm indirmelere</a> bakın.',
-      metaMac: "macOS 26+, Apple Silicon. Ücretsiz ve açık kaynak.",
+      metaMac: "macOS 14+ (Apple Silicon ve Intel). Ücretsiz ve açık kaynak.",
       metaOther: "Ghostline Windows, Linux ve macOS’ta çalışır. İndirmek için bu sayfayı bir bilgisayarda açın.",
       rec: "bu bilgisayar için önerilen",
       macSteps: {
@@ -1396,7 +1404,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 ve 11", "Kurulum paketi, önerilen. Uygulama içi tek tıkla güncelleme."],
         portable: ["Windows, taşınabilir", "Açıp çalıştırın, kurulum gerekmez."],
-        macos: ["macOS 26+ (Apple Silicon)", ".dmg kalıbı — tek tıkla güncelleme için Applications’a sürükleyin."],
+        macos: ["macOS 14+ (Apple Silicon)", ".dmg kalıbı — tek tıkla güncelleme için Applications’a sürükleyin."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Intel Mac için .dmg kalıbı — tek tıkla güncelleme için Applications’a sürükleyin."],
         deb: ["Ubuntu, Debian, Linux Mint", ".deb paketi"],
         rpm: ["Fedora, openSUSE", ".rpm paketi"],
         appimage: ["Diğer Linux", "AppImage: indir, çalıştırma izni ver, aç."],
@@ -1445,7 +1454,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 e 11, 64 bits. Grátis e open source.",
       metaLinux: "Escolha o pacote para sua distribuição na tabela abaixo.",
       metaPkg: 'Outro Linux? Veja <a href="#all">todos os downloads</a>.',
-      metaMac: "macOS 26+, Apple Silicon. Grátis e open source.",
+      metaMac: "macOS 14+ (Apple Silicon e Intel). Grátis e open source.",
       metaOther: "O Ghostline roda em Windows, Linux e macOS. Abra esta página em um computador para baixar.",
       rec: "recomendado para este computador",
       macSteps: {
@@ -1496,7 +1505,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 e 11", "Instalador recomendado. Atualizações em 1 clique no app."],
         portable: ["Windows, portátil", "Extraia e execute, sem instalar."],
-        macos: ["macOS 26+ (Apple Silicon)", "Imagem .dmg — arraste Ghostline.app para Applications para atualizar em 1 clique."],
+        macos: ["macOS 14+ (Apple Silicon)", "Imagem .dmg — arraste Ghostline.app para Applications para atualizar em 1 clique."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Imagem .dmg para Mac Intel — arraste Ghostline.app para Applications para atualizar em 1 clique."],
         deb: ["Ubuntu, Debian, Linux Mint", "Pacote .deb"],
         rpm: ["Fedora, openSUSE", "Pacote .rpm"],
         appimage: ["Outro Linux", "AppImage: baixe, permita executar e abra."],
@@ -1545,7 +1555,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 і 11, 64-біт. Безкоштовно та з відкритим кодом.",
       metaLinux: "Оберіть пакет для вашого Linux у таблиці нижче.",
       metaPkg: 'Інший Linux? Див. <a href="#all">усі завантаження</a>.',
-      metaMac: "macOS 26+, Apple Silicon. Безкоштовно та з відкритим кодом.",
+      metaMac: "macOS 14+ (Apple Silicon та Intel). Безкоштовно та з відкритим кодом.",
       metaOther: "Ghostline працює на Windows, Linux та macOS. Відкрийте цю сторінку на комп’ютері, щоб завантажити.",
       rec: "рекомендовано для цього ПК",
       macSteps: {
@@ -1596,7 +1606,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 і 11", "Інсталятор (рекомендовано). Оновлення в 1 клік у програмі."],
         portable: ["Windows, портативна", "Розпакуйте й запускайте без встановлення."],
-        macos: ["macOS 26+ (Apple Silicon)", "Образ .dmg — перетягніть Ghostline.app до Applications для оновлень в 1 клік."],
+        macos: ["macOS 14+ (Apple Silicon)", "Образ .dmg — перетягніть Ghostline.app до Applications для оновлень в 1 клік."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "Образ .dmg для Intel Mac — перетягніть Ghostline.app до Applications для оновлень в 1 клік."],
         deb: ["Ubuntu, Debian, Linux Mint", "Пакет .deb"],
         rpm: ["Fedora, openSUSE", "Пакет .rpm"],
         appimage: ["Інший Linux", "AppImage: завантажте, дозвольте запуск і відкрийте."],
@@ -1645,7 +1656,7 @@ window.SiteI18n = (() => {
       metaWin: "Windows 10 و11 (64-bit). مجاني ومفتوح المصدر.",
       metaLinux: "اختر الحزمة المناسبة لتوزيعتك من الجدول أدناه.",
       metaPkg: 'توزيعة Linux أخرى؟ راجع <a href="#all">جميع التنزيلات</a>.',
-      metaMac: "macOS 26+، Apple Silicon. مجاني ومفتوح المصدر.",
+      metaMac: "macOS 14+ (Apple Silicon وIntel). مجاني ومفتوح المصدر.",
       metaOther: "يعمل Ghostline على Windows وLinux وmacOS. افتح هذه الصفحة على جهاز كمبيوتر للتنزيل.",
       rec: "موصى به لهذا الجهاز",
       macSteps: {
@@ -1696,7 +1707,8 @@ window.SiteI18n = (() => {
       rows: {
         installer: ["Windows 10 و11", "المثبّت الموصى به. تحديثات بنقرة واحدة من داخل التطبيق."],
         portable: ["Windows محمول", "فك الضغط وشغّل دون تثبيت."],
-        macos: ["macOS 26+ (Apple Silicon)", "ملف .dmg — اسحب Ghostline.app إلى Applications لتحديثات بنقرة واحدة."],
+        macos: ["macOS 14+ (Apple Silicon)", "ملف .dmg — اسحب Ghostline.app إلى Applications لتحديثات بنقرة واحدة."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "ملف .dmg لأجهزة Mac بمعالج Intel — اسحب Ghostline.app إلى Applications لتحديثات بنقرة واحدة."],
         deb: ["Ubuntu وDebian وLinux Mint", "حزمة .deb"],
         rpm: ["Fedora وopenSUSE", "حزمة .rpm"],
         appimage: ["توزيعات Linux أخرى", "AppImage: نزّل واسمح بالتشغيل وافتح."],

@@ -219,8 +219,9 @@ func TestLatest_PopulatesNotes(t *testing.T) {
 func TestInstallerAssetFor(t *testing.T) {
 	require.Equal(t, "ghostline-amd64-installer.exe", brand.InstallerAssetFor("windows", "amd64", "v0.9.0-beta.6"))
 	require.Equal(t, "Ghostline-0.9.0-beta.6-macos-arm64.dmg", brand.InstallerAssetFor("darwin", "arm64", "v0.9.0-beta.6"))
+	require.Equal(t, "Ghostline-0.9.0-beta.6-macos-amd64.dmg", brand.InstallerAssetFor("darwin", "amd64", "v0.9.0-beta.6"))
 	require.Equal(t, "", brand.InstallerAssetFor("linux", "amd64", "v0.9.0-beta.6"))
-	require.Equal(t, "", brand.InstallerAssetFor("darwin", "amd64", "v0.9.0-beta.6"))
+	require.Equal(t, "", brand.InstallerAssetFor("darwin", "386", "v0.9.0-beta.6"))
 	require.Equal(t, "", brand.InstallerAssetFor("windows", "arm64", "v0.9.0-beta.6"))
 
 	require.Equal(t,

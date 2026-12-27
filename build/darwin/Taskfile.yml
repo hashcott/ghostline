@@ -5,20 +5,23 @@ includes:
 
 vars:
   VERSION: '{{.VERSION | default "dev"}}'
+  ARCH: '{{.ARCH | default "arm64"}}'
+  CLANG_ARCH: '{{if eq .ARCH "amd64"}}x86_64{{else}}arm64{{end}}'
+  MACOS_MIN: '14.0'
   LDFLAGS: '-s -w -X github.com/hashcott/ghostline/internal/brand.Version={{.VERSION}}'
 
 tasks:
   build:
-    summary: Builds the window (Cocoa/WKWebView, cgo) and ghostlined (static) for macOS arm64
+    summary: Builds the window (Cocoa/WKWebView, cgo) and ghostlined (static) for macOS (ARCH=arm64|amd64)
     deps:
       - task: common:build:frontend
     cmds:
-      - mkdir -p bin/darwin
-      - CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 go build -tags production -trimpath -buildvcs=false -ldflags="{{.LDFLAGS}}" -o bin/darwin/Ghostline .
-      - CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags="{{.LDFLAGS}}" -o bin/darwin/ghostlined ./cmd/ghostlined
+      - mkdir -p bin/darwin/{{.ARCH}}
+      - MACOSX_DEPLOYMENT_TARGET={{.MACOS_MIN}} CGO_ENABLED=1 GOOS=darwin GOARCH={{.ARCH}} CGO_CFLAGS="-arch {{.CLANG_ARCH}} -mmacosx-version-min={{.MACOS_MIN}}" CGO_LDFLAGS="-arch {{.CLANG_ARCH}} -mmacosx-version-min={{.MACOS_MIN}}" go build -tags production -trimpath -buildvcs=false -ldflags="{{.LDFLAGS}}" -o bin/darwin/{{.ARCH}}/Ghostline .
+      - MACOSX_DEPLOYMENT_TARGET={{.MACOS_MIN}} CGO_ENABLED=0 GOOS=darwin GOARCH={{.ARCH}} go build -trimpath -buildvcs=false -ldflags="{{.LDFLAGS}}" -o bin/darwin/{{.ARCH}}/ghostlined ./cmd/ghostlined
 
   package:
-    summary: Builds bin/Ghostline-<ver>-macos-arm64.dmg containing Ghostline.app
+    summary: Builds bin/Ghostline-<ver>-macos-<arch>.dmg containing Ghostline.app
     deps: [build]
     cmds:
-      - VERSION="{{.VERSION}}" APP_BIN=bin/darwin/Ghostline DAEMON_BIN=bin/darwin/ghostlined ICON_PNG=build/darwin/appicon.png OUT_DIR=bin bash build/darwin/package.sh
+      - VERSION="{{.VERSION}}" ARCH="{{.ARCH}}" APP_BIN=bin/darwin/{{.ARCH}}/Ghostline DAEMON_BIN=bin/darwin/{{.ARCH}}/ghostlined ICON_PNG=build/darwin/appicon.png OUT_DIR=bin bash build/darwin/package.sh

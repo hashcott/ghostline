@@ -43,7 +43,7 @@ Gỡ trong **Settings → Apps → Installed apps → Ghostline → Uninstall** 
 
 ---
 
-## macOS (Apple Silicon, macOS 26+)
+## macOS 14+ (Apple Silicon & Intel)
 
 ### Cài đặt
 Chạy trong Terminal (khuyên dùng):
@@ -58,7 +58,7 @@ curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
 curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
-Hoặc tải **`Ghostline-<phiên bản>-macos-arm64.dmg`** từ [GitHub Releases](https://github.com/hashcott/ghostline/releases), kiểm tra bằng `shasum -a 256 -c SHA256SUMS --ignore-missing` rồi kéo `Ghostline.app` vào `/Applications`. Trong lúc bản phát hành ký ad-hoc, nếu macOS chặn DMG tải qua trình duyệt, vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở**.
+Hoặc tải **`Ghostline-<phiên bản>-macos-arm64.dmg`** (Apple Silicon) hoặc **`Ghostline-<phiên bản>-macos-amd64.dmg`** (Intel) từ [GitHub Releases](https://github.com/hashcott/ghostline/releases), kiểm tra bằng `shasum -a 256 -c SHA256SUMS --ignore-missing` rồi kéo `Ghostline.app` vào `/Applications`. Trong lúc bản phát hành ký ad-hoc, nếu macOS chặn DMG tải qua trình duyệt, vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở**.
 
 ### Cập nhật (1-click ngay trong app)
 Khi `Ghostline.app` nằm trong `/Applications` và `ghostlined` đang chạy:

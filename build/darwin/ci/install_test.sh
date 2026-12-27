@@ -61,6 +61,7 @@ exit \${FAKE_SUDO_EXIT:-0}"
 	rel=$tmp/rel/download/v9.9.9
 	mkdir -p "$rel"
 	dmg="$rel/Ghostline-9.9.9-macos-arm64.dmg"
+	dmg_amd64="$rel/Ghostline-9.9.9-macos-amd64.dmg"
 
 	if [ "${1:-}" = real_dmg ]; then
 		ln -s "$(command -v hdiutil)" "$tmp/bin/hdiutil"
@@ -76,6 +77,7 @@ exit \${FAKE_SUDO_EXIT:-0}"
 		else
 			hdiutil create -volname "Ghostline" -srcfolder "$tmp/dmg_stage" -ov -format UDZO "$dmg" >/dev/null
 		fi
+		cp "$dmg" "$dmg_amd64"
 	else
 		stub hdiutil "case \"\$1\" in
 attach)
@@ -102,9 +104,10 @@ if [ -n \"\${FAKE_DITTO_FAIL:-}\" ]; then
 	exit 1
 fi
 cp -R \"\$1\" \"\$2\""
-		echo dmg > "$dmg"
+		echo dmg-arm64 > "$dmg"
+		echo dmg-amd64 > "$dmg_amd64"
 	fi
-	(cd "$rel" && PATH="$tmp/bin" shasum -a 256 Ghostline-9.9.9-macos-arm64.dmg > SHA256SUMS)
+	(cd "$rel" && PATH="$tmp/bin" shasum -a 256 Ghostline-9.9.9-macos-arm64.dmg Ghostline-9.9.9-macos-amd64.dmg > SHA256SUMS)
 }
 
 piped() { # piped [NAME=value…]: runs stdin as the script, sees only the stubs
@@ -200,7 +203,7 @@ else
 	expect "latest" "$want_log" 0 "Ghostline 9.9.9 is installed"
 fi
 
-# 4. rosetta (uname -m = x86_64, sysctl hw.optional.arm64 = 1)
+# 4. rosetta (uname -m = x86_64, sysctl hw.optional.arm64 = 1) -> picks arm64 dmg
 setup
 want_sudo=$(sudo_line)
 want_log="$install_log"$'\n'"$want_sudo"
@@ -209,18 +212,30 @@ if ! assert_marker "new"; then
 	echo "FAIL rosetta: marker was not 'new'"
 	fail=1; rm -rf "$tmp"; tmp=
 else
-	expect "rosetta" "$want_log" 0 "Ghostline 9.9.9 is installed"
+	expect "rosetta" "$want_log" 0 "Ghostline-9.9.9-macos-arm64.dmg" "Ghostline 9.9.9 is installed"
 fi
 
-# 5. intel mac (uname -m = x86_64, sysctl hw.optional.arm64 = 0)
+# 5. intel mac on Sonoma 14 (uname -m = x86_64, sysctl hw.optional.arm64 = 0) -> picks amd64 dmg
 setup
-run FAKE_ARCH=x86_64 FAKE_HW_ARM64=0
-expect "intel mac" "" 1 "Apple Silicon"
+want_sudo=$(sudo_line)
+want_log="$install_log"$'\n'"$want_sudo"
+run FAKE_MACOS=14.8.9 FAKE_ARCH=x86_64 FAKE_HW_ARM64=0
+if ! assert_marker "new"; then
+	echo "FAIL intel mac sonoma: marker was not 'new'"
+	fail=1; rm -rf "$tmp"; tmp=
+else
+	expect "intel mac sonoma" "$want_log" 0 "Ghostline-9.9.9-macos-amd64.dmg" "Ghostline 9.9.9 is installed"
+fi
 
-# 6. macos 15 too old
+# 5b. unsupported mac arch
 setup
-run FAKE_MACOS=15.4
-expect "macos 15 too old" "" 1 "macOS 26 or newer"
+run FAKE_ARCH=ppc64
+expect "unsupported mac arch" "" 1 "Apple Silicon (arm64) and Intel (x86_64)"
+
+# 6. macos 13 too old
+setup
+run FAKE_MACOS=13.6
+expect "macos 13 too old" "" 1 "macOS 14 (Sonoma) or newer"
 
 # 7. no macos asset
 setup

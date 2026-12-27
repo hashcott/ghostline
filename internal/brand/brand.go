@@ -52,12 +52,12 @@ func InstallerAssetFor(goos, goarch, tag string) string {
 	switch {
 	case goos == "windows" && goarch == "amd64":
 		return InstallerAsset
-	case goos == "darwin" && goarch == "arm64":
+	case goos == "darwin" && (goarch == "arm64" || goarch == "amd64"):
 		ver := strings.TrimPrefix(tag, "v")
 		if ver == "" {
 			return ""
 		}
-		return AppName + "-" + ver + "-macos-arm64.dmg"
+		return AppName + "-" + ver + "-macos-" + goarch + ".dmg"
 	default:
 		return ""
 	}

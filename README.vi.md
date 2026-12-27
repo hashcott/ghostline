@@ -58,7 +58,7 @@ Ghostline chạy một máy chủ DNS mã hoá cục bộ (`127.0.0.1` / `::1`),
 irm https://hashcott.github.io/ghostline/install.ps1 | iex
 ```
 
-**Linux (x86_64) & macOS (Apple Silicon, macOS 26+)** — dán vào Terminal:
+**Linux (x86_64) & macOS 14+ (Apple Silicon & Intel)** — dán vào Terminal:
 
 ```bash
 curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
@@ -79,7 +79,8 @@ Dùng **[Trang tải về](https://hashcott.github.io/ghostline/)** tự chọn 
 | Nền tảng | Gói cài đặt | Ghi chú |
 | --- | --- | --- |
 | **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | Bản installer hỗ trợ tự cập nhật 1-click; bản portable lưu dữ liệu ở `data\` |
-| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Kéo vào `/Applications` để bật cập nhật 1-click không hỏi mật khẩu |
+| **macOS 14+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Kéo vào `/Applications` để bật cập nhật 1-click không hỏi mật khẩu |
+| **macOS 14+ (Intel x86_64)** | `Ghostline-<ver>-macos-amd64.dmg` | Kéo vào `/Applications` để bật cập nhật 1-click không hỏi mật khẩu |
 | **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
 | **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
 | **Arch / Manjaro / Linux khác** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | Chạy `sudo ./install.sh`, `makepkg -si`, hoặc `chmod +x *.AppImage` |
@@ -164,7 +165,7 @@ Ghostline chạy hoàn toàn trên máy bạn: **không telemetry, không tài k
 
 ## ⚠️ Hạn chế đã biết
 
-- **macOS:** yêu cầu macOS 26+ trên Apple Silicon (M1+); chưa có Fake SNI và DNS server cho LAN; SpoofDPI chỉ chạy theo danh sách đen (IPv4) để giữ ping game; tắt iCloud Private Relay / DNS an toàn tích hợp trong trình duyệt nếu lưu lượng đi vòng qua Ghostline. Kéo `Ghostline.app` vào Thùng rác không gỡ LaunchDaemon — hãy gỡ qua **Cài đặt → Gỡ dịch vụ** trước.
+- **macOS:** yêu cầu macOS 14 (Sonoma) trở lên trên Apple Silicon hoặc Intel (`x86_64`); chưa có Fake SNI và DNS server cho LAN; SpoofDPI chỉ chạy theo danh sách đen (IPv4) để giữ ping game; tắt iCloud Private Relay / DNS an toàn tích hợp trong trình duyệt nếu lưu lượng đi vòng qua Ghostline. Kéo `Ghostline.app` vào Thùng rác không gỡ LaunchDaemon — hãy gỡ qua **Cài đặt → Gỡ dịch vụ** trước.
 - **Windows:** bản phát hành chưa ký số Authenticode (đối chiếu SHA-256 rồi chọn *More info → Run anyway* trên SmartScreen); một số phần mềm diệt virus báo nhầm WinDivert (thêm thư mục `bin\zapret2` vào ngoại lệ); chia sẻ LAN yêu cầu mạng **Private**.
 - **Linux:** cần systemd, GTK 4 và WebKitGTK 6.0 (AppImage cần glibc 2.39+); GNOME không có khay mặc định; tự cấu hình proxy hệ thống hỗ trợ GNOME và KDE; Fake SNI trên Chromium/Ubuntu cần `libnss3-tools`.
 - **DNS cho LAN:** thiết bị dùng DNS của máy tính sẽ mất mạng khi máy tính ngắt kết nối hoặc ngủ (Ghostline sẽ hỏi xác nhận trước khi ngắt khi còn thiết bị LAN đang dùng).

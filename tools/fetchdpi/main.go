@@ -20,8 +20,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/hashcott/ghostline/internal/dpi/goodbyedpi"
@@ -146,57 +148,88 @@ func fetchGoodbyeDPI() (map[string][]byte, error) {
 }
 
 func fetchSpoofDPI() (map[string][]byte, error) {
+	if runtime.GOOS != "darwin" {
+		return nil, fmt.Errorf("building SpoofDPI for macOS requires running on macOS (Xcode SDK)")
+	}
 	v := spoofdpi.Version
-	base := "https://github.com/xvzc/SpoofDPI/releases/download/v" + v + "/"
-	tarball := "spoofdpi_" + v + "_darwin_arm64.tar.gz"
+	url := "https://github.com/xvzc/SpoofDPI/archive/refs/tags/v" + v + ".tar.gz"
 
-	sums, err := get(base + "checksums.txt")
-	if err != nil {
-		return nil, err
-	}
-	listed := parseSHA256Sums(string(sums))
-	listedSum, ok := listed[tarball]
-	if !ok {
-		return nil, fmt.Errorf("%s: missing from checksums.txt", tarball)
-	}
-	if listedSum != spoofdpi.TarballSHA256Arm64 {
-		return nil, fmt.Errorf("%s: checksums.txt says %s, pinned %s", tarball, listedSum, spoofdpi.TarballSHA256Arm64)
-	}
-
-	tgz, err := get(base + tarball)
+	tgz, err := get(url)
 	if err != nil {
 		return nil, err
 	}
 	h := sha256.Sum256(tgz)
-	if got := hex.EncodeToString(h[:]); got != spoofdpi.TarballSHA256Arm64 {
-		return nil, fmt.Errorf("%s: sha256 %s, pinned %s", tarball, got, spoofdpi.TarballSHA256Arm64)
+	if got := hex.EncodeToString(h[:]); got != spoofdpi.SourceTarballSHA256 {
+		return nil, fmt.Errorf("v%s.tar.gz: sha256 %s, pinned %s", v, got, spoofdpi.SourceTarballSHA256)
 	}
 
+	work, err := os.MkdirTemp("", "fetchdpi-spoofdpi-*")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(work)
+
 	all, err := untar(tgz, func(name string) (string, bool) {
-		clean := strings.TrimPrefix(path.Clean(name), "./")
-		if strings.Count(clean, "/") > 1 {
+		clean := path.Clean(name)
+		if strings.HasPrefix(clean, "..") || path.IsAbs(clean) {
 			return "", false
 		}
-		switch path.Base(clean) {
-		case "spoofdpi":
-			return "spoofdpi", true
-		case "LICENSE":
-			return "LICENSE-spoofdpi.txt", true
-		}
-		return "", false
+		return clean, true
 	})
 	if err != nil {
 		return nil, err
 	}
-	files, err := pick(all, spoofdpi.Arm64Pins)
-	if err != nil {
-		return nil, err
+	for rel, b := range all {
+		dst := filepath.Join(work, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			return nil, err
+		}
+		if err := os.WriteFile(dst, b, 0o644); err != nil {
+			return nil, err
+		}
 	}
-	lic, ok := all["LICENSE-spoofdpi.txt"]
-	if !ok || len(lic) == 0 {
-		return nil, fmt.Errorf("LICENSE: missing from the release")
+
+	srcDir := filepath.Join(work, "SpoofDPI-"+v)
+	lic, err := os.ReadFile(filepath.Join(srcDir, "LICENSE"))
+	if err != nil || len(lic) == 0 {
+		return nil, fmt.Errorf("LICENSE: missing from source archive")
 	}
-	files["LICENSE-spoofdpi.txt"] = lic
+
+	type target struct {
+		goarch    string
+		clangArch string
+	}
+	targets := []target{
+		{goarch: "arm64", clangArch: "arm64"},
+		{goarch: "amd64", clangArch: "x86_64"},
+	}
+
+	files := map[string][]byte{
+		"LICENSE-spoofdpi.txt": lic,
+	}
+	ldflags := fmt.Sprintf("-s -w -X main.version=%s -X main.commit=%s -X main.build=ghostline", v, spoofdpi.Commit)
+	for _, t := range targets {
+		outBin := filepath.Join(work, "spoofdpi-"+t.goarch)
+		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-ldflags", ldflags, "-o", outBin, "./cmd/spoofdpi")
+		cmd.Dir = srcDir
+		flags := fmt.Sprintf("-arch %s -mmacosx-version-min=%s", t.clangArch, spoofdpi.MinOS)
+		cmd.Env = append(os.Environ(),
+			"MACOSX_DEPLOYMENT_TARGET="+spoofdpi.MinOS,
+			"CGO_ENABLED=1",
+			"GOOS=darwin",
+			"GOARCH="+t.goarch,
+			"CGO_CFLAGS="+flags,
+			"CGO_LDFLAGS="+flags,
+		)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return nil, fmt.Errorf("build spoofdpi darwin/%s: %w\n%s", t.goarch, err, string(out))
+		}
+		b, err := os.ReadFile(outBin)
+		if err != nil {
+			return nil, err
+		}
+		files[t.goarch+"/spoofdpi"] = b
+	}
 	return files, nil
 }
 

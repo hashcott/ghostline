@@ -2,7 +2,13 @@
 
 package spoofdpi
 
-import "embed"
+import (
+	"embed"
+	"io/fs"
+)
 
-//go:embed spoofdpi
-var FS embed.FS
+//go:embed arm64/spoofdpi
+var raw embed.FS
+
+// FS holds the darwin/arm64 SpoofDPI binary at the root ("spoofdpi").
+var FS fs.FS = mustSub(raw, "arm64")

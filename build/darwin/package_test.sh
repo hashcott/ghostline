@@ -62,10 +62,11 @@ cp "$tmp/src/Ghostline" "$tmp/src/ghostlined"
 chmod 0755 "$tmp/src/Ghostline" "$tmp/src/ghostlined"
 
 verify_package() {
-	local ver="$1" want_short="$2" want_bundle_ver="$3"
-	local dmg="$tmp/out/Ghostline-${ver}-macos-arm64.dmg"
+	local ver="$1" want_short="$2" want_bundle_ver="$3" arch="${4:-arm64}"
+	local dmg="$tmp/out/Ghostline-${ver}-macos-${arch}.dmg"
 
 	VERSION="$ver" \
+		ARCH="$arch" \
 		APP_BIN="$tmp/src/Ghostline" \
 		DAEMON_BIN="$tmp/src/ghostlined" \
 		ICON_PNG="$icon_png" \
@@ -103,7 +104,7 @@ verify_package() {
 	assert_plist "$app/Contents/Info.plist" CFBundleIdentifier "io.github.hashcott.ghostline"
 	assert_plist "$app/Contents/Info.plist" CFBundleExecutable "Ghostline"
 	assert_plist "$app/Contents/Info.plist" CFBundleIconFile "appicon"
-	assert_plist "$app/Contents/Info.plist" LSMinimumSystemVersion "26.0"
+	assert_plist "$app/Contents/Info.plist" LSMinimumSystemVersion "14.0"
 	assert_plist "$app/Contents/Info.plist" CFBundleShortVersionString "$want_short"
 	assert_plist "$app/Contents/Info.plist" CFBundleVersion "$want_bundle_ver"
 	assert_plist "$app/Contents/Info.plist" NSHighResolutionCapable "true"
@@ -117,9 +118,10 @@ verify_package() {
 	echo "ok   package $ver"
 }
 
-verify_package "0.9.0" "0.9.0" "0.9.0"
-verify_package "0.9.0-beta.1" "0.9.0" "0.9.0-beta.1"
-verify_package "dev" "0.0.0" "0.0.0"
+verify_package "0.9.0" "0.9.0" "0.9.0" "arm64"
+verify_package "0.9.0" "0.9.0" "0.9.0" "amd64"
+verify_package "0.9.0-beta.1" "0.9.0" "0.9.0-beta.1" "arm64"
+verify_package "dev" "0.0.0" "0.0.0" "arm64"
 
 # Guard: notarization env vars without APPLE_SIGNING_IDENTITY must fail fast.
 mkdir -p "$tmp/out-guard"

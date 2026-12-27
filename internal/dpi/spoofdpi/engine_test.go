@@ -15,14 +15,20 @@ func TestEngine_Metadata(t *testing.T) {
 	require.Equal(t, "spoofdpi", e.Exe())
 	require.True(t, e.HotReloadsLists())
 	require.Equal(t, "1.8.2", Version)
-	require.Equal(t, "fba6eebe87468a3d583578e8f3cbcf45781f96e7598482e553d3f8f9c61e0925", Arm64Pins["spoofdpi"])
-	require.Equal(t, "3b6f9a14b837ab157cb20c9fa36434535a7101067cd866f2e2cbc509061dab09", TarballSHA256Arm64)
+	require.Equal(t, "14.0", MinOS)
+	require.Equal(t, "8599de6ecd60f4cbd66e67fdff709352686522ae1d5549be11a1e6c5e4236368", SourceTarballSHA256)
+	require.Equal(t, "d11dc0a9aaeb5aeebb4bebd39b7dd7b4ec0dcdab88684f45a212e8a66ba92366", Arm64Pins["spoofdpi"])
+	require.Equal(t, "6f4ba16689724b78e132e9aea444a5887ebe42adc7215810c7a5405283c1807a", Amd64Pins["spoofdpi"])
 
-	if runtime.GOARCH == "arm64" {
+	switch runtime.GOARCH {
+	case "arm64":
 		require.Equal(t, Arm64Pins["spoofdpi"], e.Files()["spoofdpi"])
+	case "amd64":
+		require.Equal(t, Amd64Pins["spoofdpi"], e.Files()["spoofdpi"])
 	}
 	require.Equal(t, Arm64Pins, pinsForArch("arm64"))
-	require.Empty(t, pinsForArch("amd64"))
+	require.Equal(t, Amd64Pins, pinsForArch("amd64"))
+	require.Empty(t, pinsForArch("386"))
 }
 
 func TestEngine_StrategiesOrder(t *testing.T) {

@@ -238,11 +238,14 @@ jobs:
         run: go test ./...
       - name: Dependency guard
         run: go run ./tools/depcheck
-      - name: Build macOS app and daemon
+      - name: Build macOS app and daemon (arm64 + amd64, macOS 14+)
         run: |
-          mkdir -p bin/darwin
-          CGO_ENABLED=1 go build -tags production -trimpath -buildvcs=false -ldflags="-s -w -X github.com/hashcott/ghostline/internal/brand.Version=0.0.0-ci" -o bin/darwin/Ghostline .
-          CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w -X github.com/hashcott/ghostline/internal/brand.Version=0.0.0-ci" -o bin/darwin/ghostlined ./cmd/ghostlined
+          mkdir -p bin/darwin/arm64 bin/darwin/amd64
+          MACOSX_DEPLOYMENT_TARGET=14.0 CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 CGO_CFLAGS="-arch arm64 -mmacosx-version-min=14.0" CGO_LDFLAGS="-arch arm64 -mmacosx-version-min=14.0" go build -tags production -trimpath -buildvcs=false -ldflags="-s -w -X github.com/hashcott/ghostline/internal/brand.Version=0.0.0-ci" -o bin/darwin/arm64/Ghostline .
+          MACOSX_DEPLOYMENT_TARGET=14.0 CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags="-s -w -X github.com/hashcott/ghostline/internal/brand.Version=0.0.0-ci" -o bin/darwin/arm64/ghostlined ./cmd/ghostlined
+          MACOSX_DEPLOYMENT_TARGET=14.0 CGO_ENABLED=1 GOOS=darwin GOARCH=amd64 CGO_CFLAGS="-arch x86_64 -mmacosx-version-min=14.0" CGO_LDFLAGS="-arch x86_64 -mmacosx-version-min=14.0" go build -tags production -trimpath -buildvcs=false -ldflags="-s -w -X github.com/hashcott/ghostline/internal/brand.Version=0.0.0-ci" -o bin/darwin/amd64/Ghostline .
+          MACOSX_DEPLOYMENT_TARGET=14.0 CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags="-s -w -X github.com/hashcott/ghostline/internal/brand.Version=0.0.0-ci" -o bin/darwin/amd64/ghostlined ./cmd/ghostlined
+          file bin/darwin/arm64/Ghostline bin/darwin/arm64/ghostlined bin/darwin/amd64/Ghostline bin/darwin/amd64/ghostlined
       # Compiled as this user: root never writes to the Go cache.
       - name: Root integration (system DNS, selective TUN DPI, kill -9 recovery)
         run: |
@@ -251,7 +254,7 @@ jobs:
           go test -c -tags integration_root -o "$RUNNER_TEMP/ghostlined.test" ./cmd/ghostlined
           sudo "$RUNNER_TEMP/sysdns.test" -test.v -test.run TestRoot
           sudo "$RUNNER_TEMP/dpi.test" -test.v -test.run TestRoot
-          sudo GHOSTLINED_BIN="$PWD/bin/darwin/ghostlined" "$RUNNER_TEMP/ghostlined.test" -test.v -test.run TestRoot
+          sudo GHOSTLINED_BIN="$PWD/bin/darwin/arm64/ghostlined" "$RUNNER_TEMP/ghostlined.test" -test.v -test.run TestRoot
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
@@ -262,35 +265,41 @@ jobs:
         run: bash build/darwin/package_test.sh
       - name: One-line install script tests (macOS)
         run: bash build/darwin/ci/install_test.sh
-      - name: Package macOS DMG
-        run: VERSION=0.0.0-ci APP_BIN=bin/darwin/Ghostline DAEMON_BIN=bin/darwin/ghostlined ICON_PNG=build/darwin/appicon.png OUT_DIR=bin bash build/darwin/package.sh
+      - name: Package macOS DMGs (arm64 + amd64)
+        run: |
+          VERSION=0.0.0-ci ARCH=arm64 APP_BIN=bin/darwin/arm64/Ghostline DAEMON_BIN=bin/darwin/arm64/ghostlined ICON_PNG=build/darwin/appicon.png OUT_DIR=bin bash build/darwin/package.sh
+          VERSION=0.0.0-ci ARCH=amd64 APP_BIN=bin/darwin/amd64/Ghostline DAEMON_BIN=bin/darwin/amd64/ghostlined ICON_PNG=build/darwin/appicon.png OUT_DIR=bin bash build/darwin/package.sh
       - name: Verify macOS DMG contents
         run: |
-          dmg="bin/Ghostline-0.0.0-ci-macos-arm64.dmg"
-          test -f "$dmg"
-          mnt="$(mktemp -d)"
-          trap 'diskutil eject "$mnt" >/dev/null 2>&1 || hdiutil detach "$mnt" -force -quiet 2>/dev/null || true; rm -rf "$mnt"' EXIT
-          attached=0
-          for _ in 1 2 3 4 5; do
-            if diskutil image attach --help >/dev/null 2>&1; then
-              if diskutil image attach --mountOptions nobrowse --readOnly --mountPoint "$mnt" "$dmg" >/dev/null 2>&1; then
+          for arch in arm64 amd64; do
+            dmg="bin/Ghostline-0.0.0-ci-macos-${arch}.dmg"
+            test -f "$dmg"
+            mnt="$(mktemp -d)"
+            attached=0
+            for _ in 1 2 3 4 5; do
+              if diskutil image attach --help >/dev/null 2>&1; then
+                if diskutil image attach --mountOptions nobrowse --readOnly --mountPoint "$mnt" "$dmg" >/dev/null 2>&1; then
+                  attached=1
+                  break
+                fi
+              elif hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null 2>&1; then
                 attached=1
                 break
               fi
-            elif hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null 2>&1; then
-              attached=1
-              break
-            fi
-            sleep 1
+              sleep 1
+            done
+            test "$attached" -eq 1
+            test -x "$mnt/Ghostline.app/Contents/MacOS/Ghostline"
+            test -x "$mnt/Ghostline.app/Contents/MacOS/ghostlined"
+            test -s "$mnt/Ghostline.app/Contents/Resources/appicon.icns"
+            test -f "$mnt/Ghostline.app/Contents/Info.plist"
+            test -L "$mnt/Applications"
+            test "$(readlink "$mnt/Applications")" = "/Applications"
+            plutil -lint "$mnt/Ghostline.app/Contents/Info.plist"
+            test "$(plutil -extract LSMinimumSystemVersion raw -o - "$mnt/Ghostline.app/Contents/Info.plist")" = "14.0"
+            codesign --verify --deep --strict "$mnt/Ghostline.app"
+            diskutil eject "$mnt" >/dev/null 2>&1 || hdiutil detach "$mnt" -force -quiet >/dev/null 2>&1 || true
+            rm -rf "$mnt"
           done
-          test "$attached" -eq 1
-          test -x "$mnt/Ghostline.app/Contents/MacOS/Ghostline"
-          test -x "$mnt/Ghostline.app/Contents/MacOS/ghostlined"
-          test -s "$mnt/Ghostline.app/Contents/Resources/appicon.icns"
-          test -f "$mnt/Ghostline.app/Contents/Info.plist"
-          test -L "$mnt/Applications"
-          test "$(readlink "$mnt/Applications")" = "/Applications"
-          plutil -lint "$mnt/Ghostline.app/Contents/Info.plist"
-          codesign --verify --deep --strict "$mnt/Ghostline.app"
       - name: Install, connect, kill, stop, update and uninstall
-        run: bash build/darwin/ci/smoke.sh bin/darwin/ghostlined
+        run: bash build/darwin/ci/smoke.sh bin/darwin/arm64/ghostlined

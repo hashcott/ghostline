@@ -43,7 +43,7 @@ Use **Settings → Apps → Installed apps → Ghostline → Uninstall** (instal
 
 ---
 
-## macOS (Apple Silicon, macOS 26+)
+## macOS 14+ (Apple Silicon & Intel)
 
 ### Install
 Run in Terminal (recommended):
@@ -58,7 +58,7 @@ For a specific beta build:
 curl -fsSL https://hashcott.github.io/ghostline/install.sh | GHOSTLINE_VERSION=<version> sh
 ```
 
-Or download **`Ghostline-<version>-macos-arm64.dmg`** from [GitHub Releases](https://github.com/hashcott/ghostline/releases), verify with `shasum -a 256 -c SHA256SUMS --ignore-missing`, and drag `Ghostline.app` into `/Applications`. While builds are ad-hoc signed, if macOS blocks a browser-downloaded DMG, open **System Settings → Privacy & Security → Open Anyway**.
+Or download **`Ghostline-<version>-macos-arm64.dmg`** (Apple Silicon) or **`Ghostline-<version>-macos-amd64.dmg`** (Intel) from [GitHub Releases](https://github.com/hashcott/ghostline/releases), verify with `shasum -a 256 -c SHA256SUMS --ignore-missing`, and drag `Ghostline.app` into `/Applications`. While builds are ad-hoc signed, if macOS blocks a browser-downloaded DMG, open **System Settings → Privacy & Security → Open Anyway**.
 
 ### Update (1-Click In-App)
 When `Ghostline.app` lives in `/Applications` and `ghostlined` is running:

@@ -684,7 +684,7 @@
       metaWin: "Windows 10 và 11, 64-bit. Miễn phí, mã nguồn mở.",
       metaLinux: "Chọn gói hợp với bản Linux của bạn ở bảng bên dưới.",
       metaPkg: "Dùng bản Linux khác? Xem <a href=\"#all\">mọi bản tải</a>.",
-      metaMac: "macOS 26 trở lên, Apple Silicon. Miễn phí, mã nguồn mở.",
+      metaMac: "macOS 14+ (Apple Silicon & Intel). Miễn phí, mã nguồn mở.",
       metaOther: "Ghostline chạy trên Windows, Linux và macOS. Hãy mở trang này trên máy tính để tải.",
       rec: "đề xuất cho máy này",
       macSteps: {
@@ -735,7 +735,8 @@
       rows: {
         installer: ["Windows 10 và 11", "Bản cài đặt, khuyên dùng. Cập nhật 1-click ngay trong app."],
         portable: ["Windows, bản portable", "Giải nén rồi chạy, không cần cài."],
-        macos: ["macOS 26+ (Apple Silicon)", "File .dmg — kéo Ghostline.app vào Applications để cập nhật 1-click trong app."],
+        macos: ["macOS 14+ (Apple Silicon)", "File .dmg — kéo Ghostline.app vào Applications để cập nhật 1-click trong app."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", "File .dmg cho máy Mac Intel — kéo Ghostline.app vào Applications để cập nhật 1-click."],
         deb: ["Ubuntu, Debian, Linux Mint", "Gói .deb"],
         rpm: ["Fedora, openSUSE", "Gói .rpm"],
         appimage: ["Linux khác", "AppImage: tải về, cho phép chạy, mở."],
@@ -784,7 +785,7 @@
       metaWin: "Windows 10 and 11, 64-bit. Free and open source.",
       metaLinux: "Pick the package for your Linux in the table below.",
       metaPkg: "Another Linux? See <a href=\"#all\">all downloads</a>.",
-      metaMac: "macOS 26+, Apple Silicon. Free and open source.",
+      metaMac: "macOS 14+ (Apple Silicon & Intel). Free and open source.",
       metaOther: "Ghostline runs on Windows, Linux and macOS. Open this page on a computer to download it.",
       rec: "recommended for this computer",
       macSteps: {
@@ -835,7 +836,8 @@
       rows: {
         installer: ["Windows 10 and 11", "Installer, recommended. 1-click updates from inside the app."],
         portable: ["Windows, portable", "Unzip and run, nothing to install."],
-        macos: ["macOS 26+ (Apple Silicon)", ".dmg image — drag Ghostline.app to Applications for 1-click in-app updates."],
+        macos: ["macOS 14+ (Apple Silicon)", ".dmg image — drag Ghostline.app to Applications for 1-click in-app updates."],
+        macosIntel: ["macOS 14+ (Intel x86_64)", ".dmg image for Intel Macs — drag Ghostline.app to Applications for 1-click updates."],
         deb: ["Ubuntu, Debian, Linux Mint", ".deb package"],
         rpm: ["Fedora, openSUSE", ".rpm package"],
         appimage: ["Other Linux", "AppImage: download, allow it to run, open it."],
@@ -852,6 +854,7 @@
     ["installer", (n) => n === "ghostline-amd64-installer.exe"],
     ["portable", (n) => n.endsWith("-portable.zip")],
     ["macos", (n) => n.endsWith("-macos-arm64.dmg")],
+    ["macosIntel", (n) => n.endsWith("-macos-amd64.dmg")],
     ["deb", (n) => n.endsWith(".deb")],
     ["rpm", (n) => n.endsWith(".rpm")],
     ["appimage", (n) => n.endsWith(".AppImage")],
@@ -1095,7 +1098,7 @@
     for (const [key, match] of ROWS) {
       const [who, note] = t.rows[key];
       const srcRel = release && Object.keys(release.assets).some(match) ? release
-        : key === "macos" && beta && Object.keys(beta.assets).some(match) ? beta : null;
+        : (key === "macos" || key === "macosIntel") && beta && Object.keys(beta.assets).some(match) ? beta : null;
       const name = srcRel && Object.keys(srcRel.assets).find(match);
       const tr = document.createElement("tr");
       const a = name ? srcRel.assets[name] : null;

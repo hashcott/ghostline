@@ -58,7 +58,7 @@ Ghostline runs a local encrypted DNS server (`127.0.0.1` / `::1`) forwarding que
 irm https://hashcott.github.io/ghostline/install.ps1 | iex
 ```
 
-**Linux (x86_64) & macOS (Apple Silicon, macOS 26+)** — in Terminal:
+**Linux (x86_64) & macOS 14+ (Apple Silicon & Intel)** — in Terminal:
 
 ```bash
 curl -fsSL https://hashcott.github.io/ghostline/install.sh | sh
@@ -79,7 +79,8 @@ Get the auto-detected installer on the **[Download page](https://hashcott.github
 | Platform | Package | Notes |
 | --- | --- | --- |
 | **Windows 10/11 x64** | `ghostline-amd64-installer.exe` / `Ghostline-<ver>-portable.zip` | Installer supports 1-click in-app updates; portable keeps data in `data\` |
-| **macOS 26+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Drag to `/Applications` for 1-click passwordless in-app updates |
+| **macOS 14+ (Apple Silicon)** | `Ghostline-<ver>-macos-arm64.dmg` | Drag to `/Applications` for 1-click passwordless in-app updates |
+| **macOS 14+ (Intel x86_64)** | `Ghostline-<ver>-macos-amd64.dmg` | Drag to `/Applications` for 1-click passwordless in-app updates |
 | **Ubuntu 24.04+ / Debian 13+** | `ghostline_<ver>_amd64.deb` | `sudo apt install ./ghostline_<ver>_amd64.deb` |
 | **Fedora 41+** | `ghostline-<ver>-1.x86_64.rpm` | `sudo dnf install ./ghostline-<ver>-1.x86_64.rpm` |
 | **Arch / Manjaro / Other Linux** | `ghostline-<ver>-linux-amd64.tar.gz` / `.AppImage` / `PKGBUILD` | Run `sudo ./install.sh`, `makepkg -si`, or `chmod +x *.AppImage` |
@@ -164,7 +165,7 @@ Ghostline runs entirely on your device with **no telemetry, no accounts, and no 
 
 ## ⚠️ Known Limitations
 
-- **macOS:** requires macOS 26+ on Apple Silicon (M1+); Fake SNI and LAN DNS server are not included on macOS; SpoofDPI is blacklist-only (IPv4) so game traffic stays off the TUN; disable iCloud Private Relay / browser built-in Secure DNS if queries bypass Ghostline. Dragging `Ghostline.app` to Trash does not remove the LaunchDaemon — uninstall via **Settings → Uninstall service** first.
+- **macOS:** requires macOS 14 (Sonoma) or newer on Apple Silicon or Intel (`x86_64`); Fake SNI and LAN DNS server are not included on macOS; SpoofDPI is blacklist-only (IPv4) so game traffic stays off the TUN; disable iCloud Private Relay / browser built-in Secure DNS if queries bypass Ghostline. Dragging `Ghostline.app` to Trash does not remove the LaunchDaemon — uninstall via **Settings → Uninstall service** first.
 - **Windows:** releases are not yet Authenticode-signed (verify SHA-256, then click *More info → Run anyway* in SmartScreen); some antivirus tools flag WinDivert (add `bin\zapret2` to exclusions); LAN sharing requires a **Private** network profile.
 - **Linux:** requires systemd, GTK 4, and WebKitGTK 6.0 (AppImage needs glibc 2.39+); GNOME has no default tray; system proxy auto-config supports GNOME and KDE; Fake SNI on Chromium/Ubuntu needs `libnss3-tools`.
 - **LAN DNS:** devices using your PC's DNS lose internet when the PC disconnects or sleeps (Ghostline prompts before disconnecting when LAN clients are active).

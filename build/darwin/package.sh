@@ -6,6 +6,7 @@
 #
 # Env vars (with defaults):
 #   VERSION                  (default: dev)
+#   ARCH                     (default: arm64; arm64 or amd64)
 #   APP_BIN                  (default: bin/darwin/Ghostline)
 #   DAEMON_BIN               (default: bin/darwin/ghostlined)
 #   ICON_PNG                 (default: build/darwin/appicon.png)
@@ -20,6 +21,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 plist_tmpl="$here/Info.plist.tmpl"
 
 VERSION="${VERSION:-dev}"
+ARCH="${ARCH:-arm64}"
 APP_BIN="${APP_BIN:-bin/darwin/Ghostline}"
 DAEMON_BIN="${DAEMON_BIN:-bin/darwin/ghostlined}"
 ICON_PNG="${ICON_PNG:-build/darwin/appicon.png}"
@@ -54,6 +56,10 @@ replace_all() {
 
 case "$VERSION" in
 	""|*/*|.|..) die "invalid VERSION: '$VERSION'" ;;
+esac
+case "$ARCH" in
+	arm64|amd64) ;;
+	*) die "invalid ARCH: '$ARCH' (expected arm64 or amd64)" ;;
 esac
 [ -f "$plist_tmpl" ] || die "missing template: $plist_tmpl"
 [ -f "$APP_BIN" ] || die "missing app binary: $APP_BIN"
@@ -119,7 +125,7 @@ fi
 
 ln -s /Applications "$stage/Applications"
 
-dmg_name="Ghostline-${VERSION}-macos-arm64.dmg"
+dmg_name="Ghostline-${VERSION}-macos-${ARCH}.dmg"
 tmp_dmg="$work/$dmg_name"
 rm -f "$tmp_dmg"
 if [ -x /usr/sbin/diskutil ] && /usr/sbin/diskutil image create --help >/dev/null 2>&1; then
