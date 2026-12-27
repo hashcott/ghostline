@@ -15,55 +15,18 @@
 <style>
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
-  .guide-tools {
-    display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
-    margin: 22px 0 0;
+  /* Opening: title + one short paragraph on the left, AI copy actions aligned right. */
+  .guide-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 18px 32px; flex-wrap: wrap;
+    padding: 36px 0 28px;
   }
-  .search-box { position: relative; flex: 1 1 320px; min-width: 0; }
-  .search-field {
-    display: flex; align-items: center; gap: 8px;
-    background: var(--surface); border: 1px solid var(--edge); border-radius: 6px;
-    padding-inline: 12px 8px; min-height: 42px;
+  .guide-head-copy { flex: 1 1 420px; min-width: 0; }
+  .guide-head h1 {
+    font-weight: 800; font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1;
+    letter-spacing: -0.02em; margin: 0 0 10px;
   }
-  .search-field:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
-  .search-icon { display: inline-flex; color: var(--dim); flex: none; pointer-events: none; }
-  .search-input {
-    flex: 1; min-width: 0; background: transparent; border: 0; color: var(--text);
-    font: 400 15px/1.4 var(--sans); padding: 8px 0; outline: none;
-  }
-  .search-input::placeholder { color: var(--dim); opacity: 0.8; }
-  .search-input::-webkit-search-cancel-button { display: none; }
-  .search-kbd {
-    font: 600 12px var(--mono); color: var(--dim);
-    border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px;
-    flex: none; user-select: none;
-  }
-  .search-clear {
-    background: none; border: 0; color: var(--dim); cursor: pointer;
-    font: 600 14px var(--mono); padding: 4px 8px; border-radius: 4px;
-  }
-  .search-clear:hover { color: var(--text); background: rgba(243,241,238,0.08); }
-  .search-results {
-    position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 30;
-    background: var(--surface); border: 1px solid var(--edge); border-radius: 6px;
-    box-shadow: 0 18px 44px rgba(0,0,0,0.78);
-    max-height: min(62vh, 420px); overflow-y: auto; padding: 6px;
-  }
-  .search-meta {
-    font: 600 12px var(--mono); color: var(--dim);
-    padding: 6px 10px 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px;
-  }
-  .search-item {
-    display: block; width: 100%; text-align: start; text-decoration: none;
-    padding: 9px 10px; border-radius: 4px; color: var(--text);
-  }
-  .search-item:hover, .search-item.active { background: rgba(243,241,238,0.1); text-decoration: none; }
-  .search-item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .search-item-title { font-weight: 600; font-size: 15px; color: var(--text); }
-  .search-item-parent { font: 400 12px var(--mono); color: var(--dim); }
-  .search-item-snip { display: block; font-size: 13px; color: var(--dim); margin-top: 3px; line-height: 1.45; }
-  .search-results mark { background: rgba(255,200,87,0.22); color: var(--amber); padding: 0 2px; border-radius: 2px; }
-  .search-empty { padding: 14px 10px; font-size: 14px; color: var(--dim); }
+  .guide-head p { color: var(--dim); margin: 0; max-width: 42em; }
 
   /* Split button group for Copy Markdown & Ask AI (native Popover API). */
   .ai-group {
@@ -73,7 +36,7 @@
   }
   .ai-btn {
     display: inline-flex; align-items: center; gap: 7px;
-    min-height: 40px; padding: 0 13px; background: transparent; border: 0;
+    min-height: 40px; padding: 0 14px; background: transparent; border: 0;
     color: var(--text); font: 600 14px var(--sans); cursor: pointer;
     white-space: nowrap;
   }
@@ -87,10 +50,10 @@
     [popover]:not(.\:popover-open) { display: none; }
   }
   .ai-panel {
-    padding: 6px; min-width: 260px; max-width: min(320px, calc(100vw - 24px));
+    padding: 6px; min-width: 268px; max-width: min(328px, calc(100vw - 24px));
     background: var(--surface); color: var(--text);
     border: 1px solid var(--edge); border-radius: 6px;
-    box-shadow: 0 18px 44px rgba(0,0,0,0.8);
+    box-shadow: 0 18px 44px rgba(0,0,0,0.82);
   }
   .ai-panel:is(:popover-open, .\:popover-open) { display: flex; flex-direction: column; gap: 2px; }
   @supports (position-area: block-end) {
@@ -116,31 +79,96 @@
   .ai-action:hover svg { color: var(--text); }
   .ai-sep { height: 1px; background: var(--line); margin: 4px 6px; }
 
-  .guide { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; align-items: start; }
-  .toc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; font-size: 14px; padding: 4px 4px 16px 0; }
-  .toc summary { font: 600 13px var(--mono); color: var(--dim); cursor: pointer; padding: 4px 0 10px; list-style: none; }
+  /* Two-column guide: sticky search + TOC rail on the left, prose on the right. */
+  .guide { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 48px; align-items: start; }
+  .rail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+  .search-box { position: relative; }
+  .search-field {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--edge); border-radius: 6px;
+    padding-inline: 11px 6px; min-height: 40px;
+  }
+  .search-field:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
+  .search-icon { display: inline-flex; color: var(--dim); flex: none; pointer-events: none; }
+  .search-input {
+    flex: 1; min-width: 0; background: transparent; border: 0; color: var(--text);
+    font: 400 14px/1.4 var(--sans); padding: 8px 0; outline: none;
+  }
+  .search-input::placeholder { color: var(--dim); opacity: 0.82; }
+  .search-input::-webkit-search-cancel-button { display: none; }
+  .search-kbd {
+    font: 600 12px var(--mono); color: var(--dim);
+    border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px;
+    flex: none; user-select: none;
+  }
+  .search-clear {
+    background: none; border: 0; color: var(--dim); cursor: pointer;
+    font: 600 15px var(--mono); padding: 4px 8px; border-radius: 4px;
+    min-width: 30px; min-height: 30px;
+  }
+  .search-clear:hover { color: var(--text); background: rgba(243,241,238,0.08); }
+  .search-results {
+    position: absolute; inset-inline-start: 0; top: calc(100% + 6px); z-index: 30;
+    width: min(460px, calc(100vw - 32px));
+    background: var(--surface); border: 1px solid var(--edge); border-radius: 6px;
+    box-shadow: 0 20px 48px rgba(0,0,0,0.84);
+    max-height: min(62vh, 420px); overflow-y: auto; padding: 6px;
+  }
+  .search-meta {
+    font: 600 13px var(--mono); color: var(--dim);
+    padding: 6px 10px 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px;
+  }
+  .search-item {
+    display: block; width: 100%; text-align: start; text-decoration: none;
+    padding: 9px 10px; border-radius: 4px; color: var(--text);
+  }
+  .search-item:hover, .search-item.active { background: rgba(243,241,238,0.1); text-decoration: none; }
+  .search-item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .search-item-title { font-weight: 600; font-size: 15px; color: var(--text); }
+  .search-item-parent { font: 400 13px var(--mono); color: var(--dim); }
+  .search-item-snip { display: block; font-size: 14px; color: var(--dim); margin-top: 3px; line-height: 1.45; }
+  .search-results mark { background: rgba(255,200,87,0.22); color: var(--amber); padding: 0 2px; border-radius: 2px; }
+  .search-empty { padding: 14px 10px; font-size: 14px; color: var(--dim); }
+
+  .toc { max-height: calc(100vh - 96px); overflow-y: auto; font-size: 14px; padding: 0 4px 16px 0; }
+  .toc summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font: 600 14px var(--sans); color: var(--dim); cursor: pointer;
+    padding: 4px 0 10px; list-style: none;
+  }
   .toc summary::-webkit-details-marker { display: none; }
+  .toc-chev { flex: none; color: var(--dim); transition: transform 0.16s ease; }
+  .toc[open] .toc-chev { transform: rotate(180deg); }
   .toc ol { list-style: none; margin: 0; padding: 0; }
   .toc li { margin: 0; }
-  .toc a { display: block; color: var(--dim); text-decoration: none; padding: 4px 0 4px 12px; border-inline-start: 2px solid var(--line); }
-  [dir="rtl"] .toc a { padding: 4px 12px 4px 0; }
+  .toc a {
+    display: block; color: var(--dim); text-decoration: none;
+    padding: 5px 0 5px 12px; border-inline-start: 2px solid var(--line);
+    line-height: 1.4;
+  }
+  [dir="rtl"] .toc a { padding: 5px 12px 5px 0; }
   .toc a:hover { color: var(--text); }
-  .toc a.sub { padding-inline-start: 24px; font-size: 13px; }
+  .toc a.sub { padding-inline-start: 22px; color: rgba(183, 179, 173, 0.8); }
   .toc a.on { color: var(--text); border-inline-start-color: var(--text); }
   .toc a.hit { color: var(--amber); border-inline-start-color: var(--amber); }
 
-  /* Subtle per-section Copy for AI button next to H2 headings. */
-  .prose h2.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  /* Quiet inline per-section Copy button beside H2 headings (no box clutter). */
+  .prose h2.sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .prose h2.sec-head > .sec-title { flex: 1; min-width: 0; }
   .sec-copy {
-    display: inline-flex; align-items: center; gap: 5px;
-    background: transparent; border: 1px solid var(--line); border-radius: 4px;
-    color: var(--dim); font: 600 12px var(--mono); padding: 3px 8px;
-    cursor: pointer; opacity: 0.72; transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    flex: none; background: transparent; border: 0; border-radius: 5px;
+    color: var(--dim); font: 500 14px/1 var(--sans); padding: 7px 9px;
+    cursor: pointer; opacity: 0.6; transition: opacity 0.15s, background 0.15s, color 0.15s;
     white-space: nowrap;
   }
   .prose h2:hover .sec-copy, .sec-copy:focus-visible, .sec-copy.ok { opacity: 1; }
-  .sec-copy:hover { color: var(--text); border-color: var(--edge); }
-  .sec-copy.ok { color: var(--amber); border-color: var(--amber); }
+  .sec-copy:hover { color: var(--text); background: rgba(243,241,238,0.08); }
+  .sec-copy.ok { color: var(--amber); background: rgba(255,200,87,0.1); }
 
   .flash-target { animation: guideFlash 1.4s ease-out; border-radius: 4px; }
   @keyframes guideFlash {
@@ -149,13 +177,26 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .flash-target { animation: none; }
+    .toc-chev { transition: none; }
   }
 
   @media (max-width: 860px) {
-    .guide { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .toc { position: static; max-height: none; border: 1px solid var(--line); padding: 8px 12px; }
-    .toc summary { padding: 4px 0; }
-    .toc[open] summary { padding-bottom: 10px; }
+    .guide-head { padding: 22px 0 18px; gap: 14px; }
+    .guide { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .rail { position: static; gap: 10px; }
+    .search-results { width: 100%; }
+    .toc { max-height: none; border: 1px solid var(--line); border-radius: 6px; padding: 0 12px; }
+    .toc summary { min-height: 44px; padding: 10px 0; }
+    .toc[open] { padding-bottom: 12px; }
+    .toc[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  }
+  @media (max-width: 640px) {
+    .search-kbd { display: none; }
+    .sec-copy { min-width: 36px; min-height: 36px; padding: 6px; opacity: 0.78; }
+    .sec-copy span {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
   }
 </style>
 </head>
@@ -163,15 +204,56 @@
 <div class="wrap">
   <header class="bar" id="bar"></header>
   <main>
-    <div class="page-head">
-      <h1 id="title">Hướng dẫn sử dụng</h1>
-      <p id="lede"></p>
-      <div class="guide-tools">
+    <div class="guide-head">
+      <div class="guide-head-copy">
+        <h1 id="title">Hướng dẫn sử dụng</h1>
+        <p id="lede"></p>
+      </div>
+      <div class="ai-group">
+        <button type="button" class="ai-btn" id="copy-md">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg>
+          <span id="copy-md-text">Copy Markdown</span>
+        </button>
+        <button type="button" class="ai-btn" id="ai-trigger" popovertarget="ai-panel">
+          <span id="ai-trigger-text">Hỏi AI</span>
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div id="ai-panel" popover="auto" class="ai-panel">
+        <button type="button" class="ai-action" id="ai-copy-all">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg>
+          <span id="ai-copy-all-text">Copy toàn bộ Markdown để dán vào AI</span>
+        </button>
+        <div class="ai-sep"></div>
+        <a class="ai-action" id="ai-chatgpt" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7 9M6.5 4H3.5A1.5 1.5 0 0 0 2 5.5v7A1.5 1.5 0 0 0 3.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="ai-chatgpt-text">Mở trong ChatGPT</span>
+        </a>
+        <a class="ai-action" id="ai-claude" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7 9M6.5 4H3.5A1.5 1.5 0 0 0 2 5.5v7A1.5 1.5 0 0 0 3.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="ai-claude-text">Mở trong Claude</span>
+        </a>
+        <div class="ai-sep"></div>
+        <a class="ai-action" id="ai-raw-md" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 2h5.5L13 5.5V14H4z"/><path d="M9.5 2v3.5H13"/></svg>
+          <span id="ai-raw-md-text">Xem file Markdown gốc</span>
+        </a>
+        <a class="ai-action" id="ai-llms" href="llms.txt" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke-linecap="round"/></svg>
+          <span id="ai-llms-text">Xem llms.txt</span>
+        </a>
+      </div>
+      <p class="sr-only" id="live-status" aria-live="polite"></p>
+    </div>
+
+    <div class="guide">
+      <aside class="rail">
         <div class="search-box">
           <label for="guide-search" class="sr-only" id="search-label">Tìm trong hướng dẫn</label>
           <div class="search-field">
             <span class="search-icon" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
             </span>
             <input id="guide-search" class="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Tìm trong hướng dẫn…">
             <kbd class="search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
@@ -179,47 +261,14 @@
           </div>
           <div class="search-results" id="search-results" hidden></div>
         </div>
-
-        <div class="ai-group">
-          <button type="button" class="ai-btn" id="copy-md">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg>
-            <span id="copy-md-text">Copy Markdown</span>
-          </button>
-          <button type="button" class="ai-btn" id="ai-trigger" popovertarget="ai-panel">
-            <span id="ai-trigger-text">Hỏi AI</span>
-            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
-
-        <div id="ai-panel" popover="auto" class="ai-panel">
-          <button type="button" class="ai-action" id="ai-copy-all">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg>
-            <span id="ai-copy-all-text">Copy toàn bộ Markdown để dán vào AI</span>
-          </button>
-          <div class="ai-sep"></div>
-          <a class="ai-action" id="ai-chatgpt" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7 9M6.5 4H3.5A1.5 1.5 0 0 0 2 5.5v7A1.5 1.5 0 0 0 3.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span id="ai-chatgpt-text">Mở trong ChatGPT</span>
-          </a>
-          <a class="ai-action" id="ai-claude" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7 9M6.5 4H3.5A1.5 1.5 0 0 0 2 5.5v7A1.5 1.5 0 0 0 3.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span id="ai-claude-text">Mở trong Claude</span>
-          </a>
-          <div class="ai-sep"></div>
-          <a class="ai-action" id="ai-raw-md" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 2h5.5L13 5.5V14H4z"/><path d="M9.5 2v3.5H13"/></svg>
-            <span id="ai-raw-md-text">Xem file Markdown gốc</span>
-          </a>
-          <a class="ai-action" id="ai-llms" href="llms.txt" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke-linecap="round"/></svg>
-            <span id="ai-llms-text">Xem llms.txt</span>
-          </a>
-        </div>
-      </div>
-      <p class="sr-only" id="live-status" aria-live="polite"></p>
-    </div>
-    <div class="guide">
-      <details class="toc" id="toc" open><summary id="toc-label">Mục lục</summary><ol id="toc-list"></ol></details>
+        <details class="toc" id="toc" open>
+          <summary>
+            <span id="toc-label">Mục lục</span>
+            <svg class="toc-chev" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <ol id="toc-list"></ol>
+        </details>
+      </aside>
       <article class="prose" id="doc"></article>
     </div>
   </main>
@@ -278,8 +327,8 @@
   let curT = FALLBACK.vi;
   let curFile = FILES.vi;
   let fullMdForAI = "";
-  let sectionMdMap = new Map(); // slug -> raw markdown of that ## chapter
-  let searchIndex = [];         // [{ id, title, parent, text, normTitle, normText }]
+  let sectionMdMap = new Map();
+  let searchIndex = [];
   let activeHit = -1;
   let currentHits = [];
 
@@ -358,7 +407,6 @@
     }
   }
 
-  let copyTimer;
   function flashCopyButton(btn, labelEl, origText) {
     btn.classList.add("ok");
     if (labelEl) labelEl.textContent = curT.copied;
@@ -423,7 +471,6 @@
     Site.fill($("doc"), async () => {
       const md = await Site.fetchMd(curFile);
       fullMdForAI = prepareMdForAI(md, curFile);
-      // The page has its own title, contents and language switch.
       const body = md
         .replace(/^# .*\n/, "")
         .replace(/^(?:\[←[^\]]*\]\([^)]*\)\s*·\s*)?\[(English|Tiếng Việt)\]\([^)]*\)\s*\n/m, "")
@@ -463,7 +510,6 @@
         li.append(a);
         list.append(li);
 
-        // Collect plain text under this heading until the next H2/H3.
         const parts = [];
         for (let j = i + 1; j < nodes.length; j++) {
           const next = nodes[j];
@@ -490,11 +536,13 @@
       if (!md) return;
       h.classList.add("sec-head");
       const titleSpan = document.createElement("span");
+      titleSpan.className = "sec-title";
       while (h.firstChild) titleSpan.append(h.firstChild);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "sec-copy";
-      btn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg><span></span>';
+      btn.setAttribute("aria-label", `${curT.copySection}: ${titleSpan.textContent.trim()}`);
+      btn.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg><span></span>';
       const label = btn.querySelector("span");
       label.textContent = curT.copySection;
       btn.addEventListener("click", async () => {
@@ -506,10 +554,8 @@
     });
   }
 
-  // Safely build a text snippet with highlighted <mark> runs (diacritic-insensitive).
   function appendHighlighted(el, text, tokens) {
     if (!text || !tokens.length) { el.textContent = text; return; }
-    // Map each character index in normalized string back to original string index.
     const map = [];
     let normStr = "";
     for (let i = 0; i < text.length; i++) {

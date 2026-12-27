@@ -111,6 +111,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .prose th, .prose td { text-align: start; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 [dir="rtl"] .prose th, [dir="rtl"] .prose td { padding: 10px 0 10px 14px; }
 .prose th { color: var(--dim); font-weight: 600; font-size: 14px; }
+.prose td:first-child code { white-space: nowrap; overflow-wrap: normal; }
 .note-en { color: var(--dim); font-size: 14px; margin-top: 8px; }
 
 @media (max-width: 1060px) {
