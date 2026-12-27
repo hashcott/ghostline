@@ -84,6 +84,7 @@ window.Site = (() => {
         <a href="report.html">${s.issues}</a>
         <a href="disclaimer.html${s.privacyAnchor}">${s.privacy}</a>
         <a href="disclaimer.html">${s.pages.disclaimer}</a>
+        <a href="llms.txt">llms.txt</a>
       </nav>`;
     showStars();
   }

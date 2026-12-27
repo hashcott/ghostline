@@ -7,21 +7,150 @@
 <meta name="description" content="Hướng dẫn sử dụng Ghostline: cài đặt, bắt đầu nhanh, từng màn hình, xử lý sự cố.">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="appicon.png">
+<link rel="alternate" type="text/plain" href="llms.txt" title="LLMs.txt">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <style>
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+  .guide-tools {
+    display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    margin: 22px 0 0;
+  }
+  .search-box { position: relative; flex: 1 1 320px; min-width: 0; }
+  .search-field {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--edge); border-radius: 6px;
+    padding-inline: 12px 8px; min-height: 42px;
+  }
+  .search-field:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
+  .search-icon { display: inline-flex; color: var(--dim); flex: none; pointer-events: none; }
+  .search-input {
+    flex: 1; min-width: 0; background: transparent; border: 0; color: var(--text);
+    font: 400 15px/1.4 var(--sans); padding: 8px 0; outline: none;
+  }
+  .search-input::placeholder { color: var(--dim); opacity: 0.8; }
+  .search-input::-webkit-search-cancel-button { display: none; }
+  .search-kbd {
+    font: 600 12px var(--mono); color: var(--dim);
+    border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px;
+    flex: none; user-select: none;
+  }
+  .search-clear {
+    background: none; border: 0; color: var(--dim); cursor: pointer;
+    font: 600 14px var(--mono); padding: 4px 8px; border-radius: 4px;
+  }
+  .search-clear:hover { color: var(--text); background: rgba(243,241,238,0.08); }
+  .search-results {
+    position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 30;
+    background: var(--surface); border: 1px solid var(--edge); border-radius: 6px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.78);
+    max-height: min(62vh, 420px); overflow-y: auto; padding: 6px;
+  }
+  .search-meta {
+    font: 600 12px var(--mono); color: var(--dim);
+    padding: 6px 10px 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px;
+  }
+  .search-item {
+    display: block; width: 100%; text-align: start; text-decoration: none;
+    padding: 9px 10px; border-radius: 4px; color: var(--text);
+  }
+  .search-item:hover, .search-item.active { background: rgba(243,241,238,0.1); text-decoration: none; }
+  .search-item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .search-item-title { font-weight: 600; font-size: 15px; color: var(--text); }
+  .search-item-parent { font: 400 12px var(--mono); color: var(--dim); }
+  .search-item-snip { display: block; font-size: 13px; color: var(--dim); margin-top: 3px; line-height: 1.45; }
+  .search-results mark { background: rgba(255,200,87,0.22); color: var(--amber); padding: 0 2px; border-radius: 2px; }
+  .search-empty { padding: 14px 10px; font-size: 14px; color: var(--dim); }
+
+  /* Split button group for Copy Markdown & Ask AI (native Popover API). */
+  .ai-group {
+    display: inline-flex; flex: none;
+    border: 1px solid var(--edge); border-radius: 6px; overflow: hidden;
+    background: var(--surface);
+  }
+  .ai-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 40px; padding: 0 13px; background: transparent; border: 0;
+    color: var(--text); font: 600 14px var(--sans); cursor: pointer;
+    white-space: nowrap;
+  }
+  .ai-btn + .ai-btn { border-inline-start: 1px solid var(--edge); }
+  .ai-btn:hover { background: var(--text); color: var(--bg); }
+  .ai-btn:focus-visible { outline-offset: -3px; }
+  .ai-btn.ok { color: var(--amber); }
+  .ai-btn.ok:hover { background: var(--amber); color: var(--bg); }
+
+  @supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) { display: none; }
+  }
+  .ai-panel {
+    padding: 6px; min-width: 260px; max-width: min(320px, calc(100vw - 24px));
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--edge); border-radius: 6px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.8);
+  }
+  .ai-panel:is(:popover-open, .\:popover-open) { display: flex; flex-direction: column; gap: 2px; }
+  @supports (position-area: block-end) {
+    .ai-panel {
+      inset: auto;
+      margin: 6px 0 0;
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
+  @supports not (position-area: block-end) {
+    .ai-panel { margin: auto; }
+    .ai-panel::backdrop { background: rgba(0,0,0,0.55); }
+  }
+  .ai-action {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 9px 10px; border: 0; border-radius: 4px;
+    background: transparent; color: var(--text); text-decoration: none;
+    font: 500 14px/1.35 var(--sans); text-align: start; cursor: pointer;
+  }
+  .ai-action:hover { background: rgba(243,241,238,0.1); text-decoration: none; }
+  .ai-action svg { flex: none; color: var(--dim); }
+  .ai-action:hover svg { color: var(--text); }
+  .ai-sep { height: 1px; background: var(--line); margin: 4px 6px; }
+
   .guide { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; align-items: start; }
   .toc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; font-size: 14px; padding: 4px 4px 16px 0; }
   .toc summary { font: 600 13px var(--mono); color: var(--dim); cursor: pointer; padding: 4px 0 10px; list-style: none; }
   .toc summary::-webkit-details-marker { display: none; }
   .toc ol { list-style: none; margin: 0; padding: 0; }
   .toc li { margin: 0; }
-  .toc a { display: block; color: var(--dim); text-decoration: none; padding: 4px 0 4px 12px; border-left: 2px solid var(--line); }
+  .toc a { display: block; color: var(--dim); text-decoration: none; padding: 4px 0 4px 12px; border-inline-start: 2px solid var(--line); }
+  [dir="rtl"] .toc a { padding: 4px 12px 4px 0; }
   .toc a:hover { color: var(--text); }
-  .toc a.sub { padding-left: 24px; font-size: 13px; }
-  .toc a.on { color: var(--text); border-left-color: var(--text); }
+  .toc a.sub { padding-inline-start: 24px; font-size: 13px; }
+  .toc a.on { color: var(--text); border-inline-start-color: var(--text); }
+  .toc a.hit { color: var(--amber); border-inline-start-color: var(--amber); }
+
+  /* Subtle per-section Copy for AI button next to H2 headings. */
+  .prose h2.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sec-copy {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: transparent; border: 1px solid var(--line); border-radius: 4px;
+    color: var(--dim); font: 600 12px var(--mono); padding: 3px 8px;
+    cursor: pointer; opacity: 0.72; transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .prose h2:hover .sec-copy, .sec-copy:focus-visible, .sec-copy.ok { opacity: 1; }
+  .sec-copy:hover { color: var(--text); border-color: var(--edge); }
+  .sec-copy.ok { color: var(--amber); border-color: var(--amber); }
+
+  .flash-target { animation: guideFlash 1.4s ease-out; border-radius: 4px; }
+  @keyframes guideFlash {
+    0% { background: rgba(255,200,87,0.22); }
+    100% { background: transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flash-target { animation: none; }
+  }
+
   @media (max-width: 860px) {
     .guide { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .toc { position: static; max-height: none; border: 1px solid var(--line); padding: 8px 12px; }
@@ -37,6 +166,57 @@
     <div class="page-head">
       <h1 id="title">Hướng dẫn sử dụng</h1>
       <p id="lede"></p>
+      <div class="guide-tools">
+        <div class="search-box">
+          <label for="guide-search" class="sr-only" id="search-label">Tìm trong hướng dẫn</label>
+          <div class="search-field">
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
+            </span>
+            <input id="guide-search" class="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Tìm trong hướng dẫn…">
+            <kbd class="search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
+            <button type="button" class="search-clear" id="search-clear" hidden aria-label="Xoá">×</button>
+          </div>
+          <div class="search-results" id="search-results" hidden></div>
+        </div>
+
+        <div class="ai-group">
+          <button type="button" class="ai-btn" id="copy-md">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg>
+            <span id="copy-md-text">Copy Markdown</span>
+          </button>
+          <button type="button" class="ai-btn" id="ai-trigger" popovertarget="ai-panel">
+            <span id="ai-trigger-text">Hỏi AI</span>
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div id="ai-panel" popover="auto" class="ai-panel">
+          <button type="button" class="ai-action" id="ai-copy-all">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg>
+            <span id="ai-copy-all-text">Copy toàn bộ Markdown để dán vào AI</span>
+          </button>
+          <div class="ai-sep"></div>
+          <a class="ai-action" id="ai-chatgpt" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7 9M6.5 4H3.5A1.5 1.5 0 0 0 2 5.5v7A1.5 1.5 0 0 0 3.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="ai-chatgpt-text">Mở trong ChatGPT</span>
+          </a>
+          <a class="ai-action" id="ai-claude" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7 9M6.5 4H3.5A1.5 1.5 0 0 0 2 5.5v7A1.5 1.5 0 0 0 3.5 14h7a1.5 1.5 0 0 0 1.5-1.5v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="ai-claude-text">Mở trong Claude</span>
+          </a>
+          <div class="ai-sep"></div>
+          <a class="ai-action" id="ai-raw-md" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 2h5.5L13 5.5V14H4z"/><path d="M9.5 2v3.5H13"/></svg>
+            <span id="ai-raw-md-text">Xem file Markdown gốc</span>
+          </a>
+          <a class="ai-action" id="ai-llms" href="llms.txt" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke-linecap="round"/></svg>
+            <span id="ai-llms-text">Xem llms.txt</span>
+          </a>
+        </div>
+      </div>
+      <p class="sr-only" id="live-status" aria-live="polite"></p>
     </div>
     <div class="guide">
       <details class="toc" id="toc" open><summary id="toc-label">Mục lục</summary><ol id="toc-list"></ol></details>
@@ -45,6 +225,11 @@
   </main>
   <footer id="foot"></footer>
 </div>
+<script type="module">
+  if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+    import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js");
+  }
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script src="i18n.js"></script>
@@ -52,55 +237,495 @@
 <script>
 (() => {
   const FILES = { vi: "docs/huong-dan-su-dung.md", en: "docs/user-guide.md" };
-  const T = {
-    vi: { title: "Hướng dẫn sử dụng", page: "Hướng dẫn Ghostline", toc: "Mục lục" },
-    en: { title: "User guide", page: "Ghostline guide", toc: "Contents" },
+  const SITE_BASE = "https://hashcott.github.io/ghostline/";
+  const FALLBACK = {
+    vi: {
+      title: "Hướng dẫn sử dụng", page: "Hướng dẫn Ghostline", toc: "Mục lục", noteEn: "",
+      searchLabel: "Tìm trong hướng dẫn", searchPh: "Tìm trong hướng dẫn… (gõ không dấu vẫn được)",
+      clear: "Xoá", noResults: "Không tìm thấy mục nào khớp.", results: (n) => `${n} kết quả`,
+      copyMd: "Copy Markdown", copied: "Đã chép!", copySection: "Copy mục này",
+      askAi: "Hỏi AI", aiCopyAll: "Copy toàn bộ Markdown để dán vào AI",
+      aiChatGPT: "Mở trong ChatGPT", aiClaude: "Mở trong Claude",
+      aiRawMd: "Xem file Markdown gốc", aiLlms: "Xem llms.txt",
+      aiPrompt: (url) => `Hãy đọc tài liệu hướng dẫn Ghostline tại ${url} và trả lời câu hỏi của tôi bằng tiếng Việt:`,
+    },
+    en: {
+      title: "User guide", page: "Ghostline guide", toc: "Contents", noteEn: "",
+      searchLabel: "Search the guide", searchPh: "Search the guide…",
+      clear: "Clear", noResults: "No matching sections found.", results: (n) => `${n} result${n === 1 ? "" : "s"}`,
+      copyMd: "Copy Markdown", copied: "Copied!", copySection: "Copy section",
+      askAi: "Ask AI", aiCopyAll: "Copy full Markdown for AI",
+      aiChatGPT: "Open in ChatGPT", aiClaude: "Open in Claude",
+      aiRawMd: "View raw Markdown", aiLlms: "View llms.txt",
+      aiPrompt: (url) => `Read the Ghostline documentation at ${url} and answer my questions about Ghostline:`,
+    },
   };
   const $ = (id) => document.getElementById(id);
   const toc = $("toc");
+  const searchInput = $("guide-search");
+  const searchClear = $("search-clear");
+  const searchKbd = $("search-kbd");
+  const searchResults = $("search-results");
+  const aiPanel = $("ai-panel");
+  const liveStatus = $("live-status");
+
   // The table of contents stays open beside the text, folded on phones.
   const narrow = matchMedia("(max-width: 860px)");
   const fold = () => { toc.open = !narrow.matches; };
   fold();
   narrow.addEventListener("change", fold);
 
-  Site.onLang((lang) => {
-    const t = (window.SiteI18n && SiteI18n.pages.guide[lang]) || T[Site.docLang] || T.en;
+  let curT = FALLBACK.vi;
+  let curFile = FILES.vi;
+  let fullMdForAI = "";
+  let sectionMdMap = new Map(); // slug -> raw markdown of that ## chapter
+  let searchIndex = [];         // [{ id, title, parent, text, normTitle, normText }]
+  let activeHit = -1;
+  let currentHits = [];
+
+  // Diacritic-insensitive normalizer so Vietnamese queries without tone marks
+  // (e.g. "vuot dpi", "cai dat") match accented headings and prose.
+  const norm = (s) => (s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
+
+  // Clean relative image links in copied Markdown so AI models receive valid URLs.
+  function prepareMdForAI(rawMd, file) {
+    const docUrl = SITE_BASE + file;
+    const cleaned = rawMd
+      .replace(/\r\n/g, "\n")
+      .replace(/^(?:\[←[^\]]*\]\([^)]*\)\s*·\s*)?\[(English|Tiếng Việt)\]\([^)]*\)\s*\n/m, "")
+      .replace(/!\[([^\]]*)\]\((?!https?:\/\/)([^)]+)\)/g, (_, alt, p) => {
+        const rel = p.replace(/^\.\//, "");
+        return `![${alt}](${SITE_BASE}docs/${rel})`;
+      })
+      .trim();
+    return `<!-- Source: ${docUrl} -->\n\n${cleaned}\n`;
+  }
+
+  // Split cleaned Markdown into per-H2 sections keyed by the exact Site.slug anchor.
+  function splitSectionsMd(sectionBody, file) {
+    const map = new Map();
+    const docUrl = SITE_BASE + file;
+    const lines = sectionBody.replace(/\r\n/g, "\n").split("\n");
+    let curSlug = null;
+    let curTitle = "";
+    let buf = [];
+    const flush = () => {
+      if (!curSlug) return;
+      const body = buf.join("\n")
+        .replace(/!\[([^\]]*)\]\((?!https?:\/\/)([^)]+)\)/g, (_, alt, p) => `![${alt}](${SITE_BASE}docs/${p.replace(/^\.\//, "")})`)
+        .trim();
+      map.set(curSlug, `<!-- Source: ${SITE_BASE}guide.html#${curSlug} (${docUrl}) -->\n\n# Ghostline — ${curTitle}\n\n${body}\n`);
+    };
+    const seen = {};
+    for (const line of lines) {
+      const m = line.match(/^##\s+(.+?)\s*$/);
+      if (m) {
+        flush();
+        const plainTitle = m[1].replace(/[`*_]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+        let slug = Site.slug(plainTitle);
+        if (seen[slug] !== undefined) slug += "-" + ++seen[slug]; else seen[slug] = 0;
+        curSlug = slug;
+        curTitle = plainTitle;
+        buf = [line];
+      } else if (curSlug) {
+        buf.push(line);
+      }
+    }
+    flush();
+    return map;
+  }
+
+  async function copyText(text) {
+    if (!text) return false;
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      ta.remove();
+      return ok;
+    }
+  }
+
+  let copyTimer;
+  function flashCopyButton(btn, labelEl, origText) {
+    btn.classList.add("ok");
+    if (labelEl) labelEl.textContent = curT.copied;
+    liveStatus.textContent = curT.copied;
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => {
+      btn.classList.remove("ok");
+      if (labelEl) labelEl.textContent = origText;
+    }, 2000);
+  }
+
+  function closeAiPanel() {
+    try {
+      if (aiPanel.matches(":popover-open")) aiPanel.hidePopover();
+    } catch {}
+  }
+
+  async function copyFullGuide() {
+    if (!fullMdForAI) return;
+    if (await copyText(fullMdForAI)) {
+      flashCopyButton($("copy-md"), $("copy-md-text"), curT.copyMd);
+    }
+    closeAiPanel();
+  }
+
+  $("copy-md").addEventListener("click", copyFullGuide);
+  $("ai-copy-all").addEventListener("click", copyFullGuide);
+
+  function updateAiLinks(file) {
+    const docUrl = SITE_BASE + file;
+    const prompt = curT.aiPrompt(docUrl);
+    $("ai-chatgpt").href = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
+    $("ai-claude").href = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+    $("ai-raw-md").href = file;
+    $("ai-llms").href = "llms.txt";
+  }
+
+  function applyStrings(t) {
+    curT = t;
     document.title = t.page;
     $("title").textContent = t.title;
     $("toc-label").textContent = t.toc;
+    $("search-label").textContent = t.searchLabel;
+    searchInput.placeholder = t.searchPh;
+    searchClear.setAttribute("aria-label", t.clear);
+    $("copy-md-text").textContent = t.copyMd;
+    $("ai-trigger-text").textContent = t.askAi;
+    $("ai-copy-all-text").textContent = t.aiCopyAll;
+    $("ai-chatgpt-text").textContent = t.aiChatGPT;
+    $("ai-claude-text").textContent = t.aiClaude;
+    $("ai-raw-md-text").textContent = t.aiRawMd;
+    $("ai-llms-text").textContent = t.aiLlms;
+  }
+
+  Site.onLang((lang) => {
+    const t = (window.SiteI18n && SiteI18n.pages.guide[lang]) || FALLBACK[Site.docLang] || FALLBACK.en;
+    applyStrings(t);
     $("toc-list").textContent = "";
-    const file = FILES[Site.docLang];
+    closeSearchResults();
+    curFile = FILES[Site.docLang];
+    updateAiLinks(curFile);
     Site.fill($("doc"), async () => {
-      const md = await Site.fetchMd(file);
+      const md = await Site.fetchMd(curFile);
+      fullMdForAI = prepareMdForAI(md, curFile);
       // The page has its own title, contents and language switch.
       const body = md
         .replace(/^# .*\n/, "")
         .replace(/^(?:\[←[^\]]*\]\([^)]*\)\s*·\s*)?\[(English|Tiếng Việt)\]\([^)]*\)\s*\n/m, "")
         .replace(/^## (Mục lục|Contents|Table of contents)\n[\s\S]*?(?=^## )/m, "");
       const cut = body.search(/^## /m);
+      const sectionBody = body.slice(cut);
+      sectionMdMap = splitSectionsMd(sectionBody, curFile);
       const lede = body.slice(0, cut).trim().replace(/[*_`]/g, "");
       $("lede").textContent = t.noteEn ? `${t.noteEn} ${lede}` : lede;
-      const el = Site.render(body.slice(cut), file);
-      buildToc(el);
+      const el = Site.render(sectionBody, curFile);
+      buildTocAndIndex(el);
+      addSectionCopyButtons(el);
       return el;
-    }, `${Site.GH}/blob/main/${file}`).then(watch);
+    }, `${Site.GH}/blob/main/${curFile}`).then(() => {
+      watch();
+      if (searchInput.value.trim()) runSearch();
+    });
   });
 
-  function buildToc(el) {
+  function buildTocAndIndex(el) {
     const list = $("toc-list");
     list.textContent = "";
-    el.querySelectorAll("h2, h3").forEach((h) => {
-      const li = document.createElement("li");
-      const a = document.createElement("a");
-      a.href = "#" + h.id;
-      a.textContent = h.textContent;
-      if (h.tagName === "H3") a.className = "sub";
-      a.addEventListener("click", () => { if (narrow.matches) toc.open = false; });
-      li.append(a);
-      list.append(li);
+    searchIndex = [];
+    let currentH2 = "";
+    const nodes = [...el.children];
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      if (node.tagName === "H2" || node.tagName === "H3") {
+        const title = node.textContent.trim();
+        if (node.tagName === "H2") currentH2 = title;
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "#" + node.id;
+        a.textContent = title;
+        if (node.tagName === "H3") a.className = "sub";
+        a.addEventListener("click", () => { if (narrow.matches) toc.open = false; });
+        li.append(a);
+        list.append(li);
+
+        // Collect plain text under this heading until the next H2/H3.
+        const parts = [];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const next = nodes[j];
+          if (next.tagName === "H2" || next.tagName === "H3") break;
+          const txt = next.textContent.replace(/\s+/g, " ").trim();
+          if (txt) parts.push(txt);
+        }
+        const text = parts.join(" ");
+        searchIndex.push({
+          id: node.id,
+          title,
+          parent: node.tagName === "H3" ? currentH2 : "",
+          text,
+          normTitle: norm(title),
+          normText: norm(text),
+        });
+      }
+    }
+  }
+
+  function addSectionCopyButtons(el) {
+    el.querySelectorAll("h2[id]").forEach((h) => {
+      const md = sectionMdMap.get(h.id);
+      if (!md) return;
+      h.classList.add("sec-head");
+      const titleSpan = document.createElement("span");
+      while (h.firstChild) titleSpan.append(h.firstChild);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sec-copy";
+      btn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg><span></span>';
+      const label = btn.querySelector("span");
+      label.textContent = curT.copySection;
+      btn.addEventListener("click", async () => {
+        if (await copyText(md)) {
+          flashCopyButton(btn, label, curT.copySection);
+        }
+      });
+      h.append(titleSpan, btn);
     });
   }
+
+  // Safely build a text snippet with highlighted <mark> runs (diacritic-insensitive).
+  function appendHighlighted(el, text, tokens) {
+    if (!text || !tokens.length) { el.textContent = text; return; }
+    // Map each character index in normalized string back to original string index.
+    const map = [];
+    let normStr = "";
+    for (let i = 0; i < text.length; i++) {
+      const ch = norm(text[i]);
+      for (let k = 0; k < ch.length; k++) {
+        normStr += ch[k];
+        map.push(i);
+      }
+    }
+    const ranges = [];
+    for (const tok of tokens) {
+      let from = 0;
+      while (from < normStr.length) {
+        const idx = normStr.indexOf(tok, from);
+        if (idx === -1) break;
+        const start = map[idx];
+        const endIdx = Math.min(idx + tok.length - 1, map.length - 1);
+        const end = map[endIdx] + 1;
+        ranges.push([start, end]);
+        from = idx + tok.length;
+      }
+    }
+    if (!ranges.length) { el.textContent = text; return; }
+    ranges.sort((a, b) => a[0] - b[0]);
+    const merged = [ranges[0]];
+    for (let i = 1; i < ranges.length; i++) {
+      const last = merged[merged.length - 1];
+      if (ranges[i][0] <= last[1]) last[1] = Math.max(last[1], ranges[i][1]);
+      else merged.push(ranges[i]);
+    }
+    let pos = 0;
+    for (const [s, e] of merged) {
+      if (s > pos) el.append(document.createTextNode(text.slice(pos, s)));
+      const m = document.createElement("mark");
+      m.textContent = text.slice(s, e);
+      el.append(m);
+      pos = e;
+    }
+    if (pos < text.length) el.append(document.createTextNode(text.slice(pos)));
+  }
+
+  function makeSnippet(text, tokens) {
+    if (!text) return "";
+    const n = norm(text);
+    let first = -1;
+    for (const tok of tokens) {
+      const i = n.indexOf(tok);
+      if (i !== -1 && (first === -1 || i < first)) first = i;
+    }
+    const start = first > 45 ? first - 45 : 0;
+    let snip = text.slice(start, start + 145).trim();
+    if (start > 0) snip = "…" + snip;
+    if (start + 145 < text.length) snip += "…";
+    return snip;
+  }
+
+  function closeSearchResults() {
+    searchResults.hidden = true;
+    activeHit = -1;
+  }
+
+  function highlightToc(hitIds) {
+    document.querySelectorAll("#toc-list a").forEach((a) => {
+      const id = decodeURIComponent(a.hash.slice(1));
+      a.classList.toggle("hit", hitIds.has(id));
+    });
+  }
+
+  function jumpToHit(id) {
+    closeSearchResults();
+    const target = document.getElementById(id);
+    if (!target) return;
+    history.replaceState(null, "", "#" + id);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.classList.remove("flash-target");
+    void target.offsetWidth;
+    target.classList.add("flash-target");
+  }
+
+  function setActiveHit(idx) {
+    const items = searchResults.querySelectorAll(".search-item");
+    if (!items.length) return;
+    activeHit = ((idx % items.length) + items.length) % items.length;
+    items.forEach((el, i) => el.classList.toggle("active", i === activeHit));
+    items[activeHit].scrollIntoView({ block: "nearest" });
+  }
+
+  function runSearch() {
+    const raw = searchInput.value.trim();
+    searchClear.hidden = !raw;
+    searchKbd.hidden = !!raw;
+    if (!raw) {
+      closeSearchResults();
+      highlightToc(new Set());
+      return;
+    }
+    const tokens = norm(raw).split(/\s+/).filter(Boolean);
+    const hits = [];
+    for (const item of searchIndex) {
+      let score = 0;
+      let ok = true;
+      for (const tok of tokens) {
+        const inTitle = item.normTitle.includes(tok);
+        const inText = item.normText.includes(tok);
+        if (!inTitle && !inText) { ok = false; break; }
+        score += inTitle ? 5 : 1;
+      }
+      if (ok) hits.push({ item, score });
+    }
+    hits.sort((a, b) => b.score - a.score);
+    currentHits = hits.slice(0, 12);
+    highlightToc(new Set(hits.map((h) => h.item.id)));
+
+    searchResults.textContent = "";
+    const meta = document.createElement("div");
+    meta.className = "search-meta";
+    meta.textContent = hits.length ? curT.results(hits.length) : curT.noResults;
+    searchResults.append(meta);
+
+    if (!hits.length) {
+      const empty = document.createElement("div");
+      empty.className = "search-empty";
+      empty.textContent = curT.noResults;
+      searchResults.append(empty);
+      searchResults.hidden = false;
+      activeHit = -1;
+      return;
+    }
+
+    currentHits.forEach(({ item }, i) => {
+      const a = document.createElement("a");
+      a.className = "search-item" + (i === 0 ? " active" : "");
+      a.href = "#" + item.id;
+      const head = document.createElement("div");
+      head.className = "search-item-head";
+      const title = document.createElement("span");
+      title.className = "search-item-title";
+      appendHighlighted(title, item.title, tokens);
+      head.append(title);
+      if (item.parent) {
+        const p = document.createElement("span");
+        p.className = "search-item-parent";
+        p.textContent = item.parent;
+        head.append(p);
+      }
+      a.append(head);
+      const snip = makeSnippet(item.text, tokens);
+      if (snip) {
+        const s = document.createElement("span");
+        s.className = "search-item-snip";
+        appendHighlighted(s, snip, tokens);
+        a.append(s);
+      }
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        jumpToHit(item.id);
+      });
+      searchResults.append(a);
+    });
+    activeHit = 0;
+    searchResults.hidden = false;
+  }
+
+  searchInput.addEventListener("input", runSearch);
+  searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) runSearch(); });
+  searchClear.addEventListener("click", () => {
+    searchInput.value = "";
+    runSearch();
+    searchInput.focus();
+  });
+
+  // IME-safe Enter & keyboard navigation inside the search box.
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && !searchResults.hidden) {
+      e.preventDefault();
+      setActiveHit(activeHit + 1);
+    } else if (e.key === "ArrowUp" && !searchResults.hidden) {
+      e.preventDefault();
+      setActiveHit(activeHit - 1);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (e.isComposing || e.keyCode === 229) return;
+      if (!searchResults.hidden && currentHits.length) {
+        const pick = currentHits[activeHit >= 0 ? activeHit : 0];
+        if (pick) jumpToHit(pick.item.id);
+      }
+    } else if (e.key === "Escape") {
+      if (searchInput.value) {
+        searchInput.value = "";
+        runSearch();
+      } else {
+        closeSearchResults();
+        searchInput.blur();
+      }
+    }
+  });
+
+  // Global "/" and Cmd/Ctrl+K shortcuts to focus search.
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    } else if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+  });
+
+  // Close search dropdown when clicking outside.
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".search-box")) closeSearchResults();
+  });
 
   // Marks the section being read.
   let observer;

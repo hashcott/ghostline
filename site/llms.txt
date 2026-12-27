@@ -1,0 +1,23 @@
+# Ghostline
+
+> Lightweight, open-source desktop app (Windows, macOS 14+ Apple Silicon & Intel, Linux) for one-click system-wide encrypted DNS (DoH, DoT, DoQ, DNSCrypt), DPI bypass (zapret2, GoodbyeDPI, SpoofDPI selective TUN), local/system proxy with TLS ClientHello fragmentation, and domain rules. ~30 MB RAM, no telemetry, always restores your original DNS.
+
+## Documentation (Markdown)
+
+- [User Guide (English)](https://hashcott.github.io/ghostline/docs/user-guide.md): Complete guide covering installation, quick start, servers, DPI bypass, proxy, rules, troubleshooting, and FAQ.
+- [Hướng dẫn sử dụng (Tiếng Việt)](https://hashcott.github.io/ghostline/docs/huong-dan-su-dung.md): Tài liệu hướng dẫn đầy đủ bằng tiếng Việt (cài đặt, bắt đầu nhanh, vượt DPI, proxy, xử lý sự cố và hỏi đáp).
+- [README (English)](https://hashcott.github.io/ghostline/docs/README.md): Project overview, feature summary, downloads, and disclaimer.
+- [README (Tiếng Việt)](https://hashcott.github.io/ghostline/docs/README.vi.md): Tổng quan dự án, tính năng chính, cài đặt và tuyên bố miễn trừ trách nhiệm.
+- [Privacy Policy](https://hashcott.github.io/ghostline/docs/PRIVACY.md): Full privacy policy (English & Vietnamese) — zero telemetry, local-only state.
+
+## Quick Links
+
+- [Download & Homepage](https://hashcott.github.io/ghostline/)
+- [Interactive Guide](https://hashcott.github.io/ghostline/guide.html)
+- [FAQ](https://hashcott.github.io/ghostline/faq.html)
+- [Changelog](https://hashcott.github.io/ghostline/changelog.html)
+- [Disclaimer & Responsible Use](https://hashcott.github.io/ghostline/disclaimer.html)
+- [GitHub Repository](https://github.com/hashcott/ghostline)
+- [GitHub Releases](https://github.com/hashcott/ghostline/releases)
+- [One-line install script (Linux & macOS)](https://hashcott.github.io/ghostline/install.sh)
+- [One-line install script (Windows PowerShell)](https://hashcott.github.io/ghostline/install.ps1)
