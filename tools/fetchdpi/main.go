@@ -167,7 +167,7 @@ func fetchSpoofDPI() (map[string][]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(work)
+	defer func() { _ = os.RemoveAll(work) }()
 
 	all, err := untar(tgz, func(name string) (string, bool) {
 		clean := path.Clean(name)
