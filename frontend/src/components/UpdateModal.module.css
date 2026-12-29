@@ -25,6 +25,15 @@
   text-align: start;
 }
 
+/* An auto column grows to the one-line command and pushes the dialog's
+   content past its edge; this one stays put and the command scrolls. */
+.modal,
+.actions,
+.commandWrap,
+.progressSection {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .modal::after {
   content: "";
   position: absolute;
