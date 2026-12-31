@@ -34,12 +34,13 @@ jobs:
       - name: Assemble
         run: |
           mkdir -p _site
-          cp site/* _site/
+          cp -r site/* _site/
           cp docs/screenshots/simple-vi.png docs/screenshots/simple-en.png build/appicon.png _site/
           # The guide, FAQ and disclaimer pages render these in the browser.
           mkdir -p _site/docs/screenshots _site/docs/videos/clips
           cp docs/huong-dan-su-dung.md docs/user-guide.md README.md README.vi.md PRIVACY.md _site/docs/
           cp docs/screenshots/*.png _site/docs/screenshots/
+          cp docs/donate-momo.png _site/docs/
           cp docs/videos/clips/*.webp _site/docs/videos/clips/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

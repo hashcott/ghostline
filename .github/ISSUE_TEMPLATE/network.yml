@@ -1,0 +1,48 @@
+name: Kết quả trên mạng của bạn / Result on your network / Ağınızdaki sonuç
+description: Trang nào mở được, trang nào không, với nhà mạng nào. / Which sites open and which do not, on which ISP. / Hangi siteler açılıyor, hangileri açılmıyor, hangi sağlayıcıda.
+title: "[network] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kết quả tốt hay xấu đều có ích: chúng cho biết Ghostline cần sửa gì ở mạng của bạn. Biểu mẫu này công khai, đừng ghi thông tin cá nhân.
+        Good or bad, results help: they show what Ghostline must fix on your network. This form is public, so leave out personal information.
+        İyi ya da kötü, her sonuç işe yarar: Ghostline'ın ağınızda neyi düzeltmesi gerektiğini gösterir. Bu form herkese açıktır, kişisel bilgi yazmayın.
+  - type: input
+    id: isp
+    attributes:
+      label: Quốc gia và nhà mạng / Country and ISP / Ülke ve internet sağlayıcısı
+      placeholder: "Türkiye, Türk Telekom"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Trang và kết quả / Sites and results / Siteler ve sonuçlar
+      description: Ghostline điền sẵn nếu bạn mở từ app. / Filled in when you come from the app. / Uygulamadan geldiyseniz dolu gelir.
+      placeholder: |
+        discord.com: ok
+        roblox.com: blocked
+    validations:
+      required: true
+  - type: textarea
+    id: apps
+    attributes:
+      label: Trong ứng dụng thì sao? / What about the apps? / Uygulamalarda durum ne?
+      description: "Ví dụ gọi thoại Discord, vào game Roblox. / For example Discord voice, joining a Roblox game. / Örneğin Discord sesli sohbet, Roblox oyununa girme."
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản Ghostline / Ghostline version / Ghostline sürümü
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: Hệ điều hành / OS / İşletim sistemi
+      placeholder: "Windows 11"
+  - type: input
+    id: package
+    attributes:
+      label: Gói cài / Package / Paket
+      placeholder: Windows installer (.exe)

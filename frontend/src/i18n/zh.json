@@ -341,6 +341,7 @@
     "about": "Ghostline {{version}} · 作者 {{author}}",
     "github": "GitHub ↗",
     "report": "报告问题 ↗",
+    "donate": "赞助 ↗",
     "update": "新版本 {{tag}} ↗",
     "checkUpdate": "检查更新",
     "checking": "正在检查…",
@@ -1314,6 +1315,9 @@
       "off": "可能被封锁，DPI 绕过已关闭",
       "rule": "被你的列表屏蔽",
       "none": "尚未检查"
-    }
+    },
+    "send": "发送结果",
+    "sendNote": "这会打开 GitHub 上的公开表单，并填入下面的文字以及 Ghostline 版本、操作系统和安装包类型。表单打开时 GitHub 就会收到这些信息；只有您提交后才会公开。请删除不想分享的行。",
+    "sendOpen": "打开表单 ↗"
   }
 }

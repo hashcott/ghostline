@@ -14,8 +14,11 @@ const svc = vi.hoisted(() => ({
   SetDPIEnabled: vi.fn(() => Promise.resolve()),
   GetSettings: vi.fn(() => Promise.resolve(null)),
   DPIStrategies: vi.fn(() => Promise.resolve([])),
+  ReportIssueURL: vi.fn(() => Promise.resolve("https://github.com/hashcott/ghostline/issues/new?template=bug.yml&version=0.9.2")),
 }));
 vi.mock("./api", () => ({ Service: svc }));
+const browser = vi.hoisted(() => ({ OpenURL: vi.fn((_: string) => Promise.resolve()) }));
+vi.mock("@wailsio/runtime", () => ({ Browser: browser }));
 
 const show = (over: object = {}) =>
   act(() =>
@@ -130,4 +133,28 @@ test("full: overview speaks up only when a site does not open", () => {
   expect(useGhost.getState().page).toBe("dpi");
   fireEvent.click(button("Bỏ qua"));
   expect(container).toBeEmptyDOMElement();
+});
+
+test("send result: only what is left in the box reaches the form", async () => {
+  render(<Sites />);
+  expect(screen.queryByRole("button", { name: "Gửi kết quả" })).toBeNull(); // nothing checked yet
+  show({ sites: [{ host: "x.com", state: "blocked" }, { host: "private.example", state: "ok" }, { host: "youtube.com", state: "none" }] });
+  fireEvent.click(button("Gửi kết quả"));
+  const box = screen.getByRole("textbox", { name: "Gửi kết quả" });
+  expect(box).toHaveValue("bypass: zapret2/z-split\nx.com: blocked\nprivate.example: ok");
+  expect(browser.OpenURL).not.toHaveBeenCalled();
+  fireEvent.change(box, { target: { value: "bypass: zapret2/z-split\nx.com: blocked" } });
+  fireEvent.click(button("Mở biểu mẫu ↗"));
+  await waitFor(() => expect(browser.OpenURL).toHaveBeenCalled());
+  const q = new URL(browser.OpenURL.mock.calls[0][0]).searchParams;
+  expect(Object.fromEntries(q)).toEqual({ template: "network.yml", version: "0.9.2", result: "bypass: zapret2/z-split\nx.com: blocked" });
+});
+
+test("simple: a finished fix can be sent, a site the user blocks cannot", () => {
+  render(<SimpleView onOpenLogs={() => {}} />);
+  show({ fix: { site: "roblox.com", step: 3, outcome: "bypass" } });
+  fireEvent.click(button("Gửi kết quả"));
+  expect(screen.getByRole("textbox", { name: "Gửi kết quả" })).toHaveValue("bypass: zapret2/z-split\nroblox.com: bypass");
+  show({ fix: { site: "roblox.com", step: 1, outcome: "rule" } });
+  expect(screen.queryByRole("button", { name: "Gửi kết quả" })).toBeNull();
 });

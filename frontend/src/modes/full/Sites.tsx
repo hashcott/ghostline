@@ -6,6 +6,7 @@ import { isConnected } from "../../app/format";
 import { cannotOpen, closeFix, fixSite, fixWorked, hostOf, refreshSettings, retryFix } from "../../app/sites";
 import { Banner } from "../../components/neon/Banner";
 import { Chip } from "../../components/neon/Chip";
+import { SendResult } from "../../components/SendResult";
 import { describeError } from "../../i18n";
 import css from "./full.module.css";
 import own from "./Sites.module.css";
@@ -150,7 +151,10 @@ export function Sites() {
           );
         })}
       </ul>
-      <div className={css.dim}>{t("fix.note")}</div>
+      <div className={css.row}>
+        <span className={css.dim} style={{ flex: 1 }}>{t("fix.note")}</span>
+        <SendResult />
+      </div>
     </div>
   );
 }

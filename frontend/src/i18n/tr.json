@@ -341,6 +341,7 @@
     "about": "Ghostline {{version}} · geliştiren {{author}}",
     "github": "GitHub ↗",
     "report": "Sorun bildir ↗",
+    "donate": "Bağış yap ↗",
     "update": "Yeni sürüm {{tag}} ↗",
     "checkUpdate": "Güncellemeleri denetle",
     "checking": "Denetleniyor…",
@@ -1314,6 +1315,9 @@
       "off": "Engelli olabilir, DPI aşma kapalı",
       "rule": "Listeleriniz engelliyor",
       "none": "Henüz denetlenmedi"
-    }
+    },
+    "send": "Sonucu gönder",
+    "sendNote": "Bu, GitHub'da herkese açık bir form açar; aşağıdaki metin ile Ghostline sürümünüz, işletim sisteminiz ve paketiniz doldurulmuş olur. Form açıldığında GitHub bu bilgileri alır; ancak siz gönderince herkese açık olur. Paylaşmak istemediğiniz satırları silin.",
+    "sendOpen": "Formu aç ↗"
   }
 }

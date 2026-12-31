@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discord ve Roblox açılmıyor mu? Ghostline'ı deneyin</title>
+<meta name="description" content="Discord'a veya Roblox'a giremiyorsanız: Ghostline, şifreli DNS ve DPI atlatmayı tek düğmeyle açan ücretsiz, açık kaynaklı bir programdır. VPN değildir. Türkiye'deki ağlarda test ediliyor.">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://hashcott.github.io/ghostline/tr/">
+<link rel="alternate" hreflang="tr" href="https://hashcott.github.io/ghostline/tr/">
+<link rel="alternate" hreflang="x-default" href="https://hashcott.github.io/ghostline/">
+<link rel="icon" href="../appicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css?v=2">
+<style>
+  .get { display: inline-block; padding: 14px 24px; border-radius: 6px; background: var(--text); color: var(--bg); font-weight: 600; text-decoration: none; }
+  .get:hover { background: #fff; }
+  .prose p.small { color: var(--dim); font-size: 15px; }
+</style>
+</head>
+<body>
+<!-- Written in Turkish, not translated by i18n.js: search engines read this
+     page as it is. Keep the claims to what testers in Turkey have confirmed. -->
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="../">Ghostline</a>
+    <nav class="pages" aria-label="Ghostline">
+      <a href="../">İndir</a>
+      <a href="../guide.html">Kılavuz</a>
+      <a href="../faq.html">SSS</a>
+      <a href="../donate.html">Bağış</a>
+    </nav>
+    <span class="gh"><a href="https://github.com/hashcott/ghostline">GitHub</a></span>
+  </header>
+  <main>
+    <div class="page-head">
+      <h1>Discord ve Roblox açılmıyor mu?</h1>
+      <p>Ghostline, şifreli DNS ve DPI atlatmayı tek düğmeyle açar. Ücretsiz ve açık kaynaklıdır. VPN değildir: trafiğiniz başka bir sunucudan geçmez.</p>
+    </div>
+    <article class="prose">
+      <p><a class="get" href="https://github.com/hashcott/ghostline/releases/latest/download/ghostline-amd64-installer.exe">Windows için indir</a></p>
+      <p class="small">Windows 10 ve 11, 64 bit. macOS ve Linux için <a href="../">indirme sayfasına</a> bakın.</p>
+
+      <blockquote class="callout">
+        <span class="callout-title">Test aşamasında</span>
+        <p>Ghostline Türkiye'deki internet sağlayıcılarında henüz yeterince denenmedi. Sizde çalışmayabilir. Çalışsa da çalışmasa da <a href="#sonuc">sonucu bize yazın</a>.</p>
+      </blockquote>
+
+      <h2>Nasıl kullanılır?</h2>
+      <ol>
+        <li>Programı indirip kurun. Dosya henüz dijital olarak imzalı değil, bu yüzden Windows uyarı gösterir. Dosyanın SHA-256 değerini <a href="https://github.com/hashcott/ghostline/releases/latest">sürüm sayfasındaki</a> <code>SHA256SUMS</code> ile karşılaştırın, aynıysa <strong>Ek bilgi</strong> ve <strong>Yine de çalıştır</strong>'a tıklayın.</li>
+        <li>GoodbyeDPI, zapret veya başka bir DPI aracı çalışıyorsa önce onu kapatın.</li>
+        <li>Ghostline'ı açın, <strong>DNS + DPI atlatma</strong> seviyesini seçin ve güç düğmesine basın.</li>
+        <li>Roblox için bağlandıktan sonra <strong>+ Açmak istediğiniz siteyi ekleyin</strong>'e tıklayıp <code>roblox.com</code> yazın. Discord zaten listededir.</li>
+        <li>Sayfayı yenileyin veya Discord'u yeniden başlatın.</li>
+      </ol>
+
+      <h2 id="sonuc">Sonucu yazın</h2>
+      <p>Hangi sağlayıcıda neyin açıldığını bilmemiz gerekiyor: Discord, Discord sesli sohbet, Roblox. Form GitHub'dadır, herkese açıktır ve GitHub hesabı ister.</p>
+      <p><a href="https://github.com/hashcott/ghostline/issues/new?template=network.yml">Sonuç formunu aç</a></p>
+
+      <h2>Sık sorulanlar</h2>
+      <h3>Antivirüsüm neden uyarı veriyor?</h3>
+      <p>DPI atlatma, ağ paketlerini değiştiren WinDivert sürücüsünü kullanır. Bazı antivirüsler bu tür araçları tehdit olarak işaretler. Kaynak kodunun tamamı <a href="https://github.com/hashcott/ghostline">GitHub</a>'dadır.</p>
+      <h3>Oyunlarda ping artar mı?</h3>
+      <p>Trafiğiniz bir VPN sunucusuna gitmediği için araya ek bir durak girmez.</p>
+      <h3>Kapatınca ne olur?</h3>
+      <p>Ghostline, bağlanmadan önceki DNS ayarınızı geri yükler. Program çökerse de aynısını yapar.</p>
+      <h3>Verilerim toplanıyor mu?</h3>
+      <p>Hayır. Telemetri, hesap veya analiz yoktur. Ayrıntılar <a href="../disclaimer.html#privacy">gizlilik politikasında</a>.</p>
+
+      <h2>Teşekkürler</h2>
+      <p>DPI atlatmayı yapan motorlar <a href="https://github.com/bol-van/zapret2">zapret2</a> ve <a href="https://github.com/ValdikSS/GoodbyeDPI">GoodbyeDPI</a>'dır. Ghostline bunlara arayüz, şifreli DNS ve otomatik ayar ekler.</p>
+    </article>
+  </main>
+  <footer>
+    <p>Ghostline, GPL-3.0 lisanslı açık kaynaklı bir yazılımdır. Bulunduğunuz ülkenin yasalarına uygun kullanın. <a href="../disclaimer.html">Sorumluluk reddi</a>.</p>
+    <nav>
+      <a href="https://github.com/hashcott/ghostline">Kaynak kodu</a>
+      <a href="../donate.html">Bağış</a>
+      <a href="../report.html">Sorun bildir</a>
+    </nav>
+  </footer>
+</div>
+</body>
+</html>

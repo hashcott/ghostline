@@ -183,6 +183,7 @@ Ghostline ist kostenlos und Open Source. Bitte ziehen Sie in Betracht, zuerst di
 
 <p align="center">
   <a href="https://paypal.me/hashcott"><img src="https://img.shields.io/badge/PayPal-hashcott-00457C?logo=paypal&logoColor=white" alt="Mit PayPal spenden"></a>
+  <a href="https://buymeacoffee.com/hashcott"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-hashcott-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
 </p>
 
 **Stablecoins (USDT / USDC — nur BNB Smart Chain BEP20 oder Arc):**

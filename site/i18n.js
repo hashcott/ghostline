@@ -55,7 +55,7 @@ window.SiteI18n = (() => {
   const chrome = {
     vi: {
       pages: { index: "Tải về", guide: "Hướng dẫn", faq: "Hỏi đáp", changelog: "Thay đổi", report: "Báo lỗi", disclaimer: "Miễn trừ trách nhiệm" },
-      source: "Mã nguồn", issues: "Báo lỗi", privacy: "Quyền riêng tư", privacyAnchor: "#quyền-riêng-tư",
+      donate: "Ủng hộ", source: "Mã nguồn", issues: "Báo lỗi", privacy: "Quyền riêng tư", privacyAnchor: "#quyền-riêng-tư",
       gh: "Mã nguồn Ghostline trên GitHub",
       star: (n) => `Tặng sao cho Ghostline trên GitHub${n ? `, hiện có ${n} sao` : ""}`,
       license: "Ghostline là phần mềm mã nguồn mở theo giấy phép GPL-3.0.",
@@ -67,7 +67,7 @@ window.SiteI18n = (() => {
     },
     en: {
       pages: { index: "Download", guide: "Guide", faq: "FAQ", changelog: "Changelog", report: "Report", disclaimer: "Disclaimer" },
-      source: "Source code", issues: "Report a problem", privacy: "Privacy", privacyAnchor: "#privacy",
+      donate: "Donate", source: "Source code", issues: "Report a problem", privacy: "Privacy", privacyAnchor: "#privacy",
       gh: "Ghostline's source code on GitHub",
       star: (n) => `Star Ghostline on GitHub${n ? `, ${n} stars so far` : ""}`,
       license: "Ghostline is open-source software under the GPL-3.0 license.",
@@ -79,7 +79,7 @@ window.SiteI18n = (() => {
     },
     zh: {
       pages: { index: "下载", guide: "使用指南", faq: "常见问题", changelog: "更新日志", report: "反馈问题", disclaimer: "免责声明" },
-      source: "源代码", issues: "反馈问题", privacy: "隐私政策", privacyAnchor: "#privacy",
+      donate: "赞助", source: "源代码", issues: "反馈问题", privacy: "隐私政策", privacyAnchor: "#privacy",
       gh: "GitHub 上的 Ghostline 源代码",
       star: (n) => `在 GitHub 上为 Ghostline 点星${n ? `（当前 ${n} 星）` : ""}`,
       license: "Ghostline 是基于 GPL-3.0 协议的开源软件。",
@@ -91,7 +91,7 @@ window.SiteI18n = (() => {
     },
     "zh-TW": {
       pages: { index: "下載", guide: "使用指南", faq: "常見問題", changelog: "更新日誌", report: "回報問題", disclaimer: "免責聲明" },
-      source: "原始碼", issues: "回報問題", privacy: "隱私權政策", privacyAnchor: "#privacy",
+      donate: "贊助", source: "原始碼", issues: "回報問題", privacy: "隱私權政策", privacyAnchor: "#privacy",
       gh: "GitHub 上的 Ghostline 原始碼",
       star: (n) => `在 GitHub 上為 Ghostline 加上星號${n ? `（目前 ${n} 顆星）` : ""}`,
       license: "Ghostline 是採用 GPL-3.0 授權的開源軟體。",
@@ -103,7 +103,7 @@ window.SiteI18n = (() => {
     },
     es: {
       pages: { index: "Descargar", guide: "Guía", faq: "Preguntas", changelog: "Cambios", report: "Reportar", disclaimer: "Aviso legal" },
-      source: "Código fuente", issues: "Reportar un problema", privacy: "Privacidad", privacyAnchor: "#privacy",
+      donate: "Donar", source: "Código fuente", issues: "Reportar un problema", privacy: "Privacidad", privacyAnchor: "#privacy",
       gh: "Código fuente de Ghostline en GitHub",
       star: (n) => `Dar estrella a Ghostline en GitHub${n ? `, ${n} estrellas hasta ahora` : ""}`,
       license: "Ghostline es software libre bajo la licencia GPL-3.0.",
@@ -115,7 +115,7 @@ window.SiteI18n = (() => {
     },
     de: {
       pages: { index: "Download", guide: "Anleitung", faq: "FAQ", changelog: "Änderungen", report: "Melden", disclaimer: "Haftungsausschluss" },
-      source: "Quellcode", issues: "Problem melden", privacy: "Datenschutz", privacyAnchor: "#privacy",
+      donate: "Spenden", source: "Quellcode", issues: "Problem melden", privacy: "Datenschutz", privacyAnchor: "#privacy",
       gh: "Ghostline-Quellcode auf GitHub",
       star: (n) => `Ghostline auf GitHub einen Stern geben${n ? ` (${n} Sterne)` : ""}`,
       license: "Ghostline ist Open-Source-Software unter der GPL-3.0-Lizenz.",
@@ -127,7 +127,7 @@ window.SiteI18n = (() => {
     },
     ja: {
       pages: { index: "ダウンロード", guide: "ガイド", faq: "FAQ", changelog: "更新履歴", report: "不具合報告", disclaimer: "免責事項" },
-      source: "ソースコード", issues: "問題を報告", privacy: "プライバシー", privacyAnchor: "#privacy",
+      donate: "寄付", source: "ソースコード", issues: "問題を報告", privacy: "プライバシー", privacyAnchor: "#privacy",
       gh: "GitHub 上の Ghostline ソースコード",
       star: (n) => `GitHub で Ghostline にスターを付ける${n ? `（現在 ${n}）` : ""}`,
       license: "Ghostline は GPL-3.0 ライセンスのオープンソースソフトウェアです。",
@@ -139,7 +139,7 @@ window.SiteI18n = (() => {
     },
     ko: {
       pages: { index: "다운로드", guide: "가이드", faq: "FAQ", changelog: "변경 이력", report: "오류 제보", disclaimer: "면책 조항" },
-      source: "소스 코드", issues: "문제 제보", privacy: "개인정보", privacyAnchor: "#privacy",
+      donate: "후원", source: "소스 코드", issues: "문제 제보", privacy: "개인정보", privacyAnchor: "#privacy",
       gh: "GitHub의 Ghostline 소스 코드",
       star: (n) => `GitHub에서 Ghostline에 스타 주기${n ? ` (현재 ${n}개)` : ""}`,
       license: "Ghostline은 GPL-3.0 라이선스 하의 오픈 소스 소프트웨어입니다.",
@@ -151,7 +151,7 @@ window.SiteI18n = (() => {
     },
     fr: {
       pages: { index: "Télécharger", guide: "Guide", faq: "FAQ", changelog: "Nouveautés", report: "Signaler", disclaimer: "Avertissement" },
-      source: "Code source", issues: "Signaler un problème", privacy: "Confidentialité", privacyAnchor: "#privacy",
+      donate: "Faire un don", source: "Code source", issues: "Signaler un problème", privacy: "Confidentialité", privacyAnchor: "#privacy",
       gh: "Code source de Ghostline sur GitHub",
       star: (n) => `Ajouter une étoile à Ghostline sur GitHub${n ? ` (${n} étoiles)` : ""}`,
       license: "Ghostline est un logiciel libre sous licence GPL-3.0.",
@@ -163,7 +163,7 @@ window.SiteI18n = (() => {
     },
     ru: {
       pages: { index: "Скачать", guide: "Руководство", faq: "Вопросы", changelog: "Изменения", report: "Сообщить", disclaimer: "Отказ от ответственности" },
-      source: "Исходный код", issues: "Сообщить о проблеме", privacy: "Конфиденциальность", privacyAnchor: "#privacy",
+      donate: "Поддержать", source: "Исходный код", issues: "Сообщить о проблеме", privacy: "Конфиденциальность", privacyAnchor: "#privacy",
       gh: "Исходный код Ghostline на GitHub",
       star: (n) => `Поставить звезду Ghostline на GitHub${n ? ` (${n})` : ""}`,
       license: "Ghostline — свободное ПО под лицензией GPL-3.0.",
@@ -175,7 +175,7 @@ window.SiteI18n = (() => {
     },
     tr: {
       pages: { index: "İndir", guide: "Kılavuz", faq: "SSS", changelog: "Değişiklikler", report: "Bildir", disclaimer: "Sorumluluk Reddi" },
-      source: "Kaynak kodu", issues: "Sorun bildir", privacy: "Gizlilik", privacyAnchor: "#privacy",
+      donate: "Bağış", source: "Kaynak kodu", issues: "Sorun bildir", privacy: "Gizlilik", privacyAnchor: "#privacy",
       gh: "GitHub’da Ghostline kaynak kodu",
       star: (n) => `GitHub’da Ghostline’a yıldız ver${n ? ` (${n} yıldız)` : ""}`,
       license: "Ghostline, GPL-3.0 lisanslı açık kaynaklı bir yazılımdır.",
@@ -187,7 +187,7 @@ window.SiteI18n = (() => {
     },
     "pt-BR": {
       pages: { index: "Baixar", guide: "Guia", faq: "Perguntas", changelog: "Mudanças", report: "Reportar", disclaimer: "Aviso legal" },
-      source: "Código-fonte", issues: "Reportar um problema", privacy: "Privacidade", privacyAnchor: "#privacy",
+      donate: "Doar", source: "Código-fonte", issues: "Reportar um problema", privacy: "Privacidade", privacyAnchor: "#privacy",
       gh: "Código-fonte do Ghostline no GitHub",
       star: (n) => `Dar estrela ao Ghostline no GitHub${n ? ` (${n} estrelas)` : ""}`,
       license: "Ghostline é software livre sob a licença GPL-3.0.",
@@ -199,7 +199,7 @@ window.SiteI18n = (() => {
     },
     uk: {
       pages: { index: "Завантажити", guide: "Посібник", faq: "Питання", changelog: "Зміни", report: "Повідомити", disclaimer: "Відмова від відповідальності" },
-      source: "Вихідний код", issues: "Повідомити про проблему", privacy: "Конфіденційність", privacyAnchor: "#privacy",
+      donate: "Підтримати", source: "Вихідний код", issues: "Повідомити про проблему", privacy: "Конфіденційність", privacyAnchor: "#privacy",
       gh: "Вихідний код Ghostline на GitHub",
       star: (n) => `Поставити зірку Ghostline на GitHub${n ? ` (${n})` : ""}`,
       license: "Ghostline — вільне ПЗ під ліцензією GPL-3.0.",
@@ -211,7 +211,7 @@ window.SiteI18n = (() => {
     },
     ar: {
       pages: { index: "تنزيل", guide: "الدليل", faq: "الأسئلة", changelog: "التغييرات", report: "الإبلاغ", disclaimer: "إخلاء المسؤولية" },
-      source: "الشيفرة المصدرية", issues: "الإبلاغ عن مشكلة", privacy: "الخصوصية", privacyAnchor: "#privacy",
+      donate: "تبرّع", source: "الشيفرة المصدرية", issues: "الإبلاغ عن مشكلة", privacy: "الخصوصية", privacyAnchor: "#privacy",
       gh: "الشيفرة المصدرية لـ Ghostline على GitHub",
       star: (n) => `أضف نجمة لـ Ghostline على GitHub${n ? ` (${n} نجمة)` : ""}`,
       license: "Ghostline برنامج مفتوح المصدر بموجب رخصة GPL-3.0.",
