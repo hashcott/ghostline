@@ -4,7 +4,7 @@ import { Browser } from "@wailsio/runtime";
 import { Service, type Adapter, type Cert, type InstallInfo } from "../../../app/api";
 import { useGhost } from "../../../app/store";
 import { useUpdate } from "../../../app/format";
-import { saveSettings } from "../../../app/settings";
+import { refreshSettings, saveSettings } from "../../../app/settings";
 import { describeError, initI18n, LANG_LABEL, LANGS } from "../../../i18n";
 import { Toggle } from "../../../components/neon/Toggle";
 import { NumberField } from "../../../components/neon/NumberField";
@@ -115,7 +115,7 @@ export function Settings() {
           <span>{t("settings.language")}</span>
           <div className={css.row}>
             {LANGS.map((l) => (
-              <Chip key={l} active={settings.language === l} onClick={() => void initI18n(l).then(() => save((s) => ({ ...s, language: l })))}>
+              <Chip key={l} active={settings.language === l} onClick={() => void initI18n(l).then(() => save((s) => ({ ...s, language: l }))).then(refreshSettings)}>
                 {LANG_LABEL[l]}
               </Chip>
             ))}

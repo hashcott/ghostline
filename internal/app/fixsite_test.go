@@ -239,6 +239,26 @@ func TestAutotune_KeepsTheBestDespiteADeadSite(t *testing.T) {
 	require.Equal(t, []string{"x.com"}, h.o.Snapshot().BlockedSites)
 }
 
+func TestAutotune_RegionalStrategyOnlyInItsLanguage(t *testing.T) {
+	for lang, want := range map[string][]string{
+		"ru": {"z-split", "z-disorder", "z-fake"},
+		"tr": {"z-split", "z-disorder", "z-tr-1"}, // z-tr-1 opens it: z-fake is not needed
+	} {
+		h := fixHarness(t, true, always(probe.StageOK))
+		h.setSettings(func(s *store.Settings) { s.Language = lang })
+		h.prober.set(func(site string, _ int) probe.Stage {
+			if site == "discord.com" && h.strategy() != "z-tr-1" {
+				return probe.StageTLS
+			}
+			return probe.StageOK
+		}, nil)
+		h.o.update(func(s *Snapshot) { s.BlockedSites = []string{"discord.com"} })
+		var tried []string
+		_ = h.o.Autotune(context.Background(), func(_, p string, _, _ int) { tried = append(tried, p) })
+		require.Equal(t, want, tried, lang)
+	}
+}
+
 func TestAutotune_NothingBetterKeepsTheOldStrategy(t *testing.T) {
 	h := fixHarness(t, true, always(probe.StageOK))
 	h.prober.set(func(site string, _ int) probe.Stage {
@@ -264,4 +284,24 @@ func TestService_FixSite(t *testing.T) {
 	require.Eventually(t, func() bool { s.CancelFix(); return h.o.Snapshot().Fix == SiteFix{} }, time.Second, 5*time.Millisecond)
 	require.NoError(t, h.o.Disconnect(context.Background()))
 	require.Equal(t, CodeNotConnected, s.FixSite(wanted).(*AppError).Code)
+}
+
+func TestSaveSettings_TurkishAddsRobloxOnce(t *testing.T) {
+	s := newSvc(t)
+	st := store.DefaultSettings()
+	require.NoError(t, s.box.Save(st))
+	setLang := func(l string) []string {
+		n := s.svc.GetSettings()
+		n.Language = l
+		require.NoError(t, s.svc.SaveSettings(n))
+		return s.svc.GetSettings().ProbeSites
+	}
+	with := append(store.DefaultSettings().ProbeSites, "roblox.com")
+	require.Equal(t, with, setLang("tr"))
+	require.Equal(t, with, setLang("tr"), "not added twice")
+	require.Equal(t, with, setLang("en"), "kept: the user may want it")
+
+	st.Language, st.ProbeSites = "en", []string{"youtube.com"}
+	require.NoError(t, s.box.Save(st))
+	require.Equal(t, []string{"youtube.com"}, setLang("tr"), "an edited list stays")
 }

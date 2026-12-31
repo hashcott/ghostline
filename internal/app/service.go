@@ -300,6 +300,9 @@ func (s *Service) saveSettings(n store.Settings, owned bool) error {
 	n.Proxy.Upstreams = old.Proxy.Upstreams
 	n.Pinned = old.Pinned
 	n.ProbeSites = old.ProbeSites // only through FixSite and RemoveSite
+	if n.Language == "tr" && old.Language != "tr" && slices.Equal(old.ProbeSites, store.DefaultSettings().ProbeSites) {
+		n.ProbeSites = append(slices.Clone(old.ProbeSites), "roblox.com") // blocked in Turkey
+	}
 	if n.PinnedOnly && len(n.Pinned) == 0 {
 		n.PinnedOnly = false // nothing to use: would only fail to connect
 	}

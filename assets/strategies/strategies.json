@@ -24,6 +24,17 @@
       "quic": []
     },
     {
+      "id": "z-tr-1",
+      "name": {
+        "vi": "Thổ Nhĩ Kỳ 1", "en": "Turkey 1", "zh": "土耳其 1", "zh-TW": "土耳其 1",
+        "es": "Turquía 1", "de": "Türkei 1", "ja": "トルコ 1", "ko": "튀르키예 1",
+        "fr": "Turquie 1", "ru": "Турция 1", "tr": "Türkiye 1", "pt-BR": "Turquia 1",
+        "uk": "Туреччина 1", "ar": "تركيا 1"
+      },
+      "tcp": ["--payload=tls_client_hello", "--lua-desync=multidisorder:pos=2:seqovl=1"],
+      "quic": []
+    },
+    {
       "id": "z-fake",
       "name": {
         "vi": "Mạnh", "en": "Strong", "zh": "强力", "zh-TW": "強力",
@@ -44,6 +55,28 @@
       },
       "tcp": ["--lua-desync=fake:blob=fake_default_tls:ip_autottl=-2,3-20", "--lua-desync=fakeddisorder:pos=1,midsld"],
       "quic": ["--lua-desync=fake:blob=fake_default_quic:repeats=11"]
+    },
+    {
+      "id": "z-tr-2",
+      "name": {
+        "vi": "Thổ Nhĩ Kỳ 2", "en": "Turkey 2", "zh": "土耳其 2", "zh-TW": "土耳其 2",
+        "es": "Turquía 2", "de": "Türkei 2", "ja": "トルコ 2", "ko": "튀르키예 2",
+        "fr": "Turquie 2", "ru": "Турция 2", "tr": "Türkiye 2", "pt-BR": "Turquia 2",
+        "uk": "Туреччина 2", "ar": "تركيا 2"
+      },
+      "tcp": ["--payload=tls_client_hello", "--lua-desync=multisplit:blob=fake_default_tls:ip_ttl=5:pos=2:nodrop:repeats=1"],
+      "quic": []
+    },
+    {
+      "id": "z-tr-3",
+      "name": {
+        "vi": "Thổ Nhĩ Kỳ 3", "en": "Turkey 3", "zh": "土耳其 3", "zh-TW": "土耳其 3",
+        "es": "Turquía 3", "de": "Türkei 3", "ja": "トルコ 3", "ko": "튀르키예 3",
+        "fr": "Turquie 3", "ru": "Турция 3", "tr": "Türkiye 3", "pt-BR": "Turquia 3",
+        "uk": "Туреччина 3", "ar": "تركيا 3"
+      },
+      "tcp": ["--payload=tls_client_hello", "--lua-desync=fake:blob=0x00000000:ip_ttl=5:repeats=1"],
+      "quic": []
     }
   ]
 }
