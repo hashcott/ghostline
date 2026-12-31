@@ -183,6 +183,7 @@ Ghostline مجاني ومفتوح المصدر. يرجى التفكير أولا
 
 <p align="center">
   <a href="https://paypal.me/hashcott"><img src="https://img.shields.io/badge/PayPal-hashcott-00457C?logo=paypal&logoColor=white" alt="التبرع عبر PayPal"></a>
+  <a href="https://buymeacoffee.com/hashcott"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-hashcott-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
 </p>
 
 **العملات المستقرة (USDT / USDC — على شبكة BNB Smart Chain BEP20 أو Arc فقط):**

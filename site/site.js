@@ -10,7 +10,7 @@ window.Site = (() => {
   const STR = I18N ? I18N.chrome : {
     vi: {
       pages: { index: "Tải về", guide: "Hướng dẫn", faq: "Hỏi đáp", changelog: "Thay đổi", report: "Báo lỗi", disclaimer: "Miễn trừ trách nhiệm" },
-      source: "Mã nguồn", issues: "Báo lỗi", privacy: "Quyền riêng tư", privacyAnchor: "#quyền-riêng-tư",
+      donate: "Ủng hộ", source: "Mã nguồn", issues: "Báo lỗi", privacy: "Quyền riêng tư", privacyAnchor: "#quyền-riêng-tư",
       gh: "Mã nguồn Ghostline trên GitHub",
       star: (n) => `Tặng sao cho Ghostline trên GitHub${n ? `, hiện có ${n} sao` : ""}`,
       license: "Ghostline là phần mềm mã nguồn mở theo giấy phép GPL-3.0.",
@@ -22,7 +22,7 @@ window.Site = (() => {
     },
     en: {
       pages: { index: "Download", guide: "Guide", faq: "FAQ", changelog: "Changelog", report: "Report", disclaimer: "Disclaimer" },
-      source: "Source code", issues: "Report a problem", privacy: "Privacy", privacyAnchor: "#privacy",
+      donate: "Donate", source: "Source code", issues: "Report a problem", privacy: "Privacy", privacyAnchor: "#privacy",
       gh: "Ghostline's source code on GitHub",
       star: (n) => `Star Ghostline on GitHub${n ? `, ${n} stars so far` : ""}`,
       license: "Ghostline is open-source software under the GPL-3.0 license.",
@@ -82,6 +82,8 @@ window.Site = (() => {
         <a href="${GH}">${s.source}</a>
         <a href="${GH}/releases">Releases</a>
         <a href="report.html">${s.issues}</a>
+        <a href="donate.html">${s.donate}</a>
+        ${lang === "tr" ? '<a href="tr/">Discord ve Roblox</a>' : ""}
         <a href="disclaimer.html${s.privacyAnchor}">${s.privacy}</a>
         <a href="disclaimer.html">${s.pages.disclaimer}</a>
         <a href="llms.txt">llms.txt</a>

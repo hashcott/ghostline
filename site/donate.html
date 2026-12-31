@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ủng hộ Ghostline</title>
+<meta name="description" content="Ủng hộ Ghostline và các dự án mã nguồn mở mà nó dùng.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="appicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=2">
+</head>
+<body data-page="donate">
+<div class="wrap">
+  <header class="bar" id="bar"></header>
+  <main>
+    <div class="page-head">
+      <h1 id="title">Ủng hộ</h1>
+    </div>
+    <article class="prose" id="doc"></article>
+  </main>
+  <footer id="foot"></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="i18n.js?v=3"></script>
+<script src="site.js?v=3"></script>
+<script>
+(() => {
+  // The README's donation section, so the addresses live in one place.
+  const SRC = {
+    vi: { file: "README.vi.md", heading: /^## (?:💖\s*)?Ủng hộ/ },
+    en: { file: "README.md", heading: /^## (?:💖\s*)?Donate/ },
+  };
+  const $ = (id) => document.getElementById(id);
+  Site.onLang((lang) => {
+    const s = SRC[Site.docLang];
+    const title = (SiteI18n.chrome[lang] || SiteI18n.chrome.en).donate;
+    document.title = `${title} · Ghostline`;
+    $("title").textContent = title;
+    Site.fill($("doc"), async () => {
+      const md = Site.section(await Site.fetchMd(`docs/${s.file}`), s.heading);
+      if (!md) throw new Error("no donation section");
+      return Site.render(md, s.file);
+    }, `${Site.GH}/blob/main/${s.file}`);
+  });
+})();
+</script>
+</body>
+</html>

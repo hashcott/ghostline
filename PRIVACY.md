@@ -25,6 +25,8 @@ Ghostline only contacts external hosts for these explicit purposes:
 5. **Community blocklists / rules** you explicitly add or enable from the catalog (fetched on schedule from their listed upstream URLs).
 6. **Optional reachability probes** against the test sites listed in Settings to detect ISP blocking or suggest DPI auto-tune.
 
+Ghostline never sends a report by itself. **Send result** first shows you the text, including the names of the sites in your list, and lets you edit it. Only when you click **Open the form** does your browser open GitHub with that text and your Ghostline version, OS and package.
+
 ---
 
 ## Tiếng Việt
@@ -46,3 +48,5 @@ Ghostline chỉ kết nối ra ngoài cho đúng những mục đích minh bạc
 4. **Kiểm tra phiên bản mới** (lúc khởi động và mỗi 6 giờ, có thể tắt trong Cài đặt): gọi GitHub Releases API để báo có bản mới. Quá trình tải về **chỉ chạy khi bạn bấm Cập nhật ngay** và bắt buộc xác thực `SHA256SUMS.sig` (`ed25519`) + SHA-256 (kèm `codesign` trên macOS).
 5. **Danh sách cộng đồng / bộ lọc** do chính bạn chủ động thêm hoặc bật trong danh mục.
 6. **Kiểm tra khả năng truy cập** tới các trang thử nghiệm trong Cài đặt để phát hiện nhà mạng chặn và gợi ý tự dò DPI.
+
+Ghostline không bao giờ tự gửi báo cáo. Nút **Gửi kết quả** cho bạn xem và sửa nội dung trước, gồm cả tên các trang trong danh sách của bạn. Chỉ khi bạn bấm **Mở biểu mẫu**, trình duyệt mới mở GitHub kèm nội dung đó cùng phiên bản Ghostline, hệ điều hành và gói cài.

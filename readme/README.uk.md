@@ -183,6 +183,7 @@ Ghostline — безкоштовний проєкт із відкритим ви
 
 <p align="center">
   <a href="https://paypal.me/hashcott"><img src="https://img.shields.io/badge/PayPal-hashcott-00457C?logo=paypal&logoColor=white" alt="Підтримати через PayPal"></a>
+  <a href="https://buymeacoffee.com/hashcott"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-hashcott-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
 </p>
 
 **Стейблкоїни (USDT / USDC — лише мережі BNB Smart Chain BEP20 або Arc):**

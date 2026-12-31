@@ -341,6 +341,7 @@
     "about": "Ghostline {{version}} · tác giả {{author}}",
     "github": "GitHub ↗",
     "report": "Báo lỗi ↗",
+    "donate": "Ủng hộ ↗",
     "update": "Có bản mới {{tag}} ↗",
     "checkUpdate": "Kiểm tra cập nhật",
     "checking": "Đang kiểm tra…",
@@ -1314,6 +1315,9 @@
       "off": "Có thể bị chặn, đang tắt vượt DPI",
       "rule": "Bị danh sách của bạn chặn",
       "none": "Chưa kiểm tra"
-    }
+    },
+    "send": "Gửi kết quả",
+    "sendNote": "Nút dưới mở một biểu mẫu công khai trên GitHub, điền sẵn nội dung này cùng phiên bản Ghostline, hệ điều hành và gói cài. GitHub nhận được ngay khi biểu mẫu mở ra; chỉ khi bạn bấm gửi ở đó thì mới công khai. Hãy xoá dòng nào bạn không muốn chia sẻ.",
+    "sendOpen": "Mở biểu mẫu ↗"
   }
 }

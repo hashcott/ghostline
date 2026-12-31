@@ -15,6 +15,7 @@ import { Backup } from "./settings/Backup";
 import { Dialog } from "../Dialog";
 import { UpdateAction } from "../../../components/UpdateAction";
 import { openIssueForm } from "../../../app/report";
+import { DONATE_URL } from "../../../brand";
 
 export function Settings() {
   const { t } = useTranslation();
@@ -279,6 +280,7 @@ export function Settings() {
         <div className={css.row}>
           <span className={css.dim} style={{ flex: 1 }}>{t("settings.about", { version: info.version, author: info.author })}</span>
           <Chip onClick={() => void openIssueForm()}>{t("settings.report")}</Chip>
+          <Chip onClick={() => void Browser.OpenURL(DONATE_URL)}>{t("settings.donate")}</Chip>
           <Chip onClick={() => void Browser.OpenURL(info.repoUrl)}>{t("settings.github")}</Chip>
         </div>
       )}

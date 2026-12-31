@@ -341,6 +341,7 @@
     "about": "Ghostline {{version}} · 제작: {{author}}",
     "github": "GitHub ↗",
     "report": "문제 신고 ↗",
+    "donate": "후원 ↗",
     "update": "새 버전 {{tag}} ↗",
     "checkUpdate": "업데이트 확인",
     "checking": "확인 중…",
@@ -1314,6 +1315,9 @@
       "off": "차단된 듯함, DPI 우회 꺼짐",
       "rule": "내 목록에서 차단됨",
       "none": "확인 전"
-    }
+    },
+    "send": "결과 보내기",
+    "sendNote": "GitHub의 공개 양식이 열리고 아래 내용과 Ghostline 버전, 운영체제, 패키지가 채워집니다. 양식이 열릴 때 GitHub에 이 정보가 전달되며, 제출해야만 공개됩니다. 공유하고 싶지 않은 줄은 지우세요.",
+    "sendOpen": "양식 열기 ↗"
   }
 }

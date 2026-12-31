@@ -341,6 +341,7 @@
     "about": "Ghostline {{version}} · by {{author}}",
     "github": "GitHub ↗",
     "report": "Report a problem ↗",
+    "donate": "Donate ↗",
     "update": "New version {{tag}} ↗",
     "checkUpdate": "Check for updates",
     "checking": "Checking…",
@@ -1314,6 +1315,9 @@
       "off": "Maybe blocked, DPI bypass is off",
       "rule": "Blocked by your lists",
       "none": "Not checked yet"
-    }
+    },
+    "send": "Send result",
+    "sendNote": "This opens a public form on GitHub with the text below and your Ghostline version, OS and package filled in. GitHub receives it when the form opens; it becomes public only when you submit it. Delete any line you do not want to share.",
+    "sendOpen": "Open the form ↗"
   }
 }

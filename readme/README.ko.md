@@ -183,6 +183,7 @@ Ghostline은 무료 오픈소스 소프트웨어입니다. 먼저 Ghostline이 �
 
 <p align="center">
   <a href="https://paypal.me/hashcott"><img src="https://img.shields.io/badge/PayPal-hashcott-00457C?logo=paypal&logoColor=white" alt="PayPal로 후원하기"></a>
+  <a href="https://buymeacoffee.com/hashcott"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-hashcott-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
 </p>
 
 **스테이블코인 (USDT / USDC — BNB Smart Chain BEP20 또는 Arc 전용):**

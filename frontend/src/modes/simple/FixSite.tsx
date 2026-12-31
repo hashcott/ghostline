@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useGhost } from "../../app/store";
+import { SendResult } from "../../components/SendResult";
 import { closeFix, fixSite, fixWorked, hostOf, retryFix } from "../../app/sites";
 import { describeError } from "../../i18n";
 import css from "./FixSite.module.css";
@@ -114,6 +115,7 @@ export function FixSite({ asking, onClose }: { asking: boolean; onClose: () => v
           </>
         )}
       </div>
+      {outcome !== "rule" && outcome !== "off" && <SendResult />}
     </div>
   );
 }

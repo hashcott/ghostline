@@ -298,7 +298,7 @@ Splits the packets sent to DoH servers into pieces so the ISP has a harder time 
 
 **Sites you want to open**
 
-The sites Ghostline checks after connecting and every few minutes (default: youtube.com, discord.com, x.com, store.steampowered.com). Other sites open as usual without being here. Paste a link and click **Add** to check and fix a site, **Check all again** to test the list now, **×** to remove one.
+The sites Ghostline checks after connecting and every few minutes (default: youtube.com, discord.com, x.com, store.steampowered.com). Other sites open as usual without being here. Paste a link and click **Add** to check and fix a site, **Check all again** to test the list now, **×** to remove one. **Send result** opens a public GitHub form with the list and its results, to help improve Ghostline on your network; you see the text and can edit it first.
 
 | Result | Meaning |
 | --- | --- |

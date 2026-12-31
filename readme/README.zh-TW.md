@@ -183,6 +183,7 @@ Ghostline 為免費且開源的軟體。請優先考慮支持其所依賴的上�
 
 <p align="center">
   <a href="https://paypal.me/hashcott"><img src="https://img.shields.io/badge/PayPal-hashcott-00457C?logo=paypal&logoColor=white" alt="透過 PayPal 贊助"></a>
+  <a href="https://buymeacoffee.com/hashcott"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-hashcott-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
 </p>
 
 **穩定幣（USDT / USDC — 僅限 BNB Smart Chain BEP20 或 Arc 網路）：**

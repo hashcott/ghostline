@@ -341,6 +341,7 @@
     "about": "Ghostline {{version}} · por {{author}}",
     "github": "GitHub ↗",
     "report": "Reportar um problema ↗",
+    "donate": "Doar ↗",
     "update": "Nova versão {{tag}} ↗",
     "checkUpdate": "Verificar atualizações",
     "checking": "Verificando…",
@@ -1314,6 +1315,9 @@
       "off": "Talvez bloqueado, contorno de DPI desligado",
       "rule": "Bloqueado pelas suas listas",
       "none": "Ainda não verificado"
-    }
+    },
+    "send": "Enviar resultado",
+    "sendNote": "Isto abre um formulário público no GitHub com o texto abaixo e sua versão do Ghostline, sistema e pacote. O GitHub recebe esses dados quando o formulário abre; eles só ficam públicos quando você o envia. Apague as linhas que não quiser compartilhar.",
+    "sendOpen": "Abrir o formulário ↗"
   }
 }

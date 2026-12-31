@@ -341,6 +341,7 @@
     "about": "Ghostline {{version}} · 作者: {{author}}",
     "github": "GitHub ↗",
     "report": "問題を報告 ↗",
+    "donate": "寄付 ↗",
     "update": "新しいバージョン {{tag}} ↗",
     "checkUpdate": "アップデートを確認",
     "checking": "確認中…",
@@ -1314,6 +1315,9 @@
       "off": "ブロックの可能性、DPI 回避オフ",
       "rule": "リストでブロック中",
       "none": "未確認"
-    }
+    },
+    "send": "結果を送る",
+    "sendNote": "GitHub の公開フォームが開き、下のテキストと Ghostline のバージョン、OS、パッケージが入力されます。これらはフォームを開いた時点で GitHub に送られ、送信したときに初めて公開されます。共有したくない行は削除してください。",
+    "sendOpen": "フォームを開く ↗"
   }
 }

@@ -298,7 +298,7 @@ Chia nhỏ gói tin gửi tới máy chủ DoH để nhà mạng khó nhận ra.
 
 **Trang bạn muốn vào**
 
-Các trang Ghostline kiểm tra sau khi kết nối và cứ vài phút một lần (mặc định: youtube.com, discord.com, x.com, store.steampowered.com). Các trang khác vẫn vào bình thường, không cần có ở đây. Dán link rồi bấm **Thêm** để kiểm tra và sửa một trang, **Thử lại tất cả** để kiểm tra cả danh sách, **×** để bỏ một trang.
+Các trang Ghostline kiểm tra sau khi kết nối và cứ vài phút một lần (mặc định: youtube.com, discord.com, x.com, store.steampowered.com). Các trang khác vẫn vào bình thường, không cần có ở đây. Dán link rồi bấm **Thêm** để kiểm tra và sửa một trang, **Thử lại tất cả** để kiểm tra cả danh sách, **×** để bỏ một trang. **Gửi kết quả** mở biểu mẫu công khai trên GitHub kèm danh sách và kết quả, để giúp Ghostline chạy tốt hơn trên mạng của bạn; bạn được xem và sửa nội dung trước.
 
 | Kết quả | Ý nghĩa |
 | --- | --- |
