@@ -61,4 +61,27 @@ func TestNfqws2_FailOpen(t *testing.T) {
 	require.True(t, os.IsNotExist(err))
 }
 
+// Every built-in strategy starts and leaves an ordinary site working.
+func TestNfqws2_EveryStrategy(t *testing.T) {
+	if os.Geteuid() != 0 {
+		t.Skip("needs root")
+	}
+	l, err := strategies.Parse(builtinStrategies.BuiltinJSON, zapret2.ValidateArgs)
+	require.NoError(t, err)
+	tmp := t.TempDir()
+	require.NoError(t, os.Chmod(tmp, 0o755))
+	require.NoError(t, os.Chmod(filepath.Dir(tmp), 0o755))
+	m := dpi.NewManager(filepath.Join(tmp, "ghostline", "bin"),
+		[]dpi.Installed{{Engine: zapret2.New(func() strategies.List { return l }), Assets: zapret2Files.FS}},
+		dpi.NewLinuxRunner(), dpi.NewNftables(zapret2.Filter), nil)
+	defer func() { _ = m.Stop() }()
+	for _, s := range l.Zapret2 {
+		_, err := m.Start(context.Background(), "zapret2", dpi.Plan{Strategy: s.ID, Scope: dpi.ScopeAll})
+		require.NoError(t, err, s.ID)
+		require.NoError(t, fetch(t), s.ID)
+		require.True(t, m.Running(), s.ID)
+		require.NoError(t, m.Stop(), s.ID)
+	}
+}
+
 func itoa(i int) string { return strconv.Itoa(i) }

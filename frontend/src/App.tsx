@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { startBridge } from "./app/bridge";
+import { refreshSettings } from "./app/settings";
 import { useGhost, type Mode } from "./app/store";
 import { Service } from "./app/api";
 import { TitleBar } from "./components/neon/TitleBar";
@@ -42,7 +43,7 @@ function App() {
     if (settings) {
       const next = { ...settings, language: l };
       setSettings(next);
-      void Service.SaveSettings(next);
+      void Service.SaveSettings(next).then(refreshSettings); // the language may add a site to watch
     }
   };
 

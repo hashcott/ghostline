@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -17,9 +18,13 @@ import (
 	"github.com/hashcott/ghostline/internal/store"
 )
 
-// skipTuning are strategies auto-tune leaves out: z-fake-ttl breaks sites
-// that are not blocked. The user can still choose them.
-var skipTuning = []string{"z-fake-ttl"}
+// skipTuning are strategies auto-tune leaves out: their low-TTL fakes break
+// sites that are not blocked. The user can still choose them.
+var skipTuning = []string{"z-fake-ttl", "z-tr-2", "z-tr-3"}
+
+// regional matches a strategy found on one country's networks, named after
+// that country's language: auto-tune tries it only when the app speaks it.
+var regional = regexp.MustCompile(`^z-([a-z]{2})-`)
 
 // Autotune tries the configured engine's strategies lightest first and keeps
 // the first one under which every test site passes the TLS stage (spec §7.2),
@@ -113,7 +118,7 @@ func (o *Orchestrator) tune(ctx context.Context, extra string, onProgress func(e
 		return err
 	}
 
-	steps, switched := tunable(e), false
+	steps, switched := tunable(e, before.Language), false
 	best, bestFails, bestTLS, last := "", baseline, blocked, ""
 	for i := 0; i < len(steps); i++ {
 		p := steps[i].ID
@@ -137,7 +142,7 @@ func (o *Orchestrator) tune(ctx context.Context, extra string, onProgress func(e
 			case engine == store.EngineZapret2 && i == 0:
 				if g, ok := o.d.DPI.Get(store.EngineGoodbyeDPI); ok {
 					engine, switched = store.EngineGoodbyeDPI, true
-					steps, i = tunable(g), -1
+					steps, i = tunable(g, before.Language), -1
 					continue
 				}
 			}
@@ -216,9 +221,12 @@ func (o *Orchestrator) tune(ctx context.Context, extra string, onProgress func(e
 	return nil
 }
 
-// tunable lists the strategies auto-tune may try.
-func tunable(e dpi.Engine) []dpi.Strategy {
-	return slices.DeleteFunc(slices.Clone(e.Strategies()), func(s dpi.Strategy) bool { return slices.Contains(skipTuning, s.ID) })
+// tunable lists the strategies auto-tune may try when the app speaks lang.
+func tunable(e dpi.Engine, lang string) []dpi.Strategy {
+	return slices.DeleteFunc(slices.Clone(e.Strategies()), func(s dpi.Strategy) bool {
+		m := regional.FindStringSubmatch(s.ID)
+		return slices.Contains(skipTuning, s.ID) || (m != nil && m[1] != lang)
+	})
 }
 
 // tuneFails lists the sites a strategy did not get through, plus the subset

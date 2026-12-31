@@ -156,5 +156,5 @@ func TestBuiltinIsValid(t *testing.T) {
 	for _, s := range l.Zapret2 {
 		ids = append(ids, s.ID)
 	}
-	require.Equal(t, []string{"z-split", "z-disorder", "z-fake", "z-fake-ttl"}, ids)
+	require.Equal(t, []string{"z-split", "z-disorder", "z-tr-1", "z-fake", "z-fake-ttl", "z-tr-2", "z-tr-3"}, ids)
 }
